@@ -1,0 +1,1 @@
+{"name":"it-passport-shorts","private":true,"type":"module","scripts":{"test":"node --test tests/*.test.mjs","generate":"node run.mjs","typecheck":"tsc --noEmit"},"dependencies":{"@remotion/cli":"4.0.529","remotion":"4.0.529","react":"19.2.6","react-dom":"19.2.6","typescript":"^5.9.3"},"devDependencies":{"@types/react":"^19.2.0"}}
