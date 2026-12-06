@@ -13,6 +13,9 @@ const SECURITY_HEADERS = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+// 検索に載せる唯一のドメイン（lib/guide/seo.ts の SITE_URL と同じ）。
+const CANONICAL_HOST = "shikaku-mochit.com";
+
 const nextConfig: NextConfig = {
   // Use the same application type boundary as npm run typecheck. Wrangler
   // runtime globals are checked by the Cloudflare build, not the Next build.
@@ -27,7 +30,16 @@ const nextConfig: NextConfig = {
   // CSP は今のところ埋め込み禁止など、スクリプトを止めない指示だけにしている。
   // script-src まで絞るには nonce の導入が要るため別対応。
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      // 正規ドメイン以外（*.workers.dev・旧デプロイ先など）で同じ内容が返っても、検索に載せない。
+      // 本番 Worker の workers.dev は wrangler.jsonc で止めているが、設定漏れや別の公開先に備える。
+      {
+        source: "/:path*",
+        missing: [{ type: "host", value: CANONICAL_HOST }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+    ];
   },
   // 7日版(FE Quest)の旧URLを、ITパスポート学習コーチの新URLへ転送する。
   // redirects はファイルシステムより先に評価され、クエリ(?t=トークン)も引き継がれる。
