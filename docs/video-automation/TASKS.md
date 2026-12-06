@@ -9,7 +9,8 @@ Architecture: 独立 video/shorts、既存Remotion・教材・ブランド・自
 - [x] Phase 3: ffprobe/ffmpeg検査・代表フレーム・文字量と読み辞書・検査結果保存
 - [x] Phase 4: OAuth/private再開アップロード・重複防止のモック試験
 - [x] Phase 5: 指標取得・UTM・週次レポート・次回実験のモック試験
-- [ ] 最終: typecheck/lint/npm test、独立動画テスト、運用手順、レビュー、PR、mainへの統合
+- [x] 最終検証: typecheck/lint/npm test、独立動画テスト、運用手順、レビュー、PR作成
+- [ ] PR #269の最終CIとmainへの統合（GitHub PR状態を正とする）
 
 Review focus: 改ざん出典、音声欠落、同時アップロード/曖昧な完了、API欠測、少数サンプルの誤結論。
 

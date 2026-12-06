@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "weekStart": "2026-11-23",
+  "weekEnd": "2026-11-29",
+  "videos": 0,
+  "totals": {
+    "views": null,
+    "engagedViews": null,
+    "estimatedMinutesWatched": null
+  },
+  "coverage": {
+    "views": 0,
+    "engagedViews": 0,
+    "estimatedMinutesWatched": 0,
+    "averageViewDuration": 0,
+    "averageViewPercentage": 0
+  },
+  "comparisons": {
+    "topic": [],
+    "hook": [],
+    "format": [],
+    "length": []
+  },
+  "conclusion": "insufficient_data",
+  "attribution": {
+    "source": "manual_aggregate_import",
+    "siteVisitors": null,
+    "signups": null,
+    "signupPerVisitor": null,
+    "visitsPerView": null
+  },
+  "hypotheses": [
+    "A question-first opening may improve average view percentage versus a definition-first opening."
+  ],
+  "experiment": {
+    "id": "hook-2026-11-23",
+    "status": "proposed",
+    "variable": "hook",
+    "hypothesis": "A question-first opening may improve average view percentage versus a definition-first opening.",
+    "variants": {
+      "A": "definition-first",
+      "B": "question-first"
+    },
+    "primaryMetric": "averageViewPercentage",
+    "minValidVideosPerArm": 14,
+    "plannedDays": 28,
+    "controls": [
+      "topic",
+      "format",
+      "durationSeconds",
+      "postingTime",
+      "cta"
+    ],
+    "observationWindow": "first 72 hours; collect separately from weekly aggregates",
+    "assignments": [],
+    "nextVariant": "A",
+    "policyVersion": 1
+  },
+  "limitations": [
+    "Missing values are not zero.",
+    "Weekly cohorts have different exposure ages; no causal winner is inferred.",
+    "Group retention means are unweighted per-video means, not channel average retention.",
+    "Visits per view is a cross-system reference ratio, not YouTube click-through rate.",
+    "Evaluate experiments using matched first-72-hour observations and review before adopting a variant."
+  ]
+}
