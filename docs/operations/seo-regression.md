@@ -60,6 +60,7 @@ node scripts/seo/audit-public.mjs --base https://shikaku-mochit.com --all --out 
 
 - 修正前（本番）：問題 7,607 件。`<head>` に canonical が無い 763 URL、メタデータが body 側に出る 760 URL、不正な icon キー 760 URL、description の重複 1 組（法務 3 ページ）
 - 修正後（ローカル workerd）：問題 0 件（786 URL ＋ 内部リンク）
+- 修正後（Cloudflare 上）：`wrangler versions upload` で本番に切り替えない版（8c398553）を上げ、プレビュー URL で 786 URL を検査。残った指摘は全 URL の `X-Robots-Tag: noindex` だけ（正規ドメイン以外なので期待どおり）。メタデータ・canonical・favicon の問題は 0 件
 
 代表 20 URL：
 
