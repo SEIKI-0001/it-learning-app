@@ -110,6 +110,15 @@ export async function uploadPrivateVideo(options) {
   const bytes = await readFile(file);
   if (bytes.length === 0 || bytes.length > 256 * 1024 * 1024) throw new Error('Invalid video size.');
   const hash = createHash('sha256').update(bytes).digest('hex');
+  if (mode === 'live') {
+    required(options.qualityFile, 'qualityFile');
+    let quality;
+    try { quality = JSON.parse(await readFile(options.qualityFile, 'utf8')); }
+    catch { throw new Error('Media quality report is missing or unreadable; verify the video again.'); }
+    if (quality?.automatedChecks !== 'passed' || quality.mediaSha256 !== hash) {
+      throw new Error('Media quality report failed or does not match video bytes; verify the video again.');
+    }
+  }
   const directory = join(stateDir, mode);
   await privateDirectory(directory);
   const lockFile = join(directory, 'upload.lock');
@@ -181,7 +190,7 @@ export async function uploadPrivateVideo(options) {
 }
 
 export async function runYouTubeCli(argv = process.argv.slice(2), env = process.env) {
-  const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: { file: { type: 'string' }, title: { type: 'string' }, description: { type: 'string' }, tags: { type: 'string' }, 'include-analytics': { type: 'boolean', default: false }, mode: { type: 'string', default: 'mock' }, 'state-dir': { type: 'string', default: DEFAULT_STATE_DIR }, 'approve-live': { type: 'boolean', default: false } } });
+  const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: { file: { type: 'string' }, 'quality-file': { type: 'string' }, title: { type: 'string' }, description: { type: 'string' }, tags: { type: 'string' }, 'include-analytics': { type: 'boolean', default: false }, mode: { type: 'string', default: 'mock' }, 'state-dir': { type: 'string', default: DEFAULT_STATE_DIR }, 'approve-live': { type: 'boolean', default: false } } });
   const command = positionals[0];
   const options = { env, approveLive: values['approve-live'], clientId: env.YOUTUBE_CLIENT_ID, clientSecret: env.YOUTUBE_CLIENT_SECRET };
   const tokenFile = join(values['state-dir'], 'live', 'oauth-tokens.json');
@@ -213,7 +222,7 @@ export async function runYouTubeCli(argv = process.argv.slice(2), env = process.
         accessToken = tokens.access_token;
       }
     }
-    return uploadPrivateVideo({ ...options, file: values.file, title: values.title, description: values.description, tags: values.tags === undefined ? [] : values.tags.split(',').map(tag => tag.trim()), mode: values.mode, stateDir: values['state-dir'], accessToken });
+    return uploadPrivateVideo({ ...options, file: values.file, qualityFile: values['quality-file'], title: values.title, description: values.description, tags: values.tags === undefined ? [] : values.tags.split(',').map(tag => tag.trim()), mode: values.mode, stateDir: values['state-dir'], accessToken });
   }
   throw new Error('Use oauth-start, oauth-exchange, oauth-refresh, or upload --file VIDEO --title TITLE [--mode mock|live] [--approve-live].');
 }

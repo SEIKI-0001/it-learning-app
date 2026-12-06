@@ -1,22 +1,27 @@
-import {mkdir,writeFile,readFile,copyFile} from 'node:fs/promises';
+import {mkdir,writeFile,copyFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {TOPICS,generateScript,validateScript} from './lib/source.mjs';
 import {timeline,checkTimeline,spokenText} from './lib/quality.mjs';
+import {verifyMedia} from './lib/media.mjs';
+import {metadata} from './lib/pipeline.mjs';
 const ROOT=fileURLToPath(new URL('.',import.meta.url));
 const run=(cmd,args,opts={})=>execFileSync(cmd,args,{cwd:ROOT,encoding:'utf8',stdio:['ignore','pipe','pipe'],...opts});
 const json=async(p,v)=>writeFile(p,JSON.stringify(v,null,2)+'\n');
 const probe=p=>JSON.parse(run('ffprobe',['-v','error','-show_format','-show_streams','-of','json',p]));
 const selected=process.argv[2]?[process.argv[2]]:TOPICS;
+const hookVariant=process.argv[3]??'A';
+if(!['A','B'].includes(hookVariant))throw Error('invalid_hook_variant');
 const tts=process.env.SHORTS_TTS??'macos';
 if(!['macos','voicevox'].includes(tts))throw Error('unsupported_tts');
 await mkdir(path.join(ROOT,'public/audio'),{recursive:true});
 run(process.execPath,['--experimental-strip-types','../lp-story/scripts/synth-audio.mjs']);
 for(const name of ['bgm.wav','sfx-correct.wav'])await copyFile(path.join(ROOT,'../lp-story/public/audio',name),path.join(ROOT,'public/audio',name));
 for(const id of selected){
- const script=await generateScript(id);if((await validateScript(script)).length)throw Error('source_validation');
- const dir=path.join(ROOT,'out',id),audioDir=path.join(ROOT,'public',id);await mkdir(dir,{recursive:true});await mkdir(audioDir,{recursive:true});
+ const script=await generateScript(id,{hookVariant});if((await validateScript(script)).length)throw Error('source_validation');
+ const assetId=id+(hookVariant==='B'?'-b':'');
+ const dir=path.join(ROOT,'out',assetId),audioDir=path.join(ROOT,'public',assetId);await mkdir(dir,{recursive:true});await mkdir(audioDir,{recursive:true});
  await json(path.join(dir,'script.json'),script);
  const measured=[];
  for(const line of script.lines){
@@ -34,7 +39,7 @@ for(const id of selected){
   measured.push({...line,seconds:Number(probe(wav).format.duration)});
  }
  const t=timeline(measured);const issues=checkTimeline(t);if(issues.length)throw Error(`quality: ${issues.join(',')}`);
- const props={...script,...t};const propsFile=path.join(dir,'props.json');await json(propsFile,props);
+ const props={...script,...t,assetId};const propsFile=path.join(dir,'props.json');await json(propsFile,props);
  const timestamp=frames=>{const ms=Math.round(frames/30*1000);return new Date(ms).toISOString().slice(11,23);};
  await writeFile(path.join(dir,'captions.vtt'),'WEBVTT\n\n'+t.lines.map(l=>`${timestamp(l.from)} --> ${timestamp(l.from+l.frames)}\n${l.text}\n`).join('\n'));
  const mp4=path.join(dir,'short.mp4');
@@ -46,5 +51,7 @@ for(const id of selected){
  const frames=[];
  for(const [label,fraction] of [['hook',0.03],['diagram',0.42],['summary',0.92]]){const out=path.join(dir,`${label}.png`);run('ffmpeg',['-v','error','-y','-ss',String(t.frames/30*fraction),'-i',mp4,'-frames:v','1',out]);frames.push(`${label}.png`);}
  await json(path.join(dir,'quality.json'),{status:'review_required',automatedChecks:'passed',width:v.width,height:v.height,seconds:Number(meta.format.duration),audioCodec:a.codec_name,source:script.source,tts,captionTiming:'same measured WAV start/end as narration; sentence-level',representativeFrames:frames,reviewRequired:script.reviewRequired,generatedAt:new Date().toISOString()});
+ await verifyMedia(assetId);
+ await json(path.join(dir,'metadata.json'),metadata(script,process.env.SHORTS_SITE_URL??'https://shikaku-mochit.com'));
  console.log(`Verified ${id}: ${mp4}`);
 }

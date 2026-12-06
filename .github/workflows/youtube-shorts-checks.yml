@@ -1,0 +1,22 @@
+name: YouTube Shorts checks
+on:
+  pull_request:
+    paths: ['video/shorts/**', 'video/tutorial/src/theme.ts', 'video/tutorial/src/timelineCore.ts', 'data/topics/**', '.github/workflows/youtube-shorts-checks.yml']
+  push:
+    branches: [main]
+    paths: ['video/shorts/**', 'data/topics/**', '.github/workflows/youtube-shorts-checks.yml']
+permissions:
+  contents: read
+jobs:
+  offline-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: video/shorts/package-lock.json
+      - run: npm ci --prefix video/shorts
+      - run: npm test --prefix video/shorts
+      - run: npm run typecheck --prefix video/shorts

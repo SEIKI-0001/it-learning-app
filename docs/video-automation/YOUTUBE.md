@@ -67,8 +67,13 @@ node video/shorts/lib/youtube.mjs upload \
   --title 'IT用語を60秒で学ぶ' \
   --description '学習用の短い解説' \
   --tags 'IT,基本情報,学習' \
+  --quality-file /absolute/path/quality.json \
   --mode live --approve-live
 ```
+
+実アップロードには `--quality-file`（APIでは `qualityFile`）が必須です。動画検証ツールが生成した JSON の `automatedChecks` が `passed` であり、`mediaSha256` が送信する動画の SHA-256 と完全一致することを、通信・投稿履歴の変更前に確認します。レポートの欠落、不正なJSON、検証失敗、動画の変更で無効になったレポートは拒否します。動画を作り直したら品質検証も実行し直してください。モックには品質レポートは不要です。
+
+`reviewRequired` の項目が残っていても非公開アップロードは可能です。この自動検証は人による内容・音声・字幕の確認を代替せず、公開を許可するものではありません。
 
 メタデータの公開範囲は常に `private`。公開・限定公開・予約公開への変更機能はありません。教育カテゴリ（27）、子ども向けではない設定を送ります。この設定が対象コンテンツに適切か事前確認してください。公開操作は YouTube Studio で別途判断します。
 

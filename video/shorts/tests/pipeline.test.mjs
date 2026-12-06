@@ -6,3 +6,9 @@ test('metadata ties attribution and sources to the video; selection rotates leas
  assert.ok(m.description.includes(s.source.sha256));assert.ok(m.description.includes('utm_source=youtube'));
  assert.ok(m.tags.includes('ITパスポート'));assert.equal(nextTopic([{topicId:TOPICS[0]}]),TOPICS[1]);
 });
+test('planned jobs preserve experiment arm and stop when every approved combination exists',async()=>{
+ const {nextJob}=await import('../lib/pipeline.mjs');
+ assert.deepEqual(nextJob([],{id:'hook-week',nextVariant:'B'}),{topicId:TOPICS[0],hookVariant:'B',assetId:TOPICS[0]+'-b',experimentId:'hook-week'});
+ const history=TOPICS.flatMap(topicId=>['A','B'].map(hookVariant=>({topicId,hookVariant})));
+ assert.equal(nextJob(history),null);
+});

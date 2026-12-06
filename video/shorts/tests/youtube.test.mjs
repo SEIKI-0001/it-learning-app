@@ -13,7 +13,9 @@ async function fixture(t) {
   t.after(() => rm(dir, { recursive: true, force: true }));
   const file = join(dir, 'video.mp4');
   await writeFile(file, Buffer.from('video-bytes'));
-  return { file, stateDir: join(dir, 'state'), title: 'Test', ...approved, accessToken: 'ACCESS_SECRET' };
+  const qualityFile = join(dir, 'quality.json');
+  await writeFile(qualityFile, JSON.stringify({ mediaSha256: createHash('sha256').update(await readFile(file)).digest('hex'), automatedChecks: 'passed', reviewRequired: ['human review'] }));
+  return { file, qualityFile, stateDir: join(dir, 'state'), title: 'Test', ...approved, accessToken: 'ACCESS_SECRET' };
 }
 test('OAuth generates random state and S256 PKCE with upload-only scope', () => {
   const a = createOAuthRequest({ clientId: 'client', redirectUri: 'http://127.0.0.1:8080/callback' });
@@ -181,4 +183,37 @@ test('upload validates tags and includes them in snippet', async t => {
     return reply(201, { id: 'tagged' });
   } });
   assert.equal(result.videoId, 'tagged');
+});
+
+test('live requires a passing quality report for exact media bytes before network or state', async t => {
+  const scenarios = [
+    undefined,
+    { automatedChecks: 'failed', mediaSha256: 'matching' },
+    { automatedChecks: 'passed', mediaSha256: '0'.repeat(64) },
+    { automatedChecks: 'passed' },
+    null,
+    'malformed',
+  ];
+  for (const report of scenarios) {
+    const args = await fixture(t);
+    if (report !== undefined) {
+      const actual = report && typeof report === 'object' && report.mediaSha256 === 'matching' ? { ...report, mediaSha256: createHash('sha256').update(await readFile(args.file)).digest('hex') } : report;
+      await writeFile(args.qualityFile, report === 'malformed' ? 'PRIVATE_BAD_JSON' : JSON.stringify(actual));
+    }
+    let requests = 0;
+    await assert.rejects(uploadPrivateVideo({ ...args, qualityFile: report === undefined ? undefined : args.qualityFile, mode: 'live', fetchImpl: async () => { requests++; return reply(500); } }), /quality/i);
+    assert.equal(requests, 0);
+    await assert.rejects(stat(args.stateDir), { code: 'ENOENT' });
+  }
+});
+test('changing media after verification invalidates quality report', async t => {
+  const args = await fixture(t);
+  await writeFile(args.file, 'changed-video');
+  await assert.rejects(uploadPrivateVideo({ ...args, mode: 'live', fetchImpl: async () => { assert.fail('network forbidden'); } }), /quality/i);
+  await assert.rejects(stat(args.stateDir), { code: 'ENOENT' });
+});
+test('mock does not require quality report', async t => {
+  const args = await fixture(t);
+  const result = await uploadPrivateVideo({ ...args, qualityFile: undefined, mode: 'mock' });
+  assert.equal(result.mode, 'mock');
 });

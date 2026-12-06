@@ -1,0 +1,26 @@
+{
+  "status": "review_required",
+  "automatedChecks": "passed",
+  "width": 1080,
+  "height": 1920,
+  "seconds": 52.330667,
+  "audioCodec": "aac",
+  "mediaSha256": "ee1ece86bf173399f2dcdf3ae89a618da38f844990d27ecc0046902e8d4c91cc",
+  "source": {
+    "path": "data/topics/technology.ts",
+    "sha256": "109e7338f09005bcf3b811cc130b722c138e74c120b59a1bd890b47452e12d29",
+    "topicId": "tech-security-cia"
+  },
+  "audio": {
+    "rms": 0.04082787900735936,
+    "peak": 0.252685546875
+  },
+  "captionTiming": "sentence-level, WAV measured frames shared by Remotion and VTT",
+  "reviewRequired": [
+    "semantic_accuracy",
+    "pronunciation_listen",
+    "rights_owner_confirmation",
+    "visual_frames"
+  ],
+  "verifiedAt": "2026-12-06T07:19:10.207Z"
+}
