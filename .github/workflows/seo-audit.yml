@@ -1,0 +1,39 @@
+name: SEO audit (production)
+
+# 本番の公開ページを全URL検査する（sitemap の全URL＋そこから張られた内部リンク）。
+# 項目は scripts/seo/audit-public.mjs、運用は docs/operations/seo-regression.md。
+# 依存パッケージは使わない（Node の fetch だけ）ので npm ci はしない。
+on:
+  schedule:
+    # 毎週月曜 09:30 JST
+    - cron: "30 0 * * 1"
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 検査する URL（既定は本番）
+        required: false
+        default: https://shikaku-mochit.com
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Audit all public URLs
+        run: node scripts/seo/audit-public.mjs --base "${{ inputs.base || 'https://shikaku-mochit.com' }}" --all --out seo-audit
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: test -f seo-audit/seo-audit.md && cat seo-audit/seo-audit.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: seo-audit-${{ github.run_id }}
+          path: seo-audit/
+          retention-days: 90
