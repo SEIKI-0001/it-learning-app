@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
   // Use the same application type boundary as npm run typecheck. Wrangler
   // runtime globals are checked by the Cloudflare build, not the Next build.
   typescript: { tsconfigPath: "tsconfig.typecheck.json" },
+  // title・description・robots・canonical を、どの UA にも <head> の中で返す。
+  // 既定では「HTML制限ボット」以外（通常ブラウザと Googlebot 本体）には、メタデータを
+  // body 末尾の <div hidden> へ後から流す（ストリーミングメタデータ）。vinext ではそれが
+  // <head> へ移らず、Google が canonical を読めていなかった（URL検査で「ユーザーが指定した
+  // 正規URL: なし」、2026-12-06 確認）。全 UA を対象にして、ブラウザと Googlebot の HTML も揃える。
+  htmlLimitedBots: /.*/,
   // 全レスポンス共通のセキュリティヘッダー（vinext でも next.config の headers が適用される）。
   // CSP は今のところ埋め込み禁止など、スクリプトを止めない指示だけにしている。
   // script-src まで絞るには nonce の導入が要るため別対応。
