@@ -19,6 +19,10 @@ import type { XResult } from "@/lib/growth/xPosting/xClient";
  */
 const ACCOUNT = "1234567890";
 const raw = JSON.parse(readFileSync("test/fixtures/xGrowth/experiment.json", "utf8"));
+// Keep simulated publication dates historical: begin_x_publish deliberately checks
+// PostgreSQL now(), so fixture dates matching today would consume the real-day cap.
+raw.start_at = raw.start_at.replace("2026-", "2000-");
+raw.end_at = raw.end_at.replace("2026-", "2000-");
 const START = Date.parse(raw.start_at);
 const slotOf = (d: number) => new Date(START + d * 86400000 + 7 * 3600000).toISOString();
 

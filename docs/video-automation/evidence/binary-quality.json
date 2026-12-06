@@ -1,0 +1,26 @@
+{
+  "status": "review_required",
+  "automatedChecks": "passed",
+  "width": 1080,
+  "height": 1920,
+  "seconds": 57.685333,
+  "audioCodec": "aac",
+  "mediaSha256": "c1f1a97dc771191b3ef635e570170f32476659eb9e1ce80f3decb9638e5f0bdf",
+  "source": {
+    "path": "data/topics/technology.ts",
+    "sha256": "109e7338f09005bcf3b811cc130b722c138e74c120b59a1bd890b47452e12d29",
+    "topicId": "tech-binary-data"
+  },
+  "audio": {
+    "rms": 0.041451155349218255,
+    "peak": 0.2674560546875
+  },
+  "captionTiming": "sentence-level, WAV measured frames shared by Remotion and VTT",
+  "reviewRequired": [
+    "semantic_accuracy",
+    "pronunciation_listen",
+    "rights_owner_confirmation",
+    "visual_frames"
+  ],
+  "verifiedAt": "2026-12-06T07:19:07.063Z"
+}

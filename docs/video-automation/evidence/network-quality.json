@@ -1,0 +1,26 @@
+{
+  "status": "review_required",
+  "automatedChecks": "passed",
+  "width": 1080,
+  "height": 1920,
+  "seconds": 49.386667,
+  "audioCodec": "aac",
+  "mediaSha256": "7c3774429b2e9955ae42e2d7dbcd56c317175e6a77cd338e62a952a466b97112",
+  "source": {
+    "path": "data/topics/technology.ts",
+    "sha256": "109e7338f09005bcf3b811cc130b722c138e74c120b59a1bd890b47452e12d29",
+    "topicId": "tech-network-address"
+  },
+  "audio": {
+    "rms": 0.04267764938495624,
+    "peak": 0.255645751953125
+  },
+  "captionTiming": "sentence-level, WAV measured frames shared by Remotion and VTT",
+  "reviewRequired": [
+    "semantic_accuracy",
+    "pronunciation_listen",
+    "rights_owner_confirmation",
+    "visual_frames"
+  ],
+  "verifiedAt": "2026-12-06T07:19:08.522Z"
+}

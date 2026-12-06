@@ -1,0 +1,26 @@
+[
+  {
+    "topicId": "tech-binary-data",
+    "mode": "mock",
+    "contentSha256": "c1f1a97dc771191b3ef635e570170f32476659eb9e1ce80f3decb9638e5f0bdf",
+    "videoId": "mock-c1f1a97dc771191b",
+    "privacyStatus": "private",
+    "duplicate": true
+  },
+  {
+    "topicId": "tech-network-address",
+    "mode": "mock",
+    "contentSha256": "7c3774429b2e9955ae42e2d7dbcd56c317175e6a77cd338e62a952a466b97112",
+    "videoId": "mock-7c3774429b2e9955",
+    "privacyStatus": "private",
+    "duplicate": true
+  },
+  {
+    "topicId": "tech-security-cia",
+    "mode": "mock",
+    "contentSha256": "ee1ece86bf173399f2dcdf3ae89a618da38f844990d27ecc0046902e8d4c91cc",
+    "videoId": "mock-ee1ece86bf173399",
+    "privacyStatus": "private",
+    "duplicate": true
+  }
+]
