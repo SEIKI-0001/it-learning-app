@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/guide/seo";
 import PublicFooter from "@/components/marketing/PublicFooter";
 
 export const metadata: Metadata = {
   title: "特定商取引法に基づく表示｜ITパスポート学習コーチ",
+  description:
+    "ITパスポート学習コーチの特定商取引法に基づく表示。販売価格、支払方法・時期、提供時期と提供期間、返金条件、動作環境、販売事業者情報を記載しています。",
+  alternates: { canonical: `${SITE_URL}/legal/tokusho` },
 };
 
 const TERMS = [
