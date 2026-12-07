@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/guide/seo";
 import PublicFooter from "@/components/marketing/PublicFooter";
 
 export const metadata: Metadata = {
   title: "プライバシーポリシー｜ITパスポート学習コーチ",
+  description:
+    "ITパスポート学習コーチのプライバシーポリシー。取得する情報と利用目的、外部サービスへの送信、保存と安全管理、開示・訂正・削除の請求方法を記載しています。",
+  alternates: { canonical: `${SITE_URL}/privacy` },
 };
 
 const SECTIONS = [

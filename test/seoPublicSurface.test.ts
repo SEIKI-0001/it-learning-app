@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import sitemap from "@/app/sitemap";
 import { GUIDES, GUIDE_BASE_PATH, guidePath } from "@/lib/guide/guides";
 import { KAKOMON_BASE_PATH, getAllKakomonQuestions, getKakomonYears } from "@/lib/publicPages/kakomon";
 import { KAISETSU_BASE_PATH, getKaisetsuTopics, kaisetsuPath } from "@/lib/publicPages/kaisetsu";
 import { WORDS_BASE_PATH } from "@/lib/publicPages/words";
 import { getAllWords } from "@/lib/wordlist";
+import { isPublicPath } from "@/lib/auth/publicRoutes";
 
 function read(path: string): string {
   return readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -78,6 +79,28 @@ describe("public SEO surface", () => {
     for (const e of entries) {
       expect(String(e.lastModified)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(String(e.lastModified) <= today).toBe(true);
+    }
+  });
+
+  it("lists only pages that are readable without login (no app screens, API, admin or auth)", () => {
+    for (const u of sitemapUrls()) {
+      const path = new URL(u).pathname;
+      expect(isPublicPath(path), path).toBe(true);
+      expect(path).not.toMatch(/^\/(login|auth|api|admin|netlab)(\/|$)/);
+      expect(u, "クエリやフラグメント付きの URL を載せない").not.toMatch(/[?#]/);
+    }
+  });
+
+  it("does not depend on the build or request time (no lastmod is bumped just by deploying)", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2027-01-15T03:00:00Z"));
+      const first = JSON.stringify(sitemap());
+      vi.setSystemTime(new Date("2027-06-30T21:00:00Z"));
+      const second = JSON.stringify(sitemap());
+      expect(second).toBe(first);
+    } finally {
+      vi.useRealTimers();
     }
   });
 

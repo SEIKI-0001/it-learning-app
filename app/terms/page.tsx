@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/guide/seo";
 import Link from "next/link";
 import PublicFooter from "@/components/marketing/PublicFooter";
 
 export const metadata: Metadata = {
   title: "利用規約｜ITパスポート学習コーチ",
+  description:
+    "ITパスポート学習コーチの利用規約。サービスの内容、アカウント、有料プラン、AI機能、禁止事項、免責など、ご利用にあたっての条件を定めています。",
+  alternates: { canonical: `${SITE_URL}/terms` },
 };
 
 /** 制定日・改定日。本文を変えたら更新し、sitemap の lastModified も合わせる。 */
