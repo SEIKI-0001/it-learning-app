@@ -24,6 +24,28 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run build:vinext
+      # 公開ページの技術SEO（代表URL）。ビルドした Worker を workerd で動かし、
+      # title・canonical などが <head> にあるか、noindex になっていないか等を見る。
+      # 全URLの検査は .github/workflows/seo-audit.yml（本番・定期）で行う。
+      - name: SEO smoke (built Worker, representative URLs)
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          npx wrangler dev --config dist/server/wrangler.json --port 8799 --local \
+            --local-upstream shikaku-mochit.com > wrangler-dev.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf -o /dev/null http://127.0.0.1:8799/robots.txt && break
+            sleep 2
+          done
+          node scripts/seo/audit-public.mjs --base http://127.0.0.1:8799 --out seo-audit
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: seo-smoke
+          path: |
+            seo-audit/
+            wrangler-dev.log
+          retention-days: 7
 
   questions:
     name: Question bank gates
