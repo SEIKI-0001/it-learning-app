@@ -48,8 +48,12 @@ for (const width of [390, 1280]) {
     await page.screenshot({ path: testInfo.outputPath("today.png"), fullPage: true });
 
     await page.goto("/progress");
-    await expect(page.getByText("いちばん大切な指標 · 合格準備度")).toBeVisible();
-    await expect(page.getByRole("link", { name: "今日の学習を進める" })).toBeVisible();
+    const readiness = page.getByRole("region", { name: "合格準備度", exact: true });
+    await expect(readiness).toBeVisible();
+    await expect(readiness.getByText("判定前", { exact: true })).toBeVisible();
+    const nextAction = readiness.getByRole("link", { name: /次にやること テクノロジ基礎/ });
+    await expect(nextAction).toBeVisible();
+    await expect(nextAction).toHaveAttribute("href", "/today");
     await page.screenshot({ path: testInfo.outputPath("progress.png"), fullPage: true });
 
     await page.goto("/avatar");
