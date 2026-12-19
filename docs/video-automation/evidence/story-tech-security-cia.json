@@ -1,0 +1,34 @@
+{
+  "status": "review_required",
+  "automatedChecks": "passed",
+  "width": 1080,
+  "height": 1920,
+  "seconds": 59.264,
+  "audioCodec": "aac",
+  "mediaSha256": "6091446ebd79d18b491921c13952dd70279a4e31de46562f7c79b7a86c7f48d5",
+  "source": {
+    "path": "data/topics/technology.ts",
+    "sha256": "109e7338f09005bcf3b811cc130b722c138e74c120b59a1bd890b47452e12d29",
+    "topicId": "tech-security-cia"
+  },
+  "voice": {
+    "provider": "voicevox",
+    "speaker": 2,
+    "name": "四国めたん",
+    "style": "ノーマル",
+    "credit": "VOICEVOX:四国めたん",
+    "speedScale": 1.05
+  },
+  "audio": {
+    "rms": 0.036394684922925045,
+    "peak": 0.352874755859375
+  },
+  "captionTiming": "sentence-level, WAV measured frames shared by Remotion and VTT",
+  "reviewRequired": [
+    "semantic_accuracy",
+    "pronunciation_listen",
+    "rights_owner_confirmation",
+    "visual_frames"
+  ],
+  "verifiedAt": "2026-12-19T23:45:44.986Z"
+}

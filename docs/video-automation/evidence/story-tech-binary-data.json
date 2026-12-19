@@ -1,0 +1,34 @@
+{
+  "status": "review_required",
+  "automatedChecks": "passed",
+  "width": 1080,
+  "height": 1920,
+  "seconds": 55.552,
+  "audioCodec": "aac",
+  "mediaSha256": "0278a6f862b536fade74de0813e03da604fe468e1db7cfbe9fbe4f9d3d063b71",
+  "source": {
+    "path": "data/topics/technology.ts",
+    "sha256": "109e7338f09005bcf3b811cc130b722c138e74c120b59a1bd890b47452e12d29",
+    "topicId": "tech-binary-data"
+  },
+  "voice": {
+    "provider": "voicevox",
+    "speaker": 2,
+    "name": "四国めたん",
+    "style": "ノーマル",
+    "credit": "VOICEVOX:四国めたん",
+    "speedScale": 1.05
+  },
+  "audio": {
+    "rms": 0.03571865240064241,
+    "peak": 0.354248046875
+  },
+  "captionTiming": "sentence-level, WAV measured frames shared by Remotion and VTT",
+  "reviewRequired": [
+    "semantic_accuracy",
+    "pronunciation_listen",
+    "rights_owner_confirmation",
+    "visual_frames"
+  ],
+  "verifiedAt": "2026-12-19T23:43:38.322Z"
+}

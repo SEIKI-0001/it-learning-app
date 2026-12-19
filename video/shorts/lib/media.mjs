@@ -18,10 +18,11 @@ export function checkMediaMetadata(m,frames){
 }
 function audio(file){return checkAudioSamples(execFileSync('ffmpeg',['-v','error','-i',file,'-map','0:a:0','-f','s16le','-ar','16000','-ac','1','pipe:1'],{maxBuffer:8*1024*1024}));}
 export async function verifyMedia(assetId){
- const topicId=assetId.endsWith('-b')?assetId.slice(0,-2):assetId;
+ const bare=assetId.replace(/^story-/, '');
+ const topicId=bare.endsWith('-b')?bare.slice(0,-2):bare;
  if(!TOPICS.includes(topicId))throw Error('unsupported_topic');const dir=path.join(root,'out',assetId),file=path.join(dir,'short.mp4');
  const script=JSON.parse(await readFile(path.join(dir,'script.json'),'utf8'));const props=JSON.parse(await readFile(path.join(dir,'props.json'),'utf8'));
- if((await validateScript(script)).length||script.topicId!==topicId||assetId!==(script.topicId+(script.hookVariant==='B'?'-b':'')))throw Error('source_validation');
+ if((await validateScript(script)).length||script.topicId!==topicId||assetId!==((script.edition==='story'?'story-':'')+script.topicId+(script.hookVariant==='B'?'-b':'')))throw Error('source_validation');
  const stripped={...props,lines:props.lines.map(({seconds,from,frames,...l})=>l)};
  if((await validateScript(stripped)).length||checkTimeline(props).length)throw Error('timeline_validation');
  for(const line of props.lines){
@@ -31,7 +32,7 @@ export async function verifyMedia(assetId){
  }
  const m=JSON.parse(execFileSync('ffprobe',['-v','error','-show_format','-show_streams','-of','json',file],{encoding:'utf8'}));const media=checkMediaMetadata(m,props.frames);
  execFileSync('ffmpeg',['-v','error','-xerror','-i',file,'-f','null','-']);
- const result={status:'review_required',automatedChecks:'passed',...media,mediaSha256:createHash('sha256').update(await readFile(file)).digest('hex'),source:script.source,audio:audio(file),captionTiming:'sentence-level, WAV measured frames shared by Remotion and VTT',reviewRequired:script.reviewRequired,verifiedAt:new Date().toISOString()};
+ const result={status:'review_required',automatedChecks:'passed',...media,mediaSha256:createHash('sha256').update(await readFile(file)).digest('hex'),source:script.source,voice:script.voice??null,audio:audio(file),captionTiming:'sentence-level, WAV measured frames shared by Remotion and VTT',reviewRequired:script.reviewRequired,verifiedAt:new Date().toISOString()};
  await writeFile(path.join(dir,'quality.json'),JSON.stringify(result,null,2)+'\n');return result;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){for(const id of process.argv[2]?[process.argv[2]]:TOPICS)console.log(id,JSON.stringify(await verifyMedia(id)));}
