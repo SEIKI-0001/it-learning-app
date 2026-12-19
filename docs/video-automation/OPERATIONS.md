@@ -76,3 +76,11 @@ SHORTS_WEEKLY_INPUT=video/shorts/state/reports/2026-11-23-snapshots.json \
 ## 障害復旧と再開
 PROGRESS.mdを読み、現在のブランチと成果物を確認。共有作業ツリーをswitch/stashしない。
 source_changedなら教材変更を確認して再生成。durationなら台本を根拠付きで編集/読み速度を調整し再生成。silent_audioなら音声エンジン確認。画面外/重なりならレイアウト修正後再生成。品質失敗した古いMP4はアップロードしない。APIが未設定でも独立テストとモック投稿を実行可能。
+
+## Story edition（2026-12-20）
+通常の `node video/shorts/run.mjs` は物語版3本とVOICEVOX四国めたんを使用する。
+localhost:50021でVOICEVOX Engineを起動してから実行。モデルをダウンロードするのは初回だけ。起動・インストールは自動で行わず、エンジンがなければ停止する。課金APIやMac音声へのフォールバックはない。
+出力は `out/story-<topicId>/`。旧版は `SHORTS_EDITION=classic SHORTS_TTS=macos node video/shorts/run.mjs` と明示する。
+`cycle.mjs` も版ごとに制作履歴を分離し、モック投稿だけを行う。
+音声規約: https://voicevox.hiroshiba.jp/term/ 、https://zunko.jp/con_ongen_kiyaku.html （2026-12-20確認）。動画・概要欄に `VOICEVOX:四国めたん`。キャラクター画像は使用していない。
+実公開前に音声、表現、利用目的と規約の適合を確認する。今回の動画はサービス誘導なしの一般的な仕組みの解説。

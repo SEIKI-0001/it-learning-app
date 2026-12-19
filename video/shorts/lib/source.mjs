@@ -1,3 +1,4 @@
+import {storyEdition} from './stories.mjs';
 import ts from 'typescript';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -11,7 +12,8 @@ function literal(n){
  if(n.kind===ts.SyntaxKind.TrueKeyword)return true;if(n.kind===ts.SyntaxKind.FalseKeyword)return false;
  throw Error('unsupported_source');
 }
-export async function generateScript(topicId,{hookVariant='A'}={}){
+export async function generateScript(topicId,{hookVariant='A',edition='classic'}={}){
+ if(!['classic','story'].includes(edition))throw Error('unsupported_edition');
  if(!['A','B'].includes(hookVariant))throw Error('unsupported_hook_variant');
  if(!TOPICS.includes(topicId))throw Error('unsupported_topic');
  const raw=await readFile(new URL(FILE,repo),'utf8');
@@ -43,11 +45,12 @@ export async function generateScript(topicId,{hookVariant='A'}={}){
   const activeIndices=diagram===topic.conceptCard.diagram?nodes.flatMap((node,index)=>line.text.includes(node.label??node.title)?[index]:[]):line.kind==='answer'?[1,3]:[];
   return {lineId:line.id,diagram,activeIndices};
  });
- return {version:1,topicId,hookVariant,title:topic.title,format,storyboard,source:{path:FILE,sha256:createHash('sha256').update(raw).digest('hex'),topicId},diagram:topic.conceptCard.diagram,lines,rights:{text:'repository-authored teaching content; owner confirmation required',visual:'code-generated diagram',music:'repository synthesized audio'},reviewRequired:['semantic_accuracy','pronunciation_listen','rights_owner_confirmation','visual_frames']};
+ const base={version:1,topicId,hookVariant,title:topic.title,format,storyboard,source:{path:FILE,sha256:createHash('sha256').update(raw).digest('hex'),topicId},diagram:topic.conceptCard.diagram,lines,rights:{text:'repository-authored teaching content; owner confirmation required',visual:'code-generated diagram',music:'repository synthesized audio'},reviewRequired:['semantic_accuracy','pronunciation_listen','rights_owner_confirmation','visual_frames']};
+ return edition==='story'?storyEdition(base):base;
 }
 export async function validateScript(script){
- const canonical=await generateScript(script.topicId,{hookVariant:script.hookVariant});const errors=[];
+ const canonical=await generateScript(script.topicId,{hookVariant:script.hookVariant,edition:script.edition??'classic'});const errors=[];
  if(JSON.stringify(script.source)!==JSON.stringify(canonical.source))errors.push('source_changed');
- for(const key of ['version','hookVariant','title','format','lines','diagram','storyboard','rights','reviewRequired'])if(JSON.stringify(script[key])!==JSON.stringify(canonical[key])){errors.push('script_changed');break;}
+ for(const key of ['edition','voice','editorial','seriesLabel','version','hookVariant','title','format','lines','diagram','storyboard','rights','reviewRequired'])if(JSON.stringify(script[key])!==JSON.stringify(canonical[key])){errors.push('script_changed');break;}
  return errors;
 }

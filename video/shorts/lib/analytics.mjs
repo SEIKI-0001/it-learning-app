@@ -73,10 +73,12 @@ export function buildWeeklyReport(input, history = { experiments: [], reports: [
   if (item.startDate !== weekStart || item.endDate !== weekEnd) throw new Error('mixed_period');
  }
  if (!Array.isArray(history.experiments) || !Array.isArray(history.reports)) throw new Error('invalid_history');
- const existing = history.experiments.find(item => ['proposed', 'running'].includes(item.status));
+ const edition=input.edition??'classic';
+ if(!['classic','story'].includes(edition))throw Error('unsupported_edition');
+ const existing = history.experiments.find(item => (item.edition??'classic')===edition&&['proposed', 'running'].includes(item.status));
  const experiment = existing ? structuredClone(existing) : {
-  id: `hook-${weekStart}`, status: 'proposed', variable: 'hook', hypothesis: 'A question-first opening may improve average view percentage versus a definition-first opening.',
-  variants: { A: 'definition-first', B: 'question-first' }, primaryMetric: 'averageViewPercentage', minValidVideosPerArm: 14, plannedDays: 28,
+  edition, id: `${edition==='story'?'story-':''}hook-${weekStart}`, status: 'proposed', variable: 'hook', hypothesis: edition==='story'?'A direct scenario may retain attention better than an imagine-first preamble.':'A question-first opening may improve average view percentage versus a definition-first opening.',
+  variants: edition==='story'?{A:'scenario-first',B:'imagine-first'}:{ A: 'definition-first', B: 'question-first' }, primaryMetric: 'averageViewPercentage', minValidVideosPerArm: 14, plannedDays: 28,
   controls: ['topic', 'format', 'durationSeconds', 'postingTime', 'cta'], observationWindow: 'first 72 hours; collect separately from weekly aggregates', assignments: [], nextVariant: 'A', policyVersion: 1,
  };
  const assignments = new Map((experiment.assignments ?? []).map(item => [item.videoId, item]));

@@ -23,3 +23,11 @@ Phase 1〜5の初期実装は保存済み。残り: 独立メディア検証、�
 - 独立レビュー指摘を修正済み。発音/意味/権利はreview_requiredを維持し、完全自動保証とは報告しない。
 - PR: https://github.com/SEIKI-0001/it-learning-app/pull/269 。最終CI後にマージ予定。
 - 生成動画・VTT・台本・PNGは /Users/seikikobayashi/.codex/visualizations/2026/11/23/01a2087a-ee09-7d90-af2e-8461c4882659/shorts-artifacts に退避済み。
+
+2026-12-20 FB改訂: origin/main a3d5af4からcodex/shorts-story-v2を分岐。
+教材朗読中心の旧版から、好奇心・物語・動く模型を中心に改訂。四国めたん（VOICEVOX Engine 0.26.2、speaker 2）をローカル生成。サービスCTAを除外。出典/品質/privateゲートは維持。専用テスト49件・動画型検査成功。3本生成と視覚検証を進行中。
+- 全体回帰371ファイル/4096件成功（Node22、maxWorkers=2）。typecheck/lint成功（既存警告2件）。動画専用50件・動画型検査成功。
+- 代表フレームの確認で、DNS案内後の通信は利用者からサイトへ直接向かう経路に修正。SVGテキスト検査はSVGのclientWidthをHTMLと同一視しないよう修正し、境界矩形で検査。冒頭で答えを見せないよう値札の点灯を遅らせた。
+- 最終MP4: 55.552 / 56.853 / 59.264秒。全て1080×1920/AAC、全デコード・非無音・出典・実尺検査成功。3本モックprivate投稿とduplicate=trueを確認。evidence/story-*.json保存。
+- 成果物: /Users/seikikobayashi/.codex/visualizations/2026/11/23/01a2087a-ee09-7d90-af2e-8461c4882659/shorts-story-v2 。動画・字幕・台本・代表PNG・品質結果を保存。
+- 主観的な面白さ/自然さ、実視聴維持率は未検証。公開前の試聴・意味/権利レビューを維持。実投稿・有料API未使用。

@@ -1,3 +1,4 @@
+import {Story,type StoryProps} from './Story';
 import React, {useLayoutEffect,useRef} from 'react';
 import {registerRoot,Composition,AbsoluteFill,Audio,Sequence,staticFile,useCurrentFrame,interpolate,cancelRender,useRemotionEnvironment} from 'remotion';
 import {C,FONT} from '../../tutorial/src/theme';
@@ -42,4 +43,5 @@ export function Short(p:Props){
  <div style={{position:'absolute',bottom:0,height:12,width:`${100*f/p.frames}%`,background:C.brand500}}/>
  </AbsoluteFill>;
 }
-registerRoot(()=> <Composition id="Short" component={Short} width={1080} height={1920} fps={30} durationInFrames={1800} defaultProps={defaults} calculateMetadata={({props})=>({durationInFrames:props.frames})}/>);
+function Edition(p:Props & {edition?:string}){return p.edition==='story'?<Story {...p as unknown as StoryProps}/>:<Short {...p}/>;}
+registerRoot(()=> <Composition id="Short" component={Edition} width={1080} height={1920} fps={30} durationInFrames={1800} defaultProps={defaults} calculateMetadata={({props})=>({durationInFrames:props.frames})}/>);

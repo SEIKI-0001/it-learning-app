@@ -13,14 +13,16 @@ const probe=p=>JSON.parse(run('ffprobe',['-v','error','-show_format','-show_stre
 const selected=process.argv[2]?[process.argv[2]]:TOPICS;
 const hookVariant=process.argv[3]??'A';
 if(!['A','B'].includes(hookVariant))throw Error('invalid_hook_variant');
-const tts=process.env.SHORTS_TTS??'macos';
+const edition=process.env.SHORTS_EDITION??'story';
+const tts=process.env.SHORTS_TTS??'voicevox';
+if(edition==='story'&&tts!=='voicevox')throw Error('story_requires_voicevox');
 if(!['macos','voicevox'].includes(tts))throw Error('unsupported_tts');
 await mkdir(path.join(ROOT,'public/audio'),{recursive:true});
 run(process.execPath,['--experimental-strip-types','../lp-story/scripts/synth-audio.mjs']);
 for(const name of ['bgm.wav','sfx-correct.wav'])await copyFile(path.join(ROOT,'../lp-story/public/audio',name),path.join(ROOT,'public/audio',name));
 for(const id of selected){
- const script=await generateScript(id,{hookVariant});if((await validateScript(script)).length)throw Error('source_validation');
- const assetId=id+(hookVariant==='B'?'-b':'');
+ const script=await generateScript(id,{hookVariant,edition});if((await validateScript(script)).length)throw Error('source_validation');
+ const assetId=(edition==='story'?'story-':'')+id+(hookVariant==='B'?'-b':'');
  const dir=path.join(ROOT,'out',assetId),audioDir=path.join(ROOT,'public',assetId);await mkdir(dir,{recursive:true});await mkdir(audioDir,{recursive:true});
  await json(path.join(dir,'script.json'),script);
  const measured=[];
@@ -31,9 +33,9 @@ for(const id of selected){
    run('ffmpeg',['-v','error','-y','-i',aiff,'-ar','48000','-ac','1',wav]);
   }else{
    const base=process.env.VOICEVOX_URL??'http://127.0.0.1:50021';const u=new URL(base);if(!['127.0.0.1','localhost','[::1]'].includes(u.hostname))throw Error('local_voicevox_only');
-   const speaker=process.env.VOICEVOX_SPEAKER??'3';
+   const speaker=String(script.voice?.speaker??2);
    const q=await fetch(`${base}/audio_query?speaker=${encodeURIComponent(speaker)}&text=${encodeURIComponent(text)}`,{method:'POST',signal:AbortSignal.timeout(30000)});if(!q.ok)throw Error('voice_query_failed');
-   const query=await q.json();query.speedScale=1.15;query.outputSamplingRate=48000;
+   const query=await q.json();query.speedScale=script.voice?.speedScale??1.05;query.outputSamplingRate=48000;
    const res=await fetch(`${base}/synthesis?speaker=${encodeURIComponent(speaker)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(query),signal:AbortSignal.timeout(60000)});if(!res.ok)throw Error('voice_synthesis_failed');await writeFile(wav,Buffer.from(await res.arrayBuffer()));
   }
   measured.push({...line,seconds:Number(probe(wav).format.duration)});
