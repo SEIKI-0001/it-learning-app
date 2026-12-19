@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 公開ページの技術SEO検査（docs/operations/seo-regression.md）。
 //
-//   node scripts/seo/audit-public.mjs --base <URL> [--all] [--out <dir>]
+//   node scripts/seo/audit-public.mjs --base <URL> [--all] [--out <dir>] [--bot-ua googlebot|crawler]
 //
 // - 既定（代表URL）: ページ種別ごとの代表URLと robots.txt・sitemap.xml を見る。CI で使う。
 // - --all: sitemap の全URLと、そこから張られた内部リンクまで見る。定期実行（本番）で使う。
@@ -10,18 +10,26 @@
 //   200（リダイレクトしない）/ <head> 内に title・description・robots・canonical がちょうど1つずつ /
 //   body 側に同じタグが重ねて出ていない / canonical＝正規ドメイン＋そのパス / noindex でない /
 //   favicon が 200 で、パス入りの不正な icon キーが無い / 本文が取れる / 2つの UA で中身が同じ。
+//
+// --bot-ua crawler: Googlebot を名乗らず、検査用ボットを名乗る UA で取る。GitHub Actions など
+// Google 以外の IP から Googlebot を名乗ると Cloudflare に偽 Googlebot として 403 で弾かれるため、
+// 定期実行はこちらを使う。next.config の htmlLimitedBots は全 UA を対象にしているので、
+// メタデータの出方は Googlebot と同じになる（既定の googlebot はローカル・手元の確認用）。
 // 依存パッケージは使わない（Node 22 の fetch だけ）。結果は --out に JSON と Markdown で残す。
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const SITE = "https://shikaku-mochit.com";
-const UAS = {
+const BOT_UAS = {
   googlebot:
     "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
-  chrome:
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
+  crawler: "Mozilla/5.0 (compatible; mochit-seo-audit/1.0; +https://shikaku-mochit.com/lp)",
 };
+const CHROME_UA =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36";
+// parseArgs で --bot-ua に応じて googlebot の中身を決める（表示名は googlebot のまま）。
+const UAS = { googlebot: BOT_UAS.googlebot, chrome: CHROME_UA };
 // ページ種別ごとの代表（CI 用）。種別を足したらここにも1つ足す。
 const SAMPLE_PATHS = [
   "/lp",
@@ -46,15 +54,17 @@ const MIN_BODY_CHARS = 150;
 const CONCURRENCY = 8;
 
 function parseArgs(argv) {
-  const args = { base: null, all: false, out: null };
+  const args = { base: null, all: false, out: null, botUa: "googlebot" };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === "--base") args.base = argv[++i];
     else if (a === "--all") args.all = true;
     else if (a === "--out") args.out = argv[++i];
+    else if (a === "--bot-ua") args.botUa = argv[++i];
     else throw new Error(`unknown argument: ${a}`);
   }
   if (!args.base) throw new Error("--base <URL> is required");
+  if (!BOT_UAS[args.botUa]) throw new Error(`--bot-ua must be one of: ${Object.keys(BOT_UAS).join(", ")}`);
   args.base = args.base.replace(/\/$/, "");
   return args;
 }
@@ -63,6 +73,12 @@ async function get(base, p, ua) {
   const res = await fetch(base + p, { headers: { "User-Agent": ua }, redirect: "manual" });
   const body = await res.text();
   return { status: res.status, headers: res.headers, body };
+}
+
+// 4xx・5xx の指摘に、Cloudflare が遮断した印（cf-mitigated）を添える。
+function statusNote(res) {
+  const mitigated = res.headers.get("cf-mitigated");
+  return mitigated ? `HTTP ${res.status}（Cloudflare が遮断: cf-mitigated=${mitigated}）` : `HTTP ${res.status}`;
 }
 
 async function mapLimit(items, limit, fn) {
@@ -143,14 +159,14 @@ async function auditPage(base, p, iconCache) {
   const views = {};
   for (const [name, ua] of Object.entries(UAS)) {
     const res = await get(base, p, ua);
-    const v = { status: res.status, xRobots: res.headers.get("x-robots-tag") };
+    const v = { status: res.status, statusNote: statusNote(res), xRobots: res.headers.get("x-robots-tag") };
     if (res.status === 200) Object.assign(v, inspectHtml(res.body));
     views[name] = v;
   }
   for (const [name, v] of Object.entries(views)) {
     const at = (msg) => problems.push(`[${name}] ${msg}`);
     if (v.status !== 200) {
-      at(`HTTP ${v.status}`);
+      at(v.statusNote);
       continue;
     }
     if (!v.hasHead) at("</head> が無い");
@@ -203,7 +219,7 @@ async function auditPage(base, p, iconCache) {
 async function auditSite(base) {
   const problems = [];
   const robots = await get(base, "/robots.txt", UAS.googlebot);
-  if (robots.status !== 200) problems.push(`robots.txt が HTTP ${robots.status}`);
+  if (robots.status !== 200) problems.push(`robots.txt が ${statusNote(robots)}`);
   else {
     if (!robots.body.includes(`Sitemap: ${SITE}/sitemap.xml`)) problems.push("robots.txt に Sitemap 行が無い");
     const groups = robots.body.split(/\n(?=User-agent:)/i);
@@ -218,7 +234,7 @@ async function auditSite(base) {
   }
   const sm = await get(base, "/sitemap.xml", UAS.googlebot);
   const entries = [];
-  if (sm.status !== 200) problems.push(`sitemap.xml が HTTP ${sm.status}`);
+  if (sm.status !== 200) problems.push(`sitemap.xml が ${statusNote(sm)}`);
   else {
     for (const m of sm.body.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
       const loc = m[1].match(/<loc>([^<]*)<\/loc>/)?.[1]?.trim() ?? "";
@@ -275,6 +291,7 @@ async function auditInternalLinks(base, pages) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  UAS.googlebot = BOT_UAS[args.botUa];
   const started = new Date().toISOString();
   const site = await auditSite(args.base);
   const paths = args.all
@@ -302,6 +319,7 @@ async function main() {
   const report = {
     base: args.base,
     mode: args.all ? "all" : "sample",
+    botUa: args.botUa,
     started,
     finished: new Date().toISOString(),
     pages: pages.length,
@@ -315,6 +333,7 @@ async function main() {
     `# 公開ページの技術SEO検査`,
     ``,
     `- 対象: ${report.base}（${report.mode === "all" ? "sitemap 全URL＋内部リンク" : "代表URL"}）`,
+    `- ボット側の UA: ${report.botUa}`,
     `- 実行: ${report.started}`,
     `- ページ: ${report.pages} / sitemap: ${report.sitemapUrls} URL`,
     args.all ? `- 内部リンク（sitemap 外）: ${links.length} 件（3xx ${links.filter((l) => l.status >= 300 && l.status < 400).length} / 4xx・5xx ${links.filter((l) => l.status >= 400).length}）` : null,

@@ -27,7 +27,9 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Audit all public URLs
-        run: node scripts/seo/audit-public.mjs --base "${{ inputs.base || 'https://shikaku-mochit.com' }}" --all --out seo-audit
+        # GitHub の IP から Googlebot を名乗ると Cloudflare に偽 Googlebot として 403 で弾かれる
+        # （2026-12-14 の定期実行で sitemap.xml が 403）。ボット側は検査用ボットを名乗る。
+        run: node scripts/seo/audit-public.mjs --base "${{ inputs.base || 'https://shikaku-mochit.com' }}" --all --out seo-audit --bot-ua crawler
       - name: Summary
         if: ${{ !cancelled() }}
         run: test -f seo-audit/seo-audit.md && cat seo-audit/seo-audit.md >> "$GITHUB_STEP_SUMMARY" || true
