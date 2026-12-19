@@ -23,3 +23,12 @@ Phase 1〜5の初期実装は保存済み。残り: 独立メディア検証、�
 - 独立レビュー指摘を修正済み。発音/意味/権利はreview_requiredを維持し、完全自動保証とは報告しない。
 - PR: https://github.com/SEIKI-0001/it-learning-app/pull/269 。最終CI後にマージ予定。
 - 生成動画・VTT・台本・PNGは /Users/seikikobayashi/.codex/visualizations/2026/11/23/01a2087a-ee09-7d90-af2e-8461c4882659/shorts-artifacts に退避済み。
+
+
+2026-12-08 再開・統合後検証:
+- PR #269 は2026-12-06 07:48 UTCにmainへマージ済み（96f94d9）。最新origin/main a3d5af4から専用追補worktree/branchを作成。
+- 当該PRのQuality checks、Question bank gates、Shorts offline-checksは成功。E2Eのみ旧進捗画面の文言を探す2ケースが失敗していた。
+- 最新mainで同じ2失敗を再現。ProgressCompactへの刷新後もテストが旧見出しと固定CTAを期待していた。合格準備度region・判定前・fixtureの次の学習リンクとhrefを検査するよう修正。アプリの動作は変更していない。
+- 修正後、Playwright全14件成功（390px/1280px、登録・初回学習導線を含む）。
+- 実アップロード・公開・有料API・本番DB操作は行っていない。動画の人による内容/発音/権利確認と本番運用承認は引き続き必要。
+- 追補の検証: Node22でtypecheck/lint成功（既存警告2件）、npm test -- --maxWorkers=2は371ファイル/4096件成功。Shorts専用47件成功。3本のMP4を再検査し、保存済みSHAと一致、automatedChecks=passed。
