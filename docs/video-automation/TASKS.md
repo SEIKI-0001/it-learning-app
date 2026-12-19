@@ -10,7 +10,7 @@ Architecture: 独立 video/shorts、既存Remotion・教材・ブランド・自
 - [x] Phase 4: OAuth/private再開アップロード・重複防止のモック試験
 - [x] Phase 5: 指標取得・UTM・週次レポート・次回実験のモック試験
 - [x] 最終検証: typecheck/lint/npm test、独立動画テスト、運用手順、レビュー、PR作成
-- [ ] PR #269の最終CIとmainへの統合（GitHub PR状態を正とする）
+- [x] PR #269のmainへの統合（2026-12-06、96f94d9）。当時のE2E失敗は追補で修正・再検証。
 
 Review focus: 改ざん出典、音声欠落、同時アップロード/曖昧な完了、API欠測、少数サンプルの誤結論。
 
