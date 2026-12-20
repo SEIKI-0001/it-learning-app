@@ -54,4 +54,4 @@ Phase 1〜5の初期実装は保存済み。残り: 独立メディア検証、�
 - 動画/字幕/音声/代表PNG/品質記録/GLB/素材同梱.blendを /Users/seikikobayashi/.codex/visualizations/2026/11/23/01a2087a-ee09-7d90-af2e-8461c4882659/physical-3d に保存。参照PDFと大きな生成ファイルはGitに含めない。
 - 専用57件、動画型検査、Python構文検査に成功。root typecheck/lint成功（既存警告2件）。Node22.24.0の npm test -- --maxWorkers=2 は371ファイル/4096件成功（94.19秒）。初回の時間切れは描画と分離した再実行で解消。GLB v2は255メッシュ/9材質、外部参照なしで構造検査成功。
 - レビュー指摘の「BGMが無音ナレーションを隠す」「字幕帯が素材の白飛びを隠す」を個別WAV/生フレーム検査で修正。公開ゲートはreview_requiredを維持。実投稿、有料API、本番DB操作なし。
-- 次: 全体回帰結果の記録、明示ファイルのコミット、PR作成・CI確認。要レビューの項目はPHYSICAL-3D.mdを参照。
+- 実装コミット: 7c40cd7。PR: https://github.com/SEIKI-0001/it-learning-app/pull/277 。レビュー必須のため未マージ。再開時はこのPRの最新CI・承認状態を確認し、未解消の失敗があれば修正する。要レビューの映像品質項目はPHYSICAL-3D.mdを参照。動画の公開承認とコードのマージ承認は別に扱う。
