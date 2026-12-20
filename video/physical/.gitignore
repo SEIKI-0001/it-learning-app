@@ -1,0 +1,3 @@
+assets/*.exr
+out/
+__pycache__/

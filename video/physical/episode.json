@@ -1,0 +1,13 @@
+{
+ "id":"pico-parts","title":"この小さな基板、黒い部品は何が違う？","voice":{"speaker":2,"speedScale":1.05,"credit":"VOICEVOX:四国めたん"},
+ "source":"https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf",
+ "limitations":"公開寸法図に基づく簡略モデル。小部品位置・USB形状は概略。分解距離は説明用。",
+ "lines":[
+  {"id":"p0","title":"黒い部品、全部同じ？","text":"この小さな基板。黒い部品が、いくつも載っています。どれも同じ仕事をしているんでしょうか？","sourceField":"About Raspberry Pi Pico","shot":"assembled"},
+  {"id":"p1","title":"51 × 21 × 1 mm","text":"これは、ラズベリーパイ、ピコをもとにした簡略モデル。基板は長さ五十一ミリ、幅二十一ミリ、厚さ一ミリです。","sourceField":"Mechanical specification Figure 3","shot":"dimensions"},
+  {"id":"p2","title":"処理する部品","text":"真ん中の大きな部品は、マイクロコントローラー。プログラムの命令を実行して、入力や出力を制御する役割です。","sourceField":"About Raspberry Pi Pico; RP2040 documentation","shot":"processor"},
+  {"id":"p3","title":"保存する部品","text":"その近くには、別のフラッシュメモリー。プログラムなどを保存します。処理する役と、保存する役が、分かれているんです。","sourceField":"About Raspberry Pi Pico (2MB flash)","shot":"flash"},
+  {"id":"p4","title":"外とつながる部品","text":"端の金属で囲まれた部分は、ユーエスビーの接続口。基板の両側の端子からも、外の回路とつなぐことができます。","sourceField":"Mechanical specification; pinout","shot":"usb"},
+  {"id":"p5","title":"形の奥に、役割がある","text":"処理する、保存する、つなぐ。見た目が似ていても仕事は違う。部品を役割で見ると、小さな基板の見え方が変わります。","sourceField":"Editorial synthesis of cited functions","shot":"assembled"}
+ ]
+}

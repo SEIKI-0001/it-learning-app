@@ -1,0 +1,7 @@
+{
+ "schemaVersion":1,
+ "assets":[
+  {"id":"studio-small-09","type":"hdri","file":"studio_small_09_4k.exr","author":"Sergej Majboroda","source":"https://polyhaven.com/a/studio_small_09","download":"https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/4k/studio_small_09_4k.exr","license":"CC0-1.0","licenseUrl":"https://polyhaven.com/license","commercialUse":true,"sha256":"bbb83755cf731a87373bdd25e28b4a74f58c8c8a02bf348e960635265ffda558"},
+  {"id":"pico-educational-model","type":"procedural-model","author":"it-learning-app contributors","source":"video/physical/scene.py","license":"repository-original","commercialUse":"owner-review","technicalSource":"https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf","referenceSha256":"bc6c12c43cba947c61e76331fc6c0a9f979545ff50699b8934adcbc39d4410eb","notes":"No manufacturer mesh or texture copied. See library/spec.json for measured and estimated parts."}
+ ]
+}

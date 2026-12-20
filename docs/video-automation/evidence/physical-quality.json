@@ -1,0 +1,118 @@
+{
+  "rawFrameChecks": [
+    {
+      "name": "assembled.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 890.5755481263841
+    },
+    {
+      "name": "dimensions.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 547.1763047798504
+    },
+    {
+      "name": "processor.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 1311.4897711349586
+    },
+    {
+      "name": "flash.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 1851.8288305511014
+    },
+    {
+      "name": "usb.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 866.0395678741334
+    },
+    {
+      "name": "usb-cutaway.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 842.0434294498718
+    },
+    {
+      "name": "frames/frame-0001.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 963.5448343586522
+    },
+    {
+      "name": "frames/frame-0150.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 895.139066698508
+    },
+    {
+      "name": "frames/frame-0288.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 963.5448343586522
+    }
+  ],
+  "frameChecks": [
+    {
+      "second": 2,
+      "whiteRatio": 0.00024509803921568627,
+      "luminanceVariance": 2104.3563071625013
+    },
+    {
+      "second": 23,
+      "whiteRatio": 0.00024509803921568627,
+      "luminanceVariance": 2805.7694920760896
+    },
+    {
+      "second": 40,
+      "whiteRatio": 0,
+      "luminanceVariance": 1597.802172875011
+    }
+  ],
+  "automatedChecks": "passed",
+  "status": "review_required",
+  "width": 1080,
+  "height": 1920,
+  "seconds": 52.181333,
+  "audioCodec": "aac",
+  "audio": {
+    "rms": 0.03581119708540204,
+    "peak": 0.337249755859375
+  },
+  "mediaSha256": "8584953e38950bcab081619c98f72bfdb349cd2324fd189b3b3820133959f981",
+  "model": {
+    "dimensions_mm": [
+      21,
+      51,
+      1
+    ],
+    "objects": 265,
+    "source": {
+      "url": "https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf",
+      "section": "2 Mechanical specification, Figure 3",
+      "pdfPage": 7
+    },
+    "approximations": [
+      "Component placement estimated from Figure 3; not manufacturing CAD",
+      "Connector shell and small passive dimensions are illustrative",
+      "PCB routing, copper layer stack and silicon die are deliberately not reconstructed without fabrication data",
+      "Exploded distances are editorial, not physical clearances"
+    ],
+    "semanticReview": "required",
+    "physicalVsSchematic": "real component envelopes; exaggerated exploded separation; no physical signal simulation",
+    "pinHoleRaysClear": 40,
+    "pinPitchMm": 2.54,
+    "renderedShots": [
+      "assembled",
+      "dimensions",
+      "processor",
+      "flash",
+      "usb",
+      "usb-cutaway"
+    ]
+  },
+  "limitations": "公開寸法図に基づく簡略モデル。小部品位置・USB形状は概略。分解距離は説明用。",
+  "reviewRequired": [
+    "model_fidelity",
+    "material_readability",
+    "composition",
+    "motion_temporal_artifacts",
+    "educational_comprehension",
+    "pronunciation",
+    "rights_owner_confirmation"
+  ]
+}

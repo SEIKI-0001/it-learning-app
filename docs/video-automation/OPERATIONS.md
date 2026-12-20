@@ -84,3 +84,7 @@ localhost:50021でVOICEVOX Engineを起動してから実行。モデルをダ�
 `cycle.mjs` も版ごとに制作履歴を分離し、モック投稿だけを行う。
 音声規約: https://voicevox.hiroshiba.jp/term/ 、https://zunko.jp/con_ongen_kiyaku.html （2026-12-20確認）。動画・概要欄に `VOICEVOX:四国めたん`。キャラクター画像は使用していない。
 実公開前に音声、表現、利用目的と規約の適合を確認する。今回の動画はサービス誘導なしの一般的な仕組みの解説。
+
+## 寸法資料に基づく3Dパイロット
+`node video/physical/run.mjs`（Blender 5.x/ffmpeg/VOICEVOXが必要）。台帳に固定したCC0照明素材だけ取得し、Blenderでモデル・分解映像・寄りの画を作り、既存Remotionで字幕と音声を合成する。詳細は `video/physical/README.md` と `PHYSICAL-3D.md`。
+通常の3テーマ制作は引き続きstory版。3Dパイロットを自動投稿サイクルへ直接つながない。機械検査と技術者/学習者による品質確認を分離し、簡略化した接続口や部品配置を精密な製造CADとして扱わない。

@@ -41,3 +41,17 @@ Phase 1〜5の初期実装は保存済み。残り: 独立メディア検証、�
 - 追補の検証: Node22でtypecheck/lint成功（既存警告2件）、npm test -- --maxWorkers=2は371ファイル/4096件成功。Shorts専用47件成功。3本のMP4を再検査し、保存済みSHAと一致、automatedChecks=passed。
 
 - 改訂PR: https://github.com/SEIKI-0001/it-learning-app/pull/276 。origin/main 09b5df1を統合。追補PR #274のマージ済み記録と本改訂の記録を両方保持。レビュー必須・自動マージ無効のため承認待ち。
+
+2026-12-20 物理3D追加要件: origin/main dbb3e3aからcodex/shorts-physical-3dを分岐。
+参考5サイトの公開情報、Pico寸法図と既存Blenderキットを調査。既存キットは概念模型なので精密形状には流用せず、音声/字幕/合成/検査を再利用。外部CC0スタジオHDRIをライセンス/SHA固定で再利用。
+寸法付きPico簡略モデル・PBR材質ライブラリ・再利用GLB/.blend・分解カメラアニメーションを実装。最初の露出/DOF失敗と材質/構図失敗を記録して修正。53テスト成功。約52秒の音声を準備し、寄りの画と合成を検証中。Branch Education相当の完成度を達成したとは報告しない。
+再開: 利用上限による自動承認処理の停止後、USB外装の後面/側面形状を修正して再描画。説明用の金属外装断面を追加（透過素材として扱わず明示）。専用57件/動画型検査成功。全体テストは描画と同時実行で既存questionQualityに制限時間超過が出たため、描画終了後に分離して再検査する。
+
+2026-12-21 再開・3D成果物検証:
+- origin/mainはdbb3e3aのまま。PR #276のマージを確認。今回の専用worktreeは /private/tmp/shorts-3d、branchはcodex/shorts-physical-3d。
+- 288フレームの3D描画、6静止画、52.181秒/1080×1920/30fps/AACのMP4が完走。全デコード・個別音声6本・タイムライン・寸法・穴貫通・生フレームの白飛び検査に通過。evidence/physical-quality.json保存。
+- 全編5秒間隔と分解区間の1秒間隔で完成画を確認。説明対象の寄りの画と、明示したUSB外装断面を確認。細かな時間方向のちらつき、実際の発音/自然さ、学習者の理解度は確認済みと扱わない。
+- 動画/字幕/音声/代表PNG/品質記録/GLB/素材同梱.blendを /Users/seikikobayashi/.codex/visualizations/2026/11/23/01a2087a-ee09-7d90-af2e-8461c4882659/physical-3d に保存。参照PDFと大きな生成ファイルはGitに含めない。
+- 専用57件、動画型検査、Python構文検査に成功。root typecheck/lint成功（既存警告2件）。Node22.24.0の npm test -- --maxWorkers=2 は371ファイル/4096件成功（94.19秒）。初回の時間切れは描画と分離した再実行で解消。GLB v2は255メッシュ/9材質、外部参照なしで構造検査成功。
+- レビュー指摘の「BGMが無音ナレーションを隠す」「字幕帯が素材の白飛びを隠す」を個別WAV/生フレーム検査で修正。公開ゲートはreview_requiredを維持。実投稿、有料API、本番DB操作なし。
+- 次: 全体回帰結果の記録、明示ファイルのコミット、PR作成・CI確認。要レビューの項目はPHYSICAL-3D.mdを参照。
