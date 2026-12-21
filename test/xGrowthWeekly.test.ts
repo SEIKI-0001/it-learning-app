@@ -164,8 +164,15 @@ describe("weekly CLI", () => {
     expect(r.status, r.stderr).toBe(0);
     expect(JSON.parse(r.stdout)).toEqual({ state: "disabled" });
   });
-  it("renders every scenario offline; the fake-AI path is guarded", () => {
-    for (const s of SCENARIOS) { const r = run(["--fixture", "--scenario", s]); expect(r.status, `${s}: ${r.stderr}`).toBe(0); }
-    expect(JSON.parse(run(["--fixture", "--scenario", "lead", "--fake-ai", "120%改善しました"]).stdout).aiRejected).toBe("ai_text_has_unverified_numbers");
+  // Keep each CLI invocation within its own timeout instead of charging all
+  // eight process startups to one test on slower CI runners.
+  it.each(SCENARIOS)("renders the %s scenario offline", (scenario) => {
+    const r = run(["--fixture", "--scenario", scenario]);
+    expect(r.status, `${scenario}: ${r.stderr}`).toBe(0);
+  });
+  it("rejects unverified numbers from the fake-AI path", () => {
+    const r = run(["--fixture", "--scenario", "lead", "--fake-ai", "120%改善しました"]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(JSON.parse(r.stdout).aiRejected).toBe("ai_text_has_unverified_numbers");
   });
 });
