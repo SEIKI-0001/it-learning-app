@@ -1,0 +1,17 @@
+ライブ直前、Wi-Fiは満タンなのに映像が止まった。なぜ？
+ITパスポートの「無線LAN」と「インターネット」の違いを、架空のライブと3Dの家で学びます。最後に確認問題があります。
+
+学習項目: IPA ITパスポート シラバス6.5 / ネットワーク方式・ネットワーク応用
+https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kn1-att/syllabus_ip_ver6_5.pdf
+接続不良の例の参考: Google公式ヘルプ
+https://support.google.com/chromecast/answer/7029485?hl=en
+
+音声: VOICEVOX:四国めたん
+人物: Snow Rig (CC) Blender Foundation | studio.blender.org
+素材: https://studio.blender.org/characters/snow/v4/
+ライセンス: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+変更点: 座り姿勢、視線・眉・顎・手のアニメーション、照明とオリジナル住空間への配置。
+HDRI: Studio Small 09 / Sergej Majboroda / Poly Haven / CC0
+https://polyhaven.com/a/studio_small_09
+
+ライブは架空の学習用シナリオです。機器・通信経路は説明用の模式図で、実際の電波伝播のシミュレーションではありません。室内・機器・BGM・効果音は本プロジェクトのオリジナル制作です。

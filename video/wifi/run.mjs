@@ -8,17 +8,18 @@ const preview=process.argv.includes('--preview'),composeOnly=process.argv.includ
 const blender=process.env.BLENDER_BIN??'/Applications/Blender.app/Contents/MacOS/Blender';
 if(!preview)await rm(root+'out/quality.json',{force:true});
 if(!composeOnly){
- run(process.execPath,['../physical/fetch-assets.mjs']);run(process.execPath,['prepare.mjs']);
- run(blender,['-b','-t','4','--python','scene.py','--',preview?'--preview':'--animate']);
+ run(process.execPath,['../physical/fetch-assets.mjs']);run(process.execPath,['prepare.mjs']);run(process.execPath,['fetch-character.mjs']);
+ run(blender,['--disable-autoexec','-b','-t','4','--python','scene.py','--',preview?'--preview':'--animate']);
 }
 const ep=JSON.parse(await readFile(root+'episode.json','utf8')),props=JSON.parse(await readFile(root+'out/props.json','utf8'));validateWifiProps(props,ep);
 await mkdir(shorts+'public/wifi',{recursive:true});
-for(const name of ['phone','home','network'])await copyFile(root+`out/${preview&&!composeOnly?'preview-':''}${name}.png`,shorts+`public/wifi/${name}.png`);
-if(!preview)run('ffmpeg',['-v','error','-y','-framerate','24','-i','out/phone-frames/frame-%04d.png','-c:v','libx264','-crf','18','-pix_fmt','yuv420p',shorts+'public/wifi/phone.mp4']);
+for(const name of ['phone','waiting','reaction','home','network'])await copyFile(root+`out/${preview&&!composeOnly?'preview-':''}${name}.png`,shorts+`public/wifi/${name}.png`);
+if(!preview)for(const name of ['phone','reaction'])run('ffmpeg',['-v','error','-y','-framerate','24','-i',`out/${name}-frames/frame-%04d.png`,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p',shorts+`public/wifi/${name}.mp4`]);
 run(process.execPath,['../lp-story/scripts/synth-audio.mjs'],shorts);
 await mkdir(shorts+'public/audio',{recursive:true});for(const name of ['bgm','sfx-chime','sfx-tap','sfx-whoosh','sfx-correct'])await copyFile(shorts+'../lp-story/public/audio/'+name+'.wav',shorts+'public/audio/'+name+'.wav');
+const character=JSON.parse(await readFile(root+'character-asset.json','utf8'));
 const projections=JSON.parse(await readFile(root+'out/projections.json','utf8'));
-await writeFile(root+'out/render-props.json',JSON.stringify({...props,projections,preview}));
+await writeFile(root+'out/render-props.json',JSON.stringify({...props,projections,preview,characterCredit:character.credit}));
 const output=preview?'preview':'short';
 run(shorts+'node_modules/.bin/remotion',['render','src/index.tsx','Wifi',root+`out/${output}.mp4`,'--props',root+'out/render-props.json','--codec','h264','--crf','18','--concurrency','2','--scale',preview?'.5':'1','--log','error'],shorts);
 const time=f=>new Date(Math.round(f/30*1000)).toISOString().slice(11,23);
