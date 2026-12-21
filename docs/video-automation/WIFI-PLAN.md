@@ -26,19 +26,19 @@
 
 ### Task 1: 教材と音声契約
 Files: video/wifi/episode.json, contracts.mjs, prepare.mjs, tests/contracts.test.mjs
-- [ ] 学習項目/台本/出典/確認問題/表示状態の契約テストを先に作り、失敗を確認
-- [ ] 既存timeline/VOICEVOX/physical contractsを再利用し、holdSecondsにより問題の思考時間を確保
-- [ ] テスト成功、実音声の実尺を確認してコミット
+- [x] 学習項目/台本/出典/確認問題/表示状態の契約テストを先に作り、失敗を確認
+- [x] 既存timeline/VOICEVOX/physical contractsを再利用し、holdSecondsにより問題の思考時間を確保
+- [x] テスト成功、実音声の実尺を確認してコミット
 
 ### Task 2: 映像と合成
 Files: video/wifi/scene.py, run.mjs; video/shorts/src/Wifi.tsx,index.tsx
-- [ ] 物理材質の室内・スマホ・家庭用Wi-Fiルーター・外部サーバーを制作し、粗い試写と代表フレームを確認
-- [ ] 対象の位置を維持し、家の接続と外部経路の違いを明示。パケット表示は模式図と表示
-- [ ] 実尺ナレーションに同期するフレーズ字幕・思考時間・答えと理由を合成
-- [ ] native 1080x1920のMP4とVTT、代表フレームを生成
+- [x] 物理材質の室内・スマホ・家庭用Wi-Fiルーター・外部サーバーを制作し、粗い試写と代表フレームを確認
+- [x] 対象の位置を維持し、家の接続と外部経路の違いを明示。パケット表示は模式図と表示
+- [x] 実尺ナレーションに同期するフレーズ字幕・思考時間・答えと理由を合成
+- [x] native 1080x1920のMP4とVTT、代表フレームを生成
 
 ### Task 3: 検証と保存
 Files: video/wifi/verify.mjs,README.md; docs/video-automation/PROGRESS.md,TASKS.md; .github/workflows/youtube-shorts-checks.yml
-- [ ] 全デコード/各音声/実尺/学習契約/字幕/図の表示状態を検査、視覚確認後に修正
+- [x] 全デコード/各音声/実尺/学習契約/字幕/図の表示状態を検査、視覚確認後に修正
 - [ ] 専用テスト・動画型検査・root typecheck/lint/test。独立レビューで重要な問題を修正
 - [ ] 成果物とテスト結果を永続保存、明示ファイルでコミット・draft PR、CI確認
