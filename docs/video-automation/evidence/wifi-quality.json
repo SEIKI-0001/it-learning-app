@@ -1,0 +1,201 @@
+{
+  "automatedChecks": "passed",
+  "status": "review_required",
+  "width": 1080,
+  "height": 1920,
+  "seconds": 72.554667,
+  "audioCodec": "aac",
+  "mediaSha256": "ab866f100fd7c5b961e318b3c2ebcd046cf26c56e25936c72e12c8e981180e5f",
+  "learning": {
+    "audience": "IT初心者・平均前後の学習能力を想定",
+    "objective": "無線LANへの接続とインターネットへの接続を区別し、別の場面でも説明できる",
+    "topicIds": [
+      "tech-lan-wan",
+      "tech-web-internet-basics"
+    ],
+    "syllabus": "ITパスポート Ver.6.5 / 58 ネットワーク方式・60 ネットワーク応用",
+    "terms": [
+      "無線LAN",
+      "インターネット"
+    ],
+    "misconception": "Wi-Fiにつながれば必ずインターネットも利用できる",
+    "excluded": [
+      "DNS",
+      "経路選択の詳細",
+      "ONUの内部",
+      "LAN/WAN全体の分類"
+    ]
+  },
+  "assessment": {
+    "answerAtSeconds": 58.666666666666664,
+    "speechEndsAtSeconds": 55.136000333333335,
+    "thinkingSeconds": 3.530666333333329,
+    "kind": "original"
+  },
+  "audio": {
+    "rms": 0.038511327017056694,
+    "peak": 0.351959228515625
+  },
+  "narrationChecks": [
+    {
+      "id": "live",
+      "windows": 3,
+      "minCorrelation": 0.9194165931213119,
+      "maxAlignmentMs": 42.6875
+    },
+    {
+      "id": "w0",
+      "windows": 5,
+      "minCorrelation": 0.9143081210880555,
+      "maxAlignmentMs": 42.6875
+    },
+    {
+      "id": "w1",
+      "windows": 7,
+      "minCorrelation": 0.9695374013450679,
+      "maxAlignmentMs": 43
+    },
+    {
+      "id": "w2",
+      "windows": 5,
+      "minCorrelation": 0.8290820464694127,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w3",
+      "windows": 6,
+      "minCorrelation": 0.9552718400195647,
+      "maxAlignmentMs": 42.6875
+    },
+    {
+      "id": "w4",
+      "windows": 7,
+      "minCorrelation": 0.9887141345131136,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w5",
+      "windows": 8,
+      "minCorrelation": 0.9878751004874973,
+      "maxAlignmentMs": 43
+    },
+    {
+      "id": "w6",
+      "windows": 5,
+      "minCorrelation": 0.9893042164216703,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w7",
+      "windows": 8,
+      "minCorrelation": 0.9878510263987178,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w8",
+      "windows": 6,
+      "minCorrelation": 0.8893815827674534,
+      "maxAlignmentMs": 42.9375
+    },
+    {
+      "id": "w9",
+      "windows": 8,
+      "minCorrelation": 0.9336871621908942,
+      "maxAlignmentMs": 45.5
+    }
+  ],
+  "frameChecks": [
+    {
+      "name": "phone.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 3568.3446973115206
+    },
+    {
+      "name": "home.png",
+      "whiteRatio": 0.003431372549019608,
+      "luminanceVariance": 474.81562580305035
+    },
+    {
+      "name": "network.png",
+      "whiteRatio": 0.0012254901960784314,
+      "luminanceVariance": 1047.890007843267
+    },
+    {
+      "name": "review-short-live.png",
+      "whiteRatio": 0.0029411764705882353,
+      "luminanceVariance": 2276.897193487115
+    },
+    {
+      "name": "review-short-hook.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 5092.745616369582
+    },
+    {
+      "name": "review-short-home.png",
+      "whiteRatio": 0.003431372549019608,
+      "luminanceVariance": 5140.216524727091
+    },
+    {
+      "name": "review-short-lan.png",
+      "whiteRatio": 0.00392156862745098,
+      "luminanceVariance": 5196.2924887593435
+    },
+    {
+      "name": "review-short-expand.png",
+      "whiteRatio": 0.0014705882352941176,
+      "luminanceVariance": 4514.910565140828
+    },
+    {
+      "name": "review-short-internet.png",
+      "whiteRatio": 0.0012254901960784314,
+      "luminanceVariance": 4462.283012837268
+    },
+    {
+      "name": "review-short-blocked.png",
+      "whiteRatio": 0.0012254901960784314,
+      "luminanceVariance": 4230.715407529207
+    },
+    {
+      "name": "review-short-contrast.png",
+      "whiteRatio": 0.0007352941176470588,
+      "luminanceVariance": 786.3979030434514
+    },
+    {
+      "name": "review-short-question.png",
+      "whiteRatio": 0.0004901960784313725,
+      "luminanceVariance": 854.0554897689346
+    },
+    {
+      "name": "review-short-answer.png",
+      "whiteRatio": 0.00196078431372549,
+      "luminanceVariance": 4516.232017173183
+    },
+    {
+      "name": "review-short-recap.png",
+      "whiteRatio": 0.0007352941176470588,
+      "luminanceVariance": 3060.837452201956
+    }
+  ],
+  "model": {
+    "kind": "original_generic_diorama",
+    "physicalSignalSimulation": false,
+    "interiorReconstruction": false,
+    "combinedAccessPointRouter": true,
+    "licensedEnvironment": "studio-small-09",
+    "shots": [
+      "phone",
+      "home",
+      "network"
+    ],
+    "source": "episode.json",
+    "objects": 220
+  },
+  "captionTiming": "line-level measured WAV, explicit quiz pause",
+  "reviewRequired": [
+    "actual_pronunciation",
+    "beginner_comprehension",
+    "temporal_visual_review",
+    "rights_owner_confirmation"
+  ],
+  "notes": "3D rendered equipment with animated schematic connections; not a physical radio simulation. No learner testing performed."
+}

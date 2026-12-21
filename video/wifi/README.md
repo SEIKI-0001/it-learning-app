@@ -1,0 +1,57 @@
+# Wi-Fi学習動画
+
+ITパスポート初心者向けの「無線LANとインターネットの違い」を扱う一本。架空のライブ開始→映像停止→接続先を追う→家の外だけ通信停止→会社での確認問題、という物語にする。教材対応は `tech-lan-wan` / `tech-web-internet-basics`、IPAシラバス6.5の58/60。
+
+## 制作
+
+Node 22、ffmpeg/ffprobe、Blender 5.x、ローカルVOICEVOX Engineが必要。`video/shorts`の依存をインストールする。音声は四国めたんのノーマル（speaker 2）、速度1.02。外部の有料音声APIは使わない。
+
+```sh
+npm ci --prefix video/shorts
+# VOICEVOXを127.0.0.1:50021で起動してから
+node video/wifi/run.mjs
+```
+
+`BLENDER_BIN`で実行ファイルを指定可能。既定はmacOSの `/Applications/Blender.app/Contents/MacOS/Blender`。初回は既存physical基盤を通してCC0 HDRIを取得し、固定SHAを検査する。無料の素材取得にもネットワーク接続が必要。
+
+出力は `video/wifi/out/short.mp4`、`captions.vtt`、`quality.json`、`review-short-*.png`。再利用モデルは `network-diorama.blend`（HDRI同梱）と `network-diorama.glb`。GLBは組み立てた静的モデルで、カメラ・アニメーションの受け渡し用途ではない。
+
+```sh
+# 小さい試写用動画を3D生成から作る
+node video/wifi/run.mjs --preview
+# 全解像度の3D素材が既にある場合に、合成だけやり直す
+node video/wifi/run.mjs --compose-only
+# 台本を変更したときは先に音声を更新する
+node video/wifi/prepare.mjs
+# 生成済みの全解像度3D素材で小さい試写動画を合成
+node video/wifi/run.mjs --preview --compose-only
+node video/wifi/verify.mjs
+```
+
+試写動画は540×960で、冒頭のスマホ素材も静止画。納品用の1080×1920動画ではBlenderで描いた読み込みアイコンの動きを使用する。カメラ風の寄り・引きは既存3Dフレームのリフレーミング。模式的な通信経路は同じ変換に追従する。実3Dカメラ移動や物理的な電波伝播シミュレーションとは区別する。
+
+## 内容・権利・品質の境界
+
+- 機器はオリジナルの汎用模型。特定メーカー製品の精密CADではない。寸法、室内スケール、アンテナ/ポートの形状は説明用。内部回路は描かない。
+- 家庭用機器はアクセスポイントとルーターが一体の想定。すべての無線LANが単体ルーター経由だという定義にはしない。
+- 外のサーバー2台はネットワークの一例。インターネット全体が2台という意味ではない。光る粒・線・赤い停止表示は模式図。
+- ライブは架空。実アーティストの映像、楽曲、実事件は使用しない。イントロの照明・数字も自作。
+- HDRIはSergej Majboroda / Poly HavenのCC0。正確なURLとSHAは `../physical/assets/manifest.json`。自作モデル・音響・VOICEVOXの利用条件は `assets.json`。
+- 台本と出典の一致、各WAVの非無音、実尺、MP4全デコード、縦横サイズ、代表フレーム、確認問題の思考時間、表示境界を検査する。出典IDの検査だけでは自然言語の正確性を証明できない。
+- 学習目標・教材ID・主要2語・公式出典URLは、台本とは独立した契約でも照合する。企画を変更する際はこの契約もレビューする。
+- 完成MP4の各発話を元WAVと1秒窓で照合（1500Hzローパス後、相関0.8以上）。AACの約43msの遅延は60msまで許容し、それ以上の同期ずれ、別音声、場面の欠落を拒否する。短い無声音や細かな発音間違いを完全保証するものではない。代表画像も検証のたびに完成MP4から取り直す。
+- 字幕はWAV実尺に合わせた文単位。音素ごとの強調ではない。日本語の読み・自然さ、面白さ、初心者の理解度は自動検査の合格に含めない。
+- `quality.json`は `review_required` を維持する。発音・内容・権利と視聴者評価を公開前に確認する。YouTube連携へ自動投入・アップロード・公開は行わない。
+
+## 回帰検査
+
+```sh
+node --test video/shorts/tests/*.test.mjs video/physical/tests/*.test.mjs video/wifi/tests/*.test.mjs
+npm run typecheck --prefix video/shorts
+python3 -m compileall -q video/wifi
+npm run typecheck
+npm run lint
+npm test -- --maxWorkers=2
+```
+
+Blender描画と全体回帰は同時実行しない。過去にCPU競合で既存テストが時間切れになったため。

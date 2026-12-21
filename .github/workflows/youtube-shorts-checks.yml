@@ -1,10 +1,10 @@
 name: YouTube Shorts checks
 on:
   pull_request:
-    paths: ['video/physical/**', 'video/shorts/**', 'video/tutorial/src/theme.ts', 'video/tutorial/src/timelineCore.ts', 'data/topics/**', '.github/workflows/youtube-shorts-checks.yml']
+    paths: ['video/wifi/**', 'video/physical/**', 'video/shorts/**', 'video/tutorial/src/theme.ts', 'video/tutorial/src/timelineCore.ts', 'data/topics/**', '.github/workflows/youtube-shorts-checks.yml']
   push:
     branches: [main]
-    paths: ['video/physical/**', 'video/shorts/**', 'data/topics/**', '.github/workflows/youtube-shorts-checks.yml']
+    paths: ['video/wifi/**', 'video/physical/**', 'video/shorts/**', 'data/topics/**', '.github/workflows/youtube-shorts-checks.yml']
 permissions:
   contents: read
 jobs:
@@ -21,4 +21,5 @@ jobs:
       - run: npm test --prefix video/shorts
       - run: npm run typecheck --prefix video/shorts
       - run: node --test video/physical/tests/*.test.mjs
-      - run: python3 -m compileall -q video/physical
+      - run: node --test video/wifi/tests/*.test.mjs
+      - run: python3 -m compileall -q video/physical video/wifi

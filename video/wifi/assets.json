@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {"id":"network-diorama","type":"original-procedural-model","author":"it-learning-app contributors","source":"scene.py","license":"repository-original","commercialUse":"owner-review","notes":"Generic illustrative dimensions; no manufacturer CAD or internal circuit claims."},
+    {"id":"stage-countdown","type":"original-vector-animation","author":"it-learning-app contributors","source":"../shorts/src/Wifi.tsx","license":"repository-original","commercialUse":"owner-review","notes":"Fictional live show; no artist likeness or third-party performance footage."},
+    {"id":"studio-small-09","type":"hdri","manifest":"../physical/assets/manifest.json","author":"Sergej Majboroda","source":"https://polyhaven.com/a/studio_small_09","license":"CC0-1.0","commercialUse":true},
+    {"id":"voicevox-metan","type":"synthesized-narration","author":"VOICEVOX / 四国めたん","source":"https://voicevox.hiroshiba.jp/","characterTerms":"https://zunko.jp/con_ongen_kiyaku.html","credit":"VOICEVOX:四国めたん","commercialUse":"subject-to-engine-and-character-terms","notes":"Engine 0.26.2, speaker 2. Confirm applicable terms before publication."},
+    {"id":"original-audio","type":"procedural-bgm-and-sfx","author":"it-learning-app contributors","source":"../lp-story/scripts/synth-audio.mjs","license":"repository-original","commercialUse":"owner-review","notes":"Existing synthesis implementation reused; no third-party song recording."}
+  ]
+}

@@ -1,0 +1,27 @@
+import {execFileSync} from 'node:child_process';
+import {mkdir,copyFile,readFile,writeFile,rm} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {validateWifiProps} from './contracts.mjs';
+const root=fileURLToPath(new URL('./',import.meta.url)),shorts=fileURLToPath(new URL('../shorts/',import.meta.url));
+const run=(cmd,args,cwd=root)=>execFileSync(cmd,args,{cwd,stdio:'inherit'});
+const preview=process.argv.includes('--preview'),composeOnly=process.argv.includes('--compose-only');
+const blender=process.env.BLENDER_BIN??'/Applications/Blender.app/Contents/MacOS/Blender';
+if(!preview)await rm(root+'out/quality.json',{force:true});
+if(!composeOnly){
+ run(process.execPath,['../physical/fetch-assets.mjs']);run(process.execPath,['prepare.mjs']);
+ run(blender,['-b','-t','4','--python','scene.py','--',preview?'--preview':'--animate']);
+}
+const ep=JSON.parse(await readFile(root+'episode.json','utf8')),props=JSON.parse(await readFile(root+'out/props.json','utf8'));validateWifiProps(props,ep);
+await mkdir(shorts+'public/wifi',{recursive:true});
+for(const name of ['phone','home','network'])await copyFile(root+`out/${preview&&!composeOnly?'preview-':''}${name}.png`,shorts+`public/wifi/${name}.png`);
+if(!preview)run('ffmpeg',['-v','error','-y','-framerate','24','-i','out/phone-frames/frame-%04d.png','-c:v','libx264','-crf','18','-pix_fmt','yuv420p',shorts+'public/wifi/phone.mp4']);
+run(process.execPath,['../lp-story/scripts/synth-audio.mjs'],shorts);
+await mkdir(shorts+'public/audio',{recursive:true});for(const name of ['bgm','sfx-chime','sfx-tap','sfx-whoosh','sfx-correct'])await copyFile(shorts+'../lp-story/public/audio/'+name+'.wav',shorts+'public/audio/'+name+'.wav');
+const projections=JSON.parse(await readFile(root+'out/projections.json','utf8'));
+await writeFile(root+'out/render-props.json',JSON.stringify({...props,projections,preview}));
+const output=preview?'preview':'short';
+run(shorts+'node_modules/.bin/remotion',['render','src/index.tsx','Wifi',root+`out/${output}.mp4`,'--props',root+'out/render-props.json','--codec','h264','--crf','18','--concurrency','2','--scale',preview?'.5':'1','--log','error'],shorts);
+const time=f=>new Date(Math.round(f/30*1000)).toISOString().slice(11,23);
+await writeFile(root+'out/captions.vtt','WEBVTT\n\n'+props.lines.map(l=>`${time(l.from)} --> ${time(l.from+l.frames)}\n${l.text}\n`).join('\n'));
+for(const l of props.lines){const sec=(l.from+Math.min(60,l.frames-1))/30;run('ffmpeg',['-v','error','-y','-ss',String(sec),'-i',`out/${output}.mp4`,'-frames:v','1',`out/review-${output}-${l.stage}.png`]);}
+if(!preview)run(process.execPath,['verify.mjs']);

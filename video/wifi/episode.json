@@ -1,0 +1,171 @@
+{
+  "id": "wifi-is-not-internet",
+  "title": "ライブ直前、Wi-Fi満タンなのに止まった。なぜ？",
+  "voice": {
+    "speaker": 2,
+    "speedScale": 1.02,
+    "credit": "VOICEVOX:四国めたん"
+  },
+  "source": "https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kn1-att/syllabus_ip_ver6_5.pdf",
+  "limitations": "機器は汎用の説明用モデル。通信経路・粒・切断表示は模式図。接続不良の原因の一例。",
+  "learning": {
+    "audience": "IT初心者・平均前後の学習能力を想定",
+    "objective": "無線LANへの接続とインターネットへの接続を区別し、別の場面でも説明できる",
+    "topicIds": [
+      "tech-lan-wan",
+      "tech-web-internet-basics"
+    ],
+    "syllabus": "ITパスポート Ver.6.5 / 58 ネットワーク方式・60 ネットワーク応用",
+    "terms": [
+      "無線LAN",
+      "インターネット"
+    ],
+    "misconception": "Wi-Fiにつながれば必ずインターネットも利用できる",
+    "excluded": [
+      "DNS",
+      "経路選択の詳細",
+      "ONUの内部",
+      "LAN/WAN全体の分類"
+    ]
+  },
+  "sources": [
+    {
+      "id": "ipa",
+      "url": "https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kn1-att/syllabus_ip_ver6_5.pdf",
+      "supports": "無線LAN・インターネットの学習項目",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "google",
+      "url": "https://support.google.com/chromecast/answer/7029485?hl=en",
+      "supports": "Wi-Fiが稼働していても事業者の障害ではインターネットに接続できない場合がある",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "scenario",
+      "kind": "original-fiction",
+      "supports": "導入の架空のライブ体験。実事件・実アーティストではない"
+    }
+  ],
+  "assessment": {
+    "kind": "original",
+    "question": "会社の無線LANにつながれば、必ずインターネットも使える。",
+    "choices": [
+      "正しい",
+      "間違い"
+    ],
+    "answer": "間違い",
+    "reason": "会社内の接続だけでは外のネットワークへの接続は保証されない"
+  },
+  "lines": [
+    {
+      "id": "live",
+      "stage": "live",
+      "title": "ライブ、まもなく開演。",
+      "text": "待ちに待ったライブ、始まる！",
+      "minSeconds": 3,
+      "sourceIds": [
+        "scenario"
+      ]
+    },
+    {
+      "id": "w0",
+      "stage": "hook",
+      "title": "……え、止まった。",
+      "text": "え、止まった。Wi-Fiは満タンなのに、なぜ？",
+      "sourceIds": [
+        "google"
+      ]
+    },
+    {
+      "id": "w1",
+      "stage": "home",
+      "title": "つながっているのは、どこ？",
+      "text": "ちょっと巻き戻して、つながる先を見てみましょう。まず、スマホから家のWi-Fiルーターへ。",
+      "sourceIds": [
+        "ipa"
+      ]
+    },
+    {
+      "id": "w2",
+      "stage": "lan",
+      "title": "ここが「無線LAN」",
+      "text": "家や会社など、限られた範囲を無線でつなぐ。これが、無線LANです。",
+      "sourceIds": [
+        "ipa"
+      ]
+    },
+    {
+      "id": "w3",
+      "stage": "expand",
+      "title": "でも、ライブは家の外。",
+      "text": "でも、見たいライブのデータは家の外。その先にも、つながる必要があります。",
+      "sourceIds": [
+        "google"
+      ]
+    },
+    {
+      "id": "w4",
+      "stage": "internet",
+      "title": "世界のネットワークへ",
+      "text": "インターネットは、世界中のネットワークがつながった仕組み。外のサーバーから、映像が届きます。",
+      "sourceIds": [
+        "ipa"
+      ]
+    },
+    {
+      "id": "w5",
+      "stage": "blocked",
+      "title": "ここで、ストップ。",
+      "text": "ところが、家の外への通信が止まったら。家のWi-Fiはつながっていても、新しい映像は届きません。",
+      "sourceIds": [
+        "google"
+      ]
+    },
+    {
+      "id": "w6",
+      "stage": "contrast",
+      "title": "満タン ≠ 外まで接続",
+      "text": "Wi-Fiの電波が強くても、インターネットにつながるとは限らないんです。",
+      "sourceIds": [
+        "ipa",
+        "google"
+      ]
+    },
+    {
+      "id": "w7",
+      "stage": "question",
+      "title": "では、会社のWi-Fiなら？",
+      "text": "確認です。会社の無線LANにつながれば、必ずインターネットも使える。正しい？　間違い？",
+      "holdSeconds": 3,
+      "sourceIds": [
+        "ipa",
+        "google"
+      ]
+    },
+    {
+      "id": "w8",
+      "stage": "answer",
+      "title": "答え：間違い",
+      "text": "答えは、間違い。建物の中の接続と、外への接続は別です。",
+      "sourceIds": [
+        "ipa",
+        "google"
+      ]
+    },
+    {
+      "id": "w9",
+      "stage": "recap",
+      "title": "試験では、この2つ。",
+      "text": "無線LANは、限られた範囲を無線でつなぐ。インターネットは、世界のネットワークをつなぐ。この違いです。",
+      "sourceIds": [
+        "ipa"
+      ]
+    }
+  ],
+  "story": {
+    "disclosure": "ライブとトラブルは架空の学習用シナリオ",
+    "premise": "楽しみにしていた配信の開始直前、接続表示は満タンなのに読み込みが止まる",
+    "payoff": "家の中の接続と外への接続は別だと分かる"
+  }
+}
