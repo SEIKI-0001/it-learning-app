@@ -14,7 +14,7 @@ node video/wifi/run.mjs
 
 `BLENDER_BIN`で実行ファイルを指定可能。既定はmacOSの `/Applications/Blender.app/Contents/MacOS/Blender`。初回は既存physical基盤を通してCC0 HDRIを取得し、固定SHAを検査する。無料の素材取得にもネットワーク接続が必要。
 
-出力は `video/wifi/out/short.mp4`、`captions.vtt`、`quality.json`、`review-short-*.png`。再利用モデルは `network-diorama.blend`（HDRI同梱）と `network-diorama.glb`。GLBは組み立てた静的モデルで、カメラ・アニメーションの受け渡し用途ではない。
+出力は `video/wifi/out/short.mp4`、`captions.vtt`、`quality.json`、`review-short-*.png`。再利用モデルは `network-diorama.blend`（人物リグ・テクスチャ・HDRI同梱）と `network-diorama.glb`（室内・機器のみ）。GLBには人物リグと演技を含めない。
 
 ```sh
 # 小さい試写用動画を3D生成から作る
@@ -28,7 +28,15 @@ node video/wifi/run.mjs --preview --compose-only
 node video/wifi/verify.mjs
 ```
 
-試写動画は540×960で、冒頭のスマホ素材も静止画。納品用の1080×1920動画ではBlenderで描いた読み込みアイコンの動きを使用する。カメラ風の寄り・引きは既存3Dフレームのリフレーミング。模式的な通信経路は同じ変換に追従する。実3Dカメラ移動や物理的な電波伝播シミュレーションとは区別する。
+試写動画は540×960で、人物とスマホ素材も静止画。納品用ではBlenderで描いた人物の視線・眉・手の演技と読み込み表示を使用する。冒頭は人物→スマホ、解説は部屋→外のネットワークへ切り替える。カメラ風の寄り・引きは3Dフレームのリフレーミング。模式的な通信経路は同じ変換に追従する。
+
+## 人物と家（2026-12-22改訂）
+
+人物は [Snow v4](https://studio.blender.org/characters/snow/v4/) の公式配布v4.2を利用する。[CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) のクレジットは `Snow Rig (CC) Blender Foundation | studio.blender.org`。座り姿勢・視線・眉/顎/手のアニメーション、照明と住空間の配置を変更した。映像中にもクレジットとライセンス名を表示する。アップロード時は `publication-description.txt` の出典・ライセンス・変更点を概要欄にも掲載する。
+
+`fetch-character.mjs`は公式ZIPの固定SHAを照合し、展開先の逸脱を拒否する。`scene.py`は外部UIスクリプトを実行せず、データだけを読み込む。Blenderは必ず `--disable-autoexec` 付きで起動する。人物の顔・衣服・反応ショット、家具、モデルのSHA、クレジットを品質ゲートに追加した。
+
+家は3.6m×3.0mのオリジナル断面模型。ソファ、床板、ラグ、窓/カーテン、収納、本棚、照明、テーブル、小物を持つ。手前壁と屋根を省略した説明用の構成であり、建築施工図ではない。
 
 ## 内容・権利・品質の境界
 

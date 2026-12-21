@@ -1,12 +1,15 @@
 """Original generic equipment; topology illustration, not a radio/packet simulation."""
-import bpy,sys,json,math,argparse
+import bpy,sys,json,math,argparse,hashlib
 from pathlib import Path
-from mathutils import Vector
+from mathutils import Vector,Matrix
 from bpy_extras.object_utils import world_to_camera_view
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT.parent/'physical'))
 from library.geometry import box,cylinder,label,MM
 from library.materials import palette,pbr
+sys.path.insert(0,str(ROOT/'library'))
+from room import build_room
+from character import load_character,pose_character
 p=argparse.ArgumentParser();p.add_argument('--preview',action='store_true');p.add_argument('--animate',action='store_true');a=p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
 out=ROOT/'out';out.mkdir(exist_ok=True)
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
@@ -25,13 +28,16 @@ screen=pbr('Screen glass backing',(.008,.018,.026),.2,.15)
 def glow(name,color,strength=2):
  mat=pbr(name,color,.0,.3);bs=mat.node_tree.nodes.get('Principled BSDF');bs.inputs['Emission Color'].default_value=(*color,1);bs.inputs['Emission Strength'].default_value=strength;return mat
 mint=glow('Local status light',(.04,.8,.48));blue=glow('Server status',(.08,.3,.9));ui=glow('Display pixels',(.6,.85,.9),.7)
-box('Home cutaway platform',(0,-10,0),(680,630,35),floor,15)
-box('Back wall | cutaway',(0,296,110),(680,18,230),wall,5)
-box('Side wall | cutaway',(-330,20,110),(18,560,230),wall,5)
-box('Skirting board back',(0,283,33),(650,9,15),white,2)
-box('Desk top',(-20,-150,65),(470,300,22),wood,8)
-for x in [-205,165]:
- for y in [-260,-40]:box('Desk leg',(x,y,28),(14,14,60),m['steel'],2)
+room_spec=build_room(wood,white,m['steel'])
+def transform_group(objects,old,new,scale=1,rotation=0):
+ bpy.context.view_layer.update()
+ t=Matrix.Translation(Vector(new)*MM)@Matrix.Rotation(rotation,4,'Z')@Matrix.Scale(scale,4)@Matrix.Translation(-Vector(old)*MM)
+ group=bpy.data.objects.new('Assembly transform',None);bpy.context.collection.objects.link(group)
+ for obj in objects:
+  if obj.parent not in objects:
+   world=obj.matrix_world.copy();obj.parent=group;obj.matrix_world=world
+ group.matrix_world=t
+
 # Front faces point toward -Y. Dimensions are illustrative, never sold as product CAD.
 before_phone=set(bpy.context.scene.objects)
 box('Phone aluminium enclosure',(-130,-190,168),(82,13,168),m['steel'],7)
@@ -56,6 +62,9 @@ for fc in spinner.animation_data.action.fcurves if hasattr(spinner.animation_dat
  for k in fc.keyframe_points:k.interpolation='LINEAR'
 for o in set(bpy.context.scene.objects)-before_phone:
  if o.parent is None:o.location.z-=.008
+phone_objects=set(bpy.context.scene.objects)-before_phone
+transform_group(phone_objects,(-130,-190,160),(-650,-520,550),rotation=math.pi)
+box('Phone stand',(-650,-520,451),(100,65,30),m['plastic'],8)
 # Combined access-point/router exterior. No invented internal circuitry.
 before_router=set(bpy.context.scene.objects)
 box('WiFi router body',(105,40,56),(180,112,40),white,10)
@@ -69,6 +78,7 @@ for x in [60,90,120,150]:
 for x in [72,95,118]:box('Router LED',(x,-17.4,66),(5,.9,1.8),mint,.5)
 for x in range(40,175,10):box('Vent groove',(x,45,76.2),(2,45,.4),m['plastic'],.3)
 for o in set(bpy.context.scene.objects)-before_router:o.location.z+=.04;o.location.y-=.1
+transform_group(set(bpy.context.scene.objects)-before_router,(105,-60,96),(1240,100,790))
 # External networks represented by two server racks on a separate platform.
 before_external=set(bpy.context.scene.objects)
 box('External networks platform',(230,700,0),(480,330,35),outside,18)
@@ -80,32 +90,29 @@ for x in [105,345]:
   for dx in [-45,-35,-25]:box('Server activity LED',(x+dx,635,z),(4,2,3),blue,.4)
   for dx in [0,8,16,24,32,40]:box('Server ventilation',(x+dx,635,z),(2,1,15),m['plastic'],.3)
 external_objects=set(bpy.context.scene.objects)-before_external
-# Small plants give a recognisable room without competing with the mechanism.
-cylinder('Planter',(225,-235,48),27,58,white)
-for dx,dy,z in [(-10,0,105),(10,5,125),(0,-8,145)]:
- bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=.035,location=((225+dx)*MM,(-235+dy)*MM,z*MM));o=bpy.context.object;o.name='Plant leaf';o.scale=(.5,.5,1.2);o.data.materials.append(m['soldermask'])
-asset_objects=list(bpy.context.scene.objects)
-collection=bpy.data.collections.new('Reusable generic network diorama');bpy.context.scene.collection.children.link(collection)
-for o in asset_objects:
- for c in list(o.users_collection):c.objects.unlink(o)
- collection.objects.link(o)
-box('Studio floor',(0,0,-44),(9000,9000,40),m['stage'],0)
+transform_group(external_objects,(230,700,0),(1600,5300,0),scale=4)
+room_objects=list(bpy.context.scene.objects)
+character_collection,rig=load_character(ROOT/'assets/Snow/snow_v4.2.blend')
+pose_character(rig)
+for text in bpy.data.texts:text.use_module=False
+asset_objects=[o for o in room_objects if o.type=='MESH']
+box('Studio floor',(0,1000,-175),(40000,40000,60),m['stage'],0)
 s=bpy.context.scene;s.render.engine='BLENDER_EEVEE';s.eevee.taa_render_samples=16 if a.preview else 48
 s.render.resolution_x=540 if a.preview else 1080;s.render.resolution_y=960 if a.preview else 1920;s.render.resolution_percentage=100;s.render.fps=24;s.frame_start=1;s.frame_end=120
 s.render.image_settings.file_format='PNG';s.view_settings.view_transform='AgX';s.view_settings.look='AgX - Medium High Contrast';s.view_settings.exposure=-.8;s.render.film_transparent=False
 w=bpy.data.worlds.new('Licensed studio environment');w.use_nodes=True;s.world=w
-env=w.node_tree.nodes.new('ShaderNodeTexEnvironment');env.image=bpy.data.images.load(str(ROOT.parent/'physical/assets/studio_small_09_4k.exr'));w.node_tree.links.new(env.outputs['Color'],w.node_tree.nodes.get('Background').inputs['Color']);w.node_tree.nodes.get('Background').inputs['Strength'].default_value=.24
-for name,pos,energy,size,color in [('Key',(1000,-1400,2300),650,2000,(1,.91,.80)),('Rim',(-1300,1100,1900),800,1600,(.63,.78,1)),('Fill',(1000,1300,1500),450,1500,(.8,1,.96))]:
+env=w.node_tree.nodes.new('ShaderNodeTexEnvironment');env.image=bpy.data.images.load(str(ROOT.parent/'physical/assets/studio_small_09_4k.exr'));w.node_tree.links.new(env.outputs['Color'],w.node_tree.nodes.get('Background').inputs['Color']);w.node_tree.nodes.get('Background').inputs['Strength'].default_value=.4
+for name,pos,energy,size,color in [('Key',(2000,-3500,5500),2200,4000,(1,.91,.80)),('Rim',(-3000,3000,4800),2500,3200,(.63,.78,1)),('Fill',(2500,2000,4000),1500,3000,(.8,1,.96))]:
  data=bpy.data.lights.new(name,'AREA');data.energy=energy;data.size=size*MM;data.color=color;o=bpy.data.objects.new(name,data);s.collection.objects.link(o);o.location=Vector(pos)*MM;o.rotation_euler=(Vector((0,200,0))*MM-o.location).to_track_quat('-Z','Y').to_euler()
 bpy.ops.object.camera_add();cam=bpy.context.object;s.camera=cam;cam.data.type='ORTHO';cam.data.clip_start=.001;cam.data.clip_end=100;cam.data.dof.use_dof=False
 def camera(pos,target,scale):
  cam.location=Vector(pos)*MM;cam.rotation_euler=(Vector(target)*MM-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=scale
-shots={'phone':((180,-850,450),(-130,-190,158),.43),'home':((1150,-1600,1600),(-30,-30,80),1.6),'network':((1450,-2100,2150),(50,250,80),2.25)}
-points={'phone':(-130,-190,217),'router':(105,-60,145),'boundary':(220,380,80),'server':(230,700,325)}
+shots={'phone':((-230,300,900),(-650,-520,550),.47),'waiting':((900,-2600,1750),(-650,400,1050),2.25),'reaction':((900,-2600,1750),(-650,400,1050),2.25),'home':((6000,-8000,7000),(0,0,600),7.8),'network':((9000,-13000,14000),(250,1900,650),13.5)}
+points={'phone':(-650,-520,600),'router':(1240,100,850),'boundary':(1500,2200,800),'server':(1600,5300,1300)}
 projections={}
 for name,(pos,target,scale) in shots.items():
  for obj in external_objects:obj.hide_render=name!='network'
- camera(pos,target,scale);s.frame_set(1);bpy.context.view_layer.update()
+ camera(pos,target,scale);s.frame_set(70 if name=='reaction' else 1);bpy.context.view_layer.update()
  projections[name]={}
  for k,v in points.items():
   q=world_to_camera_view(s,cam,Vector(v)*MM);projections[name][k]=[round(q.x*1080,3),round((1-q.y)*1920,3)]
@@ -115,8 +122,9 @@ if not a.preview:
  bpy.ops.object.select_all(action='DESELECT')
  for obj in asset_objects:obj.select_set(True)
  bpy.ops.export_scene.gltf(filepath=str(out/'network-diorama.glb'),use_selection=True,export_animations=False)
- camera(*shots['network']);bpy.ops.file.pack_all();bpy.ops.wm.save_as_mainfile(filepath=str(out/'network-diorama.blend'))
+ camera(*shots['network']);s.frame_set(1);bpy.ops.file.pack_all();bpy.ops.wm.save_as_mainfile(filepath=str(out/'network-diorama.blend'))
  if a.animate:
   for obj in external_objects:obj.hide_render=True
   camera(*shots['phone']);s.render.filepath=str(out/'phone-frames/frame-');bpy.ops.render.render(animation=True)
-(out/'model-check.json').write_text(json.dumps({'kind':'original_generic_diorama','physicalSignalSimulation':False,'interiorReconstruction':False,'combinedAccessPointRouter':True,'licensedEnvironment':'studio-small-09','shots':list(shots),'source':'episode.json','objects':len(asset_objects)},indent=2)+'\n')
+  camera(*shots['reaction']);s.render.filepath=str(out/'reaction-frames/frame-');bpy.ops.render.render(animation=True)
+(out/'model-check.json').write_text(json.dumps({'kind':'original_room_with_licensed_character','physicalSignalSimulation':False,'interiorReconstruction':False,'combinedAccessPointRouter':True,'licensedEnvironment':'studio-small-09','shots':list(shots),'source':'episode.json','objects':len(asset_objects),'room':room_spec,'character':{'id':'snow-v4.2','sha256':hashlib.sha256((ROOT/'assets/Snow/snow_v4.2.blend').read_bytes()).hexdigest(),'license':'CC-BY-4.0','credit':'Snow Rig (CC) Blender Foundation | studio.blender.org','rig':rig.name,'bodyMeshes':[o.name for o in character_collection.all_objects if o.type=='MESH' and o.name.startswith('GEO-snow') and not o.hide_render],'autoScriptsEnabled':bpy.context.preferences.filepaths.use_scripts_auto_execute},'roomFeatures':[key for key in ['Sofa','Window','Linen curtain','Bookshelf','Floor lamp','Living room rug'] if any(o.name.startswith(key) for o in room_objects)]},indent=2)+'\n')

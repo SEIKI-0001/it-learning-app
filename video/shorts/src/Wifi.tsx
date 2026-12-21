@@ -4,7 +4,7 @@ import {visualState} from '../../wifi/state.mjs';
 type Point=[number,number];
 type Line={id:string;stage:string;title:string;text:string;from:number;frames:number;seconds:number;holdSeconds?:number};
 type Projection={phone:Point;router:Point;boundary:Point;server:Point};
-export type WifiProps={frames:number;lines:Line[];projections:Record<string,Projection>;assessment:{question:string;choices:string[];answer:string};preview?:boolean};
+export type WifiProps={frames:number;lines:Line[];projections:Record<string,Projection>;assessment:{question:string;choices:string[];answer:string};preview?:boolean;characterCredit?:string};
 const green='#a3ffd1',blue='#a4cfff',red='#ff9e91';
 const panel:React.CSSProperties={background:'#0a1729f2',border:'2px solid #ffffff25',borderRadius:24,padding:'16px 25px'};
 const ease=(f:number,a:number,b:number,d=35)=>interpolate(f,[0,d],[a,b],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.out(Easing.cubic)});
@@ -27,20 +27,22 @@ function Connections({stage,p}:{stage:string;p:Projection}){
   </>}
  </svg>;
 }
-function LiveIntro({line}:{line:Line}){
+function LiveIntro({line,p}:{line:Line;p:WifiProps}){
  const f=useCurrentFrame(),n=Math.max(1,3-Math.floor(f/(line.frames/3)));
- return <AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 60%,#37317b,#0b0c22 70%)'}}>
- <svg width="1080" height="1920" style={{position:'absolute'}}>
-  <defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#c2a3ff" stopOpacity=".02"/><stop offset="1" stopColor="#9acaff" stopOpacity=".48"/></linearGradient></defs>
-  {[0,1,2,3,4].map(i=><path key={i} d={`M${100+i*220},250 L${350+i*60+Math.sin(f/35+i)*110},1300 L${-220+i*340+Math.sin(f/35+i)*180},1300Z`} fill="url(#beam)"/>)}
-  {[0,1,2].map(i=><ellipse key={i} cx={540} cy={1350+i*32} rx={380+i*75} ry={90+i*30} fill="none" stroke={i===0?'#cab3ff':'#506aa5'} strokeWidth={i===0?5:2}/>)}
-  {Array.from({length:30},(_,i)=><rect key={i} x={70+i*32} y={1360-60-Math.sin(f/9+i*.7)**2*110} width={12} height={60+Math.sin(f/9+i*.7)**2*110} rx={5} fill="#a7c8ff" opacity={.35}/>)}
- </svg>
- <div data-wifi-text style={{position:'absolute',top:210,left:70,right:100,fontSize:33,letterSpacing:4,color:'#d4d2ff'}}>ずっと楽しみにしていた、配信。</div>
- <div data-wifi-text style={{position:'absolute',top:445,left:70,right:100,fontSize:91,lineHeight:1.4,color:'white',fontWeight:900}}>まもなく<br/>ライブ開演</div>
- <div data-wifi-text style={{position:'absolute',top:740,left:100,right:100,fontSize:360,lineHeight:1.2,textAlign:'center',fontWeight:900,color:'#e9e2ff',transform:`scale(${1+.04*Math.sin((f%(line.frames/3))/(line.frames/3)*Math.PI)})`,textShadow:'0 0 60px #a37bea55'}}>{n}</div>
- <div data-wifi-text style={{position:'absolute',left:135,right:135,top:1480,...panel,color:green,fontSize:38,textAlign:'center'}}>Wi-Fi 接続中　準備は万全？</div>
+ return <AbsoluteFill>
+ {p.preview?<Img src={staticFile('wifi/waiting.png')} style={{width:'100%',height:'100%'}}/>:f<60?<OffthreadVideo src={staticFile('wifi/reaction.mp4')} muted style={{width:'100%',height:'100%'}}/>:<Freeze frame={59}><OffthreadVideo src={staticFile('wifi/reaction.mp4')} muted style={{width:'100%',height:'100%'}}/></Freeze>}
+ <AbsoluteFill style={{background:'linear-gradient(#071426ef,transparent 35%,transparent 68%,#071426 86%)'}}/>
+ <div data-wifi-text style={{position:'absolute',top:100,left:70,right:100,fontSize:30,color:'#d4e2ff'}}>ずっと楽しみにしていた、配信。</div>
+ <div data-wifi-text style={{position:'absolute',top:215,left:70,right:100,fontSize:72,lineHeight:1.4,color:'white',fontWeight:900}}>まもなくライブ開演</div>
+ <div data-wifi-text style={{position:'absolute',top:480,right:95,width:210,fontSize:200,lineHeight:1.2,textAlign:'center',fontWeight:900,color:'white',textShadow:'0 3px 30px #102437'}}>{n}</div>
+ <div data-wifi-text style={{position:'absolute',left:75,right:110,top:1380,...panel,color:green,fontSize:34,textAlign:'center'}}>Wi-Fi 接続中　準備は万全？</div>
+ <div data-wifi-text style={{position:'absolute',left:75,right:110,top:1515,color:'white',fontSize:40,lineHeight:1.6,fontWeight:600}}>{line.text}</div>
  </AbsoluteFill>;
+}
+function HookVideo({preview}:{preview?:boolean}){
+ const f=useCurrentFrame();
+ if(f<80)return preview?<Img src={staticFile('wifi/reaction.png')} style={{width:'100%',height:'100%'}}/>:<OffthreadVideo src={staticFile('wifi/reaction.mp4')} trimBefore={60} muted style={{width:'100%',height:'100%'}}/>;
+ return <Sequence from={80}>{preview?<Img src={staticFile('wifi/phone.png')} style={{width:'100%',height:'100%'}}/>:<OffthreadVideo src={staticFile('wifi/phone.mp4')} muted style={{width:'100%',height:'100%'}}/>}</Sequence>;
 }
 function Scene({line,p}:{line:Line;p:WifiProps}){
  const f=useCurrentFrame(),s=line.stage,isQ=s==='question',answer=visualState(s).answer,localOnly=['home','lan'].includes(s);
@@ -50,16 +52,16 @@ function Scene({line,p}:{line:Line;p:WifiProps}){
  const decision=Math.ceil((line.seconds-(line.holdSeconds??0))*30),thinking=isQ&&f>=decision;
  const remaining=Math.max(1,Math.ceil((line.frames-f)/30));
  return <AbsoluteFill>
- {s==='live'?<LiveIntro line={line}/>:<>
+ {s==='live'?<LiveIntro line={line} p={p}/>:<>
   <AbsoluteFill style={{transform:`scale(${zoom})`,transformOrigin:s==='expand'?'26% 56%':'50% 50%'}}>
-   {s==='hook'&&!p.preview?(f<150?<OffthreadVideo src={staticFile('wifi/phone.mp4')} muted style={{width:'100%',height:'100%'}}/>:<Freeze frame={149}><OffthreadVideo src={staticFile('wifi/phone.mp4')} muted style={{width:'100%',height:'100%'}}/></Freeze>):<Img src={staticFile(`wifi/${shot}.png`)} style={{width:'100%',height:'100%',filter:isQ||s==='contrast'?'brightness(.25) blur(7px)':undefined}}/>}
+   {s==='hook'?<HookVideo preview={p.preview}/>:<Img src={staticFile(`wifi/${shot}.png`)} style={{width:'100%',height:'100%',filter:isQ||s==='contrast'?'brightness(.25) blur(7px)':undefined}}/>}
    {diagram&&<Connections stage={s} p={p.projections[shot]}/>}
   </AbsoluteFill>
   <AbsoluteFill style={{background:'linear-gradient(#071426f5 0%,#07142680 18%,transparent 35%,transparent 65%,#071426ff 80%)'}}/>
   {s==='blocked'&&<AbsoluteFill style={{boxShadow:`inset 0 0 ${180*ease(f,1,.3,35)}px #f16a6550`}}/>}
   <div data-wifi-text style={{position:'absolute',left:70,right:100,top:88,fontSize:27,color:'#b2c8dc',letterSpacing:2}}>ITパスポート / つながる仕組み</div>
   <div data-wifi-text style={{position:'absolute',left:70,right:100,top:195,color:s==='hook'?red:'white',fontSize:s==='hook'?98:58,fontWeight:900,lineHeight:1.35,transform:`translateY(${ease(f,14,0,18)}px)`}}>{line.title}</div>
-  {s==='hook'&&<><div data-wifi-text style={{position:'absolute',...panel,left:95,top:1160,fontSize:37,fontWeight:800,color:green}}>Wi-Fi：満タン</div><div data-wifi-text style={{position:'absolute',...panel,right:95,top:1280,fontSize:42,fontWeight:800,color:red,transform:`rotate(${ease(f,-4,0)}deg)`}}>映像：読み込み中…</div></>}
+  {s==='hook'&&<><div data-wifi-text style={{position:'absolute',...panel,left:75,top:1380,fontSize:32,fontWeight:800,color:green}}>Wi-Fi：満タン</div><div data-wifi-text style={{position:'absolute',...panel,right:105,top:1380,fontSize:32,fontWeight:800,color:red,transform:`rotate(${ease(f,-4,0)}deg)`}}>映像：読み込み中</div></>}
   {diagram&&<>
    <div data-wifi-text style={{...panel,position:'absolute',left:70,top:localOnly?490:1245,color:green,fontSize:33,fontWeight:800}}>{answer?'建物の中':'家の中'}：無線LAN{!visualState(s).external?'　接続中':''}</div>
    {!localOnly&&<div data-wifi-text style={{...panel,position:'absolute',right:90,top:480,color:blue,fontSize:31,maxWidth:550,opacity:s==='expand'?ease(Math.max(0,f-35),0,1,20):1}}>インターネットへ<br/><span style={{fontSize:24}}>外のネットワークの一例</span></div>}
@@ -84,7 +86,7 @@ function Scene({line,p}:{line:Line;p:WifiProps}){
   </div>}
   {!isQ&&<div data-wifi-text style={{position:'absolute',left:75,right:110,top:1515,color:'white',fontSize:40,lineHeight:1.6,fontWeight:600}}>{line.text}</div>}
  </>}
- <div data-wifi-text style={{position:'absolute',left:75,right:110,bottom:85,fontSize:20,lineHeight:1.55,color:'#bfd0e3'}}>架空のライブ／機器・通信経路は模式図／障害の一例<br/>IPA 6.5・Google公式　VOICEVOX:四国めたん　HDRI: CC0</div>
+ <div data-wifi-text style={{position:'absolute',left:75,right:110,bottom:85,fontSize:20,lineHeight:1.55,color:'#bfd0e3'}}>架空のライブ／機器・通信経路は模式図／障害の一例<br/>IPA 6.5・Google公式　VOICEVOX:四国めたん　HDRI: CC0<br/>{p.characterCredit} / CC BY 4.0</div>
  <div style={{position:'absolute',left:0,bottom:0,height:7,width:`${100*(line.from+f)/p.frames}%`,background:green}}/>
  </AbsoluteFill>;
 }
