@@ -35,3 +35,8 @@ test('quiz pause must be a finite number and all stages must be unique',()=>{
   const e=structuredClone(episode);change(e);assert.throws(()=>validateLearning(e));
  }
 });
+test('regeneration cannot silently replace the approved learning goal or source URLs',()=>{
+ for(const change of [e=>e.learning.objective='unrelated',e=>e.learning.topicIds=['unrelated'],e=>e.sources[1].url='',e=>e.sources[0].url='https://example.com',e=>e.learning.terms=['A','B'],e=>e.sources.push({...e.sources[0],url:'https://example.com'})]){
+  const e=structuredClone(episode);change(e);assert.throws(()=>validateLearning(e));
+ }
+});

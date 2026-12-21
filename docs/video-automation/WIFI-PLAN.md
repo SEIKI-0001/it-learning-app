@@ -40,5 +40,5 @@ Files: video/wifi/scene.py, run.mjs; video/shorts/src/Wifi.tsx,index.tsx
 ### Task 3: 検証と保存
 Files: video/wifi/verify.mjs,README.md; docs/video-automation/PROGRESS.md,TASKS.md; .github/workflows/youtube-shorts-checks.yml
 - [x] 全デコード/各音声/実尺/学習契約/字幕/図の表示状態を検査、視覚確認後に修正
-- [ ] 専用テスト・動画型検査・root typecheck/lint/test。独立レビューで重要な問題を修正
+- [x] 専用テスト・動画型検査・root typecheck/lint/test。独立レビューで重要な問題を修正
 - [ ] 成果物とテスト結果を永続保存、明示ファイルでコミット・draft PR、CI確認

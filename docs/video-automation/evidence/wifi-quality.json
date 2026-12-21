@@ -36,6 +36,74 @@
     "rms": 0.038511327017056694,
     "peak": 0.351959228515625
   },
+  "narrationChecks": [
+    {
+      "id": "live",
+      "windows": 3,
+      "minCorrelation": 0.9194165931213119,
+      "maxAlignmentMs": 42.6875
+    },
+    {
+      "id": "w0",
+      "windows": 5,
+      "minCorrelation": 0.9143081210880555,
+      "maxAlignmentMs": 42.6875
+    },
+    {
+      "id": "w1",
+      "windows": 7,
+      "minCorrelation": 0.9695374013450679,
+      "maxAlignmentMs": 43
+    },
+    {
+      "id": "w2",
+      "windows": 5,
+      "minCorrelation": 0.8290820464694127,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w3",
+      "windows": 6,
+      "minCorrelation": 0.9552718400195647,
+      "maxAlignmentMs": 42.6875
+    },
+    {
+      "id": "w4",
+      "windows": 7,
+      "minCorrelation": 0.9887141345131136,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w5",
+      "windows": 8,
+      "minCorrelation": 0.9878751004874973,
+      "maxAlignmentMs": 43
+    },
+    {
+      "id": "w6",
+      "windows": 5,
+      "minCorrelation": 0.9893042164216703,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w7",
+      "windows": 8,
+      "minCorrelation": 0.9878510263987178,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w8",
+      "windows": 6,
+      "minCorrelation": 0.8893815827674534,
+      "maxAlignmentMs": 42.9375
+    },
+    {
+      "id": "w9",
+      "windows": 8,
+      "minCorrelation": 0.9336871621908942,
+      "maxAlignmentMs": 45.5
+    }
+  ],
   "frameChecks": [
     {
       "name": "phone.png",
