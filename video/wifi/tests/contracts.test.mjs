@@ -23,3 +23,15 @@ test('outside failure leaves the local link up and cannot reveal quiz answer ear
  assert.equal(visualState('question').answer,false);assert.equal(visualState('answer').answer,true);
  assert.throws(()=>visualState('unknown'));
 });
+test('story opens with a fictional countdown, without changing the learning goal',()=>{
+ assert.equal(episode.lines[0].stage,'live');
+ assert.equal(episode.lines[0].minSeconds,3);
+ assert.match(episode.story.disclosure,/架空/);
+ assert.equal(episode.lines[1].stage,'hook');
+ assert.equal(visualState('live').answer,false);
+});
+test('quiz pause must be a finite number and all stages must be unique',()=>{
+ for(const change of [e=>delete e.lines.find(l=>l.stage==='question').holdSeconds,e=>e.lines.find(l=>l.stage==='question').holdSeconds=NaN,e=>e.lines.push({...e.lines[0]})]){
+  const e=structuredClone(episode);change(e);assert.throws(()=>validateLearning(e));
+ }
+});

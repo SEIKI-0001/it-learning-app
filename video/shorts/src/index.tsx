@@ -1,4 +1,5 @@
 import {Physical} from './Physical';
+import {Wifi} from './Wifi';
 import {Story,type StoryProps} from './Story';
 import React, {useLayoutEffect,useRef} from 'react';
 import {registerRoot,Composition,AbsoluteFill,Audio,Sequence,staticFile,useCurrentFrame,interpolate,cancelRender,useRemotionEnvironment} from 'remotion';
@@ -45,4 +46,4 @@ export function Short(p:Props){
  </AbsoluteFill>;
 }
 function Edition(p:Props & {edition?:string}){return p.edition==='story'?<Story {...p as unknown as StoryProps}/>:<Short {...p}/>;}
-registerRoot(()=> <><Composition id="Short" component={Edition} width={1080} height={1920} fps={30} durationInFrames={1800} defaultProps={defaults} calculateMetadata={({props})=>({durationInFrames:props.frames})}/><Composition id="Physical" component={Physical} width={1080} height={1920} fps={30} durationInFrames={1800} defaultProps={{title:"基板の役割",frames:1800,lines:[],voice:{credit:"VOICEVOX:四国めたん"}}} calculateMetadata={({props})=>({durationInFrames:props.frames})}/></>);
+registerRoot(()=> <><Composition id="Short" component={Edition} width={1080} height={1920} fps={30} durationInFrames={1800} defaultProps={defaults} calculateMetadata={({props})=>({durationInFrames:props.frames})}/><Composition id="Physical" component={Physical} width={1080} height={1920} fps={30} durationInFrames={1800} defaultProps={{title:"基板の役割",frames:1800,lines:[],voice:{credit:"VOICEVOX:四国めたん"}}} calculateMetadata={({props})=>({durationInFrames:props.frames})}/><Composition id="Wifi" component={Wifi} width={1080} height={1920} fps={30} durationInFrames={2100} defaultProps={{frames:2100,lines:[],projections:{},assessment:{question:'',choices:[],answer:''}}} calculateMetadata={({props})=>({durationInFrames:props.frames})}/></>);
