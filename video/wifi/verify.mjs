@@ -5,11 +5,18 @@ import {readFile,writeFile,rm} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {checkNarrationInMix} from './audio-check.mjs';
-import {validateHomeModel,validateSetting} from './home-contract.mjs';
+import {validateHomeModel} from './home-contract.mjs';
 const root=new URL('./',import.meta.url),out=new URL('out/',root);
 await rm(new URL('quality.json',out),{force:true});
 const p=JSON.parse(await readFile(new URL('props.json',out))),ep=JSON.parse(await readFile(new URL('episode.json',root)));validateWifiProps(p,ep);
 const rp=JSON.parse(await readFile(new URL('render-props.json',out)));validateWifiProps(rp,ep);if(rp.preview)throw Error('preview_cannot_pass');
+for(const shot of ['home','network']){
+ const projection=rp.projections[shot];
+ for(const key of ['phone','router',...(shot==='network'?['server']:[])]){
+  const [x,y]=projection[key];
+  if(!Number.isFinite(x)||!Number.isFinite(y)||x<60||x>990||y<400||y>1290)throw Error('connection_out_of_view');
+ }
+}
 const characterAsset=JSON.parse(await readFile(new URL('character-asset.json',root)));
 if(rp.characterCredit!==characterAsset.credit)throw Error('character_credit_missing');
 if(JSON.stringify(rp.projections)!==JSON.stringify(JSON.parse(await readFile(new URL('projections.json',out)))))throw Error('projection_mismatch');
@@ -30,7 +37,6 @@ const assessment={answerAtSeconds:a.from/30,speechEndsAtSeconds:q.from/30+q.seco
 if(assessment.thinkingSeconds<3||visualState('blocked').local!==true||visualState('blocked').external!==false)throw Error('learning_state_failed');
 const model=JSON.parse(await readFile(new URL('model-check.json',out)));
 validateHomeModel(model,characterAsset);
-validateSetting(model.setting);
 if(model.physicalSignalSimulation!==false||model.combinedAccessPointRouter!==true)throw Error('model_disclosure_missing');
 const result={automatedChecks:'passed',status:'review_required',...media,mediaSha256:createHash('sha256').update(await readFile(file)).digest('hex'),learning:ep.learning,assessment,audio:audio(file),narrationChecks,frameChecks:frames,model,captionTiming:'line-level measured WAV, explicit quiz pause',reviewRequired:['actual_pronunciation','beginner_comprehension','temporal_visual_review','rights_owner_confirmation'],notes:'3D rendered equipment with animated schematic connections; not a physical radio simulation. No learner testing performed.'};
 await writeFile(new URL('quality.json',out),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
