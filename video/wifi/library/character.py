@@ -1,62 +1,97 @@
-"""Snow v4.2, CC-BY 4.0 Blender Foundation; data-only import, no rig scripts."""
-import bpy,math
-from mathutils import Vector,Matrix
+"""Original seated performance using the MIT Rocketbox avatar via Avatar Studio."""
+import bpy
+from mathutils import Matrix, Vector
+
+VISIBLE = {'Body','Hair','Skin_tee','Top_tee','Trousers','Shoes'}
+
 
 def load_character(path):
-    with bpy.data.libraries.load(str(path),link=False) as (src,dst):
-        dst.collections=['CH-snow']
-    collection=dst.collections[0];bpy.context.scene.collection.children.link(collection)
-    for image in bpy.data.images:
-        if image.filepath.startswith('//'):image.filepath=str(path.parent/image.filepath[2:])
-    rig=bpy.data.objects['RIG-Snow']
-    if rig.animation_data:rig.animation_data.action=None
-    # Driver definitions on the armature are part of the deformation rig; keep
-    # them, but do not run the UI texts shipped with the external .blend.
-    return collection,rig
+    before=set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(path))
+    cast=set(bpy.data.objects)-before
+    rig=next(o for o in cast if o.type=='ARMATURE')
+    rig.name='Courtyard performer'
+    for o in cast:
+        o.animation_data_clear()
+        if o.type!='MESH':
+            continue
+        o.hide_render=o.name not in VISIBLE
+        o.hide_viewport=o.hide_render
+        if o.data.shape_keys:
+            o.data.shape_keys.animation_data_clear()
+            for key in o.data.shape_keys.key_blocks:
+                key.value=0
+    # Discard unused wardrobe meshes and imported motion clips.
+    for o in list(cast):
+        if o.type=='MESH' and o.hide_render:
+            cast.remove(o)
+            bpy.data.objects.remove(o,do_unlink=True)
+    for name,colour in [('Top_tee',(.85,.275,.095)),('Trousers',(.032,.054,.096)),('Shoes',(.31,.22,.15))]:
+        m=bpy.data.objects[name].data.materials[0]
+        nodes,links=m.node_tree.nodes,m.node_tree.links
+        base=nodes.get('Principled BSDF').inputs['Base Color']
+        tint=nodes.new('ShaderNodeVectorMath')
+        tint.operation='MULTIPLY'
+        tint.inputs[1].default_value=colour
+        links.new(base.links[0].from_socket,tint.inputs[0])
+        links.new(tint.outputs[0],base)
+    for b in rig.pose.bones:
+        b.matrix_basis=Matrix.Identity(4)
+    bpy.context.view_layer.update()
+    return cast,rig
 
-def position_control(rig,name,xyz):
-    b=rig.pose.bones[name];m=b.matrix.copy();m.translation=Vector(xyz);b.matrix=m;bpy.context.view_layer.update()
 
 def pose_character(rig):
-    rig.location=(-.65,.45,-.40)
-    # IK feet stay on the floor while the pelvis settles onto the 450 mm sofa.
-    position_control(rig,'IK-Foot.L',(.16,-.42,.525))
-    position_control(rig,'IK-Foot.R',(-.17,-.38,.525))
-    position_control(rig,'POLE-Thigh.L',(.20,-1.0,.80))
-    position_control(rig,'POLE-Thigh.R',(-.20,-1.0,.80))
-    position_control(rig,'IK-Wrist.L',(.24,-.26,1.02))
-    position_control(rig,'IK-Wrist.R',(-.25,-.28,1.02))
-    position_control(rig,'POLE-UpperArm.L',(.62,.02,1.0))
-    position_control(rig,'POLE-UpperArm.R',(-.62,.02,1.0))
-    # Curl relaxed fingers instead of leaving the imported T-pose hands spread.
-    for side in ['L','R']:
-        for finger in ['Index','Middle','Ring','Pinky']:
-            for segment in [1,2,3]:
-                b=rig.pose.bones.get(f'FK-Finger_{finger}{segment}.{side}')
-                if b:b.rotation_mode='XYZ';b.rotation_euler.x=.28
-    head=rig.pose.bones['FK-Head'];head.rotation_mode='XYZ'
-    for frame,tilt,turn in [(1,.25,0),(40,.22,-.02),(65,-.03,.10),(96,.04,-.08),(120,.08,0)]:
-        head.rotation_euler=(tilt,0,turn);head.keyframe_insert('rotation_euler',frame=frame)
-    for side in ['L','R']:
-        brow=rig.pose.bones['MSTR-Eyebrow.'+side]
-        for frame,height in [(1,.003),(42,.003),(65,.014 if side=='L' else .005),(100,.008),(120,.008)]:
-            brow.location.z=height;brow.keyframe_insert('location',frame=frame)
-        lid=rig.pose.bones['MSTR-Eyelid_Upper.'+side]
-        for frame,value in [(1,0),(26,0),(29,-.019),(32,0),(88,0),(91,-.019),(94,0),(120,0)]:
-            lid.location.z=value;lid.keyframe_insert('location',frame=frame)
-    jaw=rig.pose.bones['Jaw'];jaw.rotation_mode='XYZ'
-    for frame,angle in [(1,0),(42,0),(64,.06),(100,.025),(120,.02)]:
-        jaw.rotation_euler.x=angle;jaw.keyframe_insert('rotation_euler',frame=frame)
-    # A visible questioning gesture with the free hand during the interruption.
-    hand=rig.pose.bones['IK-Wrist.L'];hand.rotation_mode='XYZ'
-    for frame,raise_by,roll in [(1,0,0),(42,0,0),(68,.15,1.8),(100,.10,1.5),(120,.08,1.3)]:
-        position_control(rig,'IK-Wrist.L',(.24,-.26,1.02+raise_by))
-        hand.rotation_euler.y=roll;hand.keyframe_insert('location',frame=frame);hand.keyframe_insert('rotation_euler',frame=frame)
-    for frame,target in [(1,(0,-.97,.95)),(42,(0,-.97,.95)),(65,(0,-1.2,1.35)),(96,(0,-.97,.95)),(120,(0,-.97,.95))]:
-        bpy.context.scene.frame_set(frame);bpy.context.view_layer.update()
-        for name in ['Eye.L','Eye.R']:
-            b=rig.pose.bones[name];b.rotation_mode='QUATERNION';head=b.head.copy()
-            b.matrix=Matrix.Translation(head)@(Vector(target)-head).to_track_quat('Y','Z').to_matrix().to_4x4()
-            b.keyframe_insert('rotation_quaternion',frame=frame)
-    bpy.context.scene.frame_set(1);bpy.context.view_layer.update()
-    return rig
+    # Resolve joint axes in armature space. Bone tails in this GLB do not
+    # represent anatomical endpoints, so align each joint to its child's head.
+    bones=rig.pose.bones
+    def bone(name):
+        return bones['mixamorig:'+name]
+
+    def rotate(name,rotation,frame):
+        b=bone(name)
+        m=rotation.to_4x4() @ b.bone.matrix_local
+        m.translation=b.head
+        b.matrix=m
+        bpy.context.view_layer.update()
+        b.keyframe_insert('rotation_quaternion',frame=frame)
+
+    def aim(name,child,direction,frame):
+        axis=bone(child).bone.head_local-bone(name).bone.head_local
+        rotate(name,axis.rotation_difference(Vector(direction)).to_matrix(),frame)
+
+    rig.location=(-.65,.448,-.394)
+    for side,sign in [('Left',1),('Right',-1)]:
+        aim(side+'UpLeg',side+'Leg',(.034*sign,-.421,-.011),1)
+        aim(side+'Leg',side+'Foot',(.019*sign,-.035,-.398),1)
+        rotate(side+'Foot',Matrix.Identity(3),1)
+
+    for f,lean,pitch,roll,lift in [(1,.095,.455,0,0),(43,.13,.485,0,0),
+                                  (58,.21,.48,.03,.1),(78,.075,.392,-.13,1),
+                                  (92,.09,.335,-.09,.85),(114,.19,.465,.025,.03)]:
+        rotate('Spine',Matrix.Rotation(lean,3,'X'),f)
+        rotate('Neck',Matrix.Rotation(.66*pitch,3,'X'),f)
+        rotate('Head',Matrix.Rotation(roll,3,'Y') @ Matrix.Rotation(pitch,3,'X'),f)
+        for side,sign in [('Left',1),('Right',-1)]:
+            rotate(side+'Eye',Matrix.Rotation(.14-.04*lift,3,'X') @ bone('Head').matrix.to_3x3() @ bone('Head').bone.matrix_local.to_3x3().inverted(),f)
+            raise_by=lift if sign==1 else 0
+            aim(side+'Arm',side+'ForeArm',(.042*sign,-.10,-.226),f)
+            aim(side+'ForeArm',side+'Hand',(-.082*sign,-.19,-.139+.29*raise_by),f)
+            axis=bone(side+'HandMiddle1').bone.head_local-bone(side+'Hand').bone.head_local
+            reach=Vector((-.019*sign,-.09,-.017+.072*raise_by))
+            twist=Matrix.Rotation(sign*.86*(1-raise_by),3,reach)
+            rotate(side+'Hand',twist @ axis.rotation_difference(reach).to_matrix(),f)
+
+    keys=bpy.data.objects['Body'].data.shape_keys.key_blocks
+    def expression(key,values):
+        for f,value in values:
+            keys[key].value=value
+            keys[key].keyframe_insert('value',frame=f)
+    for side in ('Left','Right'):
+        expression('eyeBlink'+side,[(1,0),(23,0),(26,1),(29,0),(93,0),(96,1),(100,0)])
+        expression('mouthSmile'+side,[(1,.32),(42,.55),(56,0)])
+        expression('eyeWide'+side,[(1,0),(45,0),(62,.55),(94,.16)])
+        expression('browDown'+side,[(1,0),(68,0),(98,.6)])
+    expression('browInnerUp',[(1,.16),(43,.1),(60,.69),(99,.12)])
+    expression('jawOpen',[(1,.025),(47,.01),(66,.29),(92,.06)])
+    bpy.context.scene.frame_set(1)

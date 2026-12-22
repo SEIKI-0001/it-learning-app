@@ -32,9 +32,11 @@ node video/wifi/verify.mjs
 
 ## 人物と家（2026-12-22改訂）
 
-人物は [Snow v4](https://studio.blender.org/characters/snow/v4/) の公式配布v4.2を利用する。[CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) のクレジットは `Snow Rig (CC) Blender Foundation | studio.blender.org`。座り姿勢・視線・眉/顎/手のアニメーション、照明と住空間の配置を変更した。映像中にもクレジットとライセンス名を表示する。アップロード時は `publication-description.txt` の出典・ライセンス・変更点を概要欄にも掲載する。
+人物には [Avatar Studio](https://github.com/memoriesrohit/avatar-studio) の Mei（[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) 由来）を使う。モデルを含む配布物には [両方のMITライセンス](CHARACTER-NOTICES.md) を同梱する。固定版GLBのSHAを fetch-character.mjs で照合し、自動スクリプトを無効にしたBlenderで読み込む。
 
-`fetch-character.mjs`は公式ZIPの固定SHAを照合し、展開先の逸脱を拒否する。`scene.py`は外部UIスクリプトを実行せず、データだけを読み込む。Blenderは必ず `--disable-autoexec` 付きで起動する。人物の顔・衣服・反応ショット、家具、モデルのSHA、クレジットを品質ゲートに追加した。
+衣装を選択して色を変え、独自に着座姿勢、頭と眼球の角度、まばたき、笑顔から驚きへの動き、片手の動きを設定する。1・26・70フレーム目で手首の高さ、顎、まばたきの値を記録する。検査後も指の接地と視線は目視で確認する。
+
+家具は [New Plymouth Houseの映像紹介](https://thelocalproject.com.au/videos/new-plymouth-house-by-ema-video-feature-the-local-project/) の木工と庭に開いたラウンジを参考にした。家具の形状・布地・配色は library/furnishing.py で独自に生成する。テーブルのうち高い側にスマホを配置する。
 
 ### ガラスの中庭住宅
 

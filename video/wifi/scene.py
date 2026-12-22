@@ -71,7 +71,7 @@ for x in range(40,175,10):box('Vent groove',(x,45,76.2),(2,45,.4),m['plastic'],.
 for o in set(bpy.context.scene.objects)-before_router:o.location.z+=.04;o.location.y-=.1
 transform_group(set(bpy.context.scene.objects)-before_router,(105,-60,96),(1240,100,790))
 room_objects=list(bpy.context.scene.objects)
-character_collection,rig=load_character(ROOT/'assets/Snow/snow_v4.2.blend')
+character_collection,rig=load_character(ROOT/'assets/mei_casual.glb')
 pose_character(rig)
 for text in bpy.data.texts:text.use_module=False
 asset_objects=[o for o in room_objects if o.type=='MESH']
@@ -101,7 +101,7 @@ def camera(pos,target,lens):
  cam.data.dof.use_dof=lens>40
  cam.data.dof.focus_distance=(Vector(target)-Vector(pos)).length*MM
  cam.data.dof.aperture_fstop=8 if lens>60 else 3.5
-portrait=((240,-2140,1350),(-690,330,1000),44)
+portrait=((60,-2140,1330),(-680,330,970),47)
 shots={'phone':((-420,240,780),(-650,-520,550),70),'waiting':portrait,'reaction':portrait,
        'facade':((-3100,8870,1350),(0,2450,1670),20),
        'courtyard':((-3670,1720,1250),(1860,5250,1450),21),
@@ -122,6 +122,15 @@ def animate_closeups():
 if a.animate and not a.preview:
  animate_closeups()
 
+def performance_sample(frame):
+ s.frame_set(frame)
+ bpy.context.view_layer.update()
+ hand=rig.pose.bones['mixamorig:LeftHand']
+ keys=bpy.data.objects['Body'].data.shape_keys.key_blocks
+ return dict(handHeightMm=round((rig.matrix_world @ hand.head).z*1000,1),
+             jaw=round(keys['jawOpen'].value,3),blink=round(keys['eyeBlinkLeft'].value,3))
+
+performance=[performance_sample(f) for f in (1,26,70)]
 projections={}
 for name,(pos,target,scale) in shots.items():
  camera(pos,target,scale);s.frame_set(70 if name=='reaction' else 1);bpy.context.view_layer.update()
@@ -135,4 +144,4 @@ if not a.preview:
  for obj in asset_objects:obj.select_set(True)
  bpy.ops.export_scene.gltf(filepath=str(out/'network-diorama.glb'),use_selection=True,export_animations=False)
  camera(*shots['network']);s.frame_set(1);bpy.ops.file.pack_all();bpy.ops.wm.save_as_mainfile(filepath=str(out/'network-diorama.blend'))
-(out/'model-check.json').write_text(json.dumps({'kind':'original_room_with_licensed_character','physicalSignalSimulation':False,'interiorReconstruction':False,'combinedAccessPointRouter':True,'licensedEnvironment':'garden-nook','shots':list(shots),'source':'episode.json','objects':len(asset_objects),'room':room_spec,'perspective':cam.data.type,'character':{'id':'snow-v4.2','sha256':hashlib.sha256((ROOT/'assets/Snow/snow_v4.2.blend').read_bytes()).hexdigest(),'license':'CC-BY-4.0','credit':'Snow Rig (CC) Blender Foundation | studio.blender.org','rig':rig.name,'bodyMeshes':[o.name for o in character_collection.all_objects if o.type=='MESH' and o.name.startswith('GEO-snow') and not o.hide_render],'autoScriptsEnabled':bpy.context.preferences.filepaths.use_scripts_auto_execute},'roomFeatures':[key for key in ['Lounge','Window','Reflecting pool','Roof slab','Opal pendant','Concrete hearth','Raft foundation'] if any(o.name.startswith(key) for o in room_objects)]},indent=2)+'\n')
+(out/'model-check.json').write_text(json.dumps({'kind':'original_room_with_licensed_character','physicalSignalSimulation':False,'interiorReconstruction':False,'combinedAccessPointRouter':True,'licensedEnvironment':'garden-nook','shots':list(shots),'source':'episode.json','objects':len(asset_objects),'room':room_spec,'perspective':cam.data.type,'character':{'id':'mei-casual','sha256':hashlib.sha256((ROOT/'assets/mei_casual.glb').read_bytes()).hexdigest(),'license':'MIT','credit':'Microsoft Rocketbox / Avatar Studio','rig':rig.name,'performance':performance,'bodyMeshes':[o.name for o in sorted(character_collection,key=lambda o:o.name) if o.type=='MESH' and not o.hide_render],'autoScriptsEnabled':bpy.context.preferences.filepaths.use_scripts_auto_execute},'roomFeatures':[key for key in ['Lounge seat','Lounge back','Walnut tabletop','Paper lantern','Window','Reflecting pool','Roof slab','Opal pendant','Concrete hearth','Raft foundation'] if any(o.name.startswith(key) for o in room_objects)]},indent=2)+'\n')

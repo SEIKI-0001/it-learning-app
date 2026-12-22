@@ -87,7 +87,7 @@ function Scene({line,p}:{line:Line;p:WifiProps}){
   </div>}
   {!isQ&&<div data-wifi-text style={{position:'absolute',left:75,right:110,top:1515,color:'white',fontSize:40,lineHeight:1.6,fontWeight:600,textWrap:'balance'}}>{line.text}</div>}
  </>}
- <div data-wifi-text style={{position:'absolute',left:75,right:110,bottom:85,fontSize:20,lineHeight:1.55,color:'#bfd0e3'}}>架空の住宅とライブ／機器・通信経路は模式図／障害の一例<br/>IPA 6.5・Google公式　VOICEVOX:四国めたん　HDRI: CC0<br/>{p.characterCredit} / CC BY 4.0</div>
+ <div data-wifi-text style={{position:'absolute',left:75,right:110,bottom:85,fontSize:20,lineHeight:1.55,color:'#bfd0e3'}}>架空の住宅とライブ／機器・通信経路は模式図／障害の一例<br/>IPA 6.5・Google公式　VOICEVOX:四国めたん　HDRI: CC0<br/>{p.characterCredit} / MIT</div>
  <div style={{position:'absolute',left:0,bottom:0,height:7,width:`${100*(line.from+f)/p.frames}%`,background:green}}/>
  </AbsoluteFill>;
 }

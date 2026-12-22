@@ -7,10 +7,9 @@ https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kn1-att/syllabus_ip_ver6_5.pd
 https://support.google.com/chromecast/answer/7029485?hl=en
 
 音声: VOICEVOX:四国めたん
-人物: Snow Rig (CC) Blender Foundation | studio.blender.org
-素材: https://studio.blender.org/characters/snow/v4/
-ライセンス: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-変更点: 座り姿勢、視線・眉・顎・手のアニメーション、照明とオリジナル住空間への配置。
+人物は Microsoft Rocketbox / Avatar Studio（MIT）。衣装の配色、着座姿勢、視線、表情、手の動きを変更。
+https://github.com/microsoft/Microsoft-Rocketbox
+https://github.com/memoriesrohit/avatar-studio
 庭園と環境光は Garden Nook / Dimitrios Savva、Jarod Guest / Poly Haven / CC0
 https://polyhaven.com/a/garden_nook
 住宅設計の参考は FGR Architects の Salmon Residence（The Local Project）

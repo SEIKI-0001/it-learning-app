@@ -1,19 +1,18 @@
-import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {execFileSync} from 'node:child_process';
-const root=new URL('./',import.meta.url),dir=new URL('assets/',root);
-const a=JSON.parse(await readFile(new URL('character-asset.json',root)));
-if(a.license!=='CC-BY-4.0'||a.commercialUse!==true||!a.credit||new URL(a.download).origin!=='https://studio.blender.org')throw Error('character_license_unapproved');
-await mkdir(dir,{recursive:true});const zip=new URL(a.archive,dir);let bytes;
-try{bytes=await readFile(zip);}catch(e){if(e.code!=='ENOENT')throw e;const r=await fetch(a.download,{signal:AbortSignal.timeout(120000)});if(!r.ok)throw Error('character_download_failed');bytes=Buffer.from(await r.arrayBuffer());}
-if(createHash('sha256').update(bytes).digest('hex')!==a.sha256)throw Error('character_checksum_mismatch');
-await writeFile(zip,bytes);
-execFileSync('python3',['-c',`import zipfile,sys,pathlib
-root=pathlib.Path(sys.argv[2]).resolve()
-with zipfile.ZipFile(sys.argv[1]) as archive:
- for info in archive.infolist():
-  target=(root/info.filename).resolve()
-  if not target.is_relative_to(root):raise ValueError('archive_path_escape')
- archive.extractall(root)
-`,zip.pathname,dir.pathname],{stdio:'inherit'});
-console.log('Verified Snow v4.2 / CC-BY-4.0; external scripts stay disabled');
+
+const actor=JSON.parse(await readFile(new URL('character-asset.json',import.meta.url)));
+if(actor?.license!=='MIT'||actor.file!=='mei_casual.glb'||!actor.credit||!actor.download.startsWith('https://raw.githubusercontent.com/memoriesrohit/avatar-studio/')||actor.commercialUse!==true)throw Error('actor_license_required');
+const root=new URL('assets/',import.meta.url);
+const file=new URL(actor.file,root);
+await mkdir(root,{recursive:true});
+let downloaded=false;
+const bytes=await readFile(file).catch(async error=>{
+ if(error.code!=='ENOENT')throw error;
+ const response=await fetch(actor.download,{signal:AbortSignal.timeout(120000)});
+ if(!response.ok)throw Error('actor_download_failed');
+ downloaded=true;
+ return Buffer.from(await response.arrayBuffer());
+});
+if(createHash('sha256').update(bytes).digest('hex')!==actor.sha256)throw Error('actor_checksum_mismatch');
+if(downloaded)await writeFile(file,bytes);

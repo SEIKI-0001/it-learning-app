@@ -47,11 +47,7 @@ def build_room():
     slab = material('Ground limestone',(.29,.26,.21),(7,7,9),.29,.48)
     timber = material('Western red cedar',(.22,.084,.029),(51,2,48),.48,.42)
     basalt = material('Basalt',(.04,.034,.029),(33,13,28),.32,.44)
-    hide = material('Saddle leather',(.27,.075,.022),(164,190,160),.42,.81)
-    boucle = material('Boucle ivory',(.56,.46,.326),(350,350,280),.88,1.4)
-    wool = material('Loop pile',(.135,.12,.096),(250,195,225),.96,3)
     steel = pbr('Powder coat',(.012,.014,.016),.55,.28)
-    chrome = pbr('Nickel',(.51,.48,.43),.91,.21)
     water = material('Reflecting pool',(.014,.069,.062),(9,116,9),.106,.55,.65)
     light = pbr('Pendant opal',(.86,.77,.62),0,.35)
     bs = light.node_tree.nodes['Principled BSDF']
@@ -107,25 +103,8 @@ def build_room():
     box('Gallery eave',(3640,7950,2850),(1620,5660,230),concrete,3)
     for i in range(48):
         box('Screen batten',(3970,5300+111*i,1320),(90,58,2810),timber,3)
-    # An L-shaped low modular lounge. The central seat supports the actor.
-    box('Woven carpet',(-380,-535,13),(3910,2770,26),wool,12)
-    for i,x in enumerate((-1510,-650,210)):
-        length = 2010 if i==0 else 970
-        y = 1080-length/2
-        box('Lounge shadow base',(x,y,96),(782,length-92,148),steel,41)
-        box('Lounge leather shell',(x,y,219),(856,length,169),hide,67)
-        for j in range(6):
-            box('Lounge channel',(x-355+142*j,y,373),(148,length-8,189),boucle,72)
-        back = box('Lounge back',(x,932,636),(854,321,655),boucle,148)
-        back.rotation_euler.x = -.16
-    box('Chaise arm',(-1980,470,479),(231,1210,590),hide,108)
-    # Offset marble drum and steel stand. Phone contact plane z=437.
-    disc('Pedestal',(-549,-595,213),273,374,basalt,.87)
-    disc('Reveal',(-549,-595,398),307,23,chrome,.84)
-    disc('Marble oval',(-549,-595,418),619,38,slab,.65)
-    disc('Tea saucer',(-221,-596,445),90,16,steel)
-    disc('Tea bowl',(-221,-596,493),64,81,basalt)
-    disc('Tea',(-221,-596,534),53,2,hide)
+    from furnishing import furnish
+    furnish(material,disc)
     # The router rests on a monolithic return to a sunken fireplace.
     box('Hearth base',(2390,180,350),(2370,530,700),basalt,4)
     box('Concrete hearth',(2280,180,721),(2810,760,98),concrete,5)

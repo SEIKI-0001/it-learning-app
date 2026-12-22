@@ -1,16 +1,14 @@
 {
-  "id": "snow-v4.2",
-  "author": "Blender Foundation / Blender Studio",
-  "source": "https://studio.blender.org/characters/snow/v4/",
-  "download": "https://studio.blender.org/download-source/files/ba/0f/ba0fe6d810333b1d73c1c359e4dc03cb-6.zip",
-  "license": "CC-BY-4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-  "credit": "Snow Rig (CC) Blender Foundation | studio.blender.org",
-  "sha256": "98d58ef3a07083ede14140bc462cccb55d317062846aa0eb652d2e4a7ac422a6",
-  "archive": "snow-v4.2.zip",
-  "blend": "Snow/snow_v4.2.blend",
-  "changes": "Seated pose, eye direction, eyebrow/jaw/hand animation, lighting and original living-room staging.",
-  "checked": "2026-12-22",
+  "id": "mei-casual",
+  "author": "Microsoft / Rohit Biradar",
+  "source": "https://github.com/memoriesrohit/avatar-studio",
+  "upstream": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "download": "https://raw.githubusercontent.com/memoriesrohit/avatar-studio/2fd9ec82fbe1613d40ae38aadcca3f410725f740/models/mei_casual.glb",
+  "license": "MIT",
+  "notices": "CHARACTER-NOTICES.md",
+  "credit": "Microsoft Rocketbox / Avatar Studio",
+  "sha256": "8f4a07abd526c5bbd06ecedeea939ef493d513deeb49861d26b59a6ab5ae4e36",
+  "file": "mei_casual.glb",
   "commercialUse": true,
-  "blendSha256": "80fd0a81bca90f0efdcdcb98422df0e198ae57f4a1c239e13fb795922779b1fc"
+  "changes": "Selected and tinted casual clothing, original seated pose, gaze, hand gesture and facial animation."
 }
