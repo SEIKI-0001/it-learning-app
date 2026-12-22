@@ -14,7 +14,7 @@ node video/wifi/run.mjs
 
 `BLENDER_BIN`で実行ファイルを指定可能。既定はmacOSの `/Applications/Blender.app/Contents/MacOS/Blender`。初回は既存physical基盤を通してCC0 HDRIを取得し、固定SHAを検査する。無料の素材取得にもネットワーク接続が必要。
 
-出力は `video/wifi/out/short.mp4`、`captions.vtt`、`quality.json`、`review-short-*.png`。再利用モデルは `network-diorama.blend`（人物リグ・テクスチャ・HDRI同梱）と `network-diorama.glb`（室内・機器のみ）。GLBには人物リグと演技を含めない。
+出力は `video/wifi/out/short.mp4`、`captions.vtt`、`quality.json`、`review-short-*.png`。再利用モデルは `network-diorama.blend`（人物リグ・テクスチャ・HDRI同梱）と `network-diorama.glb`（室内・機器・街のメッシュ）。GLBには人物リグと演技を含めない。木目・布の凹凸や照明を含む見た目の再現にはBlender版を使う。
 
 ```sh
 # 小さい試写用動画を3D生成から作る
@@ -36,7 +36,12 @@ node video/wifi/verify.mjs
 
 `fetch-character.mjs`は公式ZIPの固定SHAを照合し、展開先の逸脱を拒否する。`scene.py`は外部UIスクリプトを実行せず、データだけを読み込む。Blenderは必ず `--disable-autoexec` 付きで起動する。人物の顔・衣服・反応ショット、家具、モデルのSHA、クレジットを品質ゲートに追加した。
 
-家は3.6m×3.0mのオリジナル断面模型。ソファ、床板、ラグ、窓/カーテン、収納、本棚、照明、テーブル、小物を持つ。手前壁と屋根を省略した説明用の構成であり、建築施工図ではない。
+### 川沿いの住宅の調整
+
+- `library/room.py` で3.6m×3.0mの居間を生成する。床板、格子壁、石の天板、布地はシェーダーで作り、クッションの膨らみと縁取り、カーテンのひだは形状で表現する。家具を動かすときは人物の足元、テーブル上面437mm、ルーター台上面770mmと `scene.py` の機器の座標を合わせる。
+- `library/window.py` は窓の外に夕景を重ねる。 `library/setting.py` は引きの画で使う街と両岸の基礎を生成する。街は説明のため縮尺を圧縮した架空の模型。窓の遠景と街は連続した地図ではない。
+- 住宅や光源の変更後は人物とスマホの連番も本描画し直す。`--compose-only` は同じ版の全解像度素材がある場合だけ使う。旧版の連番を混ぜない。 `--preview` の後は本描画して投影座標と検査記録を更新する。
+- `model-check.json` の `setting` から地面・基礎・床の高さのずれ（許容1mm）、両岸と水位、街の構成を検査する。材質の自然さ、座面と身体の接触、家具と通信図の重なりは実際のフレームで確認する。
 
 ## 内容・権利・品質の境界
 

@@ -2,6 +2,16 @@
   "schemaVersion": 1,
   "assets": [
     {
+      "id": "riverside-apartment",
+      "type": "original-procedural-model",
+      "author": "it-learning-app contributors",
+      "source": "library/room.py",
+      "components": ["library/window.py", "library/setting.py"],
+      "license": "repository-original",
+      "commercialUse": "owner-review",
+      "notes": "Original apartment, furniture, procedural finishes, scenic window and neighbourhood. No external texture or map data. Streets and server room are not to scale."
+    },
+    {
       "id": "network-diorama",
       "type": "original-procedural-model",
       "author": "it-learning-app contributors",
