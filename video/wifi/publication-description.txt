@@ -14,4 +14,4 @@ https://support.google.com/chromecast/answer/7029485?hl=en
 HDRI: Studio Small 09 / Sergej Majboroda / Poly Haven / CC0
 https://polyhaven.com/a/studio_small_09
 
-ライブは架空の学習用シナリオです。機器・通信経路は説明用の模式図で、実際の電波伝播のシミュレーションではありません。室内・機器・BGM・効果音は本プロジェクトのオリジナル制作です。
+ライブと街は架空です。川の両岸を使って家の中と外の接続先を区別しています。街の縮尺、機器、通信経路は説明用の模式図です。実際の電波や配線の位置を示すものではありません。街・室内・機器・BGM・効果音は本プロジェクトのオリジナル制作です。

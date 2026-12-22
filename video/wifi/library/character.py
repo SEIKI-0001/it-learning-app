@@ -20,8 +20,8 @@ def position_control(rig,name,xyz):
 def pose_character(rig):
     rig.location=(-.65,.45,-.40)
     # IK feet stay on the floor while the pelvis settles onto the 450 mm sofa.
-    position_control(rig,'IK-Foot.L',(.16,-.42,.48))
-    position_control(rig,'IK-Foot.R',(-.17,-.38,.48))
+    position_control(rig,'IK-Foot.L',(.16,-.42,.525))
+    position_control(rig,'IK-Foot.R',(-.17,-.38,.525))
     position_control(rig,'POLE-Thigh.L',(.20,-1.0,.80))
     position_control(rig,'POLE-Thigh.R',(-.20,-1.0,.80))
     position_control(rig,'IK-Wrist.L',(.24,-.26,1.02))
