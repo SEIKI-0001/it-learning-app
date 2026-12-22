@@ -3,7 +3,7 @@ import {AbsoluteFill,Audio,Sequence,Img,OffthreadVideo,Freeze,staticFile,useCurr
 import {visualState} from '../../wifi/state.mjs';
 type Point=[number,number];
 type Line={id:string;stage:string;title:string;text:string;from:number;frames:number;seconds:number;holdSeconds?:number};
-type Projection={phone:Point;router:Point;boundary:Point;server:Point};
+type Projection={phone:Point;router:Point;server:Point};
 export type WifiProps={frames:number;lines:Line[];projections:Record<string,Projection>;assessment:{question:string;choices:string[];answer:string};preview?:boolean;characterCredit?:string};
 const green='#a3ffd1',blue='#a4cfff',red='#ff9e91';
 const panel:React.CSSProperties={background:'#0a1729f2',border:'2px solid #ffffff25',borderRadius:24,padding:'16px 25px'};
@@ -12,7 +12,7 @@ function curve(a:Point,b:Point,c:Point){return `M${a[0]},${a[1]} Q${c[0]},${c[1]
 function at(a:Point,b:Point,c:Point,t:number):Point{return [(1-t)**2*a[0]+2*(1-t)*t*c[0]+t*t*b[0],(1-t)**2*a[1]+2*(1-t)*t*c[1]+t*t*b[1]];}
 function Connections({stage,p}:{stage:string;p:Projection}){
  const f=useCurrentFrame(),state=visualState(stage),localOnly=['home','lan'].includes(stage),returning=stage==='internet';
- const c:Point=[(p.phone[0]+p.router[0])/2,Math.max(p.phone[1],p.router[1])+(localOnly?170:130)],e:Point=[p.server[0]-30,p.router[1]-30];
+ const c:Point=[(p.phone[0]+p.router[0])/2,Math.max(p.phone[1],p.router[1])+(localOnly?170:130)],e:Point=[p.server[0]-55,p.router[1]-55];
  const t=(f%110)/110,l=at(p.phone,p.router,c,returning?1-t:t),r=at(p.router,p.server,e,returning?1-t:t),gap=at(p.router,p.server,e,.5);
  return <svg viewBox="0 0 1080 1920" style={{position:'absolute',inset:0,width:'100%',height:'100%'}}>
   <path d={curve(p.phone,p.router,c)} fill="none" stroke="#071b23" strokeWidth={19}/>
@@ -46,9 +46,10 @@ function HookVideo({preview}:{preview?:boolean}){
 }
 function Scene({line,p}:{line:Line;p:WifiProps}){
  const f=useCurrentFrame(),s=line.stage,isQ=s==='question',answer=visualState(s).answer,localOnly=['home','lan'].includes(s);
- const shot=s==='hook'?'phone':localOnly?'home':'network';
- const diagram=!['live','hook','question','recap','contrast'].includes(s);
- const zoom=s==='expand'?ease(f,1.65,1,55):s==='home'?ease(f,1.18,1,45):s==='hook'?ease(f,1.1,1.02,25):1;
+ const outside=s==='expand'&&f<95;
+ const shot=outside?(f<45?'courtyard':'facade'):s==='hook'?'phone':localOnly?'home':'network';
+ const diagram=!outside&&!['live','hook','question','recap','contrast'].includes(s);
+ const zoom=outside?(f<45?ease(f,1,1.13,45):ease(f-45,1.17,1,50)):s==='expand'?ease(f-95,1.1,1,40):s==='home'?ease(f,1.18,1,45):s==='hook'?ease(f,1.1,1.02,25):1;
  const decision=Math.ceil((line.seconds-(line.holdSeconds??0))*30),thinking=isQ&&f>=decision;
  const remaining=Math.max(1,Math.ceil((line.frames-f)/30));
  return <AbsoluteFill>
@@ -63,9 +64,9 @@ function Scene({line,p}:{line:Line;p:WifiProps}){
   <div data-wifi-text style={{position:'absolute',left:70,right:100,top:195,color:s==='hook'?red:'white',textShadow:'0 3px 16px #071426b0',fontSize:s==='hook'?98:58,fontWeight:900,lineHeight:1.35,transform:`translateY(${ease(f,14,0,18)}px)`}}>{line.title}</div>
   {s==='hook'&&<><div data-wifi-text style={{position:'absolute',...panel,left:75,top:1380,fontSize:32,fontWeight:800,color:green}}>Wi-Fi：満タン</div><div data-wifi-text style={{position:'absolute',...panel,right:105,top:1380,fontSize:32,fontWeight:800,color:red,transform:`rotate(${ease(f,-4,0)}deg)`}}>映像：読み込み中</div></>}
   {diagram&&<>
-   <div data-wifi-text style={{...panel,position:'absolute',left:70,top:localOnly?435:1330,color:green,fontSize:33,fontWeight:800}}>{answer?'建物の中':'家の中'}：無線LAN{!visualState(s).external?'　接続中':''}</div>
-   {!localOnly&&<div data-wifi-text style={{...panel,position:'absolute',right:90,top:424,color:blue,fontSize:31,maxWidth:550,opacity:s==='expand'?ease(Math.max(0,f-35),0,1,20):1}}>インターネットへ<br/><span style={{fontSize:24}}>外のネットワークの一例</span></div>}
-   {!visualState(s).external&&<div data-wifi-text style={{...panel,position:'absolute',right:95,top:1110,color:red,fontSize:33,fontWeight:800}}>外への通信が停止</div>}
+   <div data-wifi-text style={{...panel,position:'absolute',left:70,top:localOnly?435:1360,color:green,fontSize:33,fontWeight:800}}>{answer?'建物の中':'家の中'}：無線LAN{!visualState(s).external?'　接続中':''}</div>
+   {!localOnly&&<div data-wifi-text style={{...panel,position:'absolute',left:290,width:500,boxSizing:'border-box',textAlign:'center',top:475,color:blue,fontSize:34,fontWeight:800}}>インターネット<br/><span style={{fontSize:27}}>ライブ配信サーバーへ</span></div>}
+   {!visualState(s).external&&<div data-wifi-text style={{...panel,position:'absolute',right:90,top:1250,color:red,fontSize:33,fontWeight:800}}>外への通信が停止</div>}
    {localOnly&&<div data-wifi-text style={{...panel,position:'absolute',right:95,top:1330,color:'white',fontSize:30}}>スマホ → Wi-Fiルーター</div>}
   </>}
   {s==='contrast'&&<div style={{position:'absolute',left:80,right:110,top:510,textAlign:'center'}}>
@@ -86,7 +87,7 @@ function Scene({line,p}:{line:Line;p:WifiProps}){
   </div>}
   {!isQ&&<div data-wifi-text style={{position:'absolute',left:75,right:110,top:1515,color:'white',fontSize:40,lineHeight:1.6,fontWeight:600,textWrap:'balance'}}>{line.text}</div>}
  </>}
- <div data-wifi-text style={{position:'absolute',left:75,right:110,bottom:85,fontSize:20,lineHeight:1.55,color:'#bfd0e3'}}>架空の街とライブ／機器・通信経路は模式図／障害の一例<br/>IPA 6.5・Google公式　VOICEVOX:四国めたん　HDRI: CC0<br/>{p.characterCredit} / CC BY 4.0</div>
+ <div data-wifi-text style={{position:'absolute',left:75,right:110,bottom:85,fontSize:20,lineHeight:1.55,color:'#bfd0e3'}}>架空の住宅とライブ／機器・通信経路は模式図／障害の一例<br/>IPA 6.5・Google公式　VOICEVOX:四国めたん　HDRI: CC0<br/>{p.characterCredit} / CC BY 4.0</div>
  <div style={{position:'absolute',left:0,bottom:0,height:7,width:`${100*(line.from+f)/p.frames}%`,background:green}}/>
  </AbsoluteFill>;
 }

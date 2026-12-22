@@ -12,9 +12,9 @@ npm ci --prefix video/shorts
 node video/wifi/run.mjs
 ```
 
-`BLENDER_BIN`で実行ファイルを指定可能。既定はmacOSの `/Applications/Blender.app/Contents/MacOS/Blender`。初回は既存physical基盤を通してCC0 HDRIを取得し、固定SHAを検査する。無料の素材取得にもネットワーク接続が必要。
+`BLENDER_BIN`で実行ファイルを指定可能。既定はmacOSの `/Applications/Blender.app/Contents/MacOS/Blender`。初回はfetch-garden.mjsでCC0の庭園HDRIを取得し、固定SHAを検査する。無料の素材取得にもネットワーク接続が必要。
 
-出力は `video/wifi/out/short.mp4`、`captions.vtt`、`quality.json`、`review-short-*.png`。再利用モデルは `network-diorama.blend`（人物リグ・テクスチャ・HDRI同梱）と `network-diorama.glb`（室内・機器・街のメッシュ）。GLBには人物リグと演技を含めない。木目・布の凹凸や照明を含む見た目の再現にはBlender版を使う。
+出力は `video/wifi/out/short.mp4`、`captions.vtt`、`quality.json`、`review-short-*.png`。再利用モデルは `network-diorama.blend`（人物リグ・テクスチャ・HDRI同梱）と `network-diorama.glb`（住宅・機器・中庭のメッシュ）。GLBには人物リグと演技を含めない。木目・布の凹凸や照明を含む見た目の再現にはBlender版を使う。
 
 ```sh
 # 小さい試写用動画を3D生成から作る
@@ -36,20 +36,22 @@ node video/wifi/verify.mjs
 
 `fetch-character.mjs`は公式ZIPの固定SHAを照合し、展開先の逸脱を拒否する。`scene.py`は外部UIスクリプトを実行せず、データだけを読み込む。Blenderは必ず `--disable-autoexec` 付きで起動する。人物の顔・衣服・反応ショット、家具、モデルのSHA、クレジットを品質ゲートに追加した。
 
-### 川沿いの住宅の調整
+### ガラスの中庭住宅
 
-- `library/room.py` で3.6m×3.0mの居間を生成する。床板、格子壁、石の天板、布地はシェーダーで作り、クッションの膨らみと縁取り、カーテンのひだは形状で表現する。家具を動かすときは人物の足元、テーブル上面437mm、ルーター台上面770mmと `scene.py` の機器の座標を合わせる。
-- `library/window.py` は窓の外に夕景を重ねる。 `library/setting.py` は引きの画で使う街と両岸の基礎を生成する。街は説明のため縮尺を圧縮した架空の模型。窓の遠景と街は連続した地図ではない。
+[The Local Project の Salmon Residence 紹介映像と解説](https://thelocalproject.com.au/videos/salmon-residence-by-fgr-architects-ft-thermeco-video-feature-the-local-project/) を設計の参考にした。FGR Architectsによる大開口のガラス、コンクリート、庭の水盤という要素を選び、独自の架空住宅に構成した。現地の測量値や設計図、映像フレーム、第三者の建築モデルは使用していない。
+
+- `library/courtyard.py` で幅9.2m、奥行き10.8mのリビングと庭を作る。屋根、四周の壁、黒いサッシ、ガラス戸、木の軒天、石床、低いソファと照明を含む。テーブル上面は437mm、ルーター台上面は770mm。家具の変更時は機器と人物の接地を確認する。
+- `scene.py` の透視投影カメラで、人物、スマホ、室内、中庭、外からの逆向きの画を作る。庭の遠景と環境光に [Garden Nook](https://polyhaven.com/a/garden_nook) を使う。手前の水盤、テラス、建物は3D形状。ガラスには透明と反射を混ぜる。
 - 住宅や光源の変更後は人物とスマホの連番も本描画し直す。`--compose-only` は同じ版の全解像度素材がある場合だけ使う。旧版の連番を混ぜない。 `--preview` の後は本描画して投影座標と検査記録を更新する。
-- `model-check.json` の `setting` から地面・基礎・床の高さのずれ（許容1mm）、両岸と水位、街の構成を検査する。材質の自然さ、座面と身体の接触、家具と通信図の重なりは実際のフレームで確認する。
+- モデル検査で透視投影、屋根・基礎・水盤・家具の有無、各カットの記録を確認する。接地、反射、通信線の重なりは目視で確認する。
 
 ## 内容・権利・品質の境界
 
 - 機器はオリジナルの汎用模型。特定メーカー製品の精密CADではない。寸法、室内スケール、アンテナ/ポートの形状は説明用。内部回路は描かない。
 - 家庭用機器はアクセスポイントとルーターが一体の想定。すべての無線LANが単体ルーター経由だという定義にはしない。
-- 外のサーバー2台はネットワークの一例。インターネット全体が2台という意味ではない。光る粒・線・赤い停止表示は模式図。
+- 配信先の表示、通信線、粒と停止マークは説明用の図。窓の向こうの特定の建物と通信していることを示すものではない。
 - ライブは架空。実アーティストの映像、楽曲、実事件は使用しない。イントロの照明・数字も自作。
-- HDRIはSergej Majboroda / Poly HavenのCC0。正確なURLとSHAは `../physical/assets/manifest.json`。自作モデル・音響・VOICEVOXの利用条件は `assets.json`。
+- HDRIはDimitrios Savva、Jarod Guest / Poly HavenのCC0。正確なURLとSHAは `assets.json`。自作モデル・音響・VOICEVOXの利用条件は `assets.json`。
 - 台本と出典の一致、各WAVの非無音、実尺、MP4全デコード、縦横サイズ、代表フレーム、確認問題の思考時間、表示境界を検査する。出典IDの検査だけでは自然言語の正確性を証明できない。
 - 学習目標・教材ID・主要2語・公式出典URLは、台本とは独立した契約でも照合する。企画を変更する際はこの契約もレビューする。
 - 完成MP4の各発話を元WAVと1秒窓で照合（1500Hzローパス後、相関0.8以上）。AACの約43msの遅延は60msまで許容し、それ以上の同期ずれ、別音声、場面の欠落を拒否する。短い無声音や細かな発音間違いを完全保証するものではない。代表画像も検証のたびに完成MP4から取り直す。

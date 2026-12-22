@@ -1,0 +1,260 @@
+{
+  "automatedChecks": "passed",
+  "status": "review_required",
+  "width": 1080,
+  "height": 1920,
+  "seconds": 72.554667,
+  "audioCodec": "aac",
+  "mediaSha256": "4c3e31ed869102e0d01f52406a875a509c14ea9d95044f40b20120bb87fdb90b",
+  "learning": {
+    "audience": "IT初心者・平均前後の学習能力を想定",
+    "objective": "無線LANへの接続とインターネットへの接続を区別し、別の場面でも説明できる",
+    "topicIds": [
+      "tech-lan-wan",
+      "tech-web-internet-basics"
+    ],
+    "syllabus": "ITパスポート Ver.6.5 / 58 ネットワーク方式・60 ネットワーク応用",
+    "terms": [
+      "無線LAN",
+      "インターネット"
+    ],
+    "misconception": "Wi-Fiにつながれば必ずインターネットも利用できる",
+    "excluded": [
+      "DNS",
+      "経路選択の詳細",
+      "ONUの内部",
+      "LAN/WAN全体の分類"
+    ]
+  },
+  "assessment": {
+    "answerAtSeconds": 58.666666666666664,
+    "speechEndsAtSeconds": 55.136000333333335,
+    "thinkingSeconds": 3.530666333333329,
+    "kind": "original"
+  },
+  "audio": {
+    "rms": 0.038511327017056694,
+    "peak": 0.351959228515625
+  },
+  "narrationChecks": [
+    {
+      "id": "live",
+      "windows": 3,
+      "minCorrelation": 0.9194165931213119,
+      "maxAlignmentMs": 42.6875
+    },
+    {
+      "id": "w0",
+      "windows": 5,
+      "minCorrelation": 0.9143081210880555,
+      "maxAlignmentMs": 42.6875
+    },
+    {
+      "id": "w1",
+      "windows": 7,
+      "minCorrelation": 0.9695374013450679,
+      "maxAlignmentMs": 43
+    },
+    {
+      "id": "w2",
+      "windows": 5,
+      "minCorrelation": 0.8290820464694127,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w3",
+      "windows": 6,
+      "minCorrelation": 0.9552718400195647,
+      "maxAlignmentMs": 42.6875
+    },
+    {
+      "id": "w4",
+      "windows": 7,
+      "minCorrelation": 0.9887141345131136,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w5",
+      "windows": 8,
+      "minCorrelation": 0.9878751004874973,
+      "maxAlignmentMs": 43
+    },
+    {
+      "id": "w6",
+      "windows": 5,
+      "minCorrelation": 0.9893042164216703,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w7",
+      "windows": 8,
+      "minCorrelation": 0.9878510263987178,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w8",
+      "windows": 6,
+      "minCorrelation": 0.8893815827674534,
+      "maxAlignmentMs": 42.9375
+    },
+    {
+      "id": "w9",
+      "windows": 8,
+      "minCorrelation": 0.9336871621908942,
+      "maxAlignmentMs": 45.5
+    }
+  ],
+  "frameChecks": [
+    {
+      "name": "phone.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 3867.3162038037462
+    },
+    {
+      "name": "waiting.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 2845.7575590317992
+    },
+    {
+      "name": "reaction.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 2828.44073347192
+    },
+    {
+      "name": "home.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 3454.1042387276884
+    },
+    {
+      "name": "network.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 2878.5070805500836
+    },
+    {
+      "name": "review-short-live.png",
+      "whiteRatio": 0.003431372549019608,
+      "luminanceVariance": 2224.0919501045896
+    },
+    {
+      "name": "review-short-hook.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 1838.2804495866735
+    },
+    {
+      "name": "review-short-home.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 2166.315665742845
+    },
+    {
+      "name": "review-short-lan.png",
+      "whiteRatio": 0.0004901960784313725,
+      "luminanceVariance": 2195.6723364944824
+    },
+    {
+      "name": "review-short-expand.png",
+      "whiteRatio": 0.00024509803921568627,
+      "luminanceVariance": 1539.718785236188
+    },
+    {
+      "name": "review-short-internet.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 2158.76790646756
+    },
+    {
+      "name": "review-short-blocked.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 2027.4917904905014
+    },
+    {
+      "name": "review-short-contrast.png",
+      "whiteRatio": 0.0007352941176470588,
+      "luminanceVariance": 834.445755371852
+    },
+    {
+      "name": "review-short-question.png",
+      "whiteRatio": 0.0004901960784313725,
+      "luminanceVariance": 880.5530904512865
+    },
+    {
+      "name": "review-short-answer.png",
+      "whiteRatio": 0.0007352941176470588,
+      "luminanceVariance": 2184.2835437224644
+    },
+    {
+      "name": "review-short-recap.png",
+      "whiteRatio": 0.0007352941176470588,
+      "luminanceVariance": 1600.4674700369274
+    }
+  ],
+  "model": {
+    "kind": "original_room_with_licensed_character",
+    "physicalSignalSimulation": false,
+    "interiorReconstruction": false,
+    "combinedAccessPointRouter": true,
+    "licensedEnvironment": "garden-nook",
+    "shots": [
+      "phone",
+      "waiting",
+      "reaction",
+      "facade",
+      "courtyard",
+      "home",
+      "network"
+    ],
+    "source": "episode.json",
+    "objects": 332,
+    "room": {
+      "widthMm": 9200,
+      "depthMm": 10800,
+      "wallHeightMm": 3168,
+      "cutaway": false
+    },
+    "perspective": "PERSP",
+    "character": {
+      "id": "snow-v4.2",
+      "sha256": "80fd0a81bca90f0efdcdcb98422df0e198ae57f4a1c239e13fb795922779b1fc",
+      "license": "CC-BY-4.0",
+      "credit": "Snow Rig (CC) Blender Foundation | studio.blender.org",
+      "rig": "RIG-Snow",
+      "bodyMeshes": [
+        "GEO-snow_head_helper",
+        "GEO-snow_shoes_base_deformer",
+        "GEO-snow-body",
+        "GEO-snow-eye_dots",
+        "GEO-snow-head",
+        "GEO-snow-pants",
+        "GEO-snow-shirt",
+        "GEO-snow-shoes_base",
+        "GEO-snow-shoes_bottom",
+        "GEO-snow-shoes_parts",
+        "GEO-snow-eyebrows",
+        "GEO-snow-gums_lower",
+        "GEO-snow-gums_upper",
+        "GEO-snow-hair_base",
+        "GEO-snow-teeth_lower",
+        "GEO-snow-teeth_upper",
+        "GEO-snow-tongue",
+        "GEO-snow-eyes",
+        "GEO-snow_eye_corneas"
+      ],
+      "autoScriptsEnabled": false
+    },
+    "roomFeatures": [
+      "Lounge",
+      "Window",
+      "Reflecting pool",
+      "Roof slab",
+      "Opal pendant",
+      "Concrete hearth",
+      "Raft foundation"
+    ]
+  },
+  "captionTiming": "line-level measured WAV, explicit quiz pause",
+  "reviewRequired": [
+    "actual_pronunciation",
+    "beginner_comprehension",
+    "temporal_visual_review",
+    "rights_owner_confirmation"
+  ],
+  "notes": "3D rendered equipment with animated schematic connections; not a physical radio simulation. No learner testing performed."
+}
