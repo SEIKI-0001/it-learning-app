@@ -8,12 +8,12 @@ const preview=process.argv.includes('--preview'),composeOnly=process.argv.includ
 const blender=process.env.BLENDER_BIN??'/Applications/Blender.app/Contents/MacOS/Blender';
 if(!preview)await rm(root+'out/quality.json',{force:true});
 if(!composeOnly){
- run(process.execPath,['../physical/fetch-assets.mjs']);run(process.execPath,['prepare.mjs']);run(process.execPath,['fetch-character.mjs']);
+ run(process.execPath,['fetch-garden.mjs']);run(process.execPath,['prepare.mjs']);run(process.execPath,['fetch-character.mjs']);
  run(blender,['--factory-startup','--disable-autoexec','-b','-t','4','--python-exit-code','1','--python','scene.py','--',preview?'--preview':'--animate']);
 }
 const ep=JSON.parse(await readFile(root+'episode.json','utf8')),props=JSON.parse(await readFile(root+'out/props.json','utf8'));validateWifiProps(props,ep);
 await mkdir(shorts+'public/wifi',{recursive:true});
-for(const name of ['phone','waiting','reaction','home','network'])await copyFile(root+`out/${preview&&!composeOnly?'preview-':''}${name}.png`,shorts+`public/wifi/${name}.png`);
+for(const name of ['phone','waiting','reaction','courtyard','facade','home','network'])await copyFile(root+`out/${preview&&!composeOnly?'preview-':''}${name}.png`,shorts+`public/wifi/${name}.png`);
 if(!preview){
  const clips=JSON.parse(await readFile(root+'closeups.json','utf8'));
  for(const [name,count] of Object.entries(clips)){

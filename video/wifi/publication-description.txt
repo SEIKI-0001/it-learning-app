@@ -11,7 +11,9 @@ https://support.google.com/chromecast/answer/7029485?hl=en
 素材: https://studio.blender.org/characters/snow/v4/
 ライセンス: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 変更点: 座り姿勢、視線・眉・顎・手のアニメーション、照明とオリジナル住空間への配置。
-HDRI: Studio Small 09 / Sergej Majboroda / Poly Haven / CC0
-https://polyhaven.com/a/studio_small_09
+庭園と環境光は Garden Nook / Dimitrios Savva、Jarod Guest / Poly Haven / CC0
+https://polyhaven.com/a/garden_nook
+住宅設計の参考は FGR Architects の Salmon Residence（The Local Project）
+https://thelocalproject.com.au/videos/salmon-residence-by-fgr-architects-ft-thermeco-video-feature-the-local-project/
 
-ライブと街は架空です。川の両岸を使って家の中と外の接続先を区別しています。街の縮尺、機器、通信経路は説明用の模式図です。実際の電波や配線の位置を示すものではありません。街・室内・機器・BGM・効果音は本プロジェクトのオリジナル制作です。
+住宅とライブは架空です。建物と家具は独自に制作しています。機器と通信経路は説明用の模式図です。

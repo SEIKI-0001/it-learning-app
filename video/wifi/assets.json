@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "assets": [
     {
-      "id": "riverside-apartment",
+      "id": "courtyard-house",
       "type": "original-procedural-model",
       "author": "it-learning-app contributors",
-      "source": "library/room.py",
-      "components": ["library/window.py", "library/setting.py"],
+      "source": "library/courtyard.py",
       "license": "repository-original",
       "commercialUse": "owner-review",
-      "notes": "Original apartment, furniture, procedural finishes, scenic window and neighbourhood. No external texture or map data. Streets and server room are not to scale."
+      "notes": "Original design inspired by the architecture of Salmon Residence by FGR Architects. No third-party video frames or plans included.",
+      "designReference": "https://thelocalproject.com.au/videos/salmon-residence-by-fgr-architects-ft-thermeco-video-feature-the-local-project/"
     },
     {
       "id": "network-diorama",
@@ -30,13 +30,15 @@
       "notes": "Fictional live show; no artist likeness or third-party performance footage."
     },
     {
-      "id": "studio-small-09",
+      "id": "garden-nook",
       "type": "hdri",
-      "manifest": "../physical/assets/manifest.json",
-      "author": "Sergej Majboroda",
-      "source": "https://polyhaven.com/a/studio_small_09",
+      "author": "Dimitrios Savva / Jarod Guest",
+      "source": "https://polyhaven.com/a/garden_nook",
       "license": "CC0-1.0",
-      "commercialUse": true
+      "commercialUse": true,
+      "download": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/garden_nook_4k.hdr",
+      "file": "garden_nook_4k.hdr",
+      "sha256": "dc922aa99586db3bb133825737841778037146b7732845bbd1c489e124c95e14"
     },
     {
       "id": "voicevox-metan",
