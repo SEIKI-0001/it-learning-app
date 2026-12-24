@@ -18,7 +18,8 @@ import {
   getTopic,
 } from "@/lib/content";
 import { buildTodaysLearningQueue } from "@/lib/learningLoop";
-import { BOOK_NEW_SHARE, type BookQueueOptions } from "@/lib/bookStudyPlan";
+import type { BookQueueOptions } from "@/lib/bookStudyPlan";
+import { allocateToday, spentToday } from "@/lib/todayAllocation";
 import { daysUntilExamDate } from "@/lib/planningInputs";
 import { declaredDailyMinutes } from "@/lib/dailyMinutes";
 
@@ -125,11 +126,15 @@ export function generateTodayMenu(
    */
   activities?: TodayActivity[],
   /**
-   * 参考書順（Book mode）。渡したときだけ新規トピックを本の順に並べ、
-   * 学習量の BOOK_NEW_SHARE 以上を新規に残す（復習が溜まっても新規が止まらない）。
-   * 省略時は従来と完全に同じメニューになる。
+   * 参考書順（Book mode）。渡したときだけ新規トピックを本の順に並べる。
+   * 新規・過去問・復習の配分はアプリ順と同じ（lib/todayAllocation）。
    */
-  options?: { book?: BookQueueOptions | null; focusTopicIds?: string[] },
+  options?: {
+    book?: BookQueueOptions | null;
+    focusTopicIds?: string[];
+    /** 今日すでに Today に出したトピック（日内で差し替えないため）。 */
+    offeredTopicIds?: string[];
+  },
 ): TodayMenu {
   const book = options?.book ?? null;
   const budget =
@@ -138,44 +143,30 @@ export function generateTodayMenu(
       : declaredDailyMinutes(profile, now);
   const remaining = daysUntilExam(profile, now);
 
-  // 直近の解答で間違いが多いほど、復習を厚くする(解答履歴の活用)。
-  const recentWrong = answers
-    .slice(-10)
-    .filter((a) => !a.isCorrect).length;
-
   const ranked = buildTodaysLearningQueue({
     state: { profile, progress, answers }, progress, topics, now, activities,
     ...(book ? { book } : {}),
     ...(options?.focusTopicIds?.length ? { focusTopicIds: options.focusTopicIds } : {}),
   });
-  const reviewAll = ranked
-    .filter((item) =>
-      item.topicId &&
-      (item.kind === "overdue_review" ||
-        item.kind === "summary_weak" ||
-        item.kind === "low_mastery" ||
-        item.kind === "checkpoint_practice"),
-    )
+  // 新規・公式過去問・復習の枠に分けて選ぶ。今日すでに終えた分は差し引く。
+  const spent = spentToday(progress, answers, topics, now);
+  const { items, sequence, used: filled } = assembleMenu(
+    ranked,
+    allocateToday({ ranked, budget, now, spent, offeredTopicIds: options?.offeredTopicIds }),
+  );
+  // 復習は「今日やる分」だけを返す（期限切れの総数は出さない）。
+  const queueByTopic = new Map(ranked.flatMap((c) => (c.topicId ? [[c.topicId, c] as const] : [])));
+  const reviewItems = items
+    .filter((item) => item.kind === "review")
     .map((item): ReviewItem => {
-      const existing = progress.reviewQueue.find((review) => review.topicId === item.topicId);
-      return existing ?? {
-        topicId: item.topicId!,
+      const queued = queueByTopic.get(item.topicId);
+      return progress.reviewQueue.find((review) => review.topicId === item.topicId) ?? {
+        topicId: item.topicId,
         dueAt: now.toISOString(),
-        reason: item.reason,
-        reasonCode:
-          item.kind === "summary_weak" ? "summary_exam_miss" : "low_mastery",
+        reason: queued?.reason ?? "",
+        reasonCode: queued?.kind === "summary_weak" ? "summary_exam_miss" : "low_mastery",
       };
     });
-  const reviewCap =
-    (remaining !== null && remaining <= 7) || recentWrong >= 4 ? 3 : 2;
-  const reviewItems: ReviewItem[] = reviewAll.slice(0, reviewCap);
-
-  // 共通キューの順を保ったまま、Topic候補を時間予算へ収める。
-  // トピックは従来どおり「予算を超えたらそこで打ち切り」。トピック以外のタスクは
-  // 収まるものだけ入れる（短い単語タスクが大きなトピックの後ろで締め出されないように）。
-  const { items, sequence, used: filled } = book
-    ? fillBookMenu(ranked, budget)
-    : fillMenu(ranked, budget);
   let used = filled;
   // 「今日のトピックの関連語」は、そのトピックが今日のメニューに入ったときだけ出す。
   const menuTopicIds = new Set(items.map((item) => item.topicId));
@@ -186,15 +177,20 @@ export function generateTodayMenu(
     return false;
   });
 
+  const finishedToday = finalSequence.length === 0 && spent.learn + spent.review + spent.exam > 0;
   const primary = items[0] ? getTopic(items[0].topicId) : undefined;
   const theme = primary
     ? `${FIELD_LABELS[primary.field]}：${primary.title}`
-    : reviewItems.length > 0
-      ? "今日は復習デー"
-      : "学習トピックを追加しましょう";
+    : finishedToday
+      ? "今日のぶんは終わりました"
+      : finalSequence.length > 0
+        ? "今日は過去問で実戦練習"
+        : "学習トピックを追加しましょう";
 
   let message: string;
-  if (items.length === 0 && reviewItems.length === 0) {
+  if (finishedToday) {
+    message = "今日のぶんは終わりました。続けたいときは、復習やテーマ一覧から選べます。";
+  } else if (finalSequence.length === 0) {
     message =
       "学べるトピックがまだありません。トピック一覧から興味のある分野を見てみましょう。";
   } else if (remaining !== null && remaining <= 3) {
@@ -231,91 +227,16 @@ function menuItemFor(candidate: TodaysLearningQueueItem): TodayMenuItem | null {
     topicId: t.id,
     title: t.title,
     field: t.field,
-    estimatedMinutes: t.estimatedMinutes,
+    estimatedMinutes: candidate.estimatedMinutes,
     kind: candidate.kind === "new_topic" ? "learn" : "review",
   };
 }
 
-/** アプリ順（従来）の詰め方。 */
-function fillMenu(ranked: TodaysLearningQueueItem[], budget: number): MenuFill {
-  const items: TodayMenuItem[] = [];
-  const sequence: TodayMenuEntry[] = [];
-  let used = 0;
-  let topicsClosed = false;
-  for (const candidate of ranked) {
-    if (candidate.activity) {
-      const activity = candidate.activity;
-      if (sequence.length > 0 && used + activity.estimatedMinutes > budget) continue;
-      sequence.push({ type: "activity", activity });
-      used += activity.estimatedMinutes;
-      continue;
-    }
-    if (topicsClosed || !candidate.topicId) continue;
-    const item = menuItemFor(candidate);
-    if (!item) continue;
-    if (sequence.length > 0 && used + item.estimatedMinutes > budget) {
-      topicsClosed = true;
-      continue;
-    }
-    items.push(item);
-    sequence.push({ type: "topic", item });
-    used += item.estimatedMinutes;
-    if (used >= budget) topicsClosed = true;
-  }
-  return { items, sequence, used };
-}
-
-/**
- * 参考書順の詰め方。並び（優先度）は同じキューのまま、学習量に枠を設ける。
- *   - 新規（本の順）: 残っていれば最低1件、かつ予算の BOOK_NEW_SHARE を確保する。
- *     本の順を飛ばさないよう、入らないトピックが出たらそこで新規を打ち切る
- *   - 復習・苦手補強と、優先度の高いタスク（公式過去問の解き直し・演習など）:
- *     新規の確保分を除いた枠に入れる（1件も入らないときは、新規1件と合わせて収まれば1件だけ入れる）。
- *     入らなかった期限切れ復習は期限切れのまま翌日以降に残る
- *   - 優先度の低いタスク（復習語・関連語）: 残った時間に収まるものだけ
- * 新規が残っていなければ従来の詰め方と同じ。
- */
-function fillBookMenu(ranked: TodaysLearningQueueItem[], budget: number): MenuFill {
-  const firstNew = ranked.find((c) => c.kind === "new_topic" && c.topicId);
-  if (!firstNew) return fillMenu(ranked, budget);
-  const newReserve = Math.max(firstNew.estimatedMinutes, Math.ceil(budget * BOOK_NEW_SHARE));
-  const reviewBudget = Math.max(0, budget - newReserve);
-  const isHighActivity = (c: TodaysLearningQueueItem) =>
-    Boolean(c.activity) && c.priority >= BOOK_HIGH_ACTIVITY_PRIORITY;
-
-  // 1) 復習・苦手補強・優先度の高いタスクを、新規の確保分を除いた枠へ
-  const chosen = new Set<string>();
-  let used = 0;
-  for (const candidate of ranked) {
-    const isReviewTopic = !candidate.activity && candidate.topicId && candidate.kind !== "new_topic";
-    if (!isReviewTopic && !isHighActivity(candidate)) continue;
-    const minutes = candidate.estimatedMinutes;
-    const fits = used + minutes <= reviewBudget;
-    const firstAlongsideNew = chosen.size === 0 && minutes + firstNew.estimatedMinutes <= budget;
-    if (!fits && !firstAlongsideNew) continue;
-    chosen.add(candidate.id);
-    used += minutes;
-  }
-
-  // 2) 新規を本の順に、残りの予算いっぱいまで（最低1件）
-  let newCount = 0;
-  for (const candidate of ranked) {
-    if (candidate.kind !== "new_topic" || !candidate.topicId) continue;
-    if (newCount > 0 && used + candidate.estimatedMinutes > budget) break;
-    chosen.add(candidate.id);
-    used += candidate.estimatedMinutes;
-    newCount += 1;
-  }
-
-  // 3) 優先度の低いタスクは残った時間に収まるものだけ
-  for (const candidate of ranked) {
-    if (!candidate.activity || isHighActivity(candidate)) continue;
-    if (used + candidate.estimatedMinutes > budget) continue;
-    chosen.add(candidate.id);
-    used += candidate.estimatedMinutes;
-  }
-
-  // キューの順のまま組み立てる
+/** 配分（lib/todayAllocation）で選んだ候補を、キューの順のまま並べる。 */
+function assembleMenu(
+  ranked: TodaysLearningQueueItem[],
+  { chosen, used }: { chosen: Set<string>; used: number },
+): MenuFill {
   const items: TodayMenuItem[] = [];
   const sequence: TodayMenuEntry[] = [];
   for (const candidate of ranked) {
@@ -331,6 +252,3 @@ function fillBookMenu(ranked: TodaysLearningQueueItem[], budget: number): MenuFi
   }
   return { items, sequence, used };
 }
-
-/** Book mode で、復習と同じ枠に入れるタスクの優先度の下限（公式過去問の解き直し・演習・用語定着待ち）。 */
-const BOOK_HIGH_ACTIVITY_PRIORITY = 1000;

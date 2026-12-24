@@ -109,8 +109,9 @@ export function getReviewItemsForUser(
 ): ReviewItem[] {
   const items = new Map<string, ReviewItem>();
 
-  // 1) 復習キューのうち期限が来たもの
-  for (const item of state.progress.reviewQueue ?? []) {
+  // 1) 復習キューのうち期限が来たもの（期限の古い順。今日のメニューと同じ並び）
+  const queue = [...(state.progress.reviewQueue ?? [])].sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+  for (const item of queue) {
     if (new Date(item.dueAt).getTime() <= now.getTime()) {
       items.set(item.topicId, item);
     }

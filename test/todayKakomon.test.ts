@@ -142,8 +142,16 @@ describe("Today の公式過去問タスク", () => {
     expect(build(progress("cp6"), [], { budget: 30 })[0].kind).toBe("past_exam_drill");
   });
 
-  it("問題数は時間予算に合わせる（分野別は10〜15問）", () => {
-    expect(build(progress("cp5"), [], { budget: 15 })[0].countLabel).toBe("10問");
-    expect(build(progress("cp5"), [], { budget: 60 })[0].countLabel).toBe("15問");
+  it("問題数は1日の量の25%に合わせる（5問以上、分野別は15問まで）", () => {
+    expect(build(progress("cp5"), [], { budget: 15 })[0].countLabel).toBe("5問");
+    expect(build(progress("cp5"), [], { budget: 60 })[0].countLabel).toBe("12問");
+    expect(build(progress("cp5"), [], { budget: 120 })[0].countLabel).toBe("15問");
+  });
+
+  it("解き直しがある日は、その分だけ演習を減らす", () => {
+    const wrong = answered(55, 62, false); // 8問
+    const [retry, drill] = build(progress("cp5"), wrong, { budget: 60 });
+    expect(retry.countLabel).toBe("8問");
+    expect(drill.countLabel).toBe("5問"); // 枠12問 − 8問 → 下限の5問
   });
 });

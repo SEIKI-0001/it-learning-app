@@ -15,7 +15,7 @@ export function getMochitResultPresentation(args: { checkpointCleared: boolean; 
 
 export function getMochitProgressPresentation(args: { readiness: ExamReadinessResult | null; currentCheckpointId: string; reviewCount: number; planAdjustmentProposal: boolean; lastPlayedAt?: string }): MochitPresentation {
   if (args.planAdjustmentProposal) return { state: "thinking", animation: "tilt", message: "少し遅れているよ。今日は最優先の1件に集中しよう", action: { href: "/today", label: "今日の学習を見る" } };
-  if (args.reviewCount >= 3) return { state: "thinking", animation: "tilt", message: `復習が${args.reviewCount}件あるよ。まずは3件だけ進めよう`, action: { href: "/review", label: "復習を見る" } };
+  if (args.reviewCount >= 3) return { state: "thinking", animation: "tilt", message: "復習の時期がきたレッスンがあるよ。まずは3件だけ進めよう", action: { href: "/review", label: "復習を見る" } };
   if (!args.readiness) return { state: "normal", animation: "idle", message: "合格準備度は測定中だよ。まずは1問から始めよう", action: { href: "/today", label: "今日の学習を見る" } };
 
   const improvement = primaryImprovementLabel(

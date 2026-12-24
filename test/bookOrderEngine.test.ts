@@ -95,9 +95,9 @@ describe("today queue in book mode", () => {
     const later = topics.find((t) => kitami.orderIndex.get(t.id)! > 40 && t.tags.length > 0)!;
     const p = progress({ weakTags: [later.tags[0]] });
     const app = buildTodaysLearningQueue({ progress: p, topics, state: state(p), now: NOW });
-    expect(app.some((i) => i.kind === "low_mastery" && i.topicId === later.id)).toBe(true);
+    expect(app.find((i) => i.topicId === later.id)).toMatchObject({ kind: "new_topic", priority: 390 + later.importance * 10 });
     const bookQueue = buildTodaysLearningQueue({ progress: p, topics, state: state(p), now: NOW, book });
-    expect(bookQueue.some((i) => i.kind === "low_mastery" && i.topicId === later.id)).toBe(false);
+    expect(bookQueue.find((i) => i.topicId === later.id)).toMatchObject({ kind: "new_topic", priority: BOOK_NEW_TOPIC_PRIORITY });
   });
 
   it("brings important supplements forward once the safety deadline has passed", () => {
@@ -122,7 +122,7 @@ describe("today menu in book mode", () => {
       reviewQueue: done.map((id) => ({ topicId: id, dueAt: "2026-09-01T00:00:00.000Z", reason: "復習期限" })),
     });
     const app = generateTodayMenu(profile, p, topics, [], NOW);
-    expect(app.items.filter((i) => i.kind === "learn")).toHaveLength(0); // 従来は新規が止まる
+    expect(app.items.filter((i) => i.kind === "learn")).not.toHaveLength(0); // アプリ順も同じ配分
 
     const menu = generateTodayMenu(profile, p, topics, [], NOW, undefined, undefined, { book });
     const learn = menu.items.filter((i) => i.kind === "learn");
