@@ -9,6 +9,7 @@ import ExamDateNotice from "@/components/settings/ExamDateNotice";
 import {
   EXAM_MONTH_PRESETS,
   PROVISIONAL_EXAM_MONTHS,
+  provisionalExamDate,
   resolveExamDateChoice,
   type ExamDateChoice,
 } from "@/lib/examDateChoice";
@@ -23,7 +24,11 @@ export default function ExamDateField({
   /** 保存済みのプロフィール。仮の試験日を保存し直しても動かさないために使う。 */
   current?: Pick<UserProfile, "examDate" | "examPlan">;
 }) {
-  const resolved = resolveExamDateChoice(choice, new Date(), current);
+  const today = new Date();
+  const resolved = resolveExamDateChoice(choice, today, current);
+  const provisionalLabel = provisionalExamDate(today).capped
+    ? "現行試験を受けられる2027年3月末"
+    : `${PROVISIONAL_EXAM_MONTHS}か月後`;
 
   const presetButton = (key: string, label: string, active: boolean, next: ExamDateChoice) => (
     <button
@@ -65,7 +70,7 @@ export default function ExamDateField({
       </label>
       <p className="mt-1.5 text-xs text-gray-500">
         {choice?.kind === "undecided"
-          ? `決まっていなければ、${PROVISIONAL_EXAM_MONTHS}か月後を仮の試験日にして逆算します。決まったら変えてください。`
+          ? `決まっていなければ、${provisionalLabel}を仮の試験日にして逆算します。決まったら変えてください。`
           : "試験日から逆算して、毎日の量を決めます。あとから変えられます。"}
       </p>
       <div aria-live="polite">

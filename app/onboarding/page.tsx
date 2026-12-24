@@ -31,7 +31,7 @@ import {
 import { loadReferenceBook, switchReferenceBook } from "@/lib/referenceBook";
 import { persistReferenceBook } from "@/lib/referenceBookSync";
 import { FIRST_RUN_GUIDE_HREF } from "@/lib/firstRunGuide";
-import { resolveExamDateChoice, type ExamDateChoice } from "@/lib/examDateChoice";
+import { provisionalExamDate, resolveExamDateChoice, type ExamDateChoice } from "@/lib/examDateChoice";
 import ExamDateField from "@/components/settings/ExamDateField";
 
 // 初回設定。試験予定日・学習可能時間・理解度・苦手分野・学習スタイル・使用する参考書を取得し、
@@ -403,7 +403,11 @@ function reactionFor(
   const { projection } = ctx;
   switch (id) {
     case "exam":
-      if (ctx.examUndecided) return "未定でも大丈夫。3か月後を仮の試験日にして組んでおくね。";
+      if (ctx.examUndecided) {
+        return provisionalExamDate().capped
+          ? "未定でも大丈夫。今の試験を受けられる3月末を仮の試験日にして組んでおくね。"
+          : "未定でも大丈夫。3か月後を仮の試験日にして組んでおくね。";
+      }
       if (projection.days === null) return "決まっていなくても大丈夫だよ。";
       if (projection.days <= 45) return `あと${projection.days}日。短期集中でいこう！`;
       if (projection.days <= 75) return `あと${projection.days}日。ちょうどいい期間だね。`;

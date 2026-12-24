@@ -31,6 +31,7 @@ import type {
   UnderstandingCheckRecord,
   UnderstandingSignal,
 } from "@/types/chapterReview";
+import { dropResolvedWeakTags } from "@/lib/weakTags";
 
 const CP_ORDER: CheckpointId[] = ["cp0", "cp1", "cp2", "cp3", "cp4", "cp5", "cp6"];
 
@@ -515,9 +516,12 @@ export function mergeAnswers(a: UserAnswer[], b: UserAnswer[]): UserAnswer[] {
  * local: この端末の localStorage / server: DB から復元した状態。
  */
 export function mergeAppState(local: AppState, server: AppState): AppState {
+  const answers = mergeAnswers(local.answers, server.answers);
+  const progress = mergeProgress(local.progress, server.progress);
   return {
     profile: server.profile ?? local.profile,
-    progress: mergeProgress(local.progress, server.progress),
-    answers: mergeAnswers(local.answers, server.answers),
+    // 苦手タグは和集合なので、片方の端末で克服したものを合わせた回答履歴で外す。
+    progress: { ...progress, weakTags: dropResolvedWeakTags(progress.weakTags, answers) },
+    answers,
   };
 }

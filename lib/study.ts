@@ -11,6 +11,7 @@ import { advanceStreak } from "@/lib/streak";
 import { masteryForTopic } from "@/lib/mastery";
 import { updateLearningLoopProgress } from "@/lib/learningLoop";
 import { exposureStateFor } from "@/lib/questionExposure";
+import { unresolvedWeakTags } from "@/lib/weakTags";
 
 // ============================================================================
 // トピック単位の学習進行(7日固定の completeQuest に代わる新ロジック)。
@@ -97,13 +98,6 @@ function afterDays(now: Date, days: number): string {
   return new Date(now.getTime() + days * DAY_MS).toISOString();
 }
 
-/** タグごとの直近解答から、まだ解消していない weakTags を再計算する。 */
-function recomputeWeakTags(answers: UserAnswer[]): string[] {
-  const latestByTag = new Map<string, boolean>();
-  for (const answer of answers) latestByTag.set(answer.tag, answer.isCorrect);
-  return [...latestByTag].filter(([, correct]) => !correct).map(([tag]) => tag);
-}
-
 /**
  * トピックの学習(確認問題)を完了する。
  * - 習熟度を正答率から更新
@@ -144,7 +138,7 @@ export function completeTopicStudy(
       exp: newExp,
       level: newLevel,
       streakCount: streak.streakCount,
-      weakTags: recomputeWeakTags(allAnswers),
+      weakTags: unresolvedWeakTags(allAnswers),
       lastPlayedAt: now.toISOString(),
       completedTopics,
       checkpointProgress: streak.checkpointProgress,

@@ -71,7 +71,7 @@ const FAQS: { q: string; a: [string, string, string] }[] = [
     q: '試験日が|まだ決まって|いなくても|使えますか？',
     a: [
       `はい。試験日は「${EXAM_MONTH_PRESETS.join('・')}か月後」のようにおおまかに選ぶか、未定のままでも始められます。未定のときは`,
-      `仮の試験日（${PROVISIONAL_EXAM_MONTHS}か月後）`,
+      `仮の試験日（目安は${PROVISIONAL_EXAM_MONTHS}か月後）`,
       'で計画を組み、決まったら入れ直せば計画も引き直されます。',
     ],
   },

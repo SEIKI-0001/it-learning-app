@@ -359,6 +359,13 @@ export const TODAY_ACTIVITY_PRIORITY = {
  */
 export const BOOK_NEW_TOPIC_PRIORITY = 330;
 
+/**
+ * アプリ順の新規トピックが、プロフィールの苦手分野に当たるときの加点。
+ * CP の必要度（1段 = 100）より小さくして、CP がそろえたい分野の順は崩さない。
+ * CP の必要度が無いときも最大 330 + 20 = 350 で、CP5 以降の復習語（380）・弱点（390+）より下。
+ */
+export const WEAK_FIELD_NEW_TOPIC_BONUS = 20;
+
 export function buildTodaysLearningQueue(input: {
   progress: UserProgress;
   topics: Topic[];
@@ -403,6 +410,7 @@ export function buildTodaysLearningQueue(input: {
     priority: number,
     reason: string,
     bookPosition?: { index: number; unitId: string },
+    bonus = 0,
   ) => {
     const topic = topicById.get(topicId);
     if (!topic || added.has(topicId)) return;
@@ -414,7 +422,7 @@ export function buildTodaysLearningQueue(input: {
       id: `${kind}:${topicId}`,
       topicId,
       kind,
-      priority: overdue ? 6000 : Math.max(priority, impact?.priority ?? 0),
+      priority: overdue ? 6000 : Math.max(priority, impact?.priority ?? 0) + bonus,
       estimatedMinutes: topic.estimatedMinutes,
       reason: overdue
         ? "復習期限を過ぎているため、今日は先に復習します"
@@ -502,10 +510,19 @@ export function buildTodaysLearningQueue(input: {
       );
     }
   } else {
+    const weakFields = new Set(input.state?.profile?.weakFields ?? []);
     for (const topic of input.topics
       .filter((item) => !completed.has(item.id))
       .sort((a, b) => b.importance - a.importance || a.difficulty - b.difficulty)) {
-      addTopic(topic.id, "new_topic", 300 + topic.importance * 10, "次の新規Topic");
+      const isWeakField = weakFields.has(topic.field);
+      addTopic(
+        topic.id,
+        "new_topic",
+        300 + topic.importance * 10,
+        isWeakField ? "苦手分野に選んだ分野を、先に進めます" : "次の新規Topic",
+        undefined,
+        isWeakField ? WEAK_FIELD_NEW_TOPIC_BONUS : 0,
+      );
     }
   }
 

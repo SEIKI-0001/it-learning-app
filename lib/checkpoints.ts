@@ -576,13 +576,7 @@ export function recordFinalExamAttempt(
         progress: updateLearningLoopProgress(
           {
             ...state.progress,
-            weakTags: Array.from(
-              new Set(
-                allAnswers
-                  .filter((answer) => !answer.isCorrect)
-                  .map((answer) => answer.tag),
-              ),
-            ),
+            weakTags: unresolvedWeakTags(allAnswers),
             lastPlayedAt: now.toISOString(),
           },
           validAnswers.map((answer) => ({
@@ -679,3 +673,4 @@ export {
   getBadgesForCheckpoint,
   getRequiredBadges,
 } from "@/lib/badges";
+import { unresolvedWeakTags } from "@/lib/weakTags";
