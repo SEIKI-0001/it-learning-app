@@ -5,6 +5,7 @@ import BottomNav from "@/components/BottomNav";
 import TopicContent, { TopicReviewSections } from "@/components/learn/TopicContent";
 import TopicCompletionQuiz from "@/components/learn/TopicCompletionQuiz";
 import LessonReferenceGuide from "@/components/learn/LessonReferenceGuide";
+import MochitGuide from "@/components/mochit/MochitGuide";
 import LessonStatusBadge from "@/components/learn/LessonStatusBadge";
 import { hasCheckPack } from "@/lib/checkPack";
 import LessonCheckPackCard from "@/components/checkPack/LessonCheckPackCard";
@@ -89,9 +90,10 @@ export default async function LessonPage({
     <main className="min-h-screen pb-24">
       {/* 見出しは「現在位置(小) → タイトル → 補助情報(小)」の3行に絞り、
           開いた直後に解説本文の冒頭が見える高さに収める。 */}
-      <header className="pt-3 md:pt-5">
+      <header className="mochit-band pt-3 md:pt-5">
         <div className="mx-auto w-full max-w-3xl px-3 md:px-4">
-          <div className="rounded-[14px] bg-brand-50 px-[18px] py-3.5 md:rounded-2xl md:px-7 md:py-4">
+          <div className="mochit-panel rounded-[14px] bg-brand-50 px-[18px] py-3.5 md:rounded-2xl md:px-7 md:py-4">
+            <div className="mochit-head">
             {/* 1行目: 戻る導線・現在位置・学習状態 */}
             <nav
               aria-label="現在位置"
@@ -131,10 +133,12 @@ export default async function LessonPage({
             </h1>
 
             {/* 3行目: 補助情報。タイトルより目立たせない */}
-            <p className="mt-1 line-clamp-2 text-sm leading-snug text-gray-600">
+            <MochitGuide />
+            <div className="mochit-only mochit-say">{topic.summary}</div>
+            <p className="classic-only mt-1 line-clamp-2 text-sm leading-snug text-gray-600">
               {topic.summary}
             </p>
-            <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-xs text-gray-500">
+            <p className="mochit-meta mt-1.5 flex flex-wrap items-center gap-x-1.5 text-xs text-gray-500">
               <span>約{topic.estimatedMinutes}分</span>
               <span aria-hidden className="text-gray-400">・</span>
               <span>確認問題{topic.checkQuestions.length}問</span>
@@ -143,6 +147,7 @@ export default async function LessonPage({
               <span aria-hidden className="text-gray-400">・</span>
               <span>{DIFFICULTY_LABEL[topic.difficulty]}</span>
             </p>
+            </div>
           </div>
         </div>
       </header>

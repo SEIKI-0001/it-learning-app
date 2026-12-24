@@ -432,6 +432,22 @@ export default function TodayPage() {
     return topic ? [topic] : [];
   });
 
+  // 配色「モチット」の見出しに出す入口。進行表が開いている1件と同じものを指す。
+  const nowSlot = slots.find((slot) => slot.state === "now");
+  const heroStart =
+    primary?.kind === "final_exam"
+      ? { href: primary.href, label: "突破試験に挑戦する" }
+      : nowSlot
+        ? {
+            href: nowSlot.task ? nowSlot.task.href : hrefFor(nowSlot),
+            label: nowSlot.task
+              ? nowSlot.task.ctaLabel
+              : nowSlot.kind === "review"
+                ? "復習を始める"
+                : "レッスンを始める",
+          }
+        : null;
+
   const now = new Date();
   const dateLabel = `${now.getMonth() + 1}月${now.getDate()}日（${"日月火水木金土"[now.getDay()]}）`;
   const date = todayLocalDate();
@@ -448,6 +464,7 @@ export default function TodayPage() {
         pace={pace}
         provisionalExam={state.profile?.examPlan === "provisional"}
         examDate={state.profile?.examDate}
+        start={heroStart}
       />
 
       <div className={`${s.inner} ${s.body}`}>

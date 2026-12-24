@@ -264,3 +264,9 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* モチット配色（app/theme-mochit.css） */
+:global(html[data-theme="mochit"]) .card {
+  border: 2.5px solid var(--ink);
+  border-radius: 22px;
+}

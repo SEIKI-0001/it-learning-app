@@ -85,6 +85,11 @@ export default function ReviewPage() {
       <PageHeader
         title="復習"
         description="間違えた問題や、忘れかけているレッスンを学び直します。"
+        mochit={
+          reviewItems.length > 0
+            ? { face: "cheering", say: `忘れかけている今が、いちばん覚えられるとき。${reviewItems.length}件、一緒に見直そう。` }
+            : { face: "happy", say: "いまは復習するものがないよ。新しいテーマに進もう。" }
+        }
         accessory={
           reviewItems.length > 0 ? (
             <span className="rounded-full border border-accent-200 bg-accent-50 px-3 py-1 text-xs font-semibold tabular-nums text-accent-700">

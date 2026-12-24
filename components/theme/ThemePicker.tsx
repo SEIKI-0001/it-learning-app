@@ -9,13 +9,14 @@ import { useThemePreference } from "@/lib/useTheme";
 const SWATCH: Record<ThemePreference, { ground: string; card: string; cta: string }> = {
   ice: { ground: "#edf5fa", card: "#ffffff", cta: "#175cd3" },
   classic: { ground: "#ffffff", card: "#f2f6fc", cta: "#16191d" },
+  mochit: { ground: "#bdede6", card: "#ffffff", cta: "#14214d" },
   dark: { ground: "#0f1722", card: "#172231", cta: "#3d6be0" },
 };
 
 export default function ThemePicker() {
   const preference = useThemePreference();
   return (
-    <div role="radiogroup" aria-label="画面の配色" className="grid grid-cols-3 gap-2">
+    <div role="radiogroup" aria-label="画面の配色" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {THEME_OPTIONS.map((option) => {
         const selected = preference === option.value;
         const swatch = SWATCH[option.value];

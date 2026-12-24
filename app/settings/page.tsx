@@ -186,6 +186,7 @@ function SettingsForm({
         back={{ href: "/more", label: "その他" }}
         title="学習プランの設定"
         description="試験日や学習時間はいつでも変更できます。"
+        mochit={{ say: "試験日と使える時間を教えてね。あとから何度でも変えられるよ。" }}
       />
 
       <div className="mx-auto w-full max-w-3xl px-4 py-6">

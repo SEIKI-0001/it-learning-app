@@ -11,7 +11,10 @@ export default function ThemeSync() {
   const pathname = usePathname();
   const preference = useThemePreference();
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", documentThemeFor(preference, pathname ?? "/"));
+    const theme = documentThemeFor(preference, pathname ?? "/");
+    document.documentElement.setAttribute("data-theme", theme);
+    // 丸ゴシックはモチット配色を選んだ人だけが読み込む（文字の範囲ごとに分割済み）
+    if (theme === "mochit") void import("./mochitFonts");
   }, [preference, pathname]);
   return null;
 }

@@ -5,6 +5,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Icon, { type IconName } from "@/components/ui/Icon";
 import LogoutLink from "@/components/auth/LogoutLink";
 import FloatingMochitVisibilityControl from "@/components/mochit/FloatingMochitVisibilityControl";
+import MochitWorryPicker from "@/components/mochit/MochitWorryPicker";
 import OpinionBox from "@/components/opinions/OpinionBox";
 import FirstRunGuide from "@/components/guide/FirstRunGuide";
 import { FIRST_RUN_GUIDE_HREF, pageGuideHref } from "@/lib/firstRunGuide";
@@ -100,9 +101,11 @@ export default function MorePage() {
       <PageHeader
         title="その他"
         description="計画の見直しや実力確認など、学習を支える機能をまとめています。"
+        mochit={{ say: "困っていることを教えて。ぴったりの場所へ案内するよ。" }}
       />
 
       <div className="mx-auto w-full max-w-3xl space-y-7 px-4 py-6">
+        <MochitWorryPicker />
         {GROUPS.map((group) => (
           <section key={group.title} data-guide={`more-${group.title}`}>
             <h2 className="mb-2 text-xs font-semibold text-gray-500">{group.title}</h2>

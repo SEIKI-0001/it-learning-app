@@ -1,11 +1,13 @@
 @import "tailwindcss";
 @import "./theme-dark.css";
+@import "./theme-mochit.css";
 
 /*
- * デザイントークン。配色は2つのテーマから選べる（lib/theme.ts。端末ごとに保存）。
+ * デザイントークン。配色は4つのテーマから選べる（lib/theme.ts。端末ごとに保存）。
  *   - クラシック（ここの @theme が基準値）: 白地に淡い面（brand-50）、主ボタンは墨。2026-09 の配色。
  *   - アイス（html[data-theme="ice"] で上書き・既定）: 氷色の地 #EDF5FA に白いカード、主ボタンは青。
  *     /progress の配色を全画面に広げたもの。灰は slate 系、青 #175CD3・琥珀 #D78B17・青緑 #0C8064。
+ *   - モチット（html[data-theme="mochit"]）: LP のB案の見た目。ミントの見出し帯・紺の太線・丸ゴシック。theme-mochit.css。
  *   - ダーク（html[data-theme="dark"]）: 色ランプを暗い地用に差し替える。中身は theme-dark.css（生成物）。
  * 公開ページ（LP・ガイド・解説など）は常にクラシック。
  * テーマで変わる面は CSS 変数（--panel-* / --card-* / --emph-* / --color-cta）で持ち、部品はそれを参照する。

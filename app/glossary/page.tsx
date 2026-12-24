@@ -51,6 +51,7 @@ export default function WordlistHubPage() {
       <PageHeader
         title="英略語 単語帳"
         description={`ITパスポートの英略語${TOTAL}語を、意味・正式名称・違いまでまとめて暗記。`}
+        mochit={{ say: `英略語は全部で${TOTAL}語。一度に覚えなくていいよ。今日のぶんだけ、一緒にやろう。` }}
       >
         <dl className="mt-4 grid grid-cols-4 divide-x divide-gray-200 border-y border-gray-200 text-center">
           {STAT_META.map((s) => (
