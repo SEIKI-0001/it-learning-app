@@ -183,7 +183,7 @@ button.textLink {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
   margin: 0;
   overflow: hidden;
@@ -237,19 +237,6 @@ button.textLink {
 /* ───────── desktop: 12 カラムのタイル ───────── */
 
 @media (min-width: 1024px) {
-
-  /* 幅の狭いタイルでは、伸ばせるところの文とリンクを縦に積む */
-
-  /* ヒートマップの列は実寸（月見出し26px＋18px×7曜日＋隙間）に固定し、残りを累計に回す */
-  .history {
-    grid-template-columns: 180px minmax(0, 1fr);
-    align-items: start;
-    gap: 24px;
-  }
-
-  .history.historyStacked {
-    grid-template-columns: minmax(0, 1fr);
-  }
 
   .heatFoot {
     flex-direction: column;
