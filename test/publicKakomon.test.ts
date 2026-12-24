@@ -11,6 +11,7 @@ import {
   kakomonQuestionSeoTitle,
   kakomonQuestionTitle,
 } from "@/lib/publicPages/kakomon";
+import { getKakomonDetailedExplanation } from "@/lib/publicPages/kakomonEnrich";
 import { isWordLikeEntry, wordComparisonEntries, wordDescription, wordTitle } from "@/lib/publicPages/words";
 import { getPublishedOfficialQuestionsByYear } from "@/lib/questionBank";
 import { getWord } from "@/lib/wordlist";
@@ -46,8 +47,9 @@ describe("public past-exam pages (/kakomon)", () => {
     expect(kakomonQuestionDescription(q)).toContain("令和7年度 ITパスポート試験 問26");
   });
 
-  it("starts the description with the question text so question-text searches match", () => {
+  it("starts the description with the question text unless the question has its own description", () => {
     for (const q of getAllKakomonQuestions()) {
+      if (getKakomonDetailedExplanation(q.view.year, q.view.questionNumber)) continue;
       const head = q.view.prompt.replace(/\s+/g, " ").trim();
       expect(kakomonQuestionDescription(q).startsWith(head.slice(0, 20))).toBe(true);
     }

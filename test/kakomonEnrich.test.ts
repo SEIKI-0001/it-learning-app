@@ -2,8 +2,14 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { getKakomonQuestionsByYear } from "@/lib/publicPages/kakomon";
-import { getKakomonChoiceNotes, getKakomonSlideFigure } from "@/lib/publicPages/kakomonEnrich";
+import { CHOICE_LABELS } from "@/lib/pastExam/questionView";
+import { getKakomonQuestionsByYear, kakomonQuestionDescription, kakomonYearLabel } from "@/lib/publicPages/kakomon";
+import {
+  getKakomonChoiceNotes,
+  getKakomonDetailedExplanation,
+  getKakomonSlideFigure,
+  kakomonDetailedExplanationText,
+} from "@/lib/publicPages/kakomonEnrich";
 import { getKaisetsuTopic } from "@/lib/publicPages/kaisetsu";
 import slideFigures from "@/data/kakomon/slideFigures.json";
 
@@ -42,6 +48,45 @@ describe("kakomon choice notes (令和8年度)", () => {
 
   it("returns null for years without notes", () => {
     expect(getKakomonChoiceNotes(2022, 1, "A")).toBeNull();
+  });
+});
+
+describe("kakomon detailed explanations (令和8年度・優先10問)", () => {
+  const rewritten = getKakomonQuestionsByYear(2026).flatMap((q) => {
+    const detailed = getKakomonDetailedExplanation(2026, q.view.questionNumber);
+    return detailed ? [{ q, detailed, no: q.view.questionNumber }] : [];
+  });
+
+  it("covers the ten priority questions", () => {
+    expect(rewritten.map((r) => r.no)).toEqual([1, 13, 26, 43, 63, 65, 69, 86, 92, 98]);
+  });
+
+  it("agrees with the official answer in the data, the text and the description", () => {
+    for (const { q, detailed, no } of rewritten) {
+      const label = CHOICE_LABELS[q.view.correctChoice];
+      expect(detailed.answer, `問${no}`).toBe(label);
+      expect(kakomonQuestionDescription(q)).toBe(detailed.description);
+      expect(detailed.description.startsWith(`【${kakomonYearLabel(2026)} 問${no}・正解${label}】`), `問${no}`).toBe(true);
+      expect(detailed.choices[q.view.correctChoice], `問${no}`).toContain("正解");
+    }
+  });
+
+  it("explains every choice and every listed statement, within the length guide", () => {
+    for (const { q, detailed, no } of rewritten) {
+      expect(Object.keys(detailed.choices), `問${no}`).toEqual(q.view.choices.map((c) => c.key));
+      const labels = [...q.view.prompt.matchAll(/^([a-d]) /gm)].map((m) => m[1]);
+      expect(Object.keys(detailed.statements ?? {}), `問${no}`).toEqual(labels);
+      expect(detailed.terms.length).toBeGreaterThanOrEqual(2);
+      const length = kakomonDetailedExplanationText(detailed).length;
+      expect(length, `問${no}`).toBeGreaterThanOrEqual(500);
+      expect(length, `問${no}`).toBeLessThanOrEqual(900);
+      expect(detailed.description.length, `問${no}`).toBeGreaterThanOrEqual(75);
+      expect(detailed.description.length, `問${no}`).toBeLessThanOrEqual(90);
+    }
+  });
+
+  it("returns null for questions that are not rewritten yet", () => {
+    expect(getKakomonDetailedExplanation(2026, 2)).toBeNull();
   });
 });
 

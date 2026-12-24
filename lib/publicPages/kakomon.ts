@@ -7,6 +7,7 @@
 import { getTopic } from "@/lib/content";
 import { formatJapaneseExamYear } from "@/lib/pastExam/yearLabel";
 import { toPastExamQuestionView, type PastExamQuestionView } from "@/lib/pastExam/viewModel";
+import { getKakomonDetailedExplanation } from "@/lib/publicPages/kakomonEnrich";
 import {
   getPlayableOfficialExamYears,
   getPublishedOfficialQuestionsByYear,
@@ -196,12 +197,17 @@ export function kakomonQuestionSeoTitle(q: KakomonQuestion): string {
 }
 
 /**
- * 検索結果に出る説明文。問題文を先頭に置く。
+ * 検索結果に出る説明文。詳しい解説がある問題は、専用のメタ説明
+ * （【年度 問番号・正解】＋論点）を使う。まだ無い問題は下の従来の形。
+ *
+ * 従来の形は問題文を先頭に置く。
  * 流入の多くは問題文をそのまま打った検索で、Google は一致した部分を太字にするため、
  * 冒頭が問題文だと「探していた問題だ」と一目で分かる（旧版は年度・問番号が先で問題文が後ろに切れていた）。
- * 正解の記号は載せない（検索結果だけで用が済み、解説まで読まれなくなるため）。
+ * 従来の形には正解の記号を載せない（検索結果だけで用が済み、解説まで読まれなくなるため）。
  */
 export function kakomonQuestionDescription(q: KakomonQuestion): string {
+  const detailed = getKakomonDetailedExplanation(q.view.year, q.view.questionNumber);
+  if (detailed) return detailed.description;
   const head = q.view.prompt.replace(/\s+/g, " ").trim();
   const excerpt = head.length > 80 ? `${head.slice(0, 80)}…` : head;
   return `${excerpt}（${kakomonYearLabel(q.view.year)} ITパスポート試験 問${q.view.questionNumber}）正解と、なぜその選択肢になるのかの解説付き。`;

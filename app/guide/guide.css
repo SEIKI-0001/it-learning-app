@@ -560,6 +560,19 @@
   margin: 0;
   line-height: 1.75;
 }
+/* 用語のおさらい（詳しい解説がある問題だけ） */
+.guide .k-terms {
+  margin: 8px 0 0;
+  display: grid;
+  gap: 8px;
+}
+.guide .k-terms dt {
+  font-weight: 700;
+}
+.guide .k-terms dd {
+  margin: 0;
+  line-height: 1.75;
+}
 /* 解説スライドの静止画（テーマ別解説から撮影） */
 .guide .k-slide {
   margin: 18px auto 0;

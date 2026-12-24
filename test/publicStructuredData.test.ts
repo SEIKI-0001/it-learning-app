@@ -3,6 +3,7 @@ import { jsonLdString } from "@/lib/guide/seo";
 import { CHOICE_LABELS } from "@/lib/pastExam/questionView";
 import { getKaisetsuTopic, kaisetsuPath } from "@/lib/publicPages/kaisetsu";
 import { getAllKakomonQuestions } from "@/lib/publicPages/kakomon";
+import { getKakomonDetailedExplanation, kakomonDetailedExplanationText } from "@/lib/publicPages/kakomonEnrich";
 import { kaisetsuJsonLd, kakomonJsonLd, wordJsonLd } from "@/lib/publicPages/structuredData";
 import { getAllWords, getWord } from "@/lib/wordlist";
 
@@ -14,7 +15,11 @@ describe("structured data for public pages", () => {
       const correct = q.view.choices.find((c) => c.key === q.view.correctChoice)!;
       expect(question.text).toBe(q.view.prompt);
       expect(question.acceptedAnswer?.text).toBe(`${CHOICE_LABELS[correct.key]}　${correct.text}`);
-      expect(question.acceptedAnswer?.answerExplanation.text).toBe(q.view.explanation);
+      // 詳しい解説がある問題は、ページに出しているそちらの文章が入る
+      const detailed = getKakomonDetailedExplanation(q.view.year, q.view.questionNumber);
+      expect(question.acceptedAnswer?.answerExplanation.text).toBe(
+        detailed ? kakomonDetailedExplanationText(detailed) : q.view.explanation,
+      );
       expect(question.suggestedAnswer).toHaveLength(q.view.choices.length - 1);
       // 問題文・選択肢の出典は IPA の公開問題
       expect(data.isBasedOn.name).toMatch(/ITパスポート試験 公開問題 問\d+$/);

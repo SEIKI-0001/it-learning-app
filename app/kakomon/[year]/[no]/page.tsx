@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import QuestionFigures from "@/components/questions/QuestionFigures";
 import { Breadcrumb, GuideCTA, JsonLd } from "@/components/guide/GuideParts";
+import KakomonDetailedExplanation from "@/components/guide/KakomonDetailedExplanation";
 import KakomonList from "@/components/guide/KakomonList";
 import ShareOnX from "@/components/growth/ShareOnX";
 import { FUNNEL_PLACEMENTS } from "@/lib/growth/funnel";
@@ -24,7 +25,11 @@ import {
   type KakomonQuestion,
 } from "@/lib/publicPages/kakomon";
 import { getKaisetsuTopic, kaisetsuPath } from "@/lib/publicPages/kaisetsu";
-import { getKakomonChoiceNotes, getKakomonSlideFigure } from "@/lib/publicPages/kakomonEnrich";
+import {
+  getKakomonChoiceNotes,
+  getKakomonDetailedExplanation,
+  getKakomonSlideFigure,
+} from "@/lib/publicPages/kakomonEnrich";
 import { wordPath } from "@/lib/publicPages/words";
 import { FIELD_LABELS } from "@/types/content";
 
@@ -78,6 +83,7 @@ export default async function KakomonQuestionPage({ params }: Props) {
   const words = getWordsInKakomon(q);
   const topic = getKaisetsuTopic(view.topicId);
   const notes = getKakomonChoiceNotes(view.year, view.questionNumber, view.correctChoice);
+  const detailed = getKakomonDetailedExplanation(view.year, view.questionNumber);
   const figure = getKakomonSlideFigure(view.year, view.questionNumber);
 
   return (
@@ -107,7 +113,9 @@ export default async function KakomonQuestionPage({ params }: Props) {
           <summary>正解と解説を見る</summary>
           <div className="k-answer-body">
             <p className="k-correct">正解：{CHOICE_LABELS[view.correctChoice]}</p>
-            {notes ? (
+            {detailed ? (
+              <KakomonDetailedExplanation detailed={detailed} correctChoice={view.correctChoice} />
+            ) : notes ? (
               <>
                 <p className="k-point">{notes.point}</p>
                 <h2 className="k-notes-title">

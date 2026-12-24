@@ -3,11 +3,16 @@
 // - 選択肢ごとの解説（data/kakomon/choiceNotes/<年度>.json）:
 //   要点1文＋選択肢（ア〜エ）ごと、または組合せ問題では記述（a〜d）ごとの「なぜそうなるか」。
 //   問題データの解説（1段落）と同じ内容を、選択肢単位に分けて書き直したもの。
+// - 詳しい解説（data/kakomon/detailedExplanations/<年度>.json）:
+//   考え方・選択肢ごと・用語のおさらい・試験でのポイントまで書いた解説と、その問題専用のメタ説明。
+//   ある問題では選択肢ごとの解説の代わりにこちらを出す。アプリ内の解説（問題バンクの explanation）は変えない。
+//   explanation は contentHash と version の対象で、書き換えると回答実績の集計が版で分かれるため。
 // - 解説スライドの1枚（data/kakomon/slideFigures.json → 画像は scripts/kakomon/capture-slide-figures.mjs で撮影）:
 //   その問題の論点を扱うテーマ別解説のスライドを静止画で載せる。
 //
 // まだ用意していない年度・問題では null を返し、ページは従来の表示のまま。
 import notes2026 from "@/data/kakomon/choiceNotes/2026.json";
+import detailed2026 from "@/data/kakomon/detailedExplanations/2026.json";
 import slideFigures from "@/data/kakomon/slideFigures.json";
 import slideFigureImages from "@/data/kakomon/slideFigureImages.json";
 import { CHOICE_LABELS } from "@/lib/pastExam/questionView";
@@ -48,6 +53,44 @@ export function getKakomonChoiceNotes(
     .filter((key) => raw.choices?.[key])
     .map((key) => ({ label: CHOICE_LABELS[key], text: raw.choices![key]!, correct: key === correctChoice }));
   return { point: raw.point, kind: "choices", items };
+}
+
+export type KakomonDetailedExplanation = {
+  /** 正解の記号（ア〜エ）。公式の正解と一致することをテストで確かめる。 */
+  answer: string;
+  /** その問題専用のメタ説明。 */
+  description: string;
+  conclusion: string;
+  approach: string;
+  /** 組合せ問題（a, b, c…を選ぶ形）だけ。 */
+  statements?: Record<string, string>;
+  choices: Record<ChoiceKey, string>;
+  terms: { term: string; text: string }[];
+  examPoint: string;
+};
+
+const DETAILED: Record<number, Record<string, KakomonDetailedExplanation>> = {
+  2026: detailed2026 as Record<string, KakomonDetailedExplanation>,
+};
+
+/** 詳しい解説。まだ書き直していない問題は null。 */
+export function getKakomonDetailedExplanation(
+  year: number,
+  questionNumber: number,
+): KakomonDetailedExplanation | null {
+  return DETAILED[year]?.[String(questionNumber)] ?? null;
+}
+
+/** 詳しい解説を、ページの表示順のまま1本の文章にする（構造化データ用）。 */
+export function kakomonDetailedExplanationText(d: KakomonDetailedExplanation): string {
+  return [
+    d.conclusion,
+    d.approach,
+    ...Object.entries(d.statements ?? {}).map(([label, text]) => `${label}：${text}`),
+    ...(Object.keys(CHOICE_LABELS) as ChoiceKey[]).map((key) => `${CHOICE_LABELS[key]}：${d.choices[key]}`),
+    ...d.terms.map((t) => `${t.term}：${t.text}`),
+    d.examPoint,
+  ].join("\n");
 }
 
 type SlideImage = { src: string; width: number; height: number; caption: string };
