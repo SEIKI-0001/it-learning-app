@@ -393,7 +393,7 @@ export default function MockExamPage() {
       <PageHeader
         back={{ href: "/progress", label: "進捗へ戻る" }}
         title="本番形式 100問模試"
-        description="3分野をバランスよく出題。結果は分野別の見直しに使えます。"
+        description="現行試験（2027年3月まで）の3分野の配分で出題。結果は分野別の見直しに使えます。"
       />
 
       <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6">

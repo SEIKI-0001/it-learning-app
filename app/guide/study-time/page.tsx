@@ -120,6 +120,9 @@ export default function StudyTimeGuide() {
           ))}
         </tbody>
       </GuideTable>
+      <p>
+        この見積もりは、2027年3月までの現行試験の範囲で計算しています。4月以降の新試験は<a href={guidePath("exam-changes-2027")}>出題範囲が変わる</a>ため、そのまま当てはまりません。
+      </p>
       <p>次のような場合は、この目安より時間が増えます。</p>
       <ul>
         <li>参考書や動画講座を並行して読む・見る時間</li>

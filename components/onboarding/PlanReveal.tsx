@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Mochit from "@/components/mochit/Mochit";
 import Icon from "@/components/ui/Icon";
 import ProjectionMeter from "@/components/onboarding/ProjectionMeter";
+import ExamDateNotice from "@/components/settings/ExamDateNotice";
 import type { StudyTimeProjection } from "@/lib/onboardingProjection";
 
 // 初回設定の締め。Noom 型の「プランを作っています…」（項目が順にチェックされる）から、
@@ -121,6 +122,7 @@ export default function PlanReveal({
           </div>
         </div>
         <ProjectionMeter projection={projection} />
+        <ExamDateNotice examDate={summary.examDate} />
         {summary.firstTopicTitle && (
           <div className="flex items-center gap-3 rounded-xl border border-gray-200 px-4 py-3">
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gray-900 text-xs font-bold text-white">

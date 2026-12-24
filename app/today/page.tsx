@@ -447,6 +447,7 @@ export default function TodayPage() {
         onClearMinutes={() => persistState(clearStudyAmount(state, date))}
         pace={pace}
         provisionalExam={state.profile?.examPlan === "provisional"}
+        examDate={state.profile?.examDate}
       />
 
       <div className={`${s.inner} ${s.body}`}>

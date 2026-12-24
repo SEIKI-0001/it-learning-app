@@ -60,7 +60,9 @@ export default function KakomonIndexPage() {
         <a href="/guide/past-exam-strategy">ITパスポートの過去問はいつから・何年分解くべきか</a>
         を参照してください。解説を読んでも分からなかったテーマは
         <Link href="/kaisetsu">テーマ別解説</Link>
-        で基礎から確認できます。
+        で基礎から確認できます。掲載しているのはすべて、2027年3月までの現行制度の問題です。4月以降の試験は出題分野が変わる予定です（
+        <a href="/guide/exam-changes-2027">試験の変更点</a>
+        ）。
       </p>
 
       <GuideCTA />

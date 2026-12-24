@@ -49,6 +49,14 @@ describe("prompts", () => {
     expect(system).toContain("自分で計算し直したり、上書きしたりしない");
   });
 
+  it("教材が現行制度の範囲であることを伝え、ガードで落ちる点数は書かない", () => {
+    const system = buildMochitSystemPrompt("もっちー");
+    const section = system.split("## 試験制度")[1].split("## その他")[0];
+    expect(section).toContain("セキュリティ・倫理系");
+    expect(section).toContain("現行制度の範囲");
+    expect(section).not.toMatch(/\d+(点|問|%|％)/);
+  });
+
   it("ユーザープロンプトは事実と会話を分けて渡す", () => {
     const prompt = buildMochitUserPrompt({
       intent: "status",

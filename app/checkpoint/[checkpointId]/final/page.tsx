@@ -455,7 +455,7 @@ export default function FinalExamPage() {
   const checkpoint = getCheckpoint(checkpointId);
   const officialExam = usesOfficialPastExam(checkpointId);
   const rangeLabel = officialExam
-    ? "公式過去問（令和4〜8年度）から、3分野を本試験の比率で出題（まだ解いていない問題を優先）"
+    ? "公式過去問（令和4〜8年度）から、3分野を現行試験の比率で出題（まだ解いていない問題を優先）"
     : "このCPの対象範囲にある、完了済みトピックだけから出題";
 
   if (state === undefined || state === null) {

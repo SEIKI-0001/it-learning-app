@@ -1,6 +1,6 @@
 import Link from "next/link";
 import GuideArticle from "@/components/guide/GuideArticle";
-import { GuideTable } from "@/components/guide/GuideParts";
+import { EXAM_REFORM_SOURCES, GuideTable } from "@/components/guide/GuideParts";
 import { getGuide } from "@/lib/guide/guides";
 import { buildGuideMetadata } from "@/lib/guide/seo";
 
@@ -24,6 +24,8 @@ export default function Page() {
         { id: "faq", label: "よくある質問" },
       ]}
       sources={[
+        EXAM_REFORM_SOURCES.schedule,
+        EXAM_REFORM_SOURCES.outline,
         { label: "IPA「ITパスポート試験・基本情報技術者試験 パンフレット」", url: "https://www.ipa.go.jp/shiken/about/gmcbt8000000cy3n-att/pamphlet_IP-FE.pdf" },
         { label: "IPA「ITパスポート試験の受験申込み・実施予定」", url: "https://www.ipa.go.jp/shiken/mousikomi/cbt_ip.html" },
         { label: "IPA ITパスポート試験「FAQ」", url: "https://www3.jitec.ipa.go.jp/JitesCbt/html/reference/faq.html" },
@@ -31,7 +33,8 @@ export default function Page() {
       service={<p>理解できたかを確かめるときは、<Link href="/kakomon">公開過去問</Link>を利用できます。日々の計画や復習を管理したくなったら、学習コーチの機能を確認してください。</p>}
     >
       <h2 id="score">600点を超えても不合格になる理由</h2>
-      <p>現行試験は、総合評価点が1,000点満点中600点以上であることに加え、ストラテジ系・マネジメント系・テクノロジ系の各評価点が、それぞれ1,000点満点中300点以上であることが必要です。総合点だけで合否を判断しないでください。</p>
+      <p>2027年3月までの現行試験は、総合評価点が1,000点満点中600点以上であることに加え、ストラテジ系・マネジメント系・テクノロジ系の各評価点が、それぞれ1,000点満点中300点以上であることが必要です。総合点だけで合否を判断しないでください。</p>
+      <p>4月以降の新試験でも基準の点数は同じですが、対象がビジネス系・テクノロジ系・セキュリティ・倫理系に変わる予定です。4月以降に受け直す場合、前回の分野別評価点は新しい分野にそのまま当てはまりません。</p>
       <GuideTable caption="評価点から考える次の勉強方針（架空の例）">
         <thead><tr><th scope="col">評価点の例</th><th scope="col">確認すること</th><th scope="col">復習の出発点</th></tr></thead>
         <tbody>
@@ -68,7 +71,8 @@ export default function Page() {
       <h2 id="date">再受験日はどう決める？予約と準備を分ける</h2>
       <p>再受験を希望する場合は、公式サイトの利用者メニューで申込可能な状態と空席を確認します。「申込みを行える日」と「実際に受験できる日」は別なので、翌日に必ず受けられるとは考えないでください。受付条件は公式FAQと申込画面を優先します。</p>
       <p>日程は、直すべき弱点を学び直す時間と、初見の問題で確認する時間を見込んで選びます。「悔しいから最短日」だけで決めず、前回から何を変えるかを先に決めましょう。</p>
-      <p>2026年10月25日時点では、12月28日以降の試験休止が予定されています。予約できる日程や変更条件を<Link href="/guide/it-passport-application">申し込みガイド</Link>とIPAの最新案内で確認してください。再受験にも新たな受験手数料が必要になるため、申込画面で金額と支払条件を確認します。</p>
+      <p>試験は2026年12月28日から休止し、2027年1月12日に申込受付、1月19日に試験を再開する予定です（2026年12月24日時点）。<strong>同じ現行制度で受け直すなら、3月までの試験日を選びます。</strong>4月以降は<Link href="/guide/exam-changes-2027">新制度の試験</Link>になるため、範囲の確認から始めましょう。申込先の変更など手続きの注意点は<Link href="/guide/it-passport-application">申し込みガイド</Link>にまとめています。</p>
+      <p>再受験にも新たな受験手数料が必要になるため、申込画面で金額と支払条件を確認します。</p>
 
       <h2 id="ready">次の受験前に確認する3つのこと</h2>
       <ol><li>前回苦手だったテーマを、用語だけでなく具体例で説明できる。</li><li>初めて見る問題でも、正解の根拠とほかの選択肢が違う理由を言える。</li><li>本番形式で解き、見直しに回す問題を自分で判断できる。</li></ol>
@@ -78,9 +82,9 @@ export default function Page() {
       <h3>一度落ちたら向いていないのでしょうか？</h3>
       <p>一度の結果だけでは判断できません。理解不足、準備時間、問題文の読み方など、変えられる要因を確認しましょう。周囲と比べるより、次に修正する行動を一つ決めるほうが準備につながります。</p>
       <h3>参考書を買い直したほうがよいですか？</h3>
-      <p>現在の出題範囲に対応しており、説明が理解できるなら、すぐに買い直す必要はありません。説明を読んでも分からない箇所が多い場合は、別の解説を試してから選びます。</p>
+      <p>受験する時期の出題範囲に対応しており、説明が理解できるなら、すぐに買い直す必要はありません。説明を読んでも分からない箇所が多い場合は、別の解説を試してから選びます。</p>
       <h3>総合点が高ければ苦手分野は捨てられますか？</h3>
-      <p>いいえ。現行試験には分野別評価点の基準もあります。苦手分野を全く勉強しない方針は避け、基本から取り直してください。</p>
+      <p>いいえ。分野別評価点の基準もあります。苦手分野を全く勉強しない方針は避け、基本から取り直してください。</p>
     </GuideArticle>
   );
 }

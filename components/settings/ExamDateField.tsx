@@ -5,6 +5,7 @@
 // 未定なら3か月後を仮の試験日にして、Today の量を逆算する（lib/examDateChoice.ts）。
 
 import type { UserProfile } from "@/types";
+import ExamDateNotice from "@/components/settings/ExamDateNotice";
 import {
   EXAM_MONTH_PRESETS,
   PROVISIONAL_EXAM_MONTHS,
@@ -67,6 +68,9 @@ export default function ExamDateField({
           ? `決まっていなければ、${PROVISIONAL_EXAM_MONTHS}か月後を仮の試験日にして逆算します。決まったら変えてください。`
           : "試験日から逆算して、毎日の量を決めます。あとから変えられます。"}
       </p>
+      <div aria-live="polite">
+        <ExamDateNotice examDate={resolved.examDate} className="mt-2" />
+      </div>
     </div>
   );
 }

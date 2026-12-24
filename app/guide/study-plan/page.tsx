@@ -10,7 +10,7 @@ import {
   type PhaseSpan,
 } from "@/lib/guide/facts";
 import GuideArticle from "@/components/guide/GuideArticle";
-import { GuideTable, IPA_SOURCES } from "@/components/guide/GuideParts";
+import { EXAM_REFORM_SOURCES, GuideTable, IPA_SOURCES } from "@/components/guide/GuideParts";
 
 const guide = getGuide("study-plan");
 export const metadata = buildGuideMetadata(guide);
@@ -95,7 +95,7 @@ export default function StudyPlanGuide() {
         { id: "delay", label: "計画から遅れたときの立て直し方" },
       ]}
       service={<Service />}
-      sources={IPA_SOURCES}
+      sources={[EXAM_REFORM_SOURCES.schedule, ...IPA_SOURCES]}
     >
       <h2 id="steps">試験日から逆算する5つの手順</h2>
       <ol className="g-steps">
@@ -225,7 +225,12 @@ export default function StudyPlanGuide() {
         </tbody>
       </GuideTable>
       <p>
-        CBT方式のITパスポート試験は受験日を自分で選べるため、弱点復習と過去問の時間を確保するために試験日を後ろにずらすのも現実的な選択肢です。止まってしまったときの再開方法は
+        CBT方式のITパスポート試験は受験日を自分で選べるため、弱点復習と過去問の時間を確保するために試験日を後ろにずらすのも現実的な選択肢です。ただし、2027年4月以降は
+        <a href={guidePath("exam-changes-2027")}>新制度の試験</a>
+        になり、出題範囲が変わります。現行試験の教材で勉強している人は、3月までの範囲でずらしてください。また、2026年内に申し込んだ試験は、2027年1月の再開後へ変更できません。
+      </p>
+      <p>
+        止まってしまったときの再開方法は
         <a href={guidePath("cant-continue-studying")}>勉強が続かないときの立て直し方</a>で解説しています。
       </p>
     </GuideArticle>

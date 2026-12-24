@@ -137,3 +137,23 @@ export const IPA_SOURCES: GuideSource[] = [
     url: "https://www.ipa.go.jp/shiken/about/gmcbt8000000cy3n-att/pamphlet_IP-FE.pdf",
   },
 ];
+
+/** 2027年4月の制度変更に関する IPA の公表物。確認日は lib/examReform.ts の checkedAt。 */
+export const EXAM_REFORM_SOURCES = {
+  system: {
+    label: "IPA「2027年度以降の試験制度について」（2026年12月22日）",
+    url: "https://www.ipa.go.jp/shiken/syllabus/henkou/2026/20261222.html",
+  },
+  outline: {
+    label: "IPA「試験要綱 Ver.2.1.0」（2026年12月22日掲載・新試験制度）",
+    url: "https://www.ipa.go.jp/shiken/syllabus/dbu78f00000061ay-att/shiken_youkou_ver2_1_0.pdf",
+  },
+  schedule: {
+    label: "IPA「CBT方式で実施する…2027年1月以降の実施予定について」（2026年12月23日更新）",
+    url: "https://www.ipa.go.jp/shiken/2026/cbt-202701-yotei.html",
+  },
+  syllabus: {
+    label: "IPA「新試験制度の試験要綱・シラバスについて」（2026年12月22日更新）",
+    url: "https://www.ipa.go.jp/shiken/syllabus/henkou/2026/20260630.html",
+  },
+} satisfies Record<string, GuideSource>;

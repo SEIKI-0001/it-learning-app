@@ -8,6 +8,7 @@
 // - checkout から戻ったとき（?checkout=success|cancel）の結果表示
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { buttonClass } from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import { getUserId } from "@/lib/userSession";
@@ -211,6 +212,17 @@ export default function BillingSection() {
               <li>AI採点がClaude Sonnetの高精度採点に（1日10回まで）</li>
             </ul>
           </div>
+
+          {/* 教材の対象時期（購入前に見える位置に置く） */}
+          <p className="text-xs leading-relaxed text-gray-600">
+            教材は現行試験（2027年3月まで）の範囲です。4月以降は新制度の出題になる予定です。
+            <Link
+              href="/guide/exam-changes-2027"
+              className="ml-1 font-semibold text-brand-700 underline underline-offset-2"
+            >
+              試験の変更点
+            </Link>
+          </p>
 
           {/* プラン一覧 */}
           <div className="space-y-2">

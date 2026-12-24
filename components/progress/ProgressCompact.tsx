@@ -344,6 +344,7 @@ export function StatusCard({
         <span id="status-heading">できていること・課題</span>
       </p>
 
+      {fields && <p className={c.muted}>現行試験（2027年3月まで）の3分野での目安です。</p>}
       {fields && (
         <ul className={c.fields} data-guide="progress-breakdown">
           {fields.map((field) => {

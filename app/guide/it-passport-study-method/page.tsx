@@ -2,7 +2,7 @@ import { getGuide, guidePath } from "@/lib/guide/guides";
 import { buildGuideMetadata } from "@/lib/guide/seo";
 import { GUIDE_FACTS as F } from "@/lib/guide/facts";
 import GuideArticle from "@/components/guide/GuideArticle";
-import { GuideTable, IPA_SOURCES } from "@/components/guide/GuideParts";
+import { EXAM_REFORM_SOURCES, GuideTable, IPA_SOURCES } from "@/components/guide/GuideParts";
 
 const guide = getGuide("it-passport-study-method");
 export const metadata = buildGuideMetadata(guide);
@@ -28,11 +28,11 @@ export default function StudyMethodGuide() {
         { id: "beginner", label: "IT未経験者がつまずきやすい所と対策" },
       ]}
       service={<Service />}
-      sources={IPA_SOURCES}
+      sources={[EXAM_REFORM_SOURCES.outline, ...IPA_SOURCES]}
     >
       <h2 id="exam">最初に知っておきたい試験の形</h2>
-      <p>勉強の順番を決める前に、何を目指すのかを押さえておきます。IPAが公表している試験の形式は次のとおりです。</p>
-      <GuideTable caption="出典: IPA（本ページ末尾の出典を参照）">
+      <p>勉強の順番を決める前に、何を目指すのかを押さえておきます。2027年3月までの現行試験の形式は次のとおりです。</p>
+      <GuideTable caption="現行試験の形式（2027年3月まで・出典はページ末尾）">
         <tbody>
           <tr>
             <th scope="row">試験時間</th>
@@ -54,6 +54,11 @@ export default function StudyMethodGuide() {
       </GuideTable>
       <p>
         ポイントは、<strong>総合点だけでなく3分野すべてに基準がある</strong>ことです。得意分野だけ伸ばす勉強では足りず、苦手分野を「足切りにかからない」水準まで上げる必要があります。
+      </p>
+      <p>
+        <strong>2027年4月以降に受ける人は、分野と出題数が変わります。</strong>
+        新試験はビジネス系45問・テクノロジ系25問・セキュリティ・倫理系30問になる予定です。試験時間、合計100問、総合600点以上・各分野300点以上という基準は同じです。この記事の勉強の順番はどちらの試験でも使えますが、教材は受ける時期に合うものを選んでください。詳しくは
+        <a href={guidePath("exam-changes-2027")}>2027年4月からの変更点</a>で解説しています。
       </p>
 
       <h2 id="why-loop">「参考書を完璧に→過去問」が止まりやすい理由</h2>

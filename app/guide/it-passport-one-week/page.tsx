@@ -1,6 +1,6 @@
 import Link from "next/link";
 import GuideArticle from "@/components/guide/GuideArticle";
-import { GuideTable } from "@/components/guide/GuideParts";
+import { EXAM_REFORM_SOURCES, GuideTable } from "@/components/guide/GuideParts";
 import { getGuide } from "@/lib/guide/guides";
 import { buildGuideMetadata } from "@/lib/guide/seo";
 
@@ -24,6 +24,8 @@ export default function Page() {
         { id: "faq", label: "よくある質問" },
       ]}
       sources={[
+        EXAM_REFORM_SOURCES.schedule,
+        EXAM_REFORM_SOURCES.outline,
         { label: "IPA「ITパスポート試験」", url: "https://www.ipa.go.jp/shiken/kubun/ip.html" },
         { label: "IPA「ITパスポート試験・基本情報技術者試験 パンフレット」", url: "https://www.ipa.go.jp/shiken/about/gmcbt8000000cy3n-att/pamphlet_IP-FE.pdf" },
         { label: "IPA「ITパスポート試験の受験申込み・実施予定」", url: "https://www.ipa.go.jp/shiken/mousikomi/cbt_ip.html" },
@@ -36,7 +38,7 @@ export default function Page() {
       <GuideTable caption="現在地で変える直前対策">
         <thead><tr><th scope="col">現在地</th><th scope="col">残り1週間の重点</th></tr></thead>
         <tbody>
-          <tr><th scope="row">用語の意味から分からない</th><td>全範囲の見取り図と基本用語を優先。日程変更の可否も早めに確認</td></tr>
+          <tr><th scope="row">用語の意味から分からない</th><td>全範囲の見取り図と基本用語を優先。日程を変更できるかも早めに確認</td></tr>
           <tr><th scope="row">一通り学んだが分野差が大きい</th><td>苦手分野の原因を確認し、理解と短い問題演習を往復</td></tr>
           <tr><th scope="row">解説なしで解けるが時間不足</th><td>本番形式で時間を測り、後回しにする判断を練習</td></tr>
         </tbody>
@@ -55,13 +57,14 @@ export default function Page() {
           <tr><th scope="row">7日目</th><td>弱点メモと受験準備を確認し、就寝時間を確保</td><td>持ち物・会場・出発時刻が決まっている</td></tr>
         </tbody>
       </GuideTable>
-      <p>5日目の120分を取れない場合は、まとまった時間を取れる日に移します。平日に無理に長時間詰め込むより、短い確認問題と復習を分けて進めてください。現行試験の時間・問題数に合わせた例なので、受験する時期の公式案内も確認しましょう。</p>
+      <p>5日目の120分を取れない場合は、まとまった時間を取れる日に移します。平日に無理に長時間詰め込むより、短い確認問題と復習を分けて進めてください。</p>
+      <p>このプランは2027年3月までの現行試験向けです。4月以降の新試験でも120分・100問は変わりませんが、出題分野が変わり、4日目の擬似言語（アルゴリズム・プログラミング）はITパスポートの出題範囲に入っていません。</p>
 
       <h2 id="priority">残り時間が少ないときの優先順位</h2>
       <h3>知っているつもりの誤解を先に直す</h3>
       <p>まったく知らない難しい内容を広く追う前に、繰り返し間違えている基礎を確認します。たとえば「認証は本人かどうか、認可は何をしてよいか」のように、違いを一文で説明してから問題へ戻ります。</p>
       <h3>一つの分野を丸ごと捨てない</h3>
-      <p>現行の合格基準には総合評価点だけでなく分野別評価点もあります。得意分野の勉強だけでは、苦手分野の不足を埋められない場合があります。細かな点数の予測より、分野ごとに説明できない基礎を減らしましょう。</p>
+      <p>合格基準には総合評価点だけでなく分野別評価点もあります。得意分野の勉強だけでは、苦手分野の不足を埋められない場合があります。細かな点数の予測より、分野ごとに説明できない基礎を減らしましょう。</p>
       <h3>計算は短い基本形から確認する</h3>
       <p>計算をすべて捨てると、割合や単位換算など解ける可能性のある問題も取り逃します。<Link href="/guide/it-passport-calculation">公式と途中式つきの計算例題</Link>で、式が立つ問題と時間がかかる問題を分けておきます。</p>
 
@@ -72,7 +75,8 @@ export default function Page() {
 
       <h2 id="decision">間に合わないと感じたときの判断</h2>
       <p>受験予定日を維持するかは、現在地、変更可能な期間、会場の空き、学校や仕事の期限を合わせて判断します。「不安だから必ず延期」「1週間で必ず合格」のどちらも一律にはいえません。</p>
-      <p>日程変更を考える場合は、<Link href="/guide/it-passport-application">申し込みと変更期限のガイド</Link>を確認してください。2026年10月25日時点では、IPAが12月28日以降の試験休止予定を案内しています。変更先が必ず見つかるとは考えず、公式の開催予定を先に確かめましょう。</p>
+      <p>日程変更を考える場合は、<Link href="/guide/it-passport-application">申し込みと変更期限のガイド</Link>を確認してください。特に、<strong>2026年内に申し込んだ試験は、2027年1月の再開後へ変更できません</strong>。12月27日までに受験しない場合、受験手数料も返還されません。</p>
+      <p>これから申し込む人は、1月12日に受付、1月19日に試験が再開する予定です（2026年12月24日時点）。試験日を後ろにずらすときも、現行制度で受けるなら2027年3月までの日程から選びましょう。</p>
 
       <h2 id="faq">よくある質問</h2>
       <h3>初心者でも1週間で合格できますか？</h3>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import GuideArticle from "@/components/guide/GuideArticle";
-import { GuideTable } from "@/components/guide/GuideParts";
+import { EXAM_REFORM_SOURCES, GuideTable } from "@/components/guide/GuideParts";
 import { getGuide } from "@/lib/guide/guides";
 import { buildGuideMetadata } from "@/lib/guide/seo";
 
@@ -12,6 +12,7 @@ export default function Page() {
     <GuideArticle
       guide={guide}
       lead={[
+        <><strong>この記事は2027年3月までの現行試験向けです。</strong>4月以降の新試験では、アルゴリズム・プログラミングは基本情報技術者試験の範囲で、ITパスポートの出題範囲には入っていません。違いは<Link href="/guide/exam-changes-2027">新試験の変更点</Link>で確認できます。</>,
         "ITパスポートの擬似言語は、処理の手順を読み、変数の値がどう変わるかを追うことから始めます。プログラム全体を一度に理解しようとせず、初期値、条件、更新の順に表へ書き出すと整理できます。",
         "ここでは、代入・条件分岐・繰返しの解き方をオリジナル例題で確認します。実際の試験では、IPAの記述形式と各問題の注記に従って読んでください。",
       ]}
@@ -24,6 +25,7 @@ export default function Page() {
         { id: "practice", label: "苦手な人の練習順序とよくある質問" },
       ]}
       sources={[
+        EXAM_REFORM_SOURCES.outline,
         { label: "IPA「試験要綱・シラバス」", url: "https://www.ipa.go.jp/shiken/syllabus/gaiyou.html" },
         { label: "IPA「試験で使用する情報技術に関する用語・プログラム言語など Ver.5.1」", url: "https://www.ipa.go.jp/shiken/syllabus/doe3um0000002djj-att/shiken_yougo_ver5_1.pdf" },
         { label: "IPA「ITパスポート試験 擬似言語のサンプル問題」", url: "https://www.ipa.go.jp/shiken/syllabus/ps6vr7000000i9in-att/ip_programming_sample.pdf" },

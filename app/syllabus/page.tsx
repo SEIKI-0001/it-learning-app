@@ -25,7 +25,7 @@ export default function SyllabusPage() {
       <PageHeader
         back={{ href: "/learn", label: "学ぶ" }}
         title="シラバス対応表"
-        description="ITパスポートシラバス Ver.6.5 との対応状況を確認できます。"
+        description="ITパスポートシラバス Ver.6.5（2027年3月までの現行試験）との対応状況を確認できます。"
       >
         {/* この画面で唯一の強調ブロック＝全体のカバー率 */}
         <div className="mt-4 rounded-xl bg-brand-50 p-4">
@@ -80,7 +80,7 @@ export default function SyllabusPage() {
           <h2 className="text-lg font-bold text-gray-800">はじめて受験する方へ</h2>
           <div className="mt-3 space-y-2 text-sm leading-relaxed text-gray-600">
             <p>
-              ITパスポート試験は、ストラテジ系・マネジメント系・テクノロジ系の
+              2027年3月までの現行試験は、ストラテジ系・マネジメント系・テクノロジ系の
               3分野から出題されます。
             </p>
             <p>
@@ -91,6 +91,15 @@ export default function SyllabusPage() {
             <p>
               合格には、1000点満点中の総合評価点600点以上に加え、
               各分野別評価点300点以上が必要です。
+            </p>
+            <p>
+              2027年4月以降の試験は新制度の出題になる予定で、分野の区分とシラバスが変わります。
+              <Link
+                href="/guide/exam-changes-2027"
+                className="ml-1 font-semibold text-brand-700 underline underline-offset-2"
+              >
+                新制度の変更点を見る
+              </Link>
             </p>
           </div>
           <Link
@@ -174,7 +183,7 @@ export default function SyllabusPage() {
         })}
 
         <div className="rounded-xl border border-gray-200 bg-white px-4 py-4 text-center text-xs text-gray-500">
-          ITパスポートシラバス Ver.6.5 をもとに作成。対応項目は、トピック・確認問題・解説・復習問題まで自動検証しています。
+          ITパスポートシラバス Ver.6.5（2027年3月までの現行試験の版。IPAの現在の表記は Ver.1.6.5）をもとに作成。対応項目は、トピック・確認問題・解説・復習問題まで自動検証しています。
         </div>
       </div>
 

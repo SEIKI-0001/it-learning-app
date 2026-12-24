@@ -1,5 +1,6 @@
 import type { TopicField } from "@/types/content";
 
+// 2027年3月までの現行試験の版。2027年4月からの新制度（シラバス Ver.2.x）は分野も項目も別なので、ここへ混ぜない。
 export const IPA_SYLLABUS_VERSION = "6.5" as const;
 
 export type IpaCoverageStatus = "covered" | "expanded" | "new";

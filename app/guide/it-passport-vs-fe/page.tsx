@@ -1,6 +1,6 @@
 import Link from "next/link";
 import GuideArticle from "@/components/guide/GuideArticle";
-import { GuideTable } from "@/components/guide/GuideParts";
+import { EXAM_REFORM_SOURCES, GuideTable } from "@/components/guide/GuideParts";
 import { getGuide } from "@/lib/guide/guides";
 import { buildGuideMetadata } from "@/lib/guide/seo";
 
@@ -24,6 +24,8 @@ export default function Page() {
         { id: "faq", label: "よくある質問" },
       ]}
       sources={[
+        EXAM_REFORM_SOURCES.system,
+        EXAM_REFORM_SOURCES.outline,
         { label: "IPA「ITパスポート試験」", url: "https://www.ipa.go.jp/shiken/kubun/ip.html" },
         { label: "IPA「基本情報技術者試験」", url: "https://www.ipa.go.jp/shiken/kubun/fe.html" },
         { label: "IPA「ITパスポート試験・情報セキュリティマネジメント試験・基本情報技術者試験 パンフレット」", url: "https://www.ipa.go.jp/shiken/about/gmcbt8000000cy3n-att/pamphlet_IP-SG-FE.pdf" },
@@ -31,11 +33,12 @@ export default function Page() {
       service={<p>学習を始める場合は、<Link href="/kakomon">公開過去問</Link>で現在の理解度を確かめられます。計画づくりや復習の管理が必要になったら、学習コーチの利用を検討してください。</p>}
     >
       <h2 id="comparison">ITパスポートと基本情報の比較表</h2>
-      <GuideTable caption="現行のITパスポート・基本情報技術者試験の比較（2026年10月確認）">
+      <GuideTable caption="現行のITパスポート・基本情報技術者試験の比較（2027年3月まで・2026年12月24日確認）">
         <thead><tr><th scope="col">項目</th><th scope="col">ITパスポート</th><th scope="col">基本情報技術者</th></tr></thead>
         <tbody><tr><th scope="row">主な対象</th><td>ITを活用する職業人</td><td>ITを使ったシステム・ソフトウェアを作る人材</td></tr><tr><th scope="row">試験方式</th><td>会場のPCで解答するCBT</td><td>会場のPCで解答するCBT</td></tr><tr><th scope="row">試験時間</th><td>120分</td><td>科目A：90分／科目B：100分</td></tr><tr><th scope="row">問題数</th><td>100問・四肢択一</td><td>科目A：60問／科目B：20問</td></tr><tr><th scope="row">学習の方向</th><td>経営・管理・技術を広く学ぶ</td><td>広い基礎知識に加え、アルゴリズム等を読む力を磨く</td></tr></tbody>
       </GuideTable>
-      <p>ここでは現行試験を比較しています。試験制度の見直しに関する情報はIPAで更新されるため、受験する年度の公式案内も確認してください。ITパスポートの変更点は<Link href="/guide/exam-changes-2027">2027年度の試験変更ガイド</Link>にまとめています。</p>
+      <p>2027年4月からは、両試験とも新制度になる予定です。試験時間と問題数は変わりません。基本情報は出題範囲の分け方や表記が見直されますが、IPAは問う知識・技能の範囲そのものに変更はないと説明しています。</p>
+      <p>ITパスポートは出題分野が変わり、システムの開発・運用（アルゴリズム・プログラミングを含む）は範囲に入っていません。この内容は基本情報で学ぶ範囲になります。詳しくは<Link href="/guide/exam-changes-2027">2027年4月からの試験変更ガイド</Link>にまとめています。</p>
 
       <h2 id="difficulty">難易度の差は「覚える量」だけではない</h2>
       <p>ITパスポートにも計算や考え方を問う問題はあります。用語の丸暗記だけで十分とはいえません。一方、基本情報では、科目Bに向けて擬似言語の処理を追い、条件分岐や繰返しで値がどう変わるかを考える練習が必要です。</p>
@@ -57,6 +60,7 @@ export default function Page() {
       <h2 id="next">ITパスポート合格後に基本情報へ進む手順</h2>
       <ol><li>科目Aの公開問題で、既習の知識が使える範囲と追加学習が必要な範囲を分けます。</li><li>科目Bの擬似言語の表記に慣れ、変数の値を紙に書いて処理を追います。</li><li>情報セキュリティの問題で、状況から原因・対策を判断する練習をします。</li><li>各科目の試験時間を意識し、通して解く練習へ進みます。</li></ol>
       <p>ITパスポートの知識は土台になりますが、それだけで基本情報に対応できるとは限りません。「同じ用語が出たから復習不要」と判断せず、説明できるか、問題に使えるかまで確認してください。</p>
+      <p>開発よりデータの整備・活用に関心があるなら、2027年秋以降に始まる予定の<strong>データマネジメント試験</strong>も選択肢です。IPAはITパスポートの次のステップの試験と位置づけています。</p>
 
       <h2 id="faq">よくある質問</h2>
       <h3>どちらが就職に有利ですか？</h3>

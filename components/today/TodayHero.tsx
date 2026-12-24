@@ -7,6 +7,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { examDateNotice } from "@/lib/examReform";
 import { STUDY_AMOUNT_OPTIONS, type StudyAmountOption } from "@/lib/studyAmount";
 import type { PaceBudget } from "@/types/checkpoint";
 import type { TodaySlot } from "./todaySlots";
@@ -21,6 +22,7 @@ export default function TodayHero({
   onClearMinutes,
   pace,
   provisionalExam,
+  examDate,
 }: {
   dateLabel: string;
   slots: TodaySlot[];
@@ -34,7 +36,11 @@ export default function TodayHero({
   pace: PaceBudget | null;
   /** 試験日が仮（「未定」を選んだ人。選んだ日の3か月後）。 */
   provisionalExam: boolean;
+  /** 試験日（"YYYY-MM-DD"）。新制度の試験になる日と休止期間の日には、1行の注記を添える。 */
+  examDate?: string;
 }) {
+  const examNotice = examDateNotice(examDate);
+  const newScheme = examNotice === "new-scheme";
   const total = slots.reduce((sum, slot) => sum + slot.minutes, 0);
   const doneSlots = slots.filter((slot) => slot.state === "done");
   const doneMinutes = doneSlots.reduce((sum, slot) => sum + slot.minutes, 0);
@@ -72,7 +78,24 @@ export default function TodayHero({
             </>
           )}
         </p>
-        <PaceLine pace={pace} provisionalExam={provisionalExam} chosenMinutes={selectedMinutes} />
+        <PaceLine
+          pace={pace}
+          provisionalExam={provisionalExam}
+          chosenMinutes={selectedMinutes}
+          newScheme={newScheme}
+        />
+        {newScheme && (
+          <p className={s.subline}>
+            4月以降の試験は新制度の出題になる予定です。教材は現行試験の範囲です。
+            <Link href="/guide/exam-changes-2027" className={s.paceLink}>変更点を見る</Link>
+          </p>
+        )}
+        {examNotice === "paused" && (
+          <p className={s.subline}>
+            この試験日は、試験が休止される期間（2026年12月28日〜2027年1月18日の予定）に入っています。
+            <Link href="/settings" className={s.paceLink}>試験日を見直す</Link>
+          </p>
+        )}
         <p className={s.subline}>
           {hasPlan ? (
             <>
@@ -186,10 +209,13 @@ function PaceLine({
   pace,
   provisionalExam,
   chosenMinutes,
+  newScheme,
 }: {
   pace: PaceBudget | null;
   provisionalExam: boolean;
   chosenMinutes: number | null;
+  /** 新制度の試験日。教材は現行試験の範囲なので「間に合う」と言い切らない。 */
+  newScheme: boolean;
 }) {
   if (!pace) {
     return (
@@ -207,10 +233,18 @@ function PaceLine({
   );
   let body: ReactNode;
   if (pace.status === "on_pace") {
-    body = <>このペースで間に合います。</>;
+    body = newScheme ? (
+      <>現行試験の範囲は、このペースで学び終えられます。</>
+    ) : (
+      <>このペースで間に合います。</>
+    );
   } else if (pace.status === "raised" && chosenMinutes === null) {
     // 分数はメニューの合計（トピック単位で詰めるので少しずれる）と食い違うので書かない。
-    body = <>間に合わせるため、今日は多めにしています。</>;
+    body = newScheme ? (
+      <>現行試験の範囲を学び終えるため、今日は多めにしています。</>
+    ) : (
+      <>間に合わせるため、今日は多めにしています。</>
+    );
   } else if (pace.status === "raised") {
     body = (
       <>

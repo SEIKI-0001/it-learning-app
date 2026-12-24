@@ -59,6 +59,14 @@ import BillingSection from "@/components/billing/BillingSection";
 afterEach(cleanup);
 
 describe("BillingSection", () => {
+  it("states which exam scheme the materials cover before the plans", () => {
+    render(<BillingSection />);
+
+    const note = screen.getByText(/教材は現行試験（2027年3月まで）の範囲です/);
+    const buy = screen.getByRole("button", { name: "延長する" });
+    expect(note.compareDocumentPosition(buy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("shows subscription management instead of another subscription purchase", () => {
     render(<BillingSection />);
 

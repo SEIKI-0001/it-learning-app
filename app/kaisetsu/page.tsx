@@ -35,6 +35,11 @@ export default function KaisetsuIndexPage() {
         <p>
           ITパスポート試験で問われるテーマを、専門用語より先にたとえと図解で説明しています。各テーマのページから、そのテーマの公式過去問や英略語へ進めます。
         </p>
+        <p>
+          分野の区分は、2027年3月までの現行試験に沿っています。4月以降の新制度（予定）は
+          <a href="/guide/exam-changes-2027">試験の変更点</a>
+          で確認できます。
+        </p>
       </div>
 
       {KAISETSU_FIELD_ORDER.map((field) => (
