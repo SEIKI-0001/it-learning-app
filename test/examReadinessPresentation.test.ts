@@ -4,6 +4,7 @@ import {
   primaryImprovementLabel,
   readinessBandLabel,
   readinessFieldLabel,
+  readinessOutlook,
   readinessResultLabel,
   readinessScoreLabel,
 } from "@/lib/examReadiness/presentation";
@@ -117,5 +118,92 @@ describe("Exam Readiness presentation", () => {
     ];
 
     expect(strings.join(" ")).not.toMatch(/合格率|合格確率|%/);
+  });
+});
+
+describe("合格準備度の読み方（readinessOutlook）", () => {
+  const field = (fieldId: string, label: string, score: number, cap: number | null) => ({
+    fieldId,
+    label,
+    score,
+    evidenceSufficiency: 80,
+    scoreGate: { evaluated: true, cap, reasonCode: null },
+  });
+
+  it("点数が無ければ unmeasured", () => {
+    expect(readinessOutlook(null).state).toBe("unmeasured");
+    expect(readinessOutlook(makeExamReadinessResult({ score: null, band: "measuring" })).state)
+      .toBe("unmeasured");
+  });
+
+  it("材料不足の点数は仮とし、次の段階までの点差ではなく上限と不足を伝える", () => {
+    const outlook = readinessOutlook(makeExamReadinessResult({
+      score: 59,
+      band: "measuring",
+      confidence: {
+        score: 48,
+        level: "low",
+        reasons: [
+          { code: "insufficient_field_evidence", fieldId: "management", actual: 38, required: 60 },
+          { code: "insufficient_evidence", actual: 99.9, required: 100 },
+          { code: "insufficient_summative_sessions", actual: 1, required: 3 },
+        ],
+      },
+      calculation: {
+        baseScore: 67,
+        weakTopicPenalty: 0,
+        preGateScore: 67,
+        appliedCaps: [{ type: "confidence", cap: 59, reasonCode: "low_confidence" }],
+      },
+    }));
+    expect(outlook.state).toBe("provisional");
+    expect(outlook.note).toBe("判定材料がそろうまで、点数は59点が上限です");
+    expect(outlook.shortages.map(({ label, value }) => [label, value])).toEqual([
+      ["本番形式のテスト", "1/3回"],
+      ["マネジメントの問題", "63%"],
+      ["解いた問題の量", "99%"],
+    ]);
+  });
+
+  it("上限に届いていない仮の点数では、上限の話をしない", () => {
+    const outlook = readinessOutlook(makeExamReadinessResult({
+      score: 40,
+      band: "measuring",
+      calculation: {
+        baseScore: 40,
+        weakTopicPenalty: 0,
+        preGateScore: 40,
+        appliedCaps: [{ type: "confidence", cap: 59, reasonCode: "low_confidence" }],
+      },
+    }));
+    expect(outlook.note).toContain("大きく動く");
+  });
+
+  it("分野の点数で抑えられているときは、その分野と上限を伝える", () => {
+    const outlook = readinessOutlook(makeExamReadinessResult({
+      score: 74,
+      band: "approaching",
+      fields: [
+        field("strategy", "ストラテジ", 82, null),
+        field("management", "マネジメント", 79, null),
+        field("technology", "テクノロジ", 58, 74),
+      ],
+      calculation: {
+        baseScore: 78,
+        weakTopicPenalty: 0,
+        preGateScore: 78,
+        appliedCaps: [
+          { type: "field", cap: 74, reasonCode: "field_score_below_60", fieldId: "technology" },
+        ],
+      },
+    }));
+    expect(outlook.note).toBe("テクノロジが60点に届くまで、全体は74点が上限です");
+  });
+
+  it("抑えられていなければ次の段階までの点差、最上位では何も出さない", () => {
+    expect(readinessOutlook(makeExamReadinessResult()).note).toBe("「安定」まであと7点");
+    expect(readinessOutlook(makeExamReadinessResult({ score: 90, band: "stable" })).note).toBeNull();
+    expect(readinessOutlook(makeExamReadinessResult({ score: 90, band: "ready" })).note)
+      .toContain("判定材料");
   });
 });

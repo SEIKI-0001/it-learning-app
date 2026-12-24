@@ -64,34 +64,71 @@
   background: var(--canvas);
 }
 
-.label {
+/* 見出しと、その横の補足。スマホの右上は浮いているモチットと重なるので、見出しの補足は左に寄せる */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.headMeta {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.subhead {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.note {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.footnote {
+  margin: 10px 0 0;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+/* カードの中の区切り */
+.block {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.head + .block {
+  margin-top: 12px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.blockHead {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
-  margin: 0;
-  color: var(--ink-3);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.date {
-  color: var(--ink-3);
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-.muted {
-  margin: 6px 0 0;
-  color: var(--ink-3);
-  font-size: 12px;
+  gap: 12px;
 }
 
 .chev {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
+  color: var(--ink-3);
 }
 
 .chevOpen {
@@ -106,47 +143,60 @@
   letter-spacing: -0.01em;
 }
 
-.statSub {
-  margin-left: 6px;
-  color: var(--ink-3);
-  font-size: 11.5px;
-  font-weight: 400;
-}
-
 .inlineLink {
   color: var(--blue-700);
-  text-decoration: none;
-}
-
-.inlineLink:hover {
+  font-size: 12.5px;
   text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
 }
 
-/* 増減の小さな表示（上向き=緑・下向き=灰。下がっても赤くしない） */
-.delta {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 7px;
-  border-radius: 999px;
+/* 状態を言葉で示す札（色だけに頼らない） */
+.chip {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 6px;
   background: var(--line);
   color: var(--ink-2);
-  font-family: var(--num);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.delta[data-dir="up"] {
+.chip[data-tone="good"] {
   background: var(--vocab-soft);
   color: var(--vocab-700);
 }
 
-.deltaMuted {
-  color: var(--ink-3);
-  font-size: 11px;
+.chip[data-tone="ok"] {
+  background: var(--blue-soft);
+  color: var(--blue-700);
 }
 
-/* 細いバー（分野・参考書） */
+.chip[data-tone="weak"] {
+  background: var(--orange-soft);
+  color: var(--orange-700);
+}
+
+/* 増減の小さな表示（上向き=緑・下向き=灰。下がっても赤くしない） */
+.delta {
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.delta[data-dir="up"] {
+  color: var(--vocab-700);
+  font-weight: 600;
+}
+
+.deltaMuted {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+/* 細いバー（判定材料・分野・教材） */
 .bar {
   position: relative;
   display: block;
@@ -171,7 +221,17 @@
   background: var(--orange);
 }
 
-/* ───────── 1. いまの実力と、次にやること ───────── */
+.bar[data-tone="none"] > span {
+  background: var(--line-strong);
+}
+
+.meterValue {
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ───────── 1. 合格できそうか ───────── */
 
 .hero {
   display: flex;
@@ -184,12 +244,11 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .score {
   margin: 0;
-  font-family: var(--num);
   font-size: 56px;
   font-weight: 600;
   line-height: 0.95;
@@ -199,6 +258,7 @@
 .scoreUnit {
   margin-left: 6px;
   color: var(--ink-3);
+  font-family: var(--num);
   font-size: 16px;
   font-weight: 500;
   letter-spacing: 0;
@@ -206,71 +266,63 @@
 
 .scoreMeta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 10px;
   margin: 10px 0 0;
 }
 
-.bandChip {
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--blue-soft);
-  color: var(--blue-700);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.bandChip[data-tone="good"] {
-  background: var(--vocab-soft);
-  color: var(--vocab-700);
-}
-
-.bandChip[data-tone="weak"] {
-  background: var(--orange-soft);
-  color: var(--orange-700);
+.pending {
+  margin-top: 10px;
 }
 
 .scorePending {
   margin: 0;
-  color: var(--ink);
   font-size: 30px;
   font-weight: 600;
   line-height: 1.1;
 }
 
-.scoreNote {
-  margin: 8px 0 0;
-  color: var(--ink-3);
-  font-size: 12.5px;
+.trend {
+  flex: 0 1 140px;
+  min-width: 0;
+  margin: 0;
 }
 
-.spark {
-  width: 120px;
-  height: 40px;
-  flex-shrink: 0;
+.trend svg {
+  display: block;
+  width: 100%;
   overflow: visible;
 }
 
-.spark path {
+.trend path {
   stroke: var(--blue);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.spark circle {
+.trend circle {
   fill: var(--blue);
   stroke: var(--canvas);
   stroke-width: 2;
 }
 
+.trend figcaption {
+  margin-top: 4px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
 .gauge {
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 .gaugeTrack {
   position: relative;
   height: 8px;
+  overflow: hidden;
   border-radius: 4px;
   background: var(--line);
 }
@@ -282,6 +334,15 @@
   background: var(--blue);
 }
 
+/* 仮の点数は斜線にして、確定した点数と見分けられるようにする */
+.gaugeFill[data-provisional] {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--blue) 0 4px,
+    color-mix(in srgb, var(--blue) 45%, var(--canvas)) 4px 8px
+  );
+}
+
 .gaugeTick {
   position: absolute;
   top: 0;
@@ -289,18 +350,6 @@
   width: 2px;
   margin-left: -1px;
   background: var(--canvas);
-}
-
-.gaugeMarker {
-  position: absolute;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  border: 3px solid var(--canvas);
-  border-radius: 50%;
-  background: var(--blue-700);
-  box-shadow: 0 0 0 1px var(--blue-700);
 }
 
 .gaugeScale {
@@ -314,23 +363,47 @@
   transform: translateX(-50%);
   color: var(--ink-3);
   font-family: var(--num);
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
-.gaugeNote {
-  margin: 8px 0 0;
+.shortage {
+  margin-top: 16px;
+}
+
+.meters {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: 9.5em minmax(0, 1fr) 3em;
+  align-items: center;
+  gap: 10px;
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 /* 次にやること（この画面で唯一の主要ボタン） */
+.next,
+.nextPlaceholder {
+  min-height: 72px;
+  margin-top: auto;
+  border-radius: 12px;
+}
+
+.nextPlaceholder {
+  background: var(--line);
+}
+
 .next {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: auto;
   padding: 14px 16px;
-  border-radius: 12px;
   background: var(--color-cta);
   color: #fff;
   text-decoration: none;
@@ -345,28 +418,19 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 
-.nextLabel {
-  font-size: 11px;
-  font-weight: 600;
-  opacity: 0.85;
+.nextLabel,
+.nextSub {
+  font-size: 12px;
 }
 
 .nextTitle {
-  margin-top: 2px;
   font-size: 15px;
   font-weight: 600;
-}
-
-.nextSub {
-  margin-top: 2px;
-  overflow: hidden;
-  font-size: 12px;
-  opacity: 0.9;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.45;
 }
 
 .nextChev {
@@ -375,35 +439,58 @@
   flex-shrink: 0;
 }
 
-/* ───────── 2. どこにいるか ───────── */
+/* ───────── 2. 間に合うか ───────── */
 
-.roadCard {
+.schedule {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 10px;
 }
 
-.goal {
+.days {
+  flex-shrink: 0;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.daysNum {
+  margin: 0 3px;
+  font-family: var(--num);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.pace {
+  min-width: 0;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+}
+
+.paceWord {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.paceWord[data-tone="good"] {
+  color: var(--vocab-700);
+}
+
+.paceWord[data-tone="warn"] {
+  color: var(--orange-700);
+}
+
+.paceNote {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
-  margin: 8px 0 0;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.goalCode {
-  color: var(--blue-700);
-  font-family: var(--num);
-  font-size: 14px;
-}
-
-.goalMeta {
-  margin-left: auto;
-  color: var(--ink-3);
-  font-size: 12px;
-  font-weight: 500;
+  gap: 0 8px;
+  margin: 2px 0 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.6;
 }
 
 .road {
@@ -498,31 +585,55 @@ button.stopButton:hover .dot {
   border-radius: 4px;
 }
 
+.goal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.goalTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.goalCode {
+  margin-right: 8px;
+  color: var(--blue-700);
+  font-family: var(--num);
+}
+
 .roadReady {
-  margin: 16px 0 0;
+  margin: 8px 0 0;
   color: var(--blue-700);
   font-size: 13px;
   font-weight: 600;
 }
 
 .todo {
-  margin: 16px 0 0;
+  margin: 6px 0 0;
   padding: 0;
   list-style: none;
 }
 
+/* 条件の文は切らずに折り返す（何をすればよいかが読めることを優先） */
 .todoRow {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) auto;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 9px 0;
+  padding: 8px 0;
   color: var(--ink);
   font-size: 13px;
+  line-height: 1.5;
   text-decoration: none;
 }
 
-a.todoRow:hover .todoTitle {
+a.todoRow:hover {
   color: var(--blue-700);
 }
 
@@ -542,69 +653,19 @@ a.todoRow:hover .todoTitle {
   background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
 }
 
-.todoTitle {
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .todoSub {
-  max-width: 13em;
-  overflow: hidden;
-  color: var(--ink-3);
-  font-size: 11.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.roadStats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: auto 0 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-
-.todo + .roadStats,
-.roadReady + .roadStats,
-.road + .roadStats {
-  margin-top: 14px;
-}
-
-.roadStats > div + div {
-  padding-left: 14px;
-  border-left: 1px solid var(--line);
-}
-
-.roadStats dt {
-  color: var(--ink-3);
-  font-size: 11.5px;
-}
-
-.roadStats dd {
-  display: flex;
-  align-items: baseline;
-  margin: 2px 0 0;
+  max-width: 11em;
+  color: var(--ink-2);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
-.paceWord {
-  font-size: 13px !important;
-  font-weight: 600;
-  line-height: 1.9;
+.todoRow[data-done] .todoSub {
+  color: var(--ink-3);
 }
 
-.paceWord[data-tone="good"] {
-  color: var(--vocab-700);
-}
-
-.paceWord[data-tone="warn"] {
-  color: var(--orange-700);
-}
-
-/* ───────── 3. できている / 課題 ───────── */
+/* ───────── 3. どこを直すか ───────── */
 
 .fields {
   display: grid;
@@ -616,70 +677,39 @@ a.todoRow:hover .todoTitle {
 
 .field {
   display: grid;
-  grid-template-columns: 6.2em minmax(0, 1fr) 1.8em 4.2em;
+  grid-template-columns: 7em minmax(0, 1fr) 1.8em 5.4em;
   align-items: center;
   gap: 10px;
   font-size: 13px;
 }
 
-.fieldName {
-  color: var(--ink);
-}
-
-.fieldScore {
-  font-size: 13px;
-  text-align: right;
-}
-
-.toneTag {
-  justify-self: start;
-  padding: 1px 7px;
-  border-radius: 6px;
-  background: var(--line);
-  color: var(--ink-2);
-  font-size: 11px;
-  font-weight: 600;
+.field > span:first-child {
   white-space: nowrap;
 }
 
-.toneTag[data-tone="good"] {
-  background: var(--vocab-soft);
-  color: var(--vocab-700);
+.weakList {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.toneTag[data-tone="ok"] {
-  background: var(--blue-soft);
+.weakRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  color: var(--ink);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.weakRow:hover {
   color: var(--blue-700);
 }
 
-.toneTag[data-tone="weak"] {
-  background: var(--orange-soft);
-  color: var(--orange-700);
-}
-
-.topics {
-  margin-top: 18px;
-}
-
-.fields + .topics {
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-
-.subhead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin: 0;
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.subheadMeta {
-  color: var(--ink-3);
-  font-size: 11.5px;
-  font-weight: 400;
+.weakTitle {
+  flex: 1;
+  min-width: 0;
 }
 
 .stack {
@@ -758,99 +788,35 @@ a.todoRow:hover .todoTitle {
   font-weight: 600;
 }
 
-.weak {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--orange-soft);
-  color: var(--ink);
-  font-size: 12.5px;
-  text-decoration: none;
-}
-
-.weakLabel {
-  flex-shrink: 0;
-  color: var(--orange-700);
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
-.weakList {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.weakAction {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  color: var(--orange-700);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.book {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-
-.bookRow {
+.material {
   display: grid;
-  grid-template-columns: 6.2em minmax(0, 1fr) 2.6em 14px;
+  grid-template-columns: 7em minmax(0, 1fr) 2.8em 14px;
   align-items: center;
   gap: 10px;
   width: 100%;
+  margin-top: 10px;
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
+  color: var(--ink);
   font: inherit;
   font-size: 13px;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.bookRow:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 4px;
-  border-radius: 4px;
-}
-
-.bookLabel {
-  font-weight: 600;
-}
-
-.bookNext {
-  margin: 6px 0 0 calc(6.2em + 10px);
-  overflow: hidden;
+.materialNote {
+  margin: 4px 0 0 calc(7em + 10px);
   color: var(--ink-3);
-  font-size: 11.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 12px;
 }
 
 .bookDetail {
-  margin-top: 4px;
+  margin: 10px 0 16px;
 }
 
-/* ───────── 4. 伸びていること ───────── */
-
-.best {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--vocab-soft);
-  color: var(--vocab-700);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
+/* ───────── 4. 続けられているか ───────── */
 
 .growthStats {
   display: grid;
@@ -873,7 +839,7 @@ a.todoRow:hover .todoTitle {
 
 .growthStats dt {
   color: var(--ink-3);
-  font-size: 11px;
+  font-size: 11.5px;
   white-space: nowrap;
 }
 
@@ -1037,52 +1003,11 @@ a.todoRow:hover .todoTitle {
   grid-column: 1 / -1;
 }
 
-/* ───────── 画面の色の切り替え ───────── */
-
-/* 右下は浮いているモチットと重なるので、左に寄せる */
-.scheme {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-  color: var(--ink-3);
-  font-size: 12px;
-}
-
-.schemeOptions {
-  display: inline-flex;
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--canvas);
-}
-
-.schemeOption {
-  padding: 4px 10px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--ink-2);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.schemeOption[aria-checked="true"] {
-  background: var(--blue-soft);
-  color: var(--blue-700);
-  font-weight: 600;
-}
-
-.schemeOption:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 1px;
-}
-
 /* ───────── PC ───────── */
 
 @media (min-width: 1024px) {
   .layout {
+    grid-template-rows: auto 1fr auto auto;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 16px;
     padding-top: 32px;
@@ -1092,24 +1017,30 @@ a.todoRow:hover .todoTitle {
     padding: 22px 24px;
   }
 
+  /* 左右の列で高さがそろわないので、道のりと得意・苦手を中央の行（1fr）で重ねて空白を作らない */
   .spanHero {
-    grid-column: span 7;
+    grid-row: 1;
+    grid-column: 1 / span 7;
   }
 
   .spanRoad {
-    grid-column: span 5;
+    grid-row: 1 / span 2;
+    grid-column: 8 / span 5;
   }
 
   .spanStatus {
-    grid-column: span 7;
+    grid-row: 2 / span 3;
+    grid-column: 1 / span 7;
   }
 
   .spanGrowth {
-    grid-column: span 5;
+    grid-row: 3;
+    grid-column: 8 / span 5;
   }
 
-  .spanFull {
-    grid-column: 1 / -1;
+  .spanLinks {
+    grid-row: 4;
+    grid-column: 8 / span 5;
   }
 
   .score {
@@ -1118,14 +1049,6 @@ a.todoRow:hover .todoTitle {
 
   .stopCode {
     font-size: 11px;
-  }
-
-  .links {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  .link:last-child:nth-child(odd) {
-    grid-column: auto;
   }
 }
 
