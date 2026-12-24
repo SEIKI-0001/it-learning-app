@@ -11,8 +11,8 @@ import './a.css';
 
 export const metadata = VARIANT_METADATA;
 
-const mincho = localFont({ src: '../fonts/a-head.woff2', weight: '800', display: 'swap', variable: '--lpa-head' });
-const klee = localFont({ src: '../fonts/a-hand.woff2', weight: '600', display: 'swap', variable: '--lpa-hand' });
+const mincho = localFont({ src: '../fonts/a-head.woff2', weight: '800', display: 'swap', fallback: ['Hiragino Mincho ProN', 'Yu Mincho', 'serif'], variable: '--lpa-head' });
+const klee = localFont({ src: '../fonts/a-hand.woff2', weight: '600', display: 'swap', fallback: ['Klee', 'Hiragino Sans', 'cursive'], variable: '--lpa-hand' });
 
 const NOTES = ['暗記の前に、まず動かす。', '遅れたら、計画のほうを直す。', '解説は、ぜんぶ書き下ろし。', '点数より「次の一歩」を見る。'];
 

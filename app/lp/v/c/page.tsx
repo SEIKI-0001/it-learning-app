@@ -12,8 +12,8 @@ import './c.css';
 
 export const metadata = VARIANT_METADATA;
 
-const biz = localFont({ src: '../fonts/c-head.woff2', weight: '700', display: 'swap', variable: '--lpc-head' });
-const barlow = localFont({ src: '../fonts/c-num.woff2', weight: '700', display: 'swap', variable: '--lpc-num' });
+const biz = localFont({ src: '../fonts/c-head.woff2', weight: '700', display: 'swap', fallback: ['Hiragino Sans', 'Yu Gothic', 'sans-serif'], variable: '--lpc-head' });
+const barlow = localFont({ src: '../fonts/c-num.woff2', weight: '700', display: 'swap', fallback: ['Arial'], variable: '--lpc-num' });
 
 export default function LpVariantC() {
   return (
