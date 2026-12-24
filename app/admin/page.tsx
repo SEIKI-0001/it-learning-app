@@ -195,6 +195,12 @@ export default function AdminPage() {
             集客分析
           </Link>
           <Link
+            href="/admin/lp-experiment"
+            className="rounded-md border border-gray-300 bg-white px-3 py-1 font-medium text-gray-700"
+          >
+            LPの3案くらべ
+          </Link>
+          <Link
             href="/admin/opinions"
             className="rounded-md border border-gray-300 bg-white px-3 py-1 font-medium text-gray-700"
           >
