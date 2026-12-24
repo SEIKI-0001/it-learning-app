@@ -1,0 +1,127 @@
+/* ABテスト3案の共通の骨組み。全セレクタを .lpv 配下に閉じる。色と形は各案の CSS が変数で決める。 */
+.lpv {
+  color-scheme: light;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.75;
+  font-feature-settings: "palt";
+  overflow-wrap: anywhere;
+  line-break: strict;
+  overflow-x: clip;
+}
+.lpv *, .lpv *::before, .lpv *::after { box-sizing: border-box; }
+.lpv :is(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; padding: 0; }
+.lpv :is(ul, ol) { list-style: none; }
+.lpv :is(h1, h2, h3) { font-family: var(--head); font-weight: var(--hw, 700); line-height: 1.4; text-wrap: balance; word-break: auto-phrase; }
+.lpv a { color: inherit; text-underline-offset: 4px; }
+.lpv :is(p, dd) a:not(.btn, .btn2) { text-decoration: underline; }
+.lpv img { display: block; max-width: 100%; height: auto; }
+.lpv svg { display: block; }
+.lpv .ph { display: inline-block; }
+.lpv :focus-visible { outline: 3px solid var(--focus, var(--main)); outline-offset: 3px; }
+.lpv .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.lpv .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; }
+.lpv .top .logo { font-family: var(--head); font-weight: var(--hw, 700); font-size: 15px; }
+.lpv .top a { font-weight: 700; font-size: 14px; white-space: nowrap; }
+.lpv .kicker { font-weight: 700; font-size: 14px; }
+
+.lpv .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.lpv .btn, .lpv .btn2 { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 10px 24px; border-radius: var(--r); font-weight: 700; line-height: 1.4; text-align: center; text-decoration: none; }
+.lpv .btn { background: var(--main); color: #fff; }
+.lpv .btn2 { background: var(--card); border: 1.5px solid currentColor; color: var(--main); }
+.lpv .btn:hover { filter: brightness(1.1); }
+@media (max-width: 480px) { .lpv .cta > a { width: 100%; } }
+
+.lpv .sec { padding: 64px 0; }
+.lpv .sec h2 { font-size: clamp(25px, 6vw, 38px); margin-bottom: 26px; }
+
+/* 触って学ぶミニ教材 */
+.lpv .chart { width: 100%; font-size: 11px; fill: var(--mute); }
+.lpv .ax { fill: none; stroke: var(--mute); stroke-width: 1.2; }
+.lpv .ln { fill: none; stroke-width: 3; stroke-linecap: round; }
+.lpv .ln.fix { stroke: var(--mute); stroke-width: 1; stroke-dasharray: 3 4; }
+.lpv .ln.sales { stroke: var(--sales); }
+.lpv .ln.cost { stroke: var(--cost); }
+.lpv .z-loss { fill: var(--cost); opacity: .13; }
+.lpv .z-gain { fill: var(--sales); opacity: .16; }
+.lpv .bep { stroke: var(--ink); stroke-dasharray: 3 4; }
+.lpv .cur { stroke: var(--ink); stroke-width: 1; }
+.lpv .gap { stroke: var(--ink); stroke-width: 4; }
+.lpv .d-s { fill: var(--sales); stroke: #fff; stroke-width: 2; }
+.lpv .d-c { fill: var(--cost); stroke: #fff; stroke-width: 2; }
+.lpv .tl-s { fill: var(--sales); font-weight: 700; }
+.lpv .tl-c { fill: var(--cost); font-weight: 700; }
+.lpv .slider { display: block; margin: 12px 0; }
+.lpv .slider span { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+.lpv .slider output { font: 700 26px/1.3 var(--num, var(--head)); font-variant-numeric: tabular-nums; }
+.lpv input[type="range"] { appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+.lpv input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 9px; background: linear-gradient(90deg, var(--main) var(--p), var(--line) var(--p)); }
+.lpv input[type="range"]::-moz-range-track { height: 8px; border-radius: 9px; background: linear-gradient(90deg, var(--main) var(--p), var(--line) var(--p)); }
+.lpv input[type="range"]::-webkit-slider-thumb { appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; background: #fff; border: 4px solid var(--main); }
+.lpv input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 4px solid var(--main); }
+.lpv .readout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lpv .readout dt { font-size: 12px; color: var(--mute); }
+.lpv .readout dd { font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lpv [data-pl="loss"] .pl dd { color: var(--ng); }
+.lpv [data-pl="gain"] .pl dd { color: var(--ok); }
+.lpv .verdict { margin-top: 12px; font-size: 14px; min-height: 3.5em; }
+
+/* 機能と無料範囲（AppOverview） */
+.lpv .app-overview { padding: 64px 0; }
+.lpv .app-overview .col { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.lpv .app-overview .eyebrow { font-size: 14px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.lpv .app-overview h2 { font-size: clamp(22px, 5.4vw, 32px); margin-bottom: 16px; }
+.lpv .app-overview .sec-lead { max-width: 46em; }
+.lpv .app-facts { display: grid; margin-top: 24px; border-top: 1px solid var(--line); }
+.lpv .app-facts > div { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.lpv .app-facts dt { font-weight: 700; }
+.lpv .app-facts dd { font-size: 15px; }
+.lpv .app-guide-link { margin-top: 20px; font-size: 14px; }
+
+/* 比較表（CompareTable）。スマホは選んだ1つとだけ並べる */
+.lpv .cmp-tabs { display: none; }
+.lpv .cmp { width: 100%; border-collapse: collapse; background: var(--card); font-size: 15px; line-height: 1.55; }
+.lpv .cmp :is(th, td) { padding: 14px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.lpv .cmp thead th { font-size: 14px; }
+.lpv .cmp .you { font-weight: 700; background: var(--pale); }
+.lpv .cmp .other { color: var(--mute); }
+@media (max-width: 720px) {
+  .lpv .cmp-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .lpv .cmp-tabs-label { width: 100%; font-size: 13px; }
+  .lpv .cmp-tabs button { min-height: 44px; padding: 0 12px; border: 1.5px solid var(--main); border-radius: var(--r); background: var(--card); color: var(--main); font: inherit; font-size: 13px; cursor: pointer; }
+  .lpv .cmp-tabs button[aria-pressed="true"] { background: var(--main); color: #fff; }
+  .lpv .cmp .other:not(.on) { display: none; }
+  .lpv .cmp { font-size: 14px; }
+  .lpv .cmp .other.on { min-width: 7.4em; }
+  .lpv .cmp :is(tbody th, thead th:first-child) { padding-inline: 0 4px; }
+  .lpv .cmp :is(th, td) { padding: 12px 8px; }
+}
+
+.lpv .plans { display: grid; gap: 10px; }
+.lpv .plans li { border: 1px solid var(--line); border-radius: var(--r); background: var(--card); padding: 16px 18px; }
+.lpv .plans h3 { font-size: 15px; }
+.lpv .plans p { font-size: 13px; line-height: 1.6; color: var(--mute); }
+.lpv .plans .price { font: 700 26px/1.5 var(--num, var(--head)); color: var(--ink); }
+.lpv .plans .price small { font-size: 14px; }
+.lpv .fine { font-size: 13px; color: var(--mute); margin-top: 14px; }
+@media (min-width: 760px) { .lpv .plans { grid-template-columns: repeat(5, 1fr); } .lpv .plans li { padding: 16px 14px; } }
+
+.lpv .faq { max-width: 760px; }
+.lpv details { border-bottom: 1px solid var(--line); }
+.lpv summary { padding: 16px 0; font-weight: 700; cursor: pointer; }
+.lpv details p { padding: 0 0 18px; color: var(--mute); }
+.lpv .faq + .cta { margin-top: 34px; }
+
+.lpv .foot { padding: 32px 0 44px; font-size: 13px; color: var(--mute); }
+.lpv .foot nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.lpv .foot a { padding: 10px 0; }
+
+@media (min-width: 960px) {
+  .lpv .app-facts { grid-template-columns: 1fr 1fr; column-gap: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lpv *, .lpv *::before, .lpv *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

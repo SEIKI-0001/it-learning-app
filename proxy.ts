@@ -3,6 +3,14 @@ import type { NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { isPublicPath } from "@/lib/auth/publicRoutes";
 import { adminAuthFailure } from "@/lib/auth/adminAuth";
+import {
+  LP_EXPERIMENT_ENABLED,
+  LP_VARIANT_COOKIE,
+  LP_VARIANT_MAX_AGE_SECONDS,
+  lpVariantPath,
+  parseLpVariant,
+  pickLpVariant,
+} from "@/lib/growth/lpExperiment";
 
 // ============================================================================
 // Proxy (Next.js 16 で middleware から改名)。ルート描画前に実行される。
@@ -27,6 +35,31 @@ export const config = {
 
 const LINE_SESSION_COOKIE = "fq_line";
 
+/**
+ * /lp の3案の出し分け（lib/growth/lpExperiment.ts）。URL は /lp のまま中身だけ差し替える。
+ * base（セッション更新の Cookie が載ったレスポンス）の Cookie は引き継ぐ。
+ */
+function lpVariantResponse(request: NextRequest, base: NextResponse): NextResponse {
+  const assigned = parseLpVariant(request.cookies.get(LP_VARIANT_COOKIE)?.value);
+  const variant = assigned ?? pickLpVariant(Math.random());
+  const url = request.nextUrl.clone();
+  url.pathname = lpVariantPath(variant);
+  const response = NextResponse.rewrite(url, { request });
+  for (const cookie of base.cookies.getAll()) response.cookies.set(cookie);
+  if (!assigned) {
+    response.cookies.set(LP_VARIANT_COOKIE, variant, {
+      path: "/",
+      maxAge: LP_VARIANT_MAX_AGE_SECONDS,
+      sameSite: "lax",
+      secure: request.nextUrl.protocol === "https:",
+      httpOnly: true,
+    });
+  }
+  // 人によって中身が違うので、途中のキャッシュに残さない。
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
+}
+
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
 
@@ -47,8 +80,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   // 3) Supabase 未設定なら新認証システムは動かさず素通し（既存挙動を維持）。
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const showLpVariant = LP_EXPERIMENT_ENABLED && pathname === "/lp";
   if (!supabaseUrl || !supabaseAnon) {
-    return NextResponse.next();
+    return showLpVariant ? lpVariantResponse(request, NextResponse.next()) : NextResponse.next();
   }
 
   // 4) Supabase セッションのリフレッシュ。setAll でレスポンスへ Cookie を書き戻す。
@@ -85,7 +119,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
   // 5) 認証不要パス（ログイン/コールバック）はそのまま。
   if (isPublicPath(pathname)) {
-    return response;
+    return showLpVariant ? lpVariantResponse(request, response) : response;
   }
 
   // 6) 厳格ゲーティングは SESSION_SECRET 設定時のみ。未設定なら素通し（段階的ロールアウト）。

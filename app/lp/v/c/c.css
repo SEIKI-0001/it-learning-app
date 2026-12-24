@@ -1,0 +1,69 @@
+/* 案C 合格路線図：濃いグレーの帯。黄色は「いまここ・進む先」だけに使う */
+.lpv.lpv-c {
+  --bg: #f1f3f4; --card: #fff; --pale: #f1f3f4;
+  --ink: #23282c; --mute: #565f66; --line: #d0d6da; --main: #23282c;
+  --yel: #ffd21f; --ok: #00734a; --ng: #c43314; --sales: #0067b5; --cost: #cf4a0a;
+  --r: 6px; --focus: #0067b5;
+  --head: var(--lpc-head), "Hiragino Sans", "Yu Gothic", sans-serif;
+  --num: var(--lpc-num), var(--lpc-head), sans-serif;
+  --body: "Hiragino Sans", "Yu Gothic Medium", "Noto Sans JP", sans-serif;
+}
+.lpv.lpv-c .white { background: #fff; }
+.lpv.lpv-c .top, .lpv.lpv-c .band { background: var(--ink); color: #fff; }
+.lpv.lpv-c .top { padding: 10px 20px; }
+.lpv.lpv-c .top a { padding: 9px 14px; border-radius: 4px; background: var(--yel); color: var(--ink); text-decoration: none; }
+.lpv.lpv-c .btn { background: var(--yel); color: var(--ink); }
+.lpv.lpv-c .btn::after { content: "→"; margin-left: 12px; }
+
+.lpv.lpv-c .hero { padding: 38px 0 0; background: #fff; }
+.lpv.lpv-c .hero h1 { font-size: clamp(31px, 8.8vw, 60px); line-height: 1.35; }
+.lpv.lpv-c .hero .lead { max-width: 36em; margin: 16px 0 22px; }
+.lpv.lpv-c .hero .free { margin-top: 14px; font-size: 14px; color: var(--mute); }
+
+/* 逆算ダイヤ */
+.lpv.lpv-c .plan { padding: 30px 0 40px; background: #fff; }
+.lpv.lpv-c .ctl { display: grid; gap: 4px; }
+.lpv.lpv-c .ctl label { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 700; }
+.lpv.lpv-c .ctl output { font: 700 42px/1.1 var(--num); font-variant-numeric: tabular-nums; }
+.lpv.lpv-c .line { margin-top: 12px; }
+.lpv.lpv-c .line li { position: relative; min-height: 66px; padding: 0 0 22px 48px; }
+.lpv.lpv-c .line li::before { content: ""; position: absolute; top: 12px; bottom: -12px; left: 12px; width: 12px; background: var(--ink); }
+.lpv.lpv-c .line li:last-child::before { display: none; }
+.lpv.lpv-c .line i { position: absolute; top: 0; left: 4px; width: 28px; height: 28px; border: 6px solid var(--ink); border-radius: 50%; background: #fff; }
+.lpv.lpv-c .line .here i { background: var(--yel); }
+.lpv.lpv-c .line .last i { border-radius: 4px; background: var(--ink); }
+.lpv.lpv-c .line h3 { font-size: 17px; }
+.lpv.lpv-c .line p { font-size: 14px; color: var(--mute); }
+.lpv.lpv-c .line b { font: 700 18px/1 var(--num); font-variant-numeric: tabular-nums; color: var(--ink); }
+
+.lpv.lpv-c .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 56px 0; }
+.lpv.lpv-c .facts b { font: 700 46px/1 var(--num); color: var(--yel); }
+.lpv.lpv-c .facts small { margin-left: 4px; }
+.lpv.lpv-c .facts p { font-size: 13px; }
+
+.lpv.lpv-c .signs { display: grid; gap: 10px; }
+.lpv.lpv-c .sign { display: grid; grid-template-columns: 64px 1fr; overflow: hidden; border-radius: 6px; background: #fff; }
+.lpv.lpv-c .sign > b { display: grid; place-items: center; background: var(--ink); color: #fff; font: 700 30px var(--num); }
+.lpv.lpv-c .sign > div { padding: 18px; }
+.lpv.lpv-c .sign h3 { font-size: 18px; }
+.lpv.lpv-c .sign p { margin-top: 6px; font-size: 15px; }
+.lpv.lpv-c .duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.lpv.lpv-c .duo .btn { margin-top: 18px; }
+.lpv.lpv-c .sim { padding: 18px; border: 1px solid var(--line); border-radius: 8px; }
+
+@media (min-width: 960px) {
+  .lpv.lpv-c .top { padding: 12px 40px; }
+  .lpv.lpv-c .hero { padding-top: 64px; }
+  .lpv.lpv-c .hero .wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px 60px; align-items: end; }
+  .lpv.lpv-c .hero .lead { margin-top: 0; }
+  .lpv.lpv-c .plan { padding: 44px 0 56px; }
+  .lpv.lpv-c .ctl { grid-template-columns: 330px 1fr; gap: 36px; align-items: center; }
+  .lpv.lpv-c .line { display: flex; margin-top: 28px; }
+  .lpv.lpv-c .line li { flex: 1; min-height: 0; padding: 44px 16px 0 0; }
+  .lpv.lpv-c .line li::before { top: 8px; right: -12px; bottom: auto; left: 12px; width: auto; height: 12px; }
+  .lpv.lpv-c .line .last { flex: 0 0 150px; }
+  .lpv.lpv-c .facts { grid-template-columns: repeat(4, 1fr); }
+  .lpv.lpv-c .facts b { font-size: 66px; }
+  .lpv.lpv-c .signs { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .lpv.lpv-c .duo { grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: start; }
+}

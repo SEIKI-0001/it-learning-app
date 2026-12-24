@@ -1,0 +1,63 @@
+/* 案A 赤ペンノート */
+.lpv.lpv-a {
+  --bg: #fff; --card: #fff; --pale: #f3f6fc;
+  --ink: #16224a; --mute: #525d7c; --line: #d5ddeb; --grid: #e9eef7;
+  --main: #2e46c8; --pen: #cf3a24; --ok: #1f7a4f; --ng: #c5341f;
+  --sales: #2e46c8; --cost: #cf3a24;
+  --r: 4px; --hw: 800; --cell: 28px; --bind: 28px;
+  --head: var(--lpa-head), "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --hand: var(--lpa-hand), "Klee", "Hiragino Sans", cursive;
+  --body: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic Medium", "Noto Sans JP", sans-serif;
+}
+.lpv.lpv-a .pale { background: var(--pale); }
+.lpv.lpv-a .hand { font-family: var(--hand); font-weight: 600; line-height: 1.65; color: var(--pen); }
+.lpv.lpv-a .top { border-bottom: 1px solid var(--line); background: #fff; }
+.lpv.lpv-a .top a { color: var(--main); padding: 10px 0; }
+
+/* 方眼の用紙と、左の赤い綴じ線 */
+.lpv.lpv-a .hero {
+  padding: 40px 20px 52px 46px;
+  background:
+    linear-gradient(90deg, transparent var(--bind), #f0b5ab var(--bind), #f0b5ab calc(var(--bind) + 1.5px), transparent calc(var(--bind) + 1.5px)),
+    repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px var(--cell)),
+    repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px var(--cell));
+}
+.lpv.lpv-a .hero h1 { font-size: clamp(33px, 9.6vw, 76px); line-height: 1.5; letter-spacing: .01em; }
+.lpv.lpv-a .hero .hand { font-size: clamp(17px, 4.6vw, 24px); margin: 14px 0; transform: rotate(-2deg); transform-origin: left; }
+.lpv.lpv-a .hero .lead { max-width: 34em; margin: 22px 0 26px; }
+.lpv.lpv-a .mark { position: relative; display: inline-block; white-space: nowrap; }
+.lpv.lpv-a .mark svg { position: absolute; overflow: visible; pointer-events: none; animation: lpa-draw .6s .35s ease-out both; }
+.lpv.lpv-a .mark path { fill: none; stroke: var(--pen); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.lpv.lpv-a .mark .strike { left: -3%; top: 44%; width: 106%; height: 22%; }
+.lpv.lpv-a .mark .circle { left: -7%; top: -3%; width: 114%; height: 108%; animation-delay: .9s; }
+@keyframes lpa-draw {
+  from { clip-path: inset(-20% 104% -20% -4%); }
+  to { clip-path: inset(-20% -6% -20% -4%); }
+}
+.lpv.lpv-a .ticks { display: grid; gap: 3px; margin-top: 22px; font-size: 14px; }
+.lpv.lpv-a .ticks li::before { content: "✓"; margin-right: 8px; font-weight: 700; color: var(--pen); }
+
+.lpv.lpv-a .facts { display: grid; grid-template-columns: 1fr 1fr; border-block: 2px solid var(--ink); }
+.lpv.lpv-a .facts li { padding: 18px 14px; border-bottom: 1px solid var(--line); }
+.lpv.lpv-a .facts b { font: 800 38px/1.1 var(--head); }
+.lpv.lpv-a .facts small { margin-left: 3px; font-size: 14px; font-weight: 700; }
+.lpv.lpv-a .facts p { font-size: 13px; color: var(--mute); }
+
+.lpv.lpv-a .trial .hand { font-size: 19px; margin: 14px 0 20px; }
+.lpv.lpv-a .simcard { background: #fff; border: 1px solid var(--line); padding: 18px; }
+.lpv.lpv-a .note { display: grid; gap: 8px; padding: 28px 0; border-top: 1px solid var(--line); }
+.lpv.lpv-a .note h3 { font-size: 22px; }
+.lpv.lpv-a .note .hand { font-size: 17px; }
+
+@media (min-width: 960px) {
+  .lpv.lpv-a { --cell: 32px; --bind: 6vw; }
+  .lpv.lpv-a .top { padding: 14px 5vw; }
+  .lpv.lpv-a .hero { padding: 76px 5vw 92px 9vw; }
+  .lpv.lpv-a .facts { grid-template-columns: repeat(4, 1fr); }
+  .lpv.lpv-a .facts li { padding: 26px 22px; border: 0; }
+  .lpv.lpv-a .facts b { font-size: 52px; }
+  .lpv.lpv-a .trial { display: grid; grid-template-columns: 1fr 1.15fr; gap: 60px; align-items: center; }
+  .lpv.lpv-a .note { grid-template-columns: 230px 1fr 250px; gap: 44px; padding: 38px 0; }
+  .lpv.lpv-a .note h3 { font-size: 27px; }
+  .lpv.lpv-a .note .hand { font-size: 19px; transform: rotate(-2deg); }
+}
