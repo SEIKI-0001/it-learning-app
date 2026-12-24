@@ -14,7 +14,6 @@ import { useReducedMotion } from "./scene/useReducedMotion";
 import { Panel, SectionTitle } from "./ui";
 
 type NetworkPhase = {
-  eyebrow: string;
   title: string;
   /** 通信の向き。色に頼らず文字でも示す。 */
   route: string;
@@ -31,11 +30,11 @@ type NetworkPhase = {
   lookup?: boolean;
 };
 
-// 0.5倍速: 1ステップを読んで目で追えるだけの間を取る
-const AUTOPLAY_INTERVAL_MS = 3000;
+// 模型の動きが止まってから、説明を読んで目で確かめるだけの間を取る
+const AUTOPLAY_READ_MS = 4000;
 const DNS_TIMEOUT_MS = 2600;
-// 対応表を探す間を見せてから、名前をIPアドレスに変える（自動再生の1ステップ内に収める）
-const DNS_LOOKUP_MS = 1300;
+// 対応表を探す間を見せてから、名前をIPアドレスに変える
+const DNS_LOOKUP_MS = 2400;
 
 const IDLE_LANES: Record<LaneId, LaneState> = {
   query: "idle",
@@ -46,7 +45,6 @@ const IDLE_LANES: Record<LaneId, LaneState> = {
 
 const FLOW_STEPS: NetworkPhase[] = [
   {
-    eyebrow: "入力",
     title: "URLを入力する",
     route: "あなた（入力）",
     capsule: { kind: "input", tag: "入力", payload: "example.com", stop: "input" },
@@ -57,7 +55,6 @@ const FLOW_STEPS: NetworkPhase[] = [
     focus: "user",
   },
   {
-    eyebrow: "DNS問い合わせ",
     title: "DNSへ名前を問い合わせる",
     route: "あなた → DNS",
     capsule: { kind: "query", tag: "DNS問い合わせ", payload: "example.com → ?", stop: "dnsIn" },
@@ -68,7 +65,6 @@ const FLOW_STEPS: NetworkPhase[] = [
     focus: "dns",
   },
   {
-    eyebrow: "変換",
     title: "DNSが名前をIPアドレスに変換する",
     route: "DNSの中（対応表を引く）",
     // 札の中身は DnsJourney が「探す → 見つけた」で差し替える（lookupCapsule）
@@ -81,7 +77,6 @@ const FLOW_STEPS: NetworkPhase[] = [
     lookup: true,
   },
   {
-    eyebrow: "DNS応答",
     title: "IPアドレスを受け取る",
     route: "DNS → あなた",
     capsule: { kind: "response", tag: "DNS応答", payload: "93.184.216.34", stop: "userIn" },
@@ -92,7 +87,6 @@ const FLOW_STEPS: NetworkPhase[] = [
     focus: "user",
   },
   {
-    eyebrow: "接続",
     title: "IPアドレスを使って接続する",
     route: "あなた → Webサーバ",
     capsule: { kind: "connect", tag: "接続要求", payload: "宛先 93.184.216.34", stop: "webIn" },
@@ -103,7 +97,6 @@ const FLOW_STEPS: NetworkPhase[] = [
     focus: "web",
   },
   {
-    eyebrow: "到達",
     title: "Webサーバが要求を受け取る",
     route: "Webサーバに到達",
     capsule: { kind: "connected", tag: "要求を受信", payload: "ページをください", stop: "webIn" },
@@ -114,7 +107,6 @@ const FLOW_STEPS: NetworkPhase[] = [
     focus: "web",
   },
   {
-    eyebrow: "ページ受信",
     title: "ページのデータが返ってくる",
     route: "Webサーバ → あなた",
     capsule: { kind: "page", tag: "ページのデータ", payload: "HTML・画像", stop: "pageIn" },
@@ -125,7 +117,6 @@ const FLOW_STEPS: NetworkPhase[] = [
     focus: "user",
   },
   {
-    eyebrow: "表示",
     title: "ブラウザがページを表示する",
     route: "あなた（表示）",
     capsule: null,
@@ -162,7 +153,6 @@ function outagePhase(index: number, timedOut: boolean): NetworkPhase {
     };
   }
   return {
-    eyebrow: "障害シミュレーション",
     title: timedOut ? "DNSが応答しない" : "DNSの応答を待っている…",
     route: timedOut ? "DNS → あなた：応答なし" : "あなた → DNS",
     capsule: timedOut
@@ -319,6 +309,8 @@ function DnsJourney() {
   const [converted, setConverted] = useState(false);
   const [inspectPacket, setInspectPacket] = useState(false);
   const [forward, setForward] = useState(true);
+  // 模型が動いている間。止まるまで、自動再生もタイムアウトも数え始めない
+  const [busy, setBusy] = useState(false);
   const reducedMotion = useReducedMotion();
 
   const lastIndex = outage ? OUTAGE_LAST_INDEX : FLOW_STEPS.length - 1;
@@ -330,23 +322,23 @@ function DnsJourney() {
   const lookingUp = !!step.lookup && !found;
 
   useEffect(() => {
-    if (!playing || reducedMotion || index >= lastIndex) return;
+    if (!playing || reducedMotion || busy || lookingUp || index >= lastIndex) return;
     const timer = window.setTimeout(() => {
       const next = Math.min(index + 1, lastIndex);
       setForward(true);
       setInspectPacket(false);
       setIndex(next);
       if (next >= lastIndex) setPlaying(false);
-    }, AUTOPLAY_INTERVAL_MS);
+    }, AUTOPLAY_READ_MS);
     return () => window.clearTimeout(timer);
-  }, [index, lastIndex, playing, reducedMotion]);
+  }, [busy, index, lastIndex, lookingUp, playing, reducedMotion]);
 
   // 問い合わせがDNSに届いてから、一拍おいてタイムアウトを確定させる。
   useEffect(() => {
-    if (!waitingForDns) return;
+    if (!waitingForDns || busy) return;
     const timer = window.setTimeout(() => setTimedOut(true), reducedMotion ? 0 : DNS_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
-  }, [reducedMotion, waitingForDns]);
+  }, [busy, reducedMotion, waitingForDns]);
 
   // 対応表で名前を探してから、IPアドレスに変換する。
   useEffect(() => {
@@ -388,20 +380,14 @@ function DnsJourney() {
     <Panel>
       <SectionTitle step={2}>URL入力から表示までを「再生」して追う</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
-        小さなネットワーク模型の中を、データのカプセルが移動します。
-        カプセルを押すと、その瞬間に流れている情報も確認できます。
+        データの札を押すと、流れている中身を確認できます。
       </p>
 
-      <div className="mt-4 flex items-start justify-between gap-2">
+      <div className="mt-4 flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className={`text-[11px] font-bold ${outage ? "text-rose-700" : "text-brand-700"}`}>
-            {outage ? phase.eyebrow : `STEP ${index + 1}・${phase.eyebrow}`}
-          </p>
-          <p className="mt-0.5 text-sm font-bold text-gray-900">{phase.title}</p>
-          <p
-            className="mt-1 inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-bold text-gray-700"
-            data-testid="network-route"
-          >
+          <p className="text-base font-bold leading-snug text-gray-900">{phase.title}</p>
+          {/* 向きは模型の動きで見える。動きが見えない人のために文字でも残す */}
+          <p className="sr-only" data-testid="network-route">
             {phase.route}
           </p>
         </div>
@@ -436,6 +422,7 @@ function DnsJourney() {
             focus: phase.focus,
           }}
           lookup={step.lookup ? (found ? "found" : "searching") : null}
+          onBusy={setBusy}
         />
       </div>
 
