@@ -1,0 +1,267 @@
+{
+  "automatedChecks": "passed",
+  "status": "review_required",
+  "width": 1080,
+  "height": 1920,
+  "seconds": 72.554667,
+  "audioCodec": "aac",
+  "mediaSha256": "dc3dce10cc5b0a907ca0fa05b7ab763a2fc12ce2a6df3530602f441a440cc8d5",
+  "learning": {
+    "audience": "IT初心者・平均前後の学習能力を想定",
+    "objective": "無線LANへの接続とインターネットへの接続を区別し、別の場面でも説明できる",
+    "topicIds": [
+      "tech-lan-wan",
+      "tech-web-internet-basics"
+    ],
+    "syllabus": "ITパスポート Ver.6.5 / 58 ネットワーク方式・60 ネットワーク応用",
+    "terms": [
+      "無線LAN",
+      "インターネット"
+    ],
+    "misconception": "Wi-Fiにつながれば必ずインターネットも利用できる",
+    "excluded": [
+      "DNS",
+      "経路選択の詳細",
+      "ONUの内部",
+      "LAN/WAN全体の分類"
+    ]
+  },
+  "assessment": {
+    "answerAtSeconds": 58.666666666666664,
+    "speechEndsAtSeconds": 55.136000333333335,
+    "thinkingSeconds": 3.530666333333329,
+    "kind": "original"
+  },
+  "audio": {
+    "rms": 0.038511327017056694,
+    "peak": 0.351959228515625
+  },
+  "narrationChecks": [
+    {
+      "id": "live",
+      "windows": 3,
+      "minCorrelation": 0.9194165931213119,
+      "maxAlignmentMs": 42.6875
+    },
+    {
+      "id": "w0",
+      "windows": 5,
+      "minCorrelation": 0.9143081210880555,
+      "maxAlignmentMs": 42.6875
+    },
+    {
+      "id": "w1",
+      "windows": 7,
+      "minCorrelation": 0.9695374013450679,
+      "maxAlignmentMs": 43
+    },
+    {
+      "id": "w2",
+      "windows": 5,
+      "minCorrelation": 0.8290820464694127,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w3",
+      "windows": 6,
+      "minCorrelation": 0.9552718400195647,
+      "maxAlignmentMs": 42.6875
+    },
+    {
+      "id": "w4",
+      "windows": 7,
+      "minCorrelation": 0.9887141345131136,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w5",
+      "windows": 8,
+      "minCorrelation": 0.9878751004874973,
+      "maxAlignmentMs": 43
+    },
+    {
+      "id": "w6",
+      "windows": 5,
+      "minCorrelation": 0.9893042164216703,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w7",
+      "windows": 8,
+      "minCorrelation": 0.9878510263987178,
+      "maxAlignmentMs": 42.375
+    },
+    {
+      "id": "w8",
+      "windows": 6,
+      "minCorrelation": 0.8893815827674534,
+      "maxAlignmentMs": 42.9375
+    },
+    {
+      "id": "w9",
+      "windows": 8,
+      "minCorrelation": 0.9336871621908942,
+      "maxAlignmentMs": 45.5
+    }
+  ],
+  "frameChecks": [
+    {
+      "name": "phone.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 2198.028549489424
+    },
+    {
+      "name": "waiting.png",
+      "whiteRatio": 0.0007352941176470588,
+      "luminanceVariance": 1703.1466846083558
+    },
+    {
+      "name": "reaction.png",
+      "whiteRatio": 0.0007352941176470588,
+      "luminanceVariance": 1622.8488348230276
+    },
+    {
+      "name": "home.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 3808.5061346532075
+    },
+    {
+      "name": "network.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 3162.0499838739925
+    },
+    {
+      "name": "review-short-live.png",
+      "whiteRatio": 0.004166666666666667,
+      "luminanceVariance": 2097.210091144109
+    },
+    {
+      "name": "review-short-hook.png",
+      "whiteRatio": 0.0004901960784313725,
+      "luminanceVariance": 1806.1763728627361
+    },
+    {
+      "name": "review-short-home.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 1972.3619440973325
+    },
+    {
+      "name": "review-short-lan.png",
+      "whiteRatio": 0.0004901960784313725,
+      "luminanceVariance": 2000.885592714059
+    },
+    {
+      "name": "review-short-expand.png",
+      "whiteRatio": 0.00024509803921568627,
+      "luminanceVariance": 1473.7037216188428
+    },
+    {
+      "name": "review-short-internet.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 1961.4440358876113
+    },
+    {
+      "name": "review-short-blocked.png",
+      "whiteRatio": 0,
+      "luminanceVariance": 1754.0561407404543
+    },
+    {
+      "name": "review-short-contrast.png",
+      "whiteRatio": 0.0007352941176470588,
+      "luminanceVariance": 825.8856862678202
+    },
+    {
+      "name": "review-short-question.png",
+      "whiteRatio": 0.0004901960784313725,
+      "luminanceVariance": 875.6905432739202
+    },
+    {
+      "name": "review-short-answer.png",
+      "whiteRatio": 0.0007352941176470588,
+      "luminanceVariance": 1905.0034385746367
+    },
+    {
+      "name": "review-short-recap.png",
+      "whiteRatio": 0.0007352941176470588,
+      "luminanceVariance": 1557.207852722268
+    }
+  ],
+  "model": {
+    "kind": "original_room_with_licensed_character",
+    "physicalSignalSimulation": false,
+    "interiorReconstruction": false,
+    "combinedAccessPointRouter": true,
+    "licensedEnvironment": "garden-nook",
+    "shots": [
+      "phone",
+      "waiting",
+      "reaction",
+      "facade",
+      "courtyard",
+      "home",
+      "network"
+    ],
+    "source": "episode.json",
+    "objects": 385,
+    "room": {
+      "widthMm": 9200,
+      "depthMm": 10800,
+      "wallHeightMm": 3168,
+      "cutaway": false
+    },
+    "perspective": "PERSP",
+    "character": {
+      "id": "mei-casual",
+      "sha256": "8f4a07abd526c5bbd06ecedeea939ef493d513deeb49861d26b59a6ab5ae4e36",
+      "license": "MIT",
+      "credit": "Microsoft Rocketbox / Avatar Studio",
+      "rig": "Courtyard performer",
+      "performance": [
+        {
+          "handHeightMm": 629.1,
+          "jaw": 0.025,
+          "blink": 0
+        },
+        {
+          "handHeightMm": 631.8,
+          "jaw": 0.017,
+          "blink": 1
+        },
+        {
+          "handHeightMm": 833.7,
+          "jaw": 0.275,
+          "blink": 0
+        }
+      ],
+      "bodyMeshes": [
+        "Body",
+        "Hair",
+        "Shoes",
+        "Skin_tee",
+        "Top_tee",
+        "Trousers"
+      ],
+      "autoScriptsEnabled": false
+    },
+    "roomFeatures": [
+      "Lounge seat",
+      "Lounge back",
+      "Walnut tabletop",
+      "Paper lantern",
+      "Window",
+      "Reflecting pool",
+      "Roof slab",
+      "Opal pendant",
+      "Concrete hearth",
+      "Raft foundation"
+    ]
+  },
+  "captionTiming": "line-level measured WAV, explicit quiz pause",
+  "reviewRequired": [
+    "actual_pronunciation",
+    "beginner_comprehension",
+    "temporal_visual_review",
+    "rights_owner_confirmation"
+  ],
+  "notes": "3D rendered equipment with animated schematic connections; not a physical radio simulation. No learner testing performed."
+}

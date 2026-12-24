@@ -60,15 +60,29 @@
       "notes": "Existing synthesis implementation reused; no third-party song recording."
     },
     {
-      "id": "snow-v4.2",
-      "type": "licensed-character-rig",
-      "manifest": "character-asset.json",
-      "author": "Blender Foundation / Blender Studio",
-      "source": "https://studio.blender.org/characters/snow/v4/",
-      "license": "CC-BY-4.0",
-      "credit": "Snow Rig (CC) Blender Foundation | studio.blender.org",
+      "id": "mei-casual",
+      "author": "Microsoft / Rohit Biradar",
+      "source": "https://github.com/memoriesrohit/avatar-studio",
+      "upstream": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "download": "https://raw.githubusercontent.com/memoriesrohit/avatar-studio/2fd9ec82fbe1613d40ae38aadcca3f410725f740/models/mei_casual.glb",
+      "license": "MIT",
+      "notices": "CHARACTER-NOTICES.md",
+      "credit": "Microsoft Rocketbox / Avatar Studio",
+      "sha256": "8f4a07abd526c5bbd06ecedeea939ef493d513deeb49861d26b59a6ab5ae4e36",
+      "file": "mei_casual.glb",
       "commercialUse": true,
-      "changes": "Seated pose, facial/hand/eye animation and original room staging."
+      "changes": "Selected and tinted casual clothing, original seated pose, gaze, hand gesture and facial animation.",
+      "manifest": "character-asset.json",
+      "type": "licensed-character-rig"
+    },
+    {
+      "id": "walnut-lounge",
+      "type": "original-procedural-model",
+      "source": "library/furnishing.py",
+      "author": "it-learning-app contributors",
+      "license": "repository-original",
+      "commercialUse": "owner-review",
+      "designReference": "https://thelocalproject.com.au/videos/new-plymouth-house-by-ema-video-feature-the-local-project/"
     }
   ]
 }
