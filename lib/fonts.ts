@@ -11,13 +11,13 @@ import localFont from "next/font/local";
 
 // 省略すると vinext が sans-serif を足し、後ろに並べた和文の書体（--font-app-sans）が使われなくなる。
 // 和文を持たない名前だけを渡して、和文は必ず後ろの書体に回す。
-const LATIN_FALLBACK = ["Geist Fallback"];
+// （next/font の引数は直書きの値しか受け付けないので、定数にまとめない）
 
 const geist = localFont({
   src: "./fonts/geist-latin.woff2",
   weight: "400 600",
   display: "swap",
-  fallback: LATIN_FALLBACK,
+  fallback: ["Geist Fallback"],
   variable: "--font-app-num",
 });
 
@@ -25,7 +25,7 @@ const geistMono = localFont({
   src: "./fonts/geist-mono-latin.woff2",
   weight: "400 500",
   display: "swap",
-  fallback: LATIN_FALLBACK,
+  fallback: ["Geist Fallback"],
   variable: "--font-app-mono",
 });
 
