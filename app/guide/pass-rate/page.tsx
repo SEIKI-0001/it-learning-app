@@ -2,7 +2,7 @@ import { getGuide, guidePath } from "@/lib/guide/guides";
 import { buildGuideMetadata } from "@/lib/guide/seo";
 import { GUIDE_FACTS as F } from "@/lib/guide/facts";
 import GuideArticle from "@/components/guide/GuideArticle";
-import { GuideTable, IPA_SOURCES, type GuideSource } from "@/components/guide/GuideParts";
+import { EXAM_REFORM_SOURCES, GuideTable, IPA_SOURCES, type GuideSource } from "@/components/guide/GuideParts";
 
 // 合格率の解説。数字は IPA の公表値だけを使う（2026年10月17日時点で確認できた令和7年度まで）。
 // 令和8年度の年間値が公表されたら、RATES に1行足して本文と lib/guide/guides.ts の dateModified を更新する。
@@ -27,6 +27,8 @@ const SOURCES: GuideSource[] = [
     label: "IPA ITパスポート試験「統計情報」（月別の試験結果・社会人/学生別）",
     url: "https://www3.jitec.ipa.go.jp/JitesCbt/html/openinfo/statistics.html",
   },
+  EXAM_REFORM_SOURCES.outline,
+  EXAM_REFORM_SOURCES.schedule,
   ...IPA_SOURCES,
 ];
 
@@ -111,9 +113,9 @@ export default function PassRateGuide() {
         IPAの月別の統計では、社会人の合格率が学生より10ポイント前後高い傾向があります（例：2025年4月度は社会人53.7%・学生41.5%）。
         社会人は仕事で触れる経営・法務・プロジェクト管理の内容に土地勘があり、ストラテジ系・マネジメント系で点を取りやすいことが一因と考えられます。
       </p>
-      <h3>いつでも受けられるので、準備不足のまま受ける人もいる</h3>
+      <h3>受験日を選びやすいので、準備不足のまま受ける人もいる</h3>
       <p>
-        ITパスポートはCBT方式で、全国の会場で随時受験できます。申し込みやすい反面、「とりあえず受けてみる」「研修の期限に合わせて受ける」といった、
+        ITパスポートはCBT方式で、年間を通じて全国の会場で実施されています（2026年12月28日から休止し、2027年1月19日に再開予定）。申し込みやすい反面、「とりあえず受けてみる」「研修の期限に合わせて受ける」といった、
         準備が十分でない受験も合格率に含まれます。
       </p>
       <p>
@@ -126,7 +128,7 @@ export default function PassRateGuide() {
         ITパスポートの合否は、正答数ではなく<strong>評価点</strong>で決まります。合格には、総合評価点と分野別評価点の
         <strong>両方</strong>が基準を満たす必要があります。
       </p>
-      <GuideTable caption="ITパスポート試験の合格基準（IPA公表内容）">
+      <GuideTable caption="ITパスポート試験の合格基準（2027年3月までの現行試験）">
         <thead>
           <tr>
             <th scope="col">評価</th>
@@ -152,8 +154,8 @@ export default function PassRateGuide() {
         <li>出題は100問ですが、総合評価は92問で行い、残りの8問は今後の出題のための評価用です（どの問題かは分かりません）</li>
         <li>評価点はIRT（項目応答理論）にもとづいて計算されるため、正答数がそのまま点数になるわけではありません</li>
         <li>
-          2027年度からの新試験でも合格基準は変わらない予定です（詳しくは
-          <a href={guidePath("exam-changes-2027")}>2027年度からの変更点</a>）
+          2027年4月からの新試験でも、総合600点以上・各分野300点以上という基準は同じです。ただし、対象の分野はビジネス系・テクノロジ系・セキュリティ・倫理系に変わります（詳しくは
+          <a href={guidePath("exam-changes-2027")}>2027年4月からの変更点</a>）
         </li>
       </ul>
 

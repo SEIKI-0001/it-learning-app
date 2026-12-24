@@ -1,6 +1,6 @@
 import Link from "next/link";
 import GuideArticle from "@/components/guide/GuideArticle";
-import { GuideTable } from "@/components/guide/GuideParts";
+import { EXAM_REFORM_SOURCES, GuideTable } from "@/components/guide/GuideParts";
 import { getGuide } from "@/lib/guide/guides";
 import { buildGuideMetadata } from "@/lib/guide/seo";
 
@@ -14,6 +14,7 @@ export default function Page() {
       lead={[
         "ITパスポート試験当日は、有効な本人確認書類と、利用者ID・受験番号・確認コードの3つの情報を準備します。確認票を印刷しておくと情報をまとめて確認できます。受験票は郵送されないため、前日までに自分で用意しましょう。",
         "この記事は通常のCBT試験を対象にしています。会場で慌てないよう、持ち物と経路を前日に確認し、到着後は受験者注意説明書と係員の案内に従ってください。特別措置試験は専用の案内を確認する必要があります。",
+        "持ち物や手続きは、2026年12月24日時点の公式案内にもとづきます。試験は12月28日から休止し、2027年1月19日に再開する予定です。1月には申込受付サイトも変わるため、再開後に受ける人は新しい案内で確認してください。",
       ]}
       points={[
         { id: "checklist", label: "前日に確認する持ち物チェックリスト" },
@@ -25,6 +26,7 @@ export default function Page() {
         { id: "faq", label: "試験後・当日のよくある質問" },
       ]}
       sources={[
+        EXAM_REFORM_SOURCES.schedule,
         { label: "IPA ITパスポート試験「受験申込み」", url: "https://www3.jitec.ipa.go.jp/JitesCbt/html/application/applies.html" },
         { label: "IPA「利用者IDの登録から合格発表までの流れ」", url: "https://www3.jitec.ipa.go.jp/JitesCbt/excel/flow_for_candidate.pdf" },
         { label: "IPA ITパスポート試験「受験者注意説明書」", url: "https://www3.jitec.ipa.go.jp/JitesCbt/html/examination/pdf/juken_chuui_2.pdf" },
@@ -61,7 +63,7 @@ export default function Page() {
       <p>私物のノートを計算用紙として使うことも避け、筆記やメモは会場で指定された方法に従ってください。飲み物や薬、補助具などについて配慮が必要な場合は、当日に判断を仰ぐだけでなく事前に公式窓口へ相談しておきましょう。</p>
 
       <h2 id="time">120分・100問の時間配分例</h2>
-      <p>現行のITパスポートは120分で100問に解答します。単純平均は1問72秒ですが、全問を同じ時間で解く必要はありません。次のように、通して解く時間と見直しを分ける方法があります。</p>
+      <p>ITパスポートは120分で100問に解答します。2027年4月からの新制度でも、試験時間と問題数は同じです。単純平均は1問72秒ですが、全問を同じ時間で解く必要はありません。次のように、通して解く時間と見直しを分ける方法があります。</p>
       <GuideTable caption="時間配分の一例（公式の指定ではありません）">
         <thead><tr><th scope="col">経過時間</th><th scope="col">目安の行動</th></tr></thead>
         <tbody><tr><th scope="row">開始〜50分</th><td>50問付近まで進み、迷う問題に時間を使いすぎない</td></tr><tr><th scope="row">50〜100分</th><td>100問まで一通り進め、未解答・見直す問題を確認</td></tr><tr><th scope="row">最後の20分</th><td>残した問題と選択間違いを見直す</td></tr></tbody>

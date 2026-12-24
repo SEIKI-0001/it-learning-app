@@ -88,7 +88,7 @@ const LEARN_GUIDE_STEPS: readonly FirstRunGuideStep[] = [
     id: "filter",
     target: '[data-guide="learn-filter"]',
     title: "分野と検索で探す",
-    body: "試験の3分野（ストラテジ・マネジメント・テクノロジ）で絞り込んだり、用語で検索したりできます。",
+    body: "現行試験の3分野（ストラテジ・マネジメント・テクノロジ）で絞り込んだり、用語で検索したりできます。",
   },
   {
     id: "themes",

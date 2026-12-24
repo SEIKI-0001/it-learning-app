@@ -1,6 +1,6 @@
 import Link from "next/link";
 import GuideArticle from "@/components/guide/GuideArticle";
-import { GuideTable } from "@/components/guide/GuideParts";
+import { EXAM_REFORM_SOURCES, GuideTable } from "@/components/guide/GuideParts";
 import { getGuide } from "@/lib/guide/guides";
 import { buildGuideMetadata } from "@/lib/guide/seo";
 
@@ -26,13 +26,14 @@ export default function Page() {
       sources={[
         { label: "IPA「ITパスポート試験」", url: "https://www.ipa.go.jp/shiken/kubun/ip.html" },
         { label: "IPA「情報セキュリティマネジメント試験」", url: "https://www.ipa.go.jp/shiken/kubun/sg.html" },
-        { label: "IPA「2026年5月以降のCBT試験の実施について」", url: "https://www.ipa.go.jp/shiken/2026/cbt-202605-jisshi.html" },
+        EXAM_REFORM_SOURCES.schedule,
+        EXAM_REFORM_SOURCES.system,
         { label: "IPA「試験要綱・シラバス」", url: "https://www.ipa.go.jp/shiken/syllabus/gaiyou.html" },
       ]}
       service={<p>理解できたかを確かめるときは、<Link href="/kakomon">公開過去問</Link>を利用できます。日々の計画や復習を管理したくなったら、学習コーチの機能を確認してください。</p>}
     >
       <h2 id="compare">ITパスポートと情報セキュリティマネジメントの比較</h2>
-      <GuideTable caption="現行試験の比較（2026年10月25日時点）">
+      <GuideTable caption="現行試験の比較（2027年3月まで・2026年12月24日確認）">
         <thead><tr><th scope="col">項目</th><th scope="col">ITパスポート（IP）</th><th scope="col">情報セキュリティマネジメント（SG）</th></tr></thead>
         <tbody>
           <tr><th scope="row">学習の中心</th><td>IT・経営・管理を広く学ぶ</td><td>組織の情報セキュリティを維持・改善する</td></tr>
@@ -42,7 +43,8 @@ export default function Page() {
           <tr><th scope="row">問題数</th><td>100問</td><td>科目A・Bを合わせて60問</td></tr>
         </tbody>
       </GuideTable>
-      <p>制度や開催予定は変更されるため、受験時点の公式案内も確認してください。2026年10月25日時点では、両試験とも12月28日以降の休止予定が案内されています。通常は随時実施でも、いつでも予約できるとは限りません。</p>
+      <p>2027年4月からは、両試験とも新制度になる予定です。試験時間と問題数は変わりません。ITパスポートは出題分野が変わり、SGは出題範囲の分け方や表記が見直されます。SGについてIPAは、問う知識・技能の範囲そのものに変更はないと説明しています。詳しくは<Link href="/guide/exam-changes-2027">ITパスポートの新試験の変更点</Link>で確認できます。</p>
+      <p>両試験とも2026年12月28日から休止し、2027年1月19日に再開する予定です。申込受付の開始予定日は、<strong>ITパスポートが1月12日、SGが1月15日</strong>と異なります（2026年12月24日時点）。</p>
 
       <h2 id="content">学習内容の違いを仕事の場面で考える</h2>
       <h3>ITパスポート：会話の土台になる基礎を広げる</h3>
@@ -57,7 +59,7 @@ export default function Page() {
         <tbody>
           <tr><th scope="row">IT用語から学びたい</th><td>ITパスポート。セキュリティ以外も含めて全体像をつかむ</td></tr>
           <tr><th scope="row">業務で情報の取り扱いや教育を任されている</th><td>情報セキュリティマネジメント。担当業務に近い管理や対応を学ぶ</td></tr>
-          <tr><th scope="row">ITパスポートに合格し、次を探している</th><td>情報管理を深めたいならSG。開発の基礎を学びたいなら基本情報も比較</td></tr>
+          <tr><th scope="row">ITパスポートに合格し、次を探している</th><td>情報管理を深めたいならSG。開発の基礎を学びたいなら基本情報も比較。データの整備・活用を学びたいなら、2027年秋以降に始まる予定のデータマネジメント試験も候補</td></tr>
           <tr><th scope="row">会社で取得する試験が指定されている</th><td>まず対象資格と期限を確認し、その試験に合わせて不足する基礎を補う</td></tr>
         </tbody>
       </GuideTable>
@@ -69,7 +71,7 @@ export default function Page() {
       <p>必要な勉強時間にも個人差があります。情報管理を仕事で行っている人と、用語から学ぶ人では出発点が違います。まず短い範囲を学んで問題を解き、その進み具合から期間を見積もってください。</p>
 
       <h2 id="next">ITパスポート合格後にSGへ進む手順</h2>
-      <ol><li>SGの最新シラバスと公開問題で、問われ方を確認する。</li><li>情報資産、リスク、アクセス管理、事故対応などの基本を整理する。</li><li>場面問題を読み、登場人物・守る情報・問題点を分けて書く。</li><li>選んだ対策がなぜ適切か、ほかの選択肢のどこが合わないかを説明する。</li><li>120分の試験時間を意識して、通して解く練習へ進む。</li></ol>
+      <ol><li>受験する時期に対応したSGのシラバスと公開問題で、問われ方を確認する。</li><li>情報資産、リスク、アクセス管理、事故対応などの基本を整理する。</li><li>場面問題を読み、登場人物・守る情報・問題点を分けて書く。</li><li>選んだ対策がなぜ適切か、ほかの選択肢のどこが合わないかを説明する。</li><li>120分の試験時間を意識して、通して解く練習へ進む。</li></ol>
       <p>前の資格で覚えた用語は土台になりますが、見覚えがあるだけで復習不要とは判断しないでください。たとえば「リスク」という語が分かっても、その場面で何を優先して管理するかは別に考える必要があります。</p>
 
       <h2 id="faq">よくある質問</h2>

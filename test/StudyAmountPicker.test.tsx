@@ -15,6 +15,7 @@ function renderPicker(
   selectedMinutes: number | null,
   pace: PaceBudget | null = null,
   provisionalExam = false,
+  examDate?: string,
 ) {
   const onSelect = vi.fn();
   const onClear = vi.fn();
@@ -28,6 +29,7 @@ function renderPicker(
       onClearMinutes={onClear}
       pace={pace}
       provisionalExam={provisionalExam}
+      examDate={examDate}
     />,
   );
   const group = screen.getByRole("group", { name: "今日の学習量" });
@@ -192,5 +194,18 @@ describe("the pace line", () => {
   it("marks a provisional exam date", () => {
     renderPicker(null, pace({ status: "on_pace" }), true);
     expect(text()).toContain("試験日は仮の日付です。");
+  });
+
+  it("does not call the pace enough for a new-scheme exam date", () => {
+    renderPicker(null, pace({ status: "on_pace" }), false, "2027-04-01");
+    expect(text()).not.toContain("間に合います");
+    expect(text()).toContain("教材は現行試験の範囲です。");
+    expect(screen.getByRole("link", { name: "変更点を見る" }).getAttribute("href")).toBe("/guide/exam-changes-2027");
+  });
+
+  it("adds no note for an exam date under the current scheme", () => {
+    renderPicker(null, pace({ status: "on_pace" }), false, "2027-03-31");
+    expect(text()).toContain("このペースで間に合います。");
+    expect(text()).not.toContain("新制度");
   });
 });

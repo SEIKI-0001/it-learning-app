@@ -3,16 +3,23 @@ import { buildGuideMetadata } from "@/lib/guide/seo";
 import { GUIDE_FACTS as F } from "@/lib/guide/facts";
 import { formatJapaneseExamYear } from "@/lib/pastExam/yearLabel";
 import GuideArticle from "@/components/guide/GuideArticle";
-import { GuideTable, IPA_SOURCES, type GuideSource } from "@/components/guide/GuideParts";
+import { EXAM_REFORM_SOURCES, GuideTable, IPA_SOURCES, type GuideSource } from "@/components/guide/GuideParts";
 
 const guide = getGuide("past-exam-strategy");
 export const metadata = buildGuideMetadata(guide);
+
+const SAMPLE_URL = "https://www.ipa.go.jp/shiken/syllabus/henkou/2026/20260622.html";
 
 const SOURCES: GuideSource[] = [
   ...IPA_SOURCES,
   {
     label: "IPA「ITパスポート試験 公開問題」",
     url: "https://www3.jitec.ipa.go.jp/JitesCbt/html/openinfo/questions.html",
+  },
+  EXAM_REFORM_SOURCES.outline,
+  {
+    label: "IPA「新試験制度のサンプル問題について」（2026年12月22日更新）",
+    url: SAMPLE_URL,
   },
 ];
 
@@ -133,6 +140,25 @@ export default function PastExamGuide() {
         {F.officialExamQuestionCount}問）。
       </p>
 
+      <h3>2027年4月以降に受ける人は、過去問だけで仕上げない</h3>
+      <p>
+        公開されている過去問は、すべて現行制度（ストラテジ系・マネジメント系・テクノロジ系）で出題されたものです。4月からの新試験では分野と出題数が変わるため、次のように使い分けてください。
+      </p>
+      <ul>
+        <li>セキュリティ、ネットワーク、データベース、経営戦略など、新試験にも残る内容の練習に使う</li>
+        <li>システムの開発・運用（アルゴリズム・プログラミングを含む）は新試験の範囲に入っていないため、優先度を下げる</li>
+        <li>
+          マインド・スタンスやデータマネジメントなど新しく加わる内容は、
+          <a href={SAMPLE_URL} rel="noopener" target="_blank">
+            IPAのサンプル問題
+          </a>
+          で補う
+        </li>
+      </ul>
+      <p>
+        新旧の範囲の違いは<a href={guidePath("exam-changes-2027")}>2027年4月からの変更点</a>にまとめています。
+      </p>
+
       <h2 id="review">間違えた問題の復習方法</h2>
       <p>過去問の価値は、間違えた問題をどれだけ回収できるかで決まります。</p>
       <ul>
@@ -158,7 +184,7 @@ function Service() {
         <li>道のりが過去問の段階に入ると、「今日やること」に分野別→ランダム→年度別100問→間違えた問題の再演習の順で出題されます</li>
         <li>年度ごとの100問を、本番と同じ並びで解くこともできます</li>
         <li>過去問で間違えた問題は、関連するテーマの復習にも回ります</li>
-        <li>3分野のバランスを保って100問を組む、本番形式の模試も使えます</li>
+        <li>現行試験の3分野のバランスを保って100問を組む、本番形式の模試も使えます</li>
       </ul>
       <p className="g-note">過去問の演習と解説の閲覧は、無料期間の終了後も無料で使えます。</p>
     </>

@@ -1,10 +1,13 @@
 # IPA ITパスポート試験シラバス Ver.6.5 対応表
 
 正式な基準はIPA公式「ITパスポート試験シラバス Ver.6.5」です。
+これは2027年3月までに実施する現行試験の版です。IPAは2026年12月22日に、内容を変えずに表記を Ver.1.6.5 へ改めました。2027年4月からの新制度（シラバス Ver.2.x）との対応は含みません。
+新制度の出典と未対応の範囲は [ipa-exam-reform-2027.md](./ipa-exam-reform-2027.md) にまとめています。
 市販参考書は不足候補の発見にのみ利用し、参考書固有の構成は再現していません。
 
 - 公式一覧: https://www.ipa.go.jp/shiken/syllabus/gaiyou.html
 - 公式PDF: https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kn1-att/syllabus_ip_ver6_5.pdf
+- 表記変更後のPDF（Ver.1.6.5）: https://www.ipa.go.jp/shiken/syllabus/dbu78f0000005usl-att/syllabus_ip_ver1_6_5.pdf
 
 | IPA項目 | 分野 | 大分類 | 中分類 | 項目名 | 対応Topic ID | 状態 | 補足 |
 |---:|---|---|---|---|---|---|---|

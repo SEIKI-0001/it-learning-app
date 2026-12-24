@@ -365,7 +365,7 @@ function postponeExamOption(): RecoveryPlanOption {
       "焦らず、合格ラインに届く準備を整える",
     ],
     tradeoff:
-      "受験のタイミングは後ろにずれますが、準備時間を確保するための前向きな選択です。",
+      "受験のタイミングは後ろにずれますが、準備時間を確保するための前向きな選択です。2027年4月以降の試験は新制度の出題になる予定で、このアプリの教材（現行試験の範囲）とは出題分野が変わります。",
     estimatedImpact: "large",
     requiresExamDateChange: true,
   };

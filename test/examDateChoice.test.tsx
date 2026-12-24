@@ -77,4 +77,25 @@ describe("ExamDateField", () => {
     fireEvent.change(screen.getByLabelText("日付で指定する"), { target: { value: "2026-11-30" } });
     expect(onChange).toHaveBeenCalledWith({ kind: "date", date: "2026-11-30" });
   });
+
+  it("notes that April 2027 or later is the new scheme, linking out in a new tab", () => {
+    render(<ExamDateField choice={{ kind: "date", date: "2027-04-01" }} onChange={vi.fn()} />);
+
+    expect(screen.getByText(/4月以降の試験は新制度の出題になる予定です/)).toBeTruthy();
+    const link = screen.getByRole("link", { name: /試験の変更点/ });
+    expect(link.getAttribute("href")).toBe("/guide/exam-changes-2027");
+    expect(link.getAttribute("target")).toBe("_blank");
+  });
+
+  it("notes the planned pause", () => {
+    render(<ExamDateField choice={{ kind: "date", date: "2027-01-05" }} onChange={vi.fn()} />);
+
+    expect(screen.getByText(/試験が休止される予定です/)).toBeTruthy();
+  });
+
+  it("adds no note for a date under the current scheme", () => {
+    render(<ExamDateField choice={{ kind: "date", date: "2027-03-31" }} onChange={vi.fn()} />);
+
+    expect(screen.queryByRole("link")).toBeNull();
+  });
 });

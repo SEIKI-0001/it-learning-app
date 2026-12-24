@@ -1,6 +1,6 @@
 import Link from "next/link";
 import GuideArticle from "@/components/guide/GuideArticle";
-import { GuideTable } from "@/components/guide/GuideParts";
+import { EXAM_REFORM_SOURCES, GuideTable } from "@/components/guide/GuideParts";
 import { getGuide } from "@/lib/guide/guides";
 import { buildGuideMetadata } from "@/lib/guide/seo";
 
@@ -24,6 +24,7 @@ export default function Page() {
         { id: "faq", label: "よくある質問" },
       ]}
       sources={[
+        EXAM_REFORM_SOURCES.syllabus,
         { label: "IPA「ITパスポート試験・基本情報技術者試験 パンフレット」", url: "https://www.ipa.go.jp/shiken/about/gmcbt8000000cy3n-att/pamphlet_IP-FE.pdf" },
         { label: "IPA「試験要綱・シラバス」", url: "https://www.ipa.go.jp/shiken/syllabus/gaiyou.html" },
         { label: "IPA ITパスポート試験「受験者注意説明書」", url: "https://www3.jitec.ipa.go.jp/JitesCbt/html/examination/pdf/juken_chuui_2.pdf" },
@@ -72,7 +73,9 @@ export default function Page() {
       <h3>数学が苦手でも解けますか？</h3>
       <p>この記事の例は、四則演算、割合、位取りから確認できます。まずは一つの型を途中式つきで説明できるようにし、少しずつ扱える問題を増やしましょう。</p>
       <h3>この5つの公式だけ覚えれば十分ですか？</h3>
-      <p>いいえ。計算の入口として選んだものです。出題範囲は最新のシラバスで確認し、公開問題でほかの計算やデータの読み取りにも取り組んでください。</p>
+      <p>いいえ。計算の入口として選んだものです。出題範囲は受験する時期に対応したシラバスで確認し、公開問題でほかの計算やデータの読み取りにも取り組んでください。</p>
+      <h3>2027年4月からの新試験でも、計算の練習は必要ですか？</h3>
+      <p>必要です。新試験のシラバス案（Ver.2.0.2）の用語例には、稼働率・損益分岐点・確率が載っています。一方、2進数は載っていません。ただし案の段階で、用語例はすべてを網羅するものでもないため、出題されないとは言い切れません。4月以降に受ける人は、2027年1月上旬頃に公表予定の正式版で確認してください。</p>
       <h3>直前なら公式暗記と問題演習のどちらを優先しますか？</h3>
       <p>少なくとも各公式で1問は、見ずに解けるか試します。式だけ知っていても数字を当てはめられなければ使えません。間違えた式に絞って意味と単位を復習すると、残り時間を使いやすくなります。</p>
     </GuideArticle>

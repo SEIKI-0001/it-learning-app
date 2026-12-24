@@ -99,6 +99,7 @@ export default function PastExamsPage() {
         <p className="text-xs leading-relaxed text-gray-500">
           収録しているのは、IPAが公開している{OFFICIAL_EXAM_QUESTION_COUNT}問の公開問題です。
           出典元の問題文・選択肢・正答は原文のまま変更していません。
+          すべて2027年3月までの現行制度の問題で、4月以降の新制度の試験（予定）とは出題分野の区分が異なります。
         </p>
       </div>
 
