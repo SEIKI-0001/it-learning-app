@@ -19,6 +19,7 @@ const maru = localFont({
     { path: '../fonts/b-head.woff2', weight: '900' },
   ],
   display: 'swap',
+  fallback: ['Hiragino Maru Gothic ProN', 'Yu Gothic', 'sans-serif'],
   variable: '--lpb-face',
 });
 
