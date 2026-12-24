@@ -86,7 +86,7 @@ export function ReadingDetailBody({
   );
 }
 
-/** 参考書の読了状況の詳細だけのカード（/progress の指標タイルから開く）。 */
+
 // ───────────────────────── 学習した日 ─────────────────────────
 
 const WEEKDAYS = ["月", "火", "水", "木", "金", "土", "日"];
@@ -147,17 +147,8 @@ function dayLabel(date: Date): string {
 
 export function StudyDaysCard({
   answers,
-  streak,
-  longestStreak,
-  stacked = false,
-  className,
 }: {
   answers: UserAnswer[];
-  streak: number;
-  longestStreak: number;
-  /** 狭い枠に入れるとき、カレンダーと数字を縦に積む */
-  stacked?: boolean;
-  className?: string;
 }) {
   const [picked, setPicked] = useState<NonNullable<HeatDay> | null>(null);
   const weeks = buildHeatWeeks(answers, new Date());
@@ -174,16 +165,16 @@ export function StudyDaysCard({
   });
 
   return (
-    <section className={`${p.card} ${className ?? ""}`} aria-labelledby="history-heading">
+    <section className={p.card} aria-labelledby="history-heading">
       <div className={t.sheetHead}>
-        <h2 id="history-heading" className={t.sectionTitle}>
+        <h3 id="history-heading" className={t.sectionTitle}>
           学習した日
-        </h2>
+        </h3>
         <span className={t.sectionMeta}>
           直近{HEAT_WEEKS}週で <span className={t.mono}>{studyDays}</span>日
         </span>
       </div>
-      <div className={`${p.history} ${stacked ? p.historyStacked : ""}`}>
+      <div className={p.history}>
         <div className={p.heatBlock}>
           <div
             className={p.heat}
@@ -241,12 +232,6 @@ export function StudyDaysCard({
           </div>
         </div>
         <dl className={p.stats}>
-          <div>
-            <dt>連続学習</dt>
-            <dd>
-              <span className={p.statNum}>{streak}</span>日<small>ベスト {longestStreak}日</small>
-            </dd>
-          </div>
           <div>
             <dt>学習した日</dt>
             <dd>

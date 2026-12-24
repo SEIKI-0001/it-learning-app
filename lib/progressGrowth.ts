@@ -52,6 +52,53 @@ export function weeklyAnswerBuckets(answers: UserAnswer[], today: Date, weeks = 
   }));
 }
 
+/** 正答率を比べるのに必要な最低回答数。少ない回答での上下は実力の変化ではない。 */
+const MIN_ANSWERS_FOR_ACCURACY_DELTA = 10;
+
+export type WeekToDate = {
+  answers: number;
+  accuracy: number | null;
+  /** 先週の同じ時点（7日前の同時刻）までとの差。比べられなければ null */
+  answersDelta: number | null;
+  accuracyDelta: number | null;
+};
+
+/**
+ * 今週（月曜〜いま）の回答を、先週の月曜〜同じ時点までと比べる。
+ * 先週まるごとと比べると、週の途中では必ず少なく見えるため。
+ */
+export function weekToDate(answers: UserAnswer[], now: Date): WeekToDate {
+  const monday = mondayOf(now);
+  const start = monday.getTime();
+  const lastStart = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() - 7).getTime();
+  const lastEnd = now.getTime() - 7 * DAY_MS;
+  const current = { answers: 0, correct: 0 };
+  const last = { answers: 0, correct: 0 };
+  let hasEarlier = false;
+  for (const answer of answers) {
+    const at = new Date(answer.answeredAt).getTime();
+    if (Number.isNaN(at)) continue;
+    if (at < start) hasEarlier = true;
+    const bucket = at >= start ? current : at >= lastStart && at <= lastEnd ? last : null;
+    if (!bucket) continue;
+    bucket.answers += 1;
+    if (answer.isCorrect) bucket.correct += 1;
+  }
+  const rate = (b: { answers: number; correct: number }) =>
+    b.answers > 0 ? Math.round((b.correct / b.answers) * 100) : null;
+  const accuracy = rate(current);
+  const lastAccuracy = rate(last);
+  const comparable =
+    current.answers >= MIN_ANSWERS_FOR_ACCURACY_DELTA && last.answers >= MIN_ANSWERS_FOR_ACCURACY_DELTA;
+  return {
+    answers: current.answers,
+    accuracy,
+    answersDelta: hasEarlier ? current.answers - last.answers : null,
+    accuracyDelta:
+      comparable && accuracy !== null && lastAccuracy !== null ? accuracy - lastAccuracy : null,
+  };
+}
+
 /** date 以前で最も新しい点。無ければ null。 */
 function pointOnOrBefore(history: ProgressHistoryPoint[], date: string): ProgressHistoryPoint | null {
   let found: ProgressHistoryPoint | null = null;
