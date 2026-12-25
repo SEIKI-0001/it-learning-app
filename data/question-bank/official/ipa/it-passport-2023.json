@@ -1107,7 +1107,7 @@
     },
     {
       "id": "ipa-it-passport-2023-q015",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "strat-security-laws",
@@ -1132,7 +1132,7 @@
         }
       ],
       "correctChoice": "D",
-      "explanation": "不正アクセス禁止法は、他人のIDやパスワードを無断で第三者に提供する行為や、それを使ってなりすましアクセスする行為などを規制しています。aは自分のIDとパスワードであっても、正当なアクセス権のない同僚に教えることになるので識別符号の提供にあたり、dは他人のIDとパスワードの無断提供なので、いずれも規制対象です。bは自分のパスワードの管理が甘いだけ、cの文書の閲覧用パスワードはアクセス制御機能の識別符号ではないため対象外です。",
+      "explanation": "不正アクセス禁止法は、他人のIDやパスワードを無断で第三者に提供する行為や、それを使ってなりすましアクセスする行為などを規制しています。dは他人のIDとパスワードの無断提供なので、規制対象です。aは不適切な行為ですが、本人が自分のIDとパスワードを教えたもので、他人の識別符号の提供ではないため対象外です。bは自分のパスワードの管理が甘いだけ、cの文書の閲覧用パスワードはアクセス制御機能の識別符号ではないため対象外です。",
       "estimatedDifficulty": 4,
       "tags": [
         "不正アクセス禁止法",
@@ -1173,9 +1173,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:437c76dc8346091a84bb58d33d26aefe08241dff251a0a0786a9f4c18a34ffff",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:13d46afb1f2c3f920e8da81c331a4efb42e10a7abb99f93ce841ab3173624882",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-05",
         "field": "strategy",
@@ -1341,7 +1341,7 @@
     },
     {
       "id": "ipa-it-passport-2023-q018",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "strat-privacy-law",
@@ -1366,7 +1366,7 @@
         }
       ],
       "correctChoice": "C",
-      "explanation": "GDPRは、EU域内の人の個人データを守ることを目的としているため、事業者の所在地ではなく、EU域内の人のデータを扱っているかどうかで適用が決まります。aのEU域内に拠点があってEU域内へ提供する場合は当然対象です。cのEU域内に拠点がなく、提供先もEU域外だけであれば対象外になります。bはEU域内に拠点がある以上、その処理は規則の対象になり、dはEU域内へサービスを提供している以上、拠点がなくても対象になります。",
+      "explanation": "GDPRは、EU域内に拠点がある事業者に加え、拠点がなくてもEU域内の人へ商品やサービスを提供する事業者などに適用されます。aのEU域内に拠点があってEU域内へ提供する場合は当然対象です。cのEU域内に拠点がなく、提供先もEU域外だけであれば対象外になります。bはEU域内に拠点がある以上、その処理は規則の対象になり、dはEU域内へサービスを提供している以上、拠点がなくても対象になります。",
       "estimatedDifficulty": 4,
       "tags": [
         "GDPR",
@@ -1407,9 +1407,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:9b7a18f2062507178fff59bf7a05ec62ad9e4eb201d0446db897b7ec56a92dc0",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:a974d6d87db79e9066e0ff729d37cddff8692baa4a1803f29d34d87a1bf64bdf",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-07",
         "field": "strategy",
@@ -5916,7 +5916,7 @@
     },
     {
       "id": "ipa-it-passport-2023-q076",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-ai-ml",
@@ -5941,7 +5941,7 @@
         }
       ],
       "correctChoice": "C",
-      "explanation": "再現率は、実際に不良品であるもののうち、モデルが不良品と判定できた割合です。表の縦方向で見ると、品質管理担当者が不良品と判定したのは5＋5＝10枚で、そのうちモデルも不良品と判定したのは5枚なので、5÷10＝0.50になります。0.25はモデルが不良品と判定した20枚を分母にした適合率（精度）の値であり、分母をどちらに取るかで意味が変わる点がこの問題の要点です。",
+      "explanation": "再現率は、実際に不良品であるもののうち、モデルが不良品と判定できた割合です。表で品質管理担当者の判定が不良品の行を横に見ると、5＋5＝10枚で、そのうちモデルも不良品と判定したのは5枚なので、5÷10＝0.50になります。0.25はモデルが不良品と判定した20枚を分母にした適合率（精度）の値であり、分母をどちらに取るかで意味が変わる点がこの問題の要点です。",
       "estimatedDifficulty": 4,
       "tags": [
         "再現率",
@@ -5985,9 +5985,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:6b4538dcc6a7b0b17dbddb67c7c51e0267e12cf8332bc7f9217ade07fd0ea944",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:1ceb7a30742857cee9cf65ceab2e3afde6a64f01042afad2b485e5857e3bc400",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "figures": [
         {
           "id": "q076-figure-1",
@@ -7509,7 +7509,7 @@
     },
     {
       "id": "ipa-it-passport-2023-q096",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-binary-data",
@@ -7534,7 +7534,7 @@
         }
       ],
       "correctChoice": "B",
-      "explanation": "SI接頭語はk（10の3乗）、M（10の6乗）、G（10の9乗）、T（10の12乗）と、1,000倍ずつ大きくなります。したがってMの10の3乗倍がGになり、イが正しい記述です。アはGの10の3乗倍がTなので誤り、ウはMの10の6乗倍ではTを超えてしまうので誤り、エはTの方がGより大きいため関係が逆になっています。隣り合う接頭語の間は必ず1,000倍と覚えておけば判断できます。",
+      "explanation": "SI接頭語はk（10の3乗）、M（10の6乗）、G（10の9乗）、T（10の12乗）と、1,000倍ずつ大きくなります。したがってMの10の3乗倍がGになり、イが正しい記述です。アはGの10の3乗倍がTなので誤り、ウはMの10の6乗倍が10の12乗、つまりGではなくTになるので誤り、エはTの方がGより大きいため関係が逆になっています。k以上の隣り合う接頭語の間は1,000倍と覚えておけば判断できます。",
       "estimatedDifficulty": 3,
       "tags": [
         "SI接頭語",
@@ -7575,9 +7575,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:ca2ed6c8e5d4539810e9dcf43e0856b3dd53f66dcdb3fd2298f123bac3a84360",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:b150bba3b52e67e909d6a3ca85f288f67e929095c84c4f0786b872783fb82506",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-33",
         "field": "technology",

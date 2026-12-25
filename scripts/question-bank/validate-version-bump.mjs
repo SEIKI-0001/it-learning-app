@@ -36,6 +36,10 @@ const { formatIssues } = await import("../../lib/questionBank/validate.ts");
 /** 問題データの JSON。data/question-bank/index.ts が束ねているものと同じ。 */
 const QUESTION_FILES = [
   "data/question-bank/original/exam-level.json",
+  "data/question-bank/official/ipa/it-passport-2022.json",
+  "data/question-bank/official/ipa/it-passport-2023.json",
+  "data/question-bank/official/ipa/it-passport-2024.json",
+  "data/question-bank/official/ipa/it-passport-2025.json",
   "data/question-bank/official/ipa/it-passport-2026.json",
 ];
 
