@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CHOICE_LABELS } from "@/lib/pastExam/questionView";
-import { getKakomonQuestionsByYear, kakomonQuestionDescription, kakomonYearLabel } from "@/lib/publicPages/kakomon";
+import { getAllKakomonQuestions, getKakomonQuestionsByYear, kakomonQuestionDescription, kakomonYearLabel } from "@/lib/publicPages/kakomon";
 import {
   getKakomonChoiceNotes,
   getKakomonDescriptionBody,
@@ -91,8 +91,8 @@ describe("kakomon detailed explanations (令和8年度・優先10問)", () => {
   });
 });
 
-describe("kakomon summary descriptions (令和8年度)", () => {
-  const questions = getKakomonQuestionsByYear(2026);
+describe("kakomon summary descriptions (全年度)", () => {
+  const questions = getAllKakomonQuestions();
 
   /** a と b に共通する、いちばん長い連続部分の長さ。 */
   function longestCommonRun(a: string, b: string): number {
@@ -105,46 +105,47 @@ describe("kakomon summary descriptions (令和8年度)", () => {
 
   it("covers every question exactly once, either by a summary or by a detailed explanation", () => {
     for (const q of questions) {
-      const no = q.view.questionNumber;
-      const sources = [getKakomonDescriptionBody(2026, no), getKakomonDetailedExplanation(2026, no)];
-      expect(sources.filter(Boolean), `問${no}`).toHaveLength(1);
+      const { year, questionNumber: no } = q.view;
+      const sources = [getKakomonDescriptionBody(year, no), getKakomonDetailedExplanation(year, no)];
+      expect(sources.filter(Boolean), `${year} 問${no}`).toHaveLength(1);
     }
   });
 
   it("leads with the year, number and official answer, within the length guide and without duplicates", () => {
     const descriptions = questions.map((q) => {
-      const no = q.view.questionNumber;
+      const { year, questionNumber: no } = q.view;
       const text = kakomonQuestionDescription(q);
-      const head = `【${kakomonYearLabel(2026)} 問${no}・正解${CHOICE_LABELS[q.view.correctChoice]}】`;
-      expect(text.startsWith(head), `問${no}`).toBe(true);
-      expect(text.lastIndexOf("【"), `問${no}`).toBe(0);
-      expect(text.length, `問${no}`).toBeGreaterThanOrEqual(75);
-      expect(text.length, `問${no}`).toBeLessThanOrEqual(90);
-      expect(text.endsWith("解説します。"), `問${no}`).toBe(true);
+      const head = `【${kakomonYearLabel(year)} 問${no}・正解${CHOICE_LABELS[q.view.correctChoice]}】`;
+      expect(text.startsWith(head), `${year} 問${no}`).toBe(true);
+      expect(text.lastIndexOf("【"), `${year} 問${no}`).toBe(0);
+      expect(text.length, `${year} 問${no}`).toBeGreaterThanOrEqual(75);
+      expect(text.length, `${year} 問${no}`).toBeLessThanOrEqual(90);
+      expect(text.endsWith("解説します。"), `${year} 問${no}`).toBe(true);
       return text.slice(head.length);
     });
-    expect(new Set(descriptions).size).toBe(100);
+    expect(new Set(descriptions).size).toBe(questions.length);
   });
 
   it("summarizes instead of pasting the question text", () => {
     for (const q of questions) {
-      const no = q.view.questionNumber;
-      const body = getKakomonDescriptionBody(2026, no);
+      const { year, questionNumber: no } = q.view;
+      const body = getKakomonDescriptionBody(year, no);
       if (!body) continue;
       for (const text of [q.view.prompt, ...q.view.choices.map((c) => c.text)]) {
-        expect(longestCommonRun(body, text), `問${no}`).toBeLessThan(20);
+        expect(longestCommonRun(body, text), `${year} 問${no}`).toBeLessThan(20);
       }
     }
   });
 
   it("promises per-choice or per-statement notes only when the page shows them that way", () => {
     for (const q of questions) {
-      const no = q.view.questionNumber;
-      const body = getKakomonDescriptionBody(2026, no);
+      const { year, questionNumber: no } = q.view;
+      const body = getKakomonDescriptionBody(year, no);
       if (!body) continue;
-      const kind = getKakomonChoiceNotes(2026, no, q.view.correctChoice)!.kind;
-      if (body.includes("選択肢ごと")) expect(kind, `問${no}`).toBe("choices");
-      if (/記述(a〜[a-d])?ごと/.test(body)) expect(kind, `問${no}`).toBe("statements");
+      // 選択肢ごとの解説が無い年度（解説が1段落だけ）では、どちらも約束しない。
+      const kind = getKakomonChoiceNotes(year, no, q.view.correctChoice)?.kind;
+      if (body.includes("選択肢ごと")) expect(kind, `${year} 問${no}`).toBe("choices");
+      if (/記述(a〜[a-d])?ごと/.test(body)) expect(kind, `${year} 問${no}`).toBe("statements");
     }
   });
 });

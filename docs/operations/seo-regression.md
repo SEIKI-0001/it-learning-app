@@ -117,10 +117,15 @@ node scripts/seo/audit-public.mjs --base https://shikaku-mochit.com --all --out 
   - コードで戻す：該当 PR を `git revert` して main へ。P1-1・P1-2・P1-5 は別 PR なので個別に戻せる。
   - workers.dev を戻す：`wrangler.jsonc` の `workers_dev` を `true` に戻してデプロイ（ダッシュボードの Settings → Domains & Routes でも切り替えられる）。
 
+## 対応済み：旧 Worker の停止（2026-12-25）
+
+- 旧 Worker `it-learning-app`・`it-learning-app2`（2026-09 のデプロイ）が workers.dev で 2026-09 時点の `/lp` を返していた（canonical 無し・index）。Cloudflare 側で両方の workers.dev とプレビュー URL を無効にした（API で設定を確認済み。URL を開いての確認は未実施）。
+- `it-learning-app2` は main への push のたびに Workers Builds が失敗していた。`npm run build`（Next.js）の後に `npx wrangler deploy` を実行する古い設定のままで、`wrangler.jsonc` の `main`（`vinext/server/fetch-handler`）が見つからないため。ビルドトリガーを削除し、Git 連携を外した。`it-learning-app` は 2026-09-15 に同じ理由で解除済み（`cloudflare-vinext-pilot.md`）。
+- Worker 自体は削除していない。本番 `it-learning-app-vinext-pilot` のビルド設定とドメインは変更していない。
+- 戻すとき：各 Worker の「ドメイン」タブで workers.dev を有効にする。Git 連携は Settings → Builds で再接続する。ただし上のコマンドのままでは再び失敗する。
+
 ## 残っていること
 
 - Worker の CPU 時間上限で公開ページが 503 になることがある（上の「Worker の CPU 時間上限」）。プランの判断が要る。
-
-- 旧 Worker `it-learning-app`・`it-learning-app2`（2026-09 のデプロイ）が workers.dev で 2026-09 時点の `/lp` を返している（canonical 無し・index）。本番 Worker とは別のスクリプトなので、このリポジトリからは止められない。不要ならダッシュボードで workers.dev を無効化するか削除する。
 - 空の User-Agent に対しては、vinext がメタデータをストリーミングする（vinext の `shouldServeStreamingMetadata` が UA 無しを常に true にする）。検索エンジンは UA を送るので実害は無い。vinext を上げるときに見直す。
 - 公開の解説（2 進数、`components/experiences/BinaryExperience.tsx`）から、ログイン必須の `/topics/tech-lan-wan` へのリンクが 1 本ある（未ログインは /login へ 307）。アプリと共用の部品なので今回は触っていない。

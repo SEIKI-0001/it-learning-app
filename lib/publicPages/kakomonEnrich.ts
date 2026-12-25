@@ -15,6 +15,10 @@
 //
 // まだ用意していない年度・問題では null を返し、ページは従来の表示のまま。
 import notes2026 from "@/data/kakomon/choiceNotes/2026.json";
+import descriptions2022 from "@/data/kakomon/descriptions/2022.json";
+import descriptions2023 from "@/data/kakomon/descriptions/2023.json";
+import descriptions2024 from "@/data/kakomon/descriptions/2024.json";
+import descriptions2025 from "@/data/kakomon/descriptions/2025.json";
 import descriptions2026 from "@/data/kakomon/descriptions/2026.json";
 import detailed2026 from "@/data/kakomon/detailedExplanations/2026.json";
 import slideFigures from "@/data/kakomon/slideFigures.json";
@@ -86,6 +90,10 @@ export function getKakomonDetailedExplanation(
 }
 
 const DESCRIPTIONS: Record<number, Record<string, string>> = {
+  2022: descriptions2022,
+  2023: descriptions2023,
+  2024: descriptions2024,
+  2025: descriptions2025,
   2026: descriptions2026,
 };
 
