@@ -717,7 +717,7 @@
     },
     {
       "id": "ipa-it-passport-2024-q010",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "strat-intellectual-property",
@@ -742,7 +742,7 @@
         }
       ],
       "correctChoice": "B",
-      "explanation": "限定提供データは、不正競争防止法で保護される情報の一つで、特定の相手に提供することを目的として、電磁的方法によって相当量蓄積され、かつ管理されている技術上・営業上の情報を指します。ただし秘密として管理されているものは営業秘密として別に保護されるため、限定提供データからは除かれます。アは1回限りの提供とする点、ウは金庫などの物理的管理としている点が定義と異なり、エは営業秘密と混同した記述です。",
+      "explanation": "限定提供データは、不正競争防止法で保護される情報の一つで、特定の相手に提供することを目的として、電磁的方法によって相当量蓄積され、かつ管理されている技術上・営業上の情報を指します。ただし、この問題の定義では、営業秘密との重複を避けるため、秘密として管理されているものは限定提供データから除かれます。アは1回限りの提供とする点、ウは金庫などの物理的管理としている点が定義と異なり、エは営業秘密と混同した記述です。なお、2024年4月施行の法改正で、除外の対象は「秘密として管理されているもの」から「営業秘密」に改められました。この問題は改正前の定義に基づいていますが、改正後の定義でも正解は変わりません。",
       "estimatedDifficulty": 4,
       "tags": [
         "限定提供データ",
@@ -783,9 +783,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:bc4a66bb52fba1b5bfd2dcd7856bafc0fb2a8c79824fa8681aae15d09edccaf6",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:51b4258f45faca504e6b71ecd636c2ed7e5f97940a42b223f1a169d3f2363c07",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-04",
         "field": "strategy",
@@ -1575,7 +1575,7 @@
     },
     {
       "id": "ipa-it-passport-2024-q021",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "strat-ebusiness",
@@ -1600,7 +1600,7 @@
         }
       ],
       "correctChoice": "C",
-      "explanation": "サブスクリプションは、ソフトウェアやサービスを買い切るのではなく、定額の料金を払って一定期間利用する契約形態です。利用をやめれば支払も止まり、常に最新版を使えるという特徴があります。アクティベーションは正規利用者であることを確認して製品を使用可能にする手続、アドウェアは広告を表示する代わりに無料で使えるソフトウェア、ボリュームライセンスは多数の利用者向けにまとめて購入するライセンス形態です。",
+      "explanation": "サブスクリプションは、ソフトウェアやサービスを買い切るのではなく、定額の料金を払って一定期間利用する契約形態です。契約している間だけ利用でき、契約期間中は追加料金なしで最新版に更新できるものも多くあります。アクティベーションは正規利用者であることを確認して製品を使用可能にする手続、アドウェアは広告を表示する代わりに無料で使えるソフトウェア、ボリュームライセンスは多数の利用者向けにまとめて購入するライセンス形態です。",
       "estimatedDifficulty": 2,
       "tags": [
         "サブスクリプション",
@@ -1641,9 +1641,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:11aa385b2ba54c41a0ad160c38ff9bd4aad7b04d2676e0036ee552b0cf693a7f",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:c423ea2a359f0a60c8e79103fd3a4c981a14e15bf4643c588b640247844be208",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-16",
         "field": "strategy",
@@ -4161,7 +4161,7 @@
     },
     {
       "id": "ipa-it-passport-2024-q054",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "mgmt-system-audit",
@@ -4186,7 +4186,7 @@
         }
       ],
       "correctChoice": "C",
-      "explanation": "内部統制は、業務の有効性と効率性、財務報告の信頼性、事業活動に関わる法令の遵守、資産の保全という目的を達成するための仕組みで、統制環境、リスクの評価と対応、統制活動、情報と伝達、モニタリング、ITへの対応という六つの基本的要素から構成されます。CMMIは開発プロセスの成熟度モデル、ITILはITサービス管理の指針、リスク管理はリスクへ対応する活動全般で、六つの要素で構成されるという定義には当てはまりません。",
+      "explanation": "内部統制は、業務の有効性と効率性、財務報告の信頼性、事業活動に関わる法令の遵守、資産の保全という目的を達成するための仕組みで、統制環境、リスクの評価と対応、統制活動、情報と伝達、モニタリング、ITへの対応という六つの基本的要素から構成されます。CMMIは開発プロセスの成熟度モデル、ITILはITサービス管理の指針、リスク管理はリスクへ対応する活動全般で、六つの要素で構成されるという定義には当てはまりません。なお、2023年に改訂された内部統制の基準では、目的の一つ「財務報告の信頼性」が「報告の信頼性」に改められています。",
       "estimatedDifficulty": 3,
       "tags": [
         "内部統制",
@@ -4227,9 +4227,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:ea2030a6c4f37bf19beed3f3b9a8fa1c4495e3461e58089b1bb34d567f555814",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:c3d2ba01a429b0823f1d04242e31db87f5c100c35843bb561222c47cf524ce27",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-31",
         "field": "management",

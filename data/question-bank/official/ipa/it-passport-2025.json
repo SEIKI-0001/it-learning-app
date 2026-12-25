@@ -3680,7 +3680,7 @@
     },
     {
       "id": "ipa-it-passport-2025-q048",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "mgmt-pmbok-basics",
@@ -3705,7 +3705,7 @@
         }
       ],
       "correctChoice": "A",
-      "explanation": "プロジェクトのスコープは、その一部として「作成する成果物」とそれを作るために必要な作業を定義したものです。aの成果物はまさにスコープの対象です。bの市販のスケジュール管理ツールは、プロジェクトを進めるために使う道具であって、顧客に引き渡す成果物でも作業そのものでもありません。cの要求事項を顧客が記載した文書は、スコープを定義するためのインプットであり、プロジェクトが作り出すものではありません。何を作り、何をするかがスコープだと押さえましょう。",
+      "explanation": "プロジェクトのスコープは、プロジェクトで作成する成果物と、それを作るために必要な作業の範囲を定義したものです。aの成果物はまさにスコープの対象です。bの市販のスケジュール管理ツールは、プロジェクトを進めるために使う道具であって、顧客に引き渡す成果物でも作業そのものでもありません。cの要求事項を顧客が記載した文書は、スコープを定義するためのインプットであり、プロジェクトが作り出すものではありません。何を作り、何をするかがスコープだと押さえましょう。",
       "estimatedDifficulty": 3,
       "tags": [
         "スコープ",
@@ -3746,9 +3746,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:d1cb75aee13925485c49eb611381f243ed3ac3470b5b278974222d3483c94d58",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:808c79209c6d28dd33c089da192a5dfb2dec9e55cff19fc110573c958a48238b",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-27",
         "field": "management",
