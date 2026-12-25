@@ -8,7 +8,7 @@ import { DnsLookupTable } from "./DnsLookupTable";
 import styles from "./dnsdiorama.module.css";
 import tagStyles from "../netdev/netdev3d.module.css";
 import capStyles from "../scene3d/caption.module.css";
-import { along, ASPECT, camAt, paint, project, projectLine, Reel, world, type P2, type Place, type V3 } from "./zoomView";
+import { along, ASPECT, camAt, paint, pathLength, project, projectLine, Reel, world, type P2, type Place, type V3 } from "./zoomView";
 
 // IPアドレス・DNS の図解の「ひと続きのズーム」版。
 // 街の全体（マクロ）と部屋の中（ミクロ）は同じ1つのモデル。データが動くと、カメラが「引く → 街を渡る → 寄る」と途切れずに動く。
@@ -23,46 +23,57 @@ const PLACES: Place[] = ["user", "dns", "web"];
 // 暗い帯の上でも線が見えるよう、ブラウザ任せにせず線とつまみを描く（指で押せる高さは 44px）
 const ZOOM_BAR = "h-11 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-amber-400 [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-slate-500 [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-slate-500 [&::-webkit-slider-thumb]:-mt-[7px] [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-amber-400";
 const rev = <T,>(a: T[]) => [...a].reverse();
-const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 /** カメラ：どの場所へ向かう線の、どこにいるか（0=街の全体 / 1=手元） */
 type View = { place: Place; t: number };
-/** 台本の1区間。zoom は寄り具合の始めと終わり、light はその間に光が通る道 */
-type Leg = { place: Place; zoom: [number, number]; light: V3[]; dur: number };
+/** カメラの1区間。zoom は寄り具合の始めと終わり */
+type Cut = { place: Place; zoom: [number, number]; dur: number };
+/** 台本。光は light の道のり全体を dur 秒かけて同じ速さで進み、カメラは cuts の順に動く */
+type Script = { light: V3[]; dur: number; cuts: Cut[] };
 
-// 人の目で追える速さ（秒）。寄る・渡る・引くの間に、全体を見渡す一拍を置く
-const OUT = 2.0;
-const IN = 2.1;
-const CROSS = 1.7;
-const LOOK = 0.4;
+// 人の目で追える速さ。光は、室内でも道でも、どの建物の間でも同じ速さで進む（模型の中の m/秒）
+const SPEED = 3.9;
+// 寄る・引くにかける秒数。サーバ側は、光が建物に近づいてから寄る（早いと光が画面の外に出る）
+const ZOOM: Record<Place, number> = { user: 2.4, dns: 2, web: 2 };
 const INTRO_LOOK = 1.8;
 const INTRO_ZOOM = 2.6;
 
-function script(stop: CapsuleStop, finale: boolean): Leg[] {
+/** 0→1 を等しい速さで進む。急に動き出したり止まったりしないよう、両端の soft の割合だけなめらかにする */
+const glide = (x: number, soft: number) => {
+  const k = clamp(x, 0, 1);
+  const v = 1 / (1 - soft);
+  return k < soft ? (v * k * k) / (2 * soft) : k > 1 - soft ? 1 - (v * (1 - k) ** 2) / (2 * soft) : v * (k - soft / 2);
+};
+
+function script(stop: CapsuleStop, finale: boolean): Script {
   const { inside: WAY, road: R, points: P } = world;
-  /** 全体を見渡す間 */
-  const pause = (place: Place, t: number, at: V3): Leg[] => [{ place, zoom: [t, t], light: [at, at], dur: LOOK }];
-  const go = (a: Place, b: Place): Leg[] => {
-    const out = a === "user" ? WAY.user : rev(WAY[a]);
-    const into = b === "user" ? rev(WAY.user) : WAY[b];
-    const mid = a === "user" ? [...R.home, ...R[b as "dns" | "web"]] : [...rev(R[a as "dns" | "web"]), ...rev(R.home)];
-    return [
-      { place: a, zoom: [1, 0], light: out, dur: OUT },
-      ...pause(a, 0, out[out.length - 1]),
-      { place: b, zoom: [0, 0], light: mid, dur: CROSS },
-      ...pause(b, 0, into[0]),
-      { place: b, zoom: [0, 1], light: into, dur: IN },
-    ];
+  const go = (a: Place, b: Place): Script => {
+    const server = (a === "user" ? b : a) as "dns" | "web";
+    const there = [...WAY.user, ...R.home, ...R[server], ...WAY[server]];
+    const dur = pathLength(there) / SPEED;
+    return {
+      light: a === "user" ? there : rev(there),
+      dur,
+      cuts: [
+        { place: a, zoom: [1, 0], dur: ZOOM[a] },
+        { place: b, zoom: [0, 0], dur: dur - ZOOM[a] - ZOOM[b] },
+        { place: b, zoom: [0, 1], dur: ZOOM[b] },
+      ],
+    };
   };
-  const stay = (place: Place, at: V3): Leg[] => [{ place, zoom: [1, 1], light: [at, at], dur: 0 }];
-  if (finale) return [{ place: "user", zoom: [1, 1], light: [P.userRest, P.userRest], dur: 3.4 }, { place: "user", zoom: [1, 0], light: [P.userRest, P.userRest], dur: 2.4 }];
+  const stay = (place: Place, at: V3): Script => ({ light: [at, at], dur: 0, cuts: [{ place, zoom: [1, 1], dur: 0 }] });
+  if (finale) return { light: [P.userRest, P.userRest], dur: 5.8, cuts: [{ place: "user", zoom: [1, 1], dur: 3.4 }, { place: "user", zoom: [1, 0], dur: 2.4 }] };
   switch (stop) {
     case "dnsIn": return go("user", "dns");
     case "userIn": return go("dns", "user");
     case "webIn": return go("user", "web");
     case "pageIn": return go("web", "user");
-    case "dnsBlocked": return [{ place: "user", zoom: [1, 0], light: WAY.user, dur: OUT }, ...pause("user", 0, WAY.user[WAY.user.length - 1]), { place: "user", zoom: [0, 0], light: [...R.home, P.block], dur: 1.6 }];
+    case "dnsBlocked": {
+      const light = [...WAY.user, ...R.home, P.block];
+      const dur = pathLength(light) / SPEED;
+      return { light, dur, cuts: [{ place: "user", zoom: [1, 0], dur: ZOOM.user }, { place: "user", zoom: [0, 0], dur: dur - ZOOM.user }] };
+    }
     case "dnsOut": return stay("dns", WAY.dns[WAY.dns.length - 1]);
     case "pageOut": return stay("web", WAY.web[WAY.web.length - 1]);
     default: return stay("user", P.userRest);
@@ -84,14 +95,15 @@ export default function DnsScene3D({ nodes, lanes, capsule, showBrowser = false,
   if (failed) throw new Error("zoom images failed to load"); // 元と同じ 2.5D の代替図へ
 
   const stop = capsule?.stop ?? "input";
-  const legs = useMemo(() => script(stop, showBrowser), [stop, showBrowser]);
-  const total = legs.reduce((s, l) => s + l.dur, 0);
+  const play = useMemo(() => script(stop, showBrowser), [stop, showBrowser]);
+  const total = play.dur;
+  const end = play.cuts[play.cuts.length - 1];
   const travel = forward && !reducedMotion && total > 0;
   // 最後の場面へ飛んだときは、表示されたページが見える手元で止める
-  const restT = showBrowser && !travel ? 1 : legs[legs.length - 1].zoom[1];
-  const [landed, setLanded] = useState<Leg[] | null>(null);
+  const restT = showBrowser && !travel ? 1 : end.zoom[1];
+  const [landed, setLanded] = useState<Script | null>(null);
   const [intro, setIntro] = useState(!reducedMotion);
-  const arrived = !travel || landed === legs;
+  const arrived = !travel || landed === play;
   const showIntro = intro && stop === "input" && !outage;
   const view = useRef<View>({ place: "user", t: reducedMotion ? 1 : 0 });
   /** 学習者が自分で動かしたズーム。場面が進むと元の台本へ戻る */
@@ -159,7 +171,7 @@ export default function DnsScene3D({ nodes, lanes, capsule, showBrowser = false,
     let introAt = 0;
     let told = !travel;
     let nearNow: Place | null | undefined;
-    if (!travel && !liveRef.current.showIntro) view.current = { place: legs[legs.length - 1].place, t: restT };
+    if (!travel && !liveRef.current.showIntro) view.current = { place: end.place, t: restT };
 
     const draw = (now: number) => {
       id = requestAnimationFrame(draw);
@@ -168,26 +180,24 @@ export default function DnsScene3D({ nodes, lanes, capsule, showBrowser = false,
       last = now;
       if (!visible) return;
       const V = view.current;
-      let light = legs[legs.length - 1].light[legs[legs.length - 1].light.length - 1];
+      let light = play.light[play.light.length - 1];
       if (L.showIntro) {
         // 始まりは街の全体。少し見せてから自宅へ寄る
         introAt += dt;
         V.place = "user";
-        V.t = ease(clamp((introAt - INTRO_LOOK) / INTRO_ZOOM, 0, 1));
+        V.t = glide((introAt - INTRO_LOOK) / INTRO_ZOOM, 0.25);
         if (introAt >= INTRO_LOOK + INTRO_ZOOM) setIntro(false);
       } else if (clock < total) {
         clock = Math.min(total, clock + dt);
         let c = clock;
         let i = 0;
-        while (i < legs.length - 1 && c > legs[i].dur) c -= legs[i++].dur;
-        const leg = legs[i];
-        const k = leg.dur ? c / leg.dur : 1;
-        V.place = leg.place;
-        V.t = leg.zoom[0] + (leg.zoom[1] - leg.zoom[0]) * ease(k);
-        light = along(leg.light, k);
+        while (i < play.cuts.length - 1 && c > play.cuts[i].dur) c -= play.cuts[i++].dur;
+        const cut = play.cuts[i];
+        V.place = cut.place;
+        V.t = cut.zoom[0] + (cut.zoom[1] - cut.zoom[0]) * glide(cut.dur ? c / cut.dur : 1, 0.25);
+        light = along(play.light, glide(clock / total, 0.06));
       } else {
-        if (!told) { told = true; setLanded(legs); }
-        const end = legs[legs.length - 1];
+        if (!told) { told = true; setLanded(play); }
         const to = L.manual ?? { place: end.place, t: restT };
         // 別の建物へは、いったん全体に引いてから寄る
         const goal = to.place === V.place ? to.t : 0;
@@ -285,6 +295,7 @@ export default function DnsScene3D({ nodes, lanes, capsule, showBrowser = false,
       const el = wrap.current!;
       el.dataset.zoom = t.toFixed(3);
       el.dataset.place = place;
+      el.dataset.at = light.map((x) => x.toFixed(3)).join(",");
       el.dataset.light = dot ? dot.map(Math.round).join(",") : "";
 
       // データの札は最下段で光を追う
@@ -316,7 +327,7 @@ export default function DnsScene3D({ nodes, lanes, capsule, showBrowser = false,
     };
     id = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(id);
-  }, [legs, travel, total, restT, size, ready, visible, reducedMotion]);
+  }, [play, end, travel, total, restT, size, ready, visible, reducedMotion]);
 
   const zoomTo = (t: number, place: Place = view.current.place) => { if (arrived) { setIntro(false); setOwn({ scene, to: { place, t: clamp(t, 0, 1) } }); } };
   // ピンチ（タッチ2本指・トラックパッド）
