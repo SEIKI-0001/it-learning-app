@@ -7,11 +7,15 @@
 //   考え方・選択肢ごと・用語のおさらい・試験でのポイントまで書いた解説と、その問題専用のメタ説明。
 //   ある問題では選択肢ごとの解説の代わりにこちらを出す。アプリ内の解説（問題バンクの explanation）は変えない。
 //   explanation は contentHash と version の対象で、書き換えると回答実績の集計が版で分かれるため。
+// - 要約形式のメタ説明（data/kakomon/descriptions/<年度>.json）:
+//   詳しい解説がまだ無い問題の、論点とページで分かることの1〜2文。
+//   先頭の【年度 問番号・正解】は正解データから付けるので、ここには書かない（写し間違いを防ぐ）。
 // - 解説スライドの1枚（data/kakomon/slideFigures.json → 画像は scripts/kakomon/capture-slide-figures.mjs で撮影）:
 //   その問題の論点を扱うテーマ別解説のスライドを静止画で載せる。
 //
 // まだ用意していない年度・問題では null を返し、ページは従来の表示のまま。
 import notes2026 from "@/data/kakomon/choiceNotes/2026.json";
+import descriptions2026 from "@/data/kakomon/descriptions/2026.json";
 import detailed2026 from "@/data/kakomon/detailedExplanations/2026.json";
 import slideFigures from "@/data/kakomon/slideFigures.json";
 import slideFigureImages from "@/data/kakomon/slideFigureImages.json";
@@ -79,6 +83,15 @@ export function getKakomonDetailedExplanation(
   questionNumber: number,
 ): KakomonDetailedExplanation | null {
   return DETAILED[year]?.[String(questionNumber)] ?? null;
+}
+
+const DESCRIPTIONS: Record<number, Record<string, string>> = {
+  2026: descriptions2026,
+};
+
+/** 要約形式のメタ説明の本文（先頭の【…】は付かない）。まだ無い問題は null。 */
+export function getKakomonDescriptionBody(year: number, questionNumber: number): string | null {
+  return DESCRIPTIONS[year]?.[String(questionNumber)] ?? null;
 }
 
 /** 詳しい解説を、ページの表示順のまま1本の文章にする（構造化データ用）。 */
