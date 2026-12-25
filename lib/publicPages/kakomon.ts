@@ -200,7 +200,7 @@ export function kakomonQuestionSeoTitle(q: KakomonQuestion): string {
 /**
  * 検索結果に出る説明文。【年度 問番号・正解】＋論点の要約形式を使う
  * （詳しい解説がある問題はその description、ほかは data/kakomon/descriptions）。
- * どちらもまだ無い問題は下の従来の形。
+ * どちらもまだ無い問題（新しい年度を足した直後など）は下の従来の形。
  *
  * 従来の形は問題文を先頭に置く。
  * 流入の多くは問題文をそのまま打った検索で、Google は一致した部分を太字にするため、
