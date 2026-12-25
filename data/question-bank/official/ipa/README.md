@@ -23,6 +23,10 @@ data/question-bank/explanations/official/ipa/it-passport-<西暦>.json
 を直して `npm run questions:import:ipa -- <西暦>` を実行する（年度を省くと全年度）。
 入力が同じなら出力も同じになる（実行時刻などを埋め込まない）。
 
+公開後に解説を直すときは、解説ファイルの `revisions` にその問番号の
+`version`（3以上）/ `reviewedAt` / `reviewedBy` / `notes` を書き、
+`data/question-bank/reviews/<問題ID>.json` も同じ版で作る（直した問題だけ版が上がる）。
+
 ## ファイル命名
 
 ```text

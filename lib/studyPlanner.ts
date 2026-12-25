@@ -707,6 +707,8 @@ export type PlanBookOptions = {
   orderKey?: string;
   /** 立て直し提案で採用した弱点トピック（今日のメニューにだけ効く）。 */
   focusTopicIds?: string[];
+  /** 今日すでに Today に出したトピック（日内で差し替えないため）。 */
+  offeredTopicIds?: string[];
 };
 
 /** 参考書順のときの「今日これをやる理由」。主な理由は本の順であること。 */
@@ -851,12 +853,7 @@ export function generateLearningPlan(
     now,
     dailyMinutesOverride,
     activities,
-    options?.book || options?.focusTopicIds?.length
-      ? {
-        ...(options.book ? { book: options.book } : {}),
-        ...(options.focusTopicIds?.length ? { focusTopicIds: options.focusTopicIds } : {}),
-      }
-      : undefined,
+    options,
   );
   const primaryItem = todayMenu.items.find((i) => i.kind === "learn");
   const primary = primaryItem ? getTopic(primaryItem.topicId) : undefined;

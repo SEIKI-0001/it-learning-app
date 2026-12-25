@@ -8,6 +8,7 @@ import { FIELD_LABELS, type CheckQuestion, type Topic, type TopicField } from "@
 import { getAllTopics, getTopic } from "@/lib/content";
 import { updateLearningLoopProgress } from "@/lib/learningLoop";
 import { exposureStateFor } from "@/lib/questionExposure";
+import { unresolvedWeakTags } from "@/lib/weakTags";
 
 export const MOCK_EXAM_RULE = {
   questionCount: 100,
@@ -237,9 +238,7 @@ export function recordMockExamResult(
     (answer) => answer.topicId && getTopic(answer.topicId),
   );
   const allAnswers = [...state.answers, ...validAnswers];
-  const weakTags = Array.from(
-    new Set(allAnswers.filter((answer) => !answer.isCorrect).map((answer) => answer.tag)),
-  );
+  const weakTags = unresolvedWeakTags(allAnswers);
   const progress = updateLearningLoopProgress(
     {
       ...state.progress,

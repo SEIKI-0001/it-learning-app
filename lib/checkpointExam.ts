@@ -3,6 +3,7 @@ import type { CheckQuestion, Difficulty, Topic } from "@/types/content";
 import { getAllTopics } from "@/lib/content";
 import { updateLearningLoopProgress } from "@/lib/learningLoop";
 import { exposureStateFor } from "@/lib/questionExposure";
+import { unresolvedWeakTags } from "@/lib/weakTags";
 
 export type DifficultyDistribution = Partial<Record<Difficulty, number>>;
 
@@ -208,9 +209,7 @@ export function recordCheckpointExamResult(
   const progress = updateLearningLoopProgress(
     {
       ...state.progress,
-      weakTags: Array.from(
-        new Set(allAnswers.filter((answer) => !answer.isCorrect).map((answer) => answer.tag)),
-      ),
+      weakTags: unresolvedWeakTags(allAnswers),
       lastPlayedAt: now.toISOString(),
     },
     answers.flatMap((answer) =>

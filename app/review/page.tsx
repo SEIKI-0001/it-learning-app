@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAppState } from "@/lib/useAppState";
@@ -23,6 +23,9 @@ const GROUP_LABELS: Record<ReviewGroup, string> = {
   weakness: "理解度が低い・苦手な内容",
 };
 
+/** 最初に見せる件数。全部並べると圧倒されるので、期限の古い順に少しだけ出す。 */
+const GROUP_PREVIEW = 5;
+
 function groupForReason(reason: string): ReviewGroup {
   if (reason.includes("間違")) return "incorrect";
   if (reason.includes("苦手") || reason.includes("理解")) return "weakness";
@@ -33,6 +36,7 @@ function groupForReason(reason: string): ReviewGroup {
 export default function ReviewPage() {
   const router = useRouter();
   const [state, setState] = useAppState();
+  const [expanded, setExpanded] = useState<ReadonlySet<ReviewGroup>>(new Set());
 
   useEffect(() => {
     if (state === null) router.replace("/onboarding");
@@ -90,13 +94,6 @@ export default function ReviewPage() {
             ? { face: "cheering", say: `忘れかけている今が、いちばん覚えられるとき。${reviewItems.length}件、一緒に見直そう。` }
             : { face: "happy", say: "いまは復習するものがないよ。新しいテーマに進もう。" }
         }
-        accessory={
-          reviewItems.length > 0 ? (
-            <span className="rounded-full border border-accent-200 bg-accent-50 px-3 py-1 text-xs font-semibold tabular-nums text-accent-700">
-              {reviewItems.length}件
-            </span>
-          ) : undefined
-        }
       />
 
       <div className="mx-auto w-full max-w-3xl space-y-8 px-4 py-6">
@@ -112,11 +109,12 @@ export default function ReviewPage() {
         ) : (
           groupedItems.map(({ group, items }) => {
             if (items.length === 0) return null;
+            const shown = expanded.has(group) ? items : items.slice(0, GROUP_PREVIEW);
             return (
               <section key={group}>
                 <h2 className="text-base font-semibold text-gray-900">{GROUP_LABELS[group]}</h2>
                 <div className="mt-3 space-y-3">
-                  {items.map((item) => {
+                  {shown.map((item) => {
                     const topic = getTopic(item.topicId);
                     const location = getLessonLocation(item.topicId);
                     if (!topic || !location) return null;
@@ -155,6 +153,15 @@ export default function ReviewPage() {
                     );
                   })}
                 </div>
+                {shown.length < items.length && (
+                  <button
+                    type="button"
+                    onClick={() => setExpanded((previous) => new Set(previous).add(group))}
+                    className={buttonClass("soft", "md", "mt-3 w-full")}
+                  >
+                    ほかの復習も表示
+                  </button>
+                )}
               </section>
             );
           })

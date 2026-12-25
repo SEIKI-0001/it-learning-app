@@ -72,7 +72,8 @@ describe("public SEO surface", () => {
   });
 
   it("gives every sitemap entry for a content page a real, non-future lastmod so Google re-reads changed pages", () => {
-    const today = new Date().toISOString().slice(0, 10);
+    // lastmod は日本時間の日付で記録する（test/seoPageLastmod.test.ts の todayJst）
+    const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
     const contentPage = /\/(kakomon\/\d+\/\d+|words\/[^/]+|kaisetsu\/[^/]+)$/;
     const entries = sitemap().filter((e) => contentPage.test(e.url));
     expect(entries.length).toBeGreaterThan(500);

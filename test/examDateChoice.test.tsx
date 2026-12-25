@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   examDateChoiceFromProfile,
   monthsLater,
@@ -41,6 +41,18 @@ describe("resolveExamDateChoice", () => {
     });
   });
 
+  it("keeps the provisional date inside the current scheme", () => {
+    const undecided = (y: number, m: number, d: number) =>
+      resolveExamDateChoice({ kind: "undecided" }, new Date(y, m - 1, d, 9)).examDate;
+    expect(undecided(2026, 12, 31)).toBe("2027-03-31");
+    expect(undecided(2027, 1, 1)).toBe("2027-03-31");
+    expect(undecided(2027, 2, 28)).toBe("2027-03-31");
+    // 3月末まで1か月を切ったら、短すぎる仮の日付にせず3か月後（新制度の注記が出る）。
+    expect(undecided(2027, 3, 1)).toBe("2027-06-01");
+    // 自分で選んだ「3か月後」は動かさない。
+    expect(resolveExamDateChoice({ kind: "months", months: 3 }, new Date(2027, 0, 5)).examDate).toBe("2027-04-05");
+  });
+
   it("does not push a saved provisional date forward on every save", () => {
     const current = { examDate: "2026-12-01", examPlan: "provisional" };
     expect(resolveExamDateChoice({ kind: "undecided" }, TODAY, current)).toEqual(current);
@@ -59,7 +71,20 @@ describe("resolveExamDateChoice", () => {
 });
 
 describe("ExamDateField", () => {
+  it("explains the capped provisional date", () => {
+    vi.useFakeTimers({ now: new Date(2027, 0, 5, 9), toFake: ["Date"] });
+    try {
+      render(<ExamDateField choice={{ kind: "undecided" }} onChange={vi.fn()} />);
+      expect(screen.getByText(/2027年3月末を仮の試験日にして逆算します/)).toBeTruthy();
+      expect(screen.queryByText(/新制度の出題になる予定です/)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("offers rough periods and passes the chosen one up", () => {
+    vi.useFakeTimers({ now: TODAY, toFake: ["Date"] });
+    onTestFinished(() => void vi.useRealTimers());
     const onChange = vi.fn();
     render(<ExamDateField choice={{ kind: "undecided" }} onChange={onChange} />);
 

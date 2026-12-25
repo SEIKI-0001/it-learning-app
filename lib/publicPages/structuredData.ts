@@ -7,6 +7,7 @@
 import { SERVICE_NAME, SITE_URL } from "@/lib/guide/seo";
 import { CHOICE_LABELS } from "@/lib/pastExam/questionView";
 import { kakomonQuestionTitle, kakomonYearLabel, type KakomonQuestion } from "@/lib/publicPages/kakomon";
+import { getKakomonDetailedExplanation, kakomonDetailedExplanationText } from "@/lib/publicPages/kakomonEnrich";
 import { WORDS_BASE_PATH, isWordLikeEntry, wordPath } from "@/lib/publicPages/words";
 import type { Topic } from "@/types/content";
 import type { WordlistEntry } from "@/types/wordlist";
@@ -81,6 +82,8 @@ export function kakomonJsonLd(q: KakomonQuestion) {
     position: view.choices.findIndex((c) => c.key === key),
   });
   const correct = view.choices.find((c) => c.key === view.correctChoice);
+  const detailed = getKakomonDetailedExplanation(view.year, view.questionNumber);
+  const explanation = detailed ? kakomonDetailedExplanationText(detailed) : view.explanation;
   const source = view.attribution.replace(/^出典：/, "") || `${kakomonYearLabel(view.year)} ITパスポート試験 公開問題 問${view.questionNumber}`;
   return {
     "@context": CONTEXT,
@@ -108,7 +111,7 @@ export function kakomonJsonLd(q: KakomonQuestion) {
           ? {
               acceptedAnswer: {
                 ...answer(correct.key, correct.text),
-                answerExplanation: { "@type": "Comment", text: view.explanation },
+                answerExplanation: { "@type": "Comment", text: explanation },
               },
             }
           : {}),

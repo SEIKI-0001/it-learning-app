@@ -8,7 +8,7 @@
 //     weakTags）から行う。既存データだけで判定できないもの（単語帳・過去問レベル）は
 //     外部シグナルを受け取り、無ければ「未達（0）」として安全に倒す（TODO で明示）。
 
-import type { AppState, UserProgress } from "@/types";
+import type { AppState, TopicMasteryStats, UserProgress } from "@/types";
 import type {
   BadgeDef,
   BadgeStatus,
@@ -27,6 +27,15 @@ import { isBookPaced } from "@/lib/studyModeState";
 // 習熟度のしきい値。初回満点は約72、日を空けた再確認で定着度が上がる前提で調整。
 export const QUIZ_CLEARED = 60; // 確認問題を「解ける」水準
 export const MASTERED = 75; // 時間を空けて再確認した定着水準
+
+/** 期限の来た復習での正解がこの数に達したトピックを「復習で身につけた」と数える。 */
+export const REVIEWED_MIN_CORRECT = 3;
+/**
+ * CP4・CP6 の復習条件（復習で身につけたトピック数）。
+ * 期限切れの残り件数では判定しない。復習が始まる前の数日だけ偶然満たせて、
+ * 学習が進むほど（＝期限の来るトピックが増えるほど）満たせなくなるため。
+ */
+const REVIEWED_TARGET = { cp4: 20, cp6: 50 } as const;
 
 // ---------------------------------------------------------------------------
 // バッジ定義（チェックポイント別）
@@ -248,12 +257,12 @@ export const BADGES: BadgeDef[] = [
   {
     id: "b-cp4-review-light",
     label: "復習お掃除",
-    description: "復習対象をしっかり減らした証。",
+    description: "復習を重ねて、忘れかけたテーマを身につけた証。",
     category: "revenge",
     rarity: "common",
     checkpointId: "cp4",
     requiredForGate: true,
-    conditionLabel: "10トピック以上学んだ上で、期限到来の復習対象を3件以下にする",
+    conditionLabel: `復習で${REVIEWED_MIN_CORRECT}問以上正解したトピックを${REVIEWED_TARGET.cp4}個にする`,
     xp: 25,
     emoji: "🧹",
   },
@@ -388,12 +397,12 @@ export const BADGES: BadgeDef[] = [
   {
     id: "b-cp6-review-clean",
     label: "総ざらい完了",
-    description: "直前期に復習対象をほぼ解消した証。",
+    description: "学んだ範囲の半分を、復習で身につけた証。",
     category: "revenge",
     rarity: "rare",
     checkpointId: "cp6",
     requiredForGate: true,
-    conditionLabel: "30トピック以上学んだ上で、期限到来の復習対象を2件以下にする",
+    conditionLabel: `復習で${REVIEWED_MIN_CORRECT}問以上正解したトピックを${REVIEWED_TARGET.cp6}個にする`,
     xp: 40,
     emoji: "🧽",
   },
@@ -498,7 +507,10 @@ export type BadgeMetrics = {
   quizClearedByField: Record<TopicField, number>;
   masteredCount: number; // mastery>=MASTERED
   perfectCount: number; // mastery>=100
+  /** 期限の来ている復習の件数（任意バッジ「復習ゼロ達成」用）。 */
   reviewCount: number;
+  /** 復習で身につけたトピック数。復習した分だけ増え、休んでも減らない。 */
+  reviewedCount: number;
   weakTagCount: number;
   fieldMasteryAvg: Record<TopicField, number>;
   recentAccuracy: number; // 直近20問の正答率（回答不足なら0）
@@ -517,7 +529,7 @@ const FIELDS: TopicField[] = ["technology", "management", "strategy"];
 
 export type BadgeMetricKey =
   | "completedTotal" | "completedByField" | "quizClearedTotal" | "quizClearedByField"
-  | "masteredCount" | "reviewCount" | "weakTagCount" | "fieldMasteryAvg"
+  | "masteredCount" | "reviewedCount" | "weakTagCount" | "fieldMasteryAvg"
   | "recentAccuracy" | "examLevelClearedTopicCount" | "highReadiness"
   | "officialAnsweredByField";
 
@@ -549,7 +561,7 @@ const REQUIRED_BADGE_RULES: Record<string, BadgeRule> = {
   "b-cp3-quiz-mgmt": [[up("quizClearedByField", 4, "management")]],
   "b-cp3-quiz-strat": [[up("quizClearedByField", 5, "strategy")]],
   "b-cp3-quiz-20": [[up("quizClearedTotal", 20)]],
-  "b-cp4-review-light": [[up("completedTotal", 10), down("reviewCount", 3)]],
+  "b-cp4-review-light": [[up("reviewedCount", REVIEWED_TARGET.cp4)]],
   "b-cp4-weak-reduce": [[up("completedTotal", 10), down("weakTagCount", 2)]],
   "b-cp4-mastered-30": [[up("masteredCount", 30)]],
   "b-cp5-mastered-45": [[up("masteredCount", 45)]],
@@ -560,7 +572,7 @@ const REQUIRED_BADGE_RULES: Record<string, BadgeRule> = {
     FIELDS.map((field) => up("officialAnsweredByField", KAKOMON_FIELD_DRILL_TARGET, field)),
   ],
   "b-cp6-mastered-60": [[up("masteredCount", 60)]],
-  "b-cp6-review-clean": [[up("completedTotal", 30), down("reviewCount", 2)]],
+  "b-cp6-review-clean": [[up("reviewedCount", REVIEWED_TARGET.cp6)]],
   "b-cp6-high-readiness": [[up("highReadiness", 1)]],
 };
 
@@ -645,6 +657,11 @@ export function getRequiredBadgeGaps(
   return rule ? gapsForRule(computeMetrics(state, signals, now), rule) : [];
 }
 
+/** 期限の来た復習で、必要な数だけ正解しているか。 */
+export function isReviewedTopic(stats: TopicMasteryStats | undefined): boolean {
+  return (stats?.reviewSuccessCount ?? 0) >= REVIEWED_MIN_CORRECT;
+}
+
 function requiredRuleMet(id: string, metrics: BadgeMetrics): boolean {
   return gapsForRule(metrics, requiredRuleFor(id, metrics.bookPaced)!).some((path) => path.length === 0);
 }
@@ -718,11 +735,13 @@ function computeMetrics(
     masteredCount,
     perfectCount,
     // Scheduled future checks stay in reviewQueue for spaced repetition; only due
-    // items are unresolved review work for the CP4/CP6 reduction badges.
+    // items are unresolved review work.
     reviewCount: (progress.reviewQueue ?? []).filter((item) => {
       const due = Date.parse(item.dueAt);
       return Number.isFinite(due) && due <= now.getTime();
     }).length,
+    reviewedCount: Object.values(progress.topicMasteryStats ?? {})
+      .filter(isReviewedTopic).length,
     weakTagCount: (progress.weakTags ?? []).length,
     fieldMasteryAvg: fieldMastery(progress, topics, state.answers),
     recentAccuracy: recentAccuracy(state.answers),

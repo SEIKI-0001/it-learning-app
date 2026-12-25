@@ -143,7 +143,10 @@ describe("selecting an amount", () => {
 });
 
 describe("the amount changes how much, never what", () => {
-  const progressWithReview = state({ reviewQueue: [overdueReview] }).progress;
+  const progressWithReview = state({
+    completedTopics: [overdueReview.topicId],
+    reviewQueue: [overdueReview],
+  }).progress;
 
   it("keeps an overdue review in the menu even at the shortest amount", () => {
     const short = generateTodayMenu(profile, progressWithReview, TOPICS, [], NOW, 5);

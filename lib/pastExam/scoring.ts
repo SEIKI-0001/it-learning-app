@@ -20,6 +20,7 @@ import type {
 import { getTopic } from "@/lib/content";
 import { updateLearningLoopProgress } from "@/lib/learningLoop";
 import { exposureStateFor } from "@/lib/questionExposure";
+import { unresolvedWeakTags } from "@/lib/weakTags";
 
 /**
  * 採点に必要な情報だけを取り出した形。
@@ -151,9 +152,7 @@ export function recordPastExamLearningResult(
   const progress = updateLearningLoopProgress(
     {
       ...state.progress,
-      weakTags: Array.from(
-        new Set(allAnswers.filter((answer) => !answer.isCorrect).map((answer) => answer.tag)),
-      ),
+      weakTags: unresolvedWeakTags(allAnswers),
       lastPlayedAt: now.toISOString(),
     },
     answers.map((answer) => ({

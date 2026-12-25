@@ -1,0 +1,11 @@
+{
+  "questionId": "ipa-it-passport-2023-q096",
+  "version": 3,
+  "contentReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "explanationReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "similarityReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "reviewedAt": "2026-12-25T00:00:00.000Z",
+  "decision": "approve",
+  "notes": "Mの10の6乗倍がTを超えるという誤りを、ちょうどTになるという説明に直した。「隣り合う接頭語は必ず1,000倍」も、k以上に限る説明に直した。",
+  "authoredBy": "claude-code:explanation-fix-2026-12"
+}

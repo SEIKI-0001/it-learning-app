@@ -359,6 +359,24 @@ export const TODAY_ACTIVITY_PRIORITY = {
  */
 export const BOOK_NEW_TOPIC_PRIORITY = 330;
 
+/**
+ * アプリ順の新規トピックが、プロフィールの苦手分野に当たるときの加点。
+ * CP の必要度（1段 = 100）より小さくして、CP がそろえたい分野の順は崩さない。
+ * CP の必要度が無いときも最大 330 + 20 = 350 で、CP5 以降の復習語（380）・弱点（390+）より下。
+ */
+export const WEAK_FIELD_NEW_TOPIC_BONUS = 20;
+
+/**
+ * 復習1件の目安（分）。復習でやるのは確認問題だけなので、教材を初めて読む時間
+ * （topic.estimatedMinutes、平均約8分）では見積もらない。
+ */
+export const REVIEW_TOPIC_MINUTES = 5;
+
+/** トピックに取り組む時間の目安。学習済みなら確認問題だけ。 */
+export function topicMinutes(topic: Topic, learned: boolean): number {
+  return learned ? Math.min(REVIEW_TOPIC_MINUTES, topic.estimatedMinutes) : topic.estimatedMinutes;
+}
+
 export function buildTodaysLearningQueue(input: {
   progress: UserProgress;
   topics: Topic[];
@@ -385,6 +403,7 @@ export function buildTodaysLearningQueue(input: {
   const now = input.now ?? new Date();
   const book = input.book ?? null;
   const topicById = new Map(input.topics.map((topic) => [topic.id, topic]));
+  const learned = new Set(input.progress.completedTopics);
   const added = new Set<string>();
   const queue: TodaysLearningQueueItem[] = [];
   const needs = input.state ? buildCheckpointNeeds(input.state, undefined, now) : null;
@@ -403,6 +422,7 @@ export function buildTodaysLearningQueue(input: {
     priority: number,
     reason: string,
     bookPosition?: { index: number; unitId: string },
+    bonus = 0,
   ) => {
     const topic = topicById.get(topicId);
     if (!topic || added.has(topicId)) return;
@@ -414,8 +434,8 @@ export function buildTodaysLearningQueue(input: {
       id: `${kind}:${topicId}`,
       topicId,
       kind,
-      priority: overdue ? 6000 : Math.max(priority, impact?.priority ?? 0),
-      estimatedMinutes: topic.estimatedMinutes,
+      priority: overdue ? 6000 : Math.max(priority, impact?.priority ?? 0) + bonus,
+      estimatedMinutes: topicMinutes(topic, learned.has(topicId)),
       reason: overdue
         ? "復習期限を過ぎているため、今日は先に復習します"
         : impact?.reason ?? reason,
@@ -423,19 +443,35 @@ export function buildTodaysLearningQueue(input: {
     });
   };
 
+  /**
+   * 復習・苦手補強の候補。まだ学んでいないトピック（過去問で先に間違えたものなど）は、
+   * 確認問題の前に教材が要るので新規として出す。参考書順では前倒しせず、本の順で出す。
+   */
+  const addReview = (
+    topicId: string,
+    kind: TodaysLearningQueueItem["kind"],
+    priority: number,
+    reason: string,
+  ) => {
+    if (learned.has(topicId)) addTopic(topicId, kind, priority, reason);
+    else if (!book) addTopic(topicId, "new_topic", priority, "間違えた問題のテーマを、教材から学びます");
+  };
+
+  const dueOrder = new Map<string, number>();
   for (const review of getDueReviewTopics(input.progress.reviewQueue, now)) {
-    addTopic(review.topicId, "overdue_review", 600, review.reason);
+    dueOrder.set(review.topicId, dueOrder.size);
+    addReview(review.topicId, "overdue_review", 600, review.reason);
   }
 
   for (const topicId of input.focusTopicIds ?? []) {
-    addTopic(topicId, "low_mastery", RECOVERY_FOCUS_PRIORITY, RECOVERY_FOCUS_REASON);
+    addReview(topicId, "low_mastery", RECOVERY_FOCUS_PRIORITY, RECOVERY_FOCUS_REASON);
   }
 
   const weak = getWeakTopics(input.progress.topicMasteryStats ?? {});
   for (const item of weak.filter((candidate) => candidate.reason === "summary_exam_miss")) {
     const recent = input.progress.topicMasteryStats?.[item.topicId]?.recentEvidence ?? [];
     const lastMiss = [...recent].reverse().find((e) => !e.isCorrect && isSummativeEvaluation(e.kind));
-    addTopic(
+    addReview(
       item.topicId,
       "summary_weak",
       500 + item.severity,
@@ -444,7 +480,7 @@ export function buildTodaysLearningQueue(input: {
   }
   for (const item of weak.filter((candidate) => candidate.reason !== "summary_exam_miss")) {
     const topic = topicById.get(item.topicId);
-    addTopic(
+    addReview(
       item.topicId,
       "low_mastery",
       400 + item.severity + (topic?.importance ?? 1) * 10,
@@ -453,13 +489,10 @@ export function buildTodaysLearningQueue(input: {
   }
 
   const legacyWeakTags = new Set(input.progress.weakTags);
-  const learned = new Set(input.progress.completedTopics);
   for (const topic of input.topics.filter((item) =>
-    item.tags.some((tag) => legacyWeakTags.has(tag)) &&
-    // 参考書順では、まだ学んでいないトピックを苦手補強として前倒ししない（新規は本の順）。
-    (!book || learned.has(item.id)),
+    item.tags.some((tag) => legacyWeakTags.has(tag)),
   )) {
-    addTopic(
+    addReview(
       topic.id,
       "low_mastery",
       390 + topic.importance * 10,
@@ -502,10 +535,19 @@ export function buildTodaysLearningQueue(input: {
       );
     }
   } else {
+    const weakFields = new Set(input.state?.profile?.weakFields ?? []);
     for (const topic of input.topics
       .filter((item) => !completed.has(item.id))
       .sort((a, b) => b.importance - a.importance || a.difficulty - b.difficulty)) {
-      addTopic(topic.id, "new_topic", 300 + topic.importance * 10, "次の新規Topic");
+      const isWeakField = weakFields.has(topic.field);
+      addTopic(
+        topic.id,
+        "new_topic",
+        300 + topic.importance * 10,
+        isWeakField ? "苦手分野に選んだ分野を、先に進めます" : "次の新規Topic",
+        undefined,
+        isWeakField ? WEAK_FIELD_NEW_TOPIC_BONUS : 0,
+      );
     }
   }
 
@@ -532,6 +574,10 @@ export function buildTodaysLearningQueue(input: {
   return queue.sort(
     (a, b) =>
       b.priority - a.priority ||
+      // 期限切れの復習どうしは、期限の古い順（id 順だと後ろの id が後回しになり続ける）。
+      (a.kind === "overdue_review" && b.kind === "overdue_review"
+        ? dueOrder.get(a.topicId!)! - dueOrder.get(b.topicId!)!
+        : 0) ||
       (a.bookOrderIndex ?? Number.POSITIVE_INFINITY) - (b.bookOrderIndex ?? Number.POSITIVE_INFINITY) ||
       a.id.localeCompare(b.id),
   );

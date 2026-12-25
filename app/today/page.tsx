@@ -187,6 +187,14 @@ export default function TodayPage() {
       log: activityLog,
     });
   }, [activityLog, bookQueue, budgetMinutes, focusTopicIds, state, topicStages, topics, wordProgress]);
+  // 今日のルート: メニューは進捗で毎回再生成され完了タスクが消えるため、
+  // その日のルート順序をlocalStorageに固定し、完了した行を消さずに前進を見せる。
+  // 学習順の前提（orderKey）が違う日に固定した並びは使わない（参考書順への切替・本の切替の日）。
+  const storedRouteIds = useMemo(
+    () => (studyReady ? loadStoredRoute(todayLocalDate(), orderKey) : null),
+    // 並びは当日中は固定する。前提が変わったときだけ読み直す。
+    [studyReady, orderKey],
+  );
   const plan = useMemo(
     () =>
       state?.profile
@@ -196,10 +204,14 @@ export default function TodayPage() {
           new Date(),
           budgetMinutes,
           activities.active,
-          { ...(bookQueue ? { book: bookQueue, orderKey } : {}), focusTopicIds },
+          {
+            ...(bookQueue ? { book: bookQueue, orderKey } : {}),
+            focusTopicIds,
+            offeredTopicIds: storedRouteIds ?? undefined,
+          },
         )
         : null,
-    [activities.active, bookQueue, budgetMinutes, focusTopicIds, orderKey, state, topics],
+    [activities.active, bookQueue, budgetMinutes, focusTopicIds, orderKey, state, storedRouteIds, topics],
   );
   const menu = plan?.todayMenu;
   const learningQueue = useMemo(
@@ -263,18 +275,6 @@ export default function TodayPage() {
         source: "today_menu",
       });
     }
-    for (const review of menu.reviewItems) {
-      if (savedTopicIds.has(review.topicId)) continue;
-      const topic = getTopic(review.topicId);
-      inputs.push({
-        taskType: "review",
-        topicId: review.topicId,
-        title: topic?.title ?? "復習",
-        estimatedMinutes: topic?.estimatedMinutes ?? 3,
-        reason: review.reason || defaultReason,
-        source: "today_menu",
-      });
-    }
     if (inputs.length > 0) {
       savedTasksDateRef.current = `${date}|${orderKey}`;
       rememberDailyTaskOrderKey(date, orderKey);
@@ -310,19 +310,6 @@ export default function TodayPage() {
         activity: item.kind === "review" ? "review" : "learn",
       });
     }
-    for (const review of menu.reviewItems) {
-      if (seen.has(review.topicId) || !getLessonLocation(review.topicId)) continue;
-      const topic = getTopic(review.topicId);
-      if (!topic) continue;
-      seen.add(topic.id);
-      result.push({
-        topicId: topic.id,
-        title: topic.title,
-        estimatedMinutes: topic.estimatedMinutes,
-        reason: review.reason || "復習予定日です。",
-        activity: "review",
-      });
-    }
     // 今日いちど出したタスクは、予算の再計算で押し出されても当日中は残す。
     for (const activity of activities.pinned) {
       if (seen.has(activity.id)) continue;
@@ -332,14 +319,6 @@ export default function TodayPage() {
     return result;
   }, [activities.pinned, menu, plan?.todayReasons, learningQueue]);
 
-  // 今日のルート: メニューは進捗で毎回再生成され完了タスクが消えるため、
-  // その日のルート順序をlocalStorageに固定し、完了した行を消さずに前進を見せる。
-  // 学習順の前提（orderKey）が違う日に固定した並びは使わない（参考書順への切替・本の切替の日）。
-  const storedRouteIds = useMemo(
-    () => (studyReady ? loadStoredRoute(todayLocalDate(), orderKey) : null),
-    // 並びは当日中は固定する。前提が変わったときだけ読み直す。
-    [studyReady, orderKey],
-  );
   const completionReactionSentRef = useRef(false);
   const nodes = useMemo(
     () => (state ? buildQuestRoute(state, tasks, storedRouteIds, new Date(), activities.done) : []),

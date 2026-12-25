@@ -18,6 +18,11 @@ export const EXAM_REFORM = {
   resumeDate: "2027-01-19",
   /** この日以降に実施する試験は新制度の出題（予定）。 */
   newSchemeStart: "2027-04-01",
+  /**
+   * 現行試験（このアプリの教材の範囲）を受けられる期間の終わり。IPA の案内は「2027年3月まで」で、
+   * 最終の試験日は未公表なので、画面では日付でなく「3月末」と書く。
+   */
+  currentSchemeEnd: "2027-03-31",
 } as const;
 
 export type ExamDateNotice = "paused" | "new-scheme";

@@ -1,0 +1,11 @@
+{
+  "questionId": "ipa-it-passport-2023-q018",
+  "version": 3,
+  "contentReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "explanationReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "similarityReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "reviewedAt": "2026-12-25T00:00:00.000Z",
+  "decision": "approve",
+  "notes": "所在地に関係なく適用が決まるという冒頭が記述bの説明と食い違っていたため、GDPR第3条の二つの適用基準に合わせた。",
+  "authoredBy": "claude-code:explanation-fix-2026-12"
+}

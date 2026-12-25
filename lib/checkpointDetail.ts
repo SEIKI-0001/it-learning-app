@@ -176,7 +176,7 @@ const GAP_SUBJECT: Record<BadgeGap["metric"], string> = {
   quizClearedTotal: "確認問題をクリアしたトピック",
   quizClearedByField: "確認問題をクリアしたトピック",
   masteredCount: "定着したトピック",
-  reviewCount: "復習待ち",
+  reviewedCount: "復習で身につけたトピック",
   weakTagCount: "苦手タグ",
   fieldMasteryAvg: "平均習熟度",
   recentAccuracy: "直近の正答率",

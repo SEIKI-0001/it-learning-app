@@ -115,7 +115,13 @@ const PROGRESS_GUIDE_STEPS: readonly FirstRunGuideStep[] = [
     id: "readiness",
     target: '[data-guide="progress-readiness"]',
     title: "合格準備度はいちばん大切な指標",
-    body: "実際の回答と覚えている度合いから、いま試験を受けたらどれくらい戦えるかを100点満点で示します。問題に答えると判定が始まります。",
+    body: "いまの実力を100点満点で示します。解いた問題が少ないうちは「仮の点数」です。判定に足りないものを埋めるほど、確かになります。",
+  },
+  {
+    id: "kpis",
+    target: '[data-guide="progress-kpis"]',
+    title: "試験日に間に合うかをひと目で",
+    body: "試験までの日数と、いまの学習時間で間に合うかの見込みです。",
   },
   {
     id: "road",
@@ -124,22 +130,16 @@ const PROGRESS_GUIDE_STEPS: readonly FirstRunGuideStep[] = [
     body: "CP（チェックポイント）を順に突破すると試験本番です。青い点がいまの場所。点を押すと完了条件を確認できます。",
   },
   {
-    id: "kpis",
-    target: '[data-guide="progress-kpis"]',
-    title: "試験日とペースをひと目で",
-    body: "試験までの日数と、予定と比べた学習ペースです。",
-  },
-  {
     id: "gate",
-    target: "#gate",
-    title: "いまの目標＝次のCPの突破",
-    body: "条件がそろうと突破試験に挑戦できます。合格すると次のCPへ進みます。",
+    target: '[data-guide="progress-gate"]',
+    title: "いまのCPに必要なこと",
+    body: "下に並ぶ条件がそろうと突破試験に挑戦できます。合格すると次のCPへ進みます。",
   },
   {
     id: "breakdown",
     target: '[data-guide="progress-breakdown"]',
-    title: "分野ごとの内訳と、伸ばしどころ",
-    body: "分野別の準備度と、いちばん伸ばせるところが出ます。問題に答えるほど判定が正確になります。",
+    title: "得意な分野と、直したい分野",
+    body: "分野ごとの準備度です。その下の復習したいトピックは、押すと確認問題へ進めます。",
   },
   {
     id: "links",

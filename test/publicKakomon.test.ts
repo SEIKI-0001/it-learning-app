@@ -43,14 +43,15 @@ describe("public past-exam pages (/kakomon)", () => {
     const q = getKakomonQuestion(2025, 26)!;
     expect(kakomonQuestionTitle(q)).toBe(`令和7年度 ITパスポート 問26「${q.topicLabel}」の解説`);
     expect(kakomonQuestionSeoTitle(q)).toBe(`ITパスポート過去問 令和7年度 問26「${q.topicLabel}」正解と解説`);
-    expect(kakomonQuestionDescription(q)).toContain("令和7年度 ITパスポート試験 問26");
+    expect(kakomonQuestionDescription(q)).toMatch(/^【令和7年度 問26・正解[アイウエ]】/);
   });
 
-  it("starts the description with the question text so question-text searches match", () => {
-    for (const q of getAllKakomonQuestions()) {
-      const head = q.view.prompt.replace(/\s+/g, " ").trim();
-      expect(kakomonQuestionDescription(q).startsWith(head.slice(0, 20))).toBe(true);
-    }
+  it("falls back to the question text, without the answer, for a year that has no descriptions yet", () => {
+    const q = getKakomonQuestion(2025, 26)!;
+    const description = kakomonQuestionDescription({ ...q, view: { ...q.view, year: 2099 } });
+    const head = q.view.prompt.replace(/\s+/g, " ").trim();
+    expect(description.startsWith(head.slice(0, 20))).toBe(true);
+    expect(description).not.toMatch(/正解[アイウエ]/);
   });
 
   it("links acronyms only when they appear as standalone words", () => {

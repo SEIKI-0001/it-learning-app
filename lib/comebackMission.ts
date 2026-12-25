@@ -12,6 +12,7 @@
 import type { AppState } from "@/types";
 import { getTopic } from "@/lib/content";
 import { getLessonLocation } from "@/lib/learningCatalog";
+import { topicMinutes } from "@/lib/learningLoop";
 
 const DAY_MS = 86_400_000;
 
@@ -92,7 +93,7 @@ export function buildComebackMission(input: {
     .map(({ topicId, topic }) => ({
       topicId,
       title: topic.title,
-      estimatedMinutes: topic.estimatedMinutes,
+      estimatedMinutes: topicMinutes(topic, true),
     }));
 
   if (candidates.length === 0) return null;
@@ -105,18 +106,6 @@ export function buildComebackMission(input: {
     if (total + candidate.estimatedMinutes > COMEBACK_TARGET_MINUTES) continue;
     items.push(candidate);
     total += candidate.estimatedMinutes;
-  }
-
-  // フォールバック: 予算に収まる単位が1つも無い場合（学習単位が5分より大きいとき）は、
-  // いちばん短いものを1件だけにする。復帰直後に通常どおりの学習量を強制しないための
-  // 歯止めなので、ここでは「古い順」より「短い順」を優先する。
-  // 同じ長さが並ぶときは candidates が古い順なので、そのまま古い方が残る。
-  if (items.length === 0) {
-    const shortest = candidates.reduce((best, candidate) =>
-      candidate.estimatedMinutes < best.estimatedMinutes ? candidate : best,
-    );
-    items.push(shortest);
-    total = shortest.estimatedMinutes;
   }
 
   return {

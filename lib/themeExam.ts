@@ -20,6 +20,7 @@ import { THEME_EXAM_PASS_RATE } from "@/types/themeExam";
 import { updateLearningLoopProgress } from "@/lib/learningLoop";
 import { exposureStateFor } from "@/lib/questionExposure";
 import { recordThemeExamAttempt } from "@/lib/chapterReview";
+import { unresolvedWeakTags } from "@/lib/weakTags";
 
 // ============================================================================
 // テーマ別 高難易度試験のデータアクセスと採点（純粋関数）。
@@ -193,9 +194,7 @@ export function recordThemeExamLearningResult(
   const progress = updateLearningLoopProgress(
     {
       ...state.progress,
-      weakTags: Array.from(
-        new Set(allAnswers.filter((answer) => !answer.isCorrect).map((answer) => answer.tag)),
-      ),
+      weakTags: unresolvedWeakTags(allAnswers),
       lastPlayedAt: answeredAt,
     },
     answers.map((answer) => ({

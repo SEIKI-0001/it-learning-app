@@ -15,7 +15,11 @@ import type { TodayActivity, UserAnswer, UserProgress } from "@/types";
 import type { Topic, TopicField } from "@/types/content";
 import { FIELD_LABELS } from "@/types/content";
 import { buildKakomonStages, kakomonAccessFor } from "@/lib/studyPlanner";
-import { KAKOMON_FIELD_DRILL_TARGET } from "@/lib/pastExam/kakomonRules";
+import {
+  EXAM_SHARE,
+  KAKOMON_FIELD_DRILL_TARGET,
+  MINUTES_PER_QUESTION,
+} from "@/lib/pastExam/kakomonRules";
 import { checkpointOrderOf } from "@/lib/kakomonAccess";
 import { summarizeOfficialHistory, type OfficialHistory } from "@/lib/pastExam/officialHistory";
 import { OFFICIAL_EXAM_FIELD_SCOPE, OFFICIAL_EXAM_FIELDS } from "@/lib/questionBank/officialExamField";
@@ -32,19 +36,14 @@ import {
 export const PAST_EXAM_DRILL_ACTIVITY_ID = ACTIVITY_KEYS.past_exam_drill;
 export const PAST_EXAM_RETRY_ACTIVITY_ID = ACTIVITY_KEYS.past_exam_retry;
 
-/** 本番は100問120分。1問あたり約1.2分で見積もる。 */
-const MINUTES_PER_QUESTION = 1.2;
 /** 解き直しは1回10問まで。 */
 const RETRY_MAX = 10;
 /** 3分野混合からランダム演習へ移る目安（解いた公式過去問の総数）。 */
 export const KAKOMON_MIXED_TARGET = 90;
 
-/** 段階ごとの標準問題数（上限）と最低問題数。 */
-const DRILL_SIZE = {
-  field: { max: 15, min: 10 },
-  mixed: { max: 20, min: 10 },
-  random: { max: 30, min: 20 },
-} as const;
+/** 段階ごとの問題数の上限と、共通の最低問題数。 */
+const DRILL_MAX = { field: 15, mixed: 20, random: 30 } as const;
+const DRILL_MIN = 5;
 
 export type DrillStage = "field-drill" | "mixed" | "random" | "retry-wrong";
 
@@ -62,11 +61,18 @@ function questionMinutes(count: number): number {
   return Math.max(3, Math.round(count * MINUTES_PER_QUESTION));
 }
 
-/** 時間予算の半分程度に収まる問題数（段階ごとの下限・上限の範囲で）。 */
-export function drillQuestionCount(stage: keyof typeof DRILL_SIZE, budgetMinutes: number): number {
-  const { max, min } = DRILL_SIZE[stage];
-  const fit = Math.floor((budgetMinutes * 0.5) / MINUTES_PER_QUESTION);
-  return Math.max(min, Math.min(max, fit));
+/** 過去問の枠（1日の量の EXAM_SHARE）に収まる問題数。 */
+function examShareQuestions(budgetMinutes: number): number {
+  return Math.max(DRILL_MIN, Math.floor((budgetMinutes * EXAM_SHARE) / MINUTES_PER_QUESTION));
+}
+
+/** 演習の問題数。同じ日に解き直しがあれば、その分を引く。 */
+function drillQuestionCount(
+  stage: keyof typeof DRILL_MAX,
+  budgetMinutes: number,
+  retryCount: number,
+): number {
+  return Math.max(DRILL_MIN, Math.min(DRILL_MAX[stage], examShareQuestions(budgetMinutes) - retryCount));
 }
 
 export function drillHref(params: {
@@ -202,10 +208,16 @@ export function selectKakomonSpecs(
   const order = checkpointOrderOf(progress) ?? 0;
   const specs: (PastExamRetrySpec | PastExamDrillSpec | PastExamMockSpec)[] = [];
 
+  let retryCount = 0;
   if (stages.get("retry-wrong")?.unlocked) {
+    const questionIds = history.pendingWrongIds.slice(
+      0,
+      Math.min(RETRY_MAX, examShareQuestions(budgetMinutes)),
+    );
+    retryCount = questionIds.length;
     specs.push({
       kind: "past_exam_retry",
-      questionIds: history.pendingWrongIds.slice(0, RETRY_MAX),
+      questionIds,
       pendingTotal: history.pendingWrongIds.length,
     });
   }
@@ -226,7 +238,7 @@ export function selectKakomonSpecs(
       kind: "past_exam_drill",
       stage: "field-drill",
       field,
-      count: drillQuestionCount("field", budgetMinutes),
+      count: drillQuestionCount("field", budgetMinutes, retryCount),
       answered: history.byField[field].answered,
       reason: order === 5 ? "cp5_field" : reason,
     });
@@ -238,7 +250,7 @@ export function selectKakomonSpecs(
     specs.push({
       kind: "past_exam_drill",
       stage: mixed ? "mixed" : "random",
-      count: drillQuestionCount(mixed ? "mixed" : "random", budgetMinutes),
+      count: drillQuestionCount(mixed ? "mixed" : "random", budgetMinutes, retryCount),
       reason,
     });
   }

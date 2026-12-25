@@ -107,41 +107,14 @@ describe("what it asks for", () => {
     expect(mission?.items.length).toBeGreaterThan(0);
   });
 
-  // GF-P1-002「3〜5分の復帰ルート」。件数固定だと1件8分×2件で通常の学習量になる。
-  it("stays inside the minute budget whenever a unit fits", () => {
-    const short = LEARNABLE.filter((t) => t.estimatedMinutes <= COMEBACK_TARGET_MINUTES);
-    if (short.length === 0) return; // 予算に収まる単位が無い教材構成なら fallback 側で担保する
-    const appState = state({
-      lastPlayedAt: daysAgo(5),
-      completedTopics: short.map((t) => t.id),
-    });
-    const mission = buildComebackMission({ state: appState, now: NOW });
-
-    expect(mission?.totalMinutes).toBeLessThanOrEqual(COMEBACK_TARGET_MINUTES);
-  });
-
-  // フォールバック: 予算に収まる単位が1つも無いときは、いちばん短いものを1件だけ。
-  it("falls back to the single shortest unit when nothing fits the budget", () => {
+  // GF-P1-002「3〜5分の復帰ルート」。教材の長さに関わらず、確認問題だけなので5分に収まる。
+  it("stays inside the minute budget even for long lessons", () => {
     const long = LEARNABLE.filter((t) => t.estimatedMinutes > COMEBACK_TARGET_MINUTES);
-    const appState = state({
-      lastPlayedAt: daysAgo(5),
-      completedTopics: long.map((t) => t.id),
-    });
+    const appState = state({ lastPlayedAt: daysAgo(5), completedTopics: long.map((t) => t.id) });
     const mission = buildComebackMission({ state: appState, now: NOW });
-    const shortest = Math.min(...long.map((t) => t.estimatedMinutes));
 
-    expect(mission?.items).toHaveLength(1);
-    expect(mission?.totalMinutes).toBe(shortest);
-  });
-
-  // 回帰: 8分級のトピックしか無くても、復帰直後に通常の学習量を積まない。
-  it("never stacks a normal-sized study load on a returning user", () => {
-    const mission = buildComebackMission({ state: returning(5, 8), now: NOW });
-    const shortest = Math.min(...LEARNABLE.map((t) => t.estimatedMinutes));
-
-    expect(mission?.totalMinutes).toBeLessThanOrEqual(
-      Math.max(COMEBACK_TARGET_MINUTES, shortest),
-    );
+    expect(mission?.items.length).toBeGreaterThan(0);
+    expect(mission?.totalMinutes).toBeLessThanOrEqual(COMEBACK_TARGET_MINUTES);
   });
 
   it("only revisits topics the user already finished", () => {
@@ -153,10 +126,7 @@ describe("what it asks for", () => {
 
   // 予算に収まる単位が複数あるときは、いちばん長く触れていないものから選ぶ。
   it("starts with the topic left untouched the longest", () => {
-    const topics = LEARNABLE.filter(
-      (t) => t.estimatedMinutes <= COMEBACK_TARGET_MINUTES,
-    ).slice(0, 3);
-    if (topics.length < 2) return; // 予算内の教材が足りなければ fallback 側の担保に任せる
+    const topics = LEARNABLE.slice(0, 3);
     const appState = state(
       { lastPlayedAt: daysAgo(5), completedTopics: topics.map((t) => t.id) },
       topics.map((t, i) => answer(t.id, daysAgo([6, 40, 20][i] ?? 10))),
@@ -164,23 +134,6 @@ describe("what it asks for", () => {
     const mission = buildComebackMission({ state: appState, now: NOW });
 
     expect(mission?.items[0].topicId).toBe(topics[1].id);
-  });
-
-  // フォールバック時は「短さ」が優先。同じ長さが並べば古い方が残る。
-  it("prefers the shortest over the stalest when nothing fits the budget", () => {
-    const long = LEARNABLE.filter((t) => t.estimatedMinutes > COMEBACK_TARGET_MINUTES);
-    const shortestMinutes = Math.min(...long.map((t) => t.estimatedMinutes));
-    const stalest = long.find((t) => t.estimatedMinutes > shortestMinutes);
-    const shortest = long.find((t) => t.estimatedMinutes === shortestMinutes);
-    if (!stalest || !shortest) return;
-    const appState = state(
-      { lastPlayedAt: daysAgo(5), completedTopics: [stalest.id, shortest.id] },
-      [answer(stalest.id, daysAgo(90)), answer(shortest.id, daysAgo(3))],
-    );
-    const mission = buildComebackMission({ state: appState, now: NOW });
-
-    expect(mission?.items).toHaveLength(1);
-    expect(mission?.items[0].topicId).toBe(shortest.id);
   });
 
   it("reports the total minutes it will take", () => {

@@ -873,7 +873,7 @@
     },
     {
       "id": "ipa-it-passport-2024-q012",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "strat-generative-ai-dx",
@@ -898,7 +898,7 @@
         }
       ],
       "correctChoice": "A",
-      "explanation": "“人間中心のAI社会原則”のイノベーションの原則は、AIの発展とともに人も進化できるよう、教育・研究環境の国際化や多様化を進め、大学・研究機関・企業といった官民の連携や、人材が組織を越えて移動しやすい環境を整えることを求めています。イは責任の分担を扱う公平性・説明責任及び透明性の原則、ウは利用者への説明に関する原則、エは教育・リテラシーの原則にあたる内容で、いずれもイノベーションの原則そのものではありません。",
+      "explanation": "“人間中心のAI社会原則”のイノベーションの原則は、AIの発展とともに人も進化できるよう、国際化や多様化を進め、大学・研究機関・企業といった官民の連携や、人材が組織を越えて移動しやすい環境を整えることを求めています。イは関係者による責任の分担を述べた人間中心の原則、ウは利用者への適切な説明を求める公平性、説明責任及び透明性の原則、エは教育・リテラシーの原則にあたる内容で、いずれもイノベーションの原則そのものではありません。",
       "estimatedDifficulty": 4,
       "tags": [
         "AI社会原則",
@@ -939,9 +939,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:88a7d1c8f6494aa4c89f7f435fd48b27493025bd0b46827e97ec01d583fd10c2",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:782139510fe9860414ff6529a273c2a237c92e700ca68c81cf98cc5c2eeb791d",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-20",
         "field": "strategy",
@@ -7570,7 +7570,7 @@
     },
     {
       "id": "ipa-it-passport-2024-q097",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-os-software-hardware",
@@ -7595,7 +7595,7 @@
         }
       ],
       "correctChoice": "B",
-      "explanation": "OSSとして提供されているOSは、bのFreeBSDとdのLinuxです。どちらもソースコードが公開され、ライセンスの範囲で自由に利用・改変・再配布ができます。aのAndroidは、中核部分がAOSPとしてオープンソースで公開されていますが、一般に製品として提供されるものには非公開のサービスが組み合わされており、この問題では選択肢の組合せからOSSとして扱われていません。cのiOSは公開されていない商用のOSです。",
+      "explanation": "OSSとして提供されているOSは、aのAndroid、bのFreeBSD、dのLinuxです。いずれもソースコードが公開され、ライセンスの範囲で自由に利用・改変・再配布ができます。Androidは、市販の端末では非公開のサービスと組み合わせて提供されることが多いものの、OS本体はAOSP（Android Open Source Project）としてソースコードが公開されています。cのiOSは、OS全体のソースコードが公開されていない商用のOSです。",
       "estimatedDifficulty": 3,
       "tags": [
         "OSS",
@@ -7636,9 +7636,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:96443b41efaf5b45e498336e6ddc6273d1d9e9a8e902587dd83342919ab1436a",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:0ade6a03000509449c0616c8d8b9ee2ca1a4eb48cb4a9e71d760fbfe68b5e957",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-45",
         "field": "technology",

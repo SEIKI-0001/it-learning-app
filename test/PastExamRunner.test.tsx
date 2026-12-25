@@ -248,6 +248,22 @@ async function flushFinalizationWork() {
   });
 }
 
+/**
+ * 要素が画面に出た直後、React が passive effect（useEffect）を流すより前に一度だけ action を呼ぶ。
+ * MutationObserver は commit 直後のマイクロタスクで動くため、負荷の高い環境でだけ起きる
+ * 「描画済みだが effect は未実行」の順序を、待ち時間に頼らず毎回再現できる。
+ */
+function onceCommitted(find: () => HTMLElement | null, action: (element: HTMLElement) => void) {
+  const observer = new MutationObserver(() => {
+    const element = find();
+    if (!element) return;
+    observer.disconnect();
+    action(element);
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+  return () => observer.disconnect();
+}
+
 describe("モード選択", () => {
   it("練習モードと本番モードを選べる", () => {
     renderRunner();
@@ -1293,7 +1309,8 @@ describe("結果画面", () => {
       return originalFetch(url, init);
     }));
 
-    fireEvent.click(screen.getByRole("button", { name: "採点する" }));
+    // 回答の保存が終わるまでボタンは「回答保存中…」のまま。
+    fireEvent.click(await screen.findByRole("button", { name: "採点する" }));
     await waitFor(() => expect(assessmentActions().filter((action) => action.action === "complete"))
       .toHaveLength(1));
     const oldSession = [...storageValues.entries()].find(([key]) =>
@@ -1370,6 +1387,71 @@ describe("結果画面", () => {
     setItem.mockRestore();
     fireEvent.click(screen.getByRole("button", { name: "保存を再試行する" }));
     expect(await screen.findByText("50%")).toBeInTheDocument();
+    expect([...storageValues.keys()].filter((key) => key.startsWith("fequest:pastExam"))).toEqual([]);
+  });
+
+  it("再開ボタンが出た直後（自動再開の effect より前）に押しても採点が固まらない", async () => {
+    initializeAppState({
+      itExperience: "none",
+      dailyMinutes: "15",
+      examPlan: "undecided",
+      confidence: 1,
+    });
+    assessmentMalformed.complete = 1;
+    renderRunner();
+    await startMode("本番モード");
+    fireEvent.click(screen.getByText("選択肢エの本文"));
+    fireEvent.click(screen.getByRole("button", { name: "採点する" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("保存");
+    cleanup();
+
+    let clicked = false;
+    const stopObserving = onceCommitted(
+      () => screen.queryByRole("button", { name: "続きから再開する" }),
+      (button) => {
+        clicked = true;
+        button.click();
+      },
+    );
+    renderRunner();
+
+    expect(await screen.findByText("50%")).toBeInTheDocument();
+    stopObserving();
+    expect(clicked).toBe(true);
+    // 押した操作と自動再開が、同じ採点を二重に送らないこと（1回目は応答喪失ぶん）。
+    expect(assessmentActions().filter((action) => action.action === "complete")).toHaveLength(2);
+    expect(progressSaves()).toHaveLength(1);
+  });
+
+  it("画面に反映された途中状態を、後から遅れて端末へ書き直さない", async () => {
+    initializeAppState({
+      itExperience: "none",
+      dailyMinutes: "15",
+      examPlan: "undecided",
+      confidence: 1,
+    });
+    progressFailures = 1;
+    renderRunner();
+    await startMode("本番モード");
+    fireEvent.click(screen.getByText("選択肢エの本文"));
+
+    // 別タブでの採点完了などで、保存済みの途中状態が消えた場合を模す。
+    let removed = false;
+    const stopObserving = onceCommitted(
+      () => screen.queryByRole("alert"),
+      () => {
+        removed = true;
+        for (const key of [...storageValues.keys()]) {
+          if (key.startsWith("fequest:pastExam")) storageValues.delete(key);
+        }
+      },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "採点する" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("保存");
+    stopObserving();
+    expect(removed).toBe(true);
+
+    cleanup();
     expect([...storageValues.keys()].filter((key) => key.startsWith("fequest:pastExam"))).toEqual([]);
   });
 

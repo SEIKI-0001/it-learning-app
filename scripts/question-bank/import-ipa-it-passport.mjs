@@ -25,6 +25,8 @@
 //   - 解説がそろっている問題は version 2 / status "published" に上げ、
 //     レビュー情報（reviewedAt / reviewedBy）を付ける。解説の有無で状態が変わるのは
 //     この1点だけで、原文・図表・分類は解説の有無にかかわらず不変。
+//   - 公開後に解説を直した問題は、解説ファイルの revisions に問番号ごとの
+//     version（3以上）/ reviewedAt / reviewedBy / notes を書く。直した問題だけ版が上がる。
 //   - contentHash はアプリ側と同じ実装（lib/questionBank/contentHash.ts）を使う。
 //     explanation はハッシュ対象なので、解説を入れると必ず再計算される。
 //
@@ -110,6 +112,8 @@ function toQuestionRecord(src, exam, syllabusIndex, explanations) {
   const { number } = src;
   const explanation = explanations.byNumber.get(number) ?? "";
   const hasExplanation = explanation !== "";
+  // 公開後に解説を直した問題だけが持つ、問題ごとの版とレビュー情報。
+  const revision = explanations.revisions.get(number);
 
   // --- 原文 -----------------------------------------------------------------
   // 選択肢は必ず A→D の順に並べる（source の記載順に依存させない）。
@@ -156,7 +160,9 @@ function toQuestionRecord(src, exam, syllabusIndex, explanations) {
 
   const record = {
     id: questionId(exam.year, number),
-    version: hasExplanation ? VERSION_WITH_EXPLANATION : VERSION_WITHOUT_EXPLANATION,
+    version:
+      revision?.version ??
+      (hasExplanation ? VERSION_WITH_EXPLANATION : VERSION_WITHOUT_EXPLANATION),
     origin: ORIGIN,
     status: hasExplanation ? STATUS_WITH_EXPLANATION : STATUS_WITHOUT_EXPLANATION,
     primaryTopicId: src.primaryTopicId,
@@ -185,8 +191,8 @@ function toQuestionRecord(src, exam, syllabusIndex, explanations) {
     },
     contentHash: computeContentHash(body),
     // レビュー情報は「解説の二段階監査を通したか」を表す。解説がなければ未レビュー。
-    reviewedAt: hasExplanation ? explanations.reviewedAt : null,
-    reviewedBy: hasExplanation ? explanations.reviewedBy : null,
+    reviewedAt: revision?.reviewedAt ?? (hasExplanation ? explanations.reviewedAt : null),
+    reviewedBy: revision?.reviewedBy ?? (hasExplanation ? explanations.reviewedBy : null),
   };
 
   if (figures.length > 0) record.figures = figures;
@@ -272,6 +278,22 @@ function loadExplanations(paths) {
     byNumber.set(number, text);
   }
 
+  const revisions = new Map();
+  for (const [key, revision] of Object.entries(file.revisions ?? {})) {
+    const number = Number(key);
+    if (!byNumber.has(number)) problems.push(`revisions の "${key}" に対応する解説がありません。`);
+    if (!Number.isInteger(revision.version) || revision.version <= VERSION_WITH_EXPLANATION) {
+      problems.push(`問${key}: revisions の version は ${VERSION_WITH_EXPLANATION + 1} 以上の整数にしてください。`);
+    }
+    if (typeof revision.reviewedAt !== "string" || Number.isNaN(Date.parse(revision.reviewedAt))) {
+      problems.push(`問${key}: revisions の reviewedAt が ISO8601 の日時ではありません。`);
+    }
+    if (typeof revision.reviewedBy !== "string" || revision.reviewedBy.trim() === "") {
+      problems.push(`問${key}: revisions の reviewedBy が空です。`);
+    }
+    revisions.set(number, revision);
+  }
+
   if (problems.length > 0) {
     throw new Error(`独自解説に問題があります:\n  - ${problems.join("\n  - ")}`);
   }
@@ -284,7 +306,7 @@ function loadExplanations(paths) {
     );
   }
 
-  return { byNumber, reviewedAt: file.reviewedAt, reviewedBy: file.reviewedBy };
+  return { byNumber, revisions, reviewedAt: file.reviewedAt, reviewedBy: file.reviewedBy };
 }
 
 /** 生成前に、入力そのものが壊れていないかを確認する。 */

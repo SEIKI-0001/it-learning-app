@@ -609,9 +609,9 @@ function buildSignals(f: FactsBase, weekAnswers: UserAnswer[], timeZone?: string
       strength: 50 + Math.min(f.reviews.due, 20),
       tentative: false,
       fact: `復習予定日を過ぎたトピックが${f.reviews.due}件ある`,
-      title: `復習が${f.reviews.due}件たまっています`,
-      body: `復習予定日を過ぎたトピックが${f.reviews.due}件あります。新しい範囲を増やす前にここを減らすと、覚えた内容を取りこぼさずに済みます。`,
-      numbers: [f.reviews.due],
+      title: "復習の時期がきたレッスンがあります",
+      body: "復習は、期限の古い順に毎日のメニューへ入ります。1件5分ほどの確認問題なので、今日の分を終えるだけで大丈夫です。",
+      numbers: [],
     });
   }
 
