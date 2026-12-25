@@ -115,7 +115,12 @@ describe("NetworkAddressExperience", () => {
     expect(capsuleKind()).toBe("query");
 
     act(() => {
-      vi.advanceTimersByTime(2500);
+      vi.advanceTimersByTime(4000);
+    });
+    // 1行ずつ見ていく間は、まだ見つけない
+    expect(screen.getByTestId("dns-lookup")).toHaveAttribute("data-state", "searching");
+    act(() => {
+      vi.advanceTimersByTime(900);
     });
     expect(screen.getByTestId("dns-lookup")).toHaveAttribute("data-state", "found");
     expect(packet).toHaveTextContent("変換結果");
@@ -247,6 +252,27 @@ describe("NetworkAddressExperience", () => {
       vi.advanceTimersByTime(700);
     });
     expect(capsuleKind()).toBe("query");
+  });
+
+  it("gives extra reading time after the lookup is found", () => {
+    vi.useFakeTimers();
+    renderJourney();
+    const forward = screen.getByRole("button", { name: "1ステップ進む" });
+    fireEvent.click(forward);
+    fireEvent.click(forward);
+    fireEvent.click(screen.getByRole("button", { name: "名前解決を再生" }));
+    act(() => {
+      vi.advanceTimersByTime(4900);
+    });
+    expect(screen.getByTestId("dns-lookup")).toHaveAttribute("data-state", "found");
+    act(() => {
+      vi.advanceTimersByTime(5500);
+    });
+    expect(screen.getByText("3 / 8")).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(screen.getByText("4 / 8")).toBeInTheDocument();
   });
 
   it("switches between private and global addresses on slide 1", () => {

@@ -32,9 +32,11 @@ type NetworkPhase = {
 
 // 模型の動きが止まってから、説明を読んで目で確かめるだけの間を取る
 const AUTOPLAY_READ_MS = 4000;
+// 対応表で見つけた結果は、表と説明の両方を読むので長めに待つ
+const LOOKUP_READ_MS = 6000;
 const DNS_TIMEOUT_MS = 2600;
-// 対応表を探す間を見せてから、名前をIPアドレスに変える
-const DNS_LOOKUP_MS = 2400;
+// 対応表を1行ずつ見ていく間を見せてから、名前をIPアドレスに変える（dnsdiorama.module.css の lookupScan と合わせる）
+const DNS_LOOKUP_MS = 4800;
 
 const IDLE_LANES: Record<LaneId, LaneState> = {
   query: "idle",
@@ -329,9 +331,9 @@ function DnsJourney() {
       setInspectPacket(false);
       setIndex(next);
       if (next >= lastIndex) setPlaying(false);
-    }, AUTOPLAY_READ_MS);
+    }, step.lookup ? LOOKUP_READ_MS : AUTOPLAY_READ_MS);
     return () => window.clearTimeout(timer);
-  }, [busy, index, lastIndex, lookingUp, playing, reducedMotion]);
+  }, [busy, index, lastIndex, lookingUp, playing, reducedMotion, step.lookup]);
 
   // 問い合わせがDNSに届いてから、一拍おいてタイムアウトを確定させる。
   useEffect(() => {
@@ -342,10 +344,10 @@ function DnsJourney() {
 
   // 対応表で名前を探してから、IPアドレスに変換する。
   useEffect(() => {
-    if (!lookingUp) return;
+    if (!lookingUp || busy) return;
     const timer = window.setTimeout(() => setConverted(true), DNS_LOOKUP_MS);
     return () => window.clearTimeout(timer);
-  }, [lookingUp]);
+  }, [busy, lookingUp]);
 
   function goTo(next: number, limit = lastIndex) {
     const clamped = Math.max(0, Math.min(next, limit));

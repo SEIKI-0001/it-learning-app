@@ -47,8 +47,12 @@ export function projectLine(c: Cam, pts: V3[]): P2[][] {
   return out;
 }
 
+const segments = (pts: V3[]) => pts.slice(1).map((p, i) => Math.hypot(...p.map((x, j) => x - pts[i][j])));
+/** 折れ線の道のり（m） */
+export const pathLength = (pts: V3[]) => segments(pts).reduce((a, b) => a + b, 0);
+
 export function along(pts: V3[], t: number): V3 {
-  const seg = pts.slice(1).map((p, i) => Math.hypot(...p.map((x, j) => x - pts[i][j])));
+  const seg = segments(pts);
   let d = seg.reduce((a, b) => a + b, 0) * Math.min(1, Math.max(0, t));
   for (let i = 0; i < seg.length; i++) {
     if (d <= seg[i] || i === seg.length - 1) return mix3(pts[i], pts[i + 1], seg[i] ? Math.min(1, d / seg[i]) : 1);
