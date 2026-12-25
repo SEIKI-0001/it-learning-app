@@ -6076,7 +6076,7 @@
     },
     {
       "id": "ipa-it-passport-2022-q078",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-algorithm-flowchart",
@@ -6101,7 +6101,7 @@
         }
       ],
       "correctChoice": "B",
-      "explanation": "手順（2）は、合計値が9より大きいとき、その値を10進で表したときの各桁の数字を足し合わせる操作です。jが2桁のとき、十の位はj÷10の商であるk、一の位はj－10×kで求められます。したがって新しいjはk＋(j－10×k)となります。アでは一の位しか残らず、エではjをそのまま足してしまい、ウは式の形が成り立ちません。桁の分解を式でどう表すかがこの問題の要点です。",
+      "explanation": "手順（2）は、合計値が9より大きいとき、その値を10進で表したときの各桁の数字を足し合わせる操作です。jが2桁のとき、十の位はj÷10の商であるk、一の位はj－10×kで求められます。したがって新しいjはk＋(j－10×k)となります。アでは一の位しか残らず、エではjをそのまま足してしまい、ウは一の位を正しく取り出せません（例えばjが25なら、正しくは2＋5＝7ですが、ウでは2＋15×2＝32になります）。桁の分解を式でどう表すかがこの問題の要点です。",
       "estimatedDifficulty": 4,
       "tags": [
         "擬似言語",
@@ -6142,9 +6142,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:4739632fae46e5f077925ec7fa82b571053dfcc6eccaf42e2e492c7bda5ef2b1",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:5e4c5ac72dcba6725db231ae5da941cd141ccd770e75016a81158a7c83772c8a",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-37",
         "field": "technology",
@@ -7580,7 +7580,7 @@
     },
     {
       "id": "ipa-it-passport-2022-q097",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-iot",
@@ -7605,7 +7605,7 @@
         }
       ],
       "correctChoice": "D",
-      "explanation": "IoTデバイスでは、周囲の状態を計測して電気信号に変える部品をセンサ、受け取った信号に応じて物理的に動作する部品をアクチュエータと呼びます。図では水田の水位を計測してサーバへ送る側がセンサ、サーバからの開閉指示を受けて水門を動かす側がアクチュエータです。IoTゲートウェイはデバイスとネットワークの間を中継する機器であり、図では通信機能部がその役割にあたります。",
+      "explanation": "IoTデバイスでは、周囲の状態を計測して電気信号に変える部品をセンサ、受け取った信号に応じて物理的に動作する部品をアクチュエータと呼びます。図では水田の水位を計測してサーバへ送る側がセンサ、サーバからの開閉指示を受けて水門を動かす側がアクチュエータです。IoTゲートウェイはデバイスとネットワークの間を中継する機器で、水位の計測や水門の操作をする部品ではないため、aにもbにも当てはまりません。",
       "estimatedDifficulty": 2,
       "tags": [
         "センサ",
@@ -7649,9 +7649,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:d57cffafb63740e327045359df942e007a5b9b36df989f1e9219c42dfc95ec9e",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:4a1f7603796125a8a52e40e069185d2945e312337ee076a8b5f14ef732120e52",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "figures": [
         {
           "id": "q097-figure-1",

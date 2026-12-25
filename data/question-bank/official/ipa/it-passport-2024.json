@@ -951,7 +951,7 @@
     },
     {
       "id": "ipa-it-passport-2024-q013",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "strat-business-systems",
@@ -976,7 +976,7 @@
         }
       ],
       "correctChoice": "D",
-      "explanation": "名寄せは、氏名や生年月日、住所などを手掛かりに、同一人物や同一法人が持つ複数の口座やデータを突き合わせて一つにまとめ、顧客単位で管理できるようにする作業です。金融機関では預金保険の対象額の把握などに欠かせません。アカウントアグリゲーションは、利用者が複数の金融機関の口座情報を一つの画面でまとめて見られるサービス、垂直統合は調達から販売までを自社で抱える経営形態、キーマッピングは一般的な用語ではありません。",
+      "explanation": "名寄せは、氏名や生年月日、住所などを手掛かりに、同一人物や同一法人が持つ複数の口座やデータを突き合わせて一つにまとめ、顧客単位で管理できるようにする作業です。金融機関では預金保険の対象額の把握などに欠かせません。アカウントアグリゲーションは、利用者が複数の金融機関の口座情報を一つの画面でまとめて見られるサービス、垂直統合は調達から販売までを自社で抱える経営形態、キーマッピングはキーボードのキーに機能を割り当てることなどを指す用語で、いずれも口座を顧客ごとにまとめる手続ではありません。",
       "estimatedDifficulty": 3,
       "tags": [
         "名寄せ",
@@ -1017,9 +1017,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:099e7346b87c0c8d71fb479f4ba3f8ae5523eb4403674fcdf212e6287a11320b",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:772bb67f239cef7bed9c89c86551935baaadfbea267d5f74b6ce3fd6edb0c172",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-14",
         "field": "strategy",
@@ -6545,7 +6545,7 @@
     },
     {
       "id": "ipa-it-passport-2024-q084",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-iot",
@@ -6570,7 +6570,7 @@
         }
       ],
       "correctChoice": "D",
-      "explanation": "マルチホップは、電波が直接届かない遠くの相手へも、間にあるデバイスが次々と中継（ホップ）していくことで通信を成立させる技術です。1台あたりの送信出力が小さくても広い範囲をカバーできるため、IoTエリアネットワークに向いています。GPSは衛星による測位、MIMOは複数のアンテナで通信を高速化する技術、キャリアアグリゲーションは複数の周波数帯をまとめて使う技術で、いずれも中継による中継網ではありません。",
+      "explanation": "マルチホップは、電波が直接届かない遠くの相手へも、間にあるデバイスが次々と中継（ホップ）していくことで通信を成立させる技術です。1台あたりの送信出力が小さくても広い範囲をカバーできるため、IoTエリアネットワークに向いています。GPSは衛星による測位、MIMOは複数のアンテナで通信を高速化する技術、キャリアアグリゲーションは複数の周波数帯をまとめて使う技術で、いずれもデバイスが中継を繰り返して通信範囲を広げる技術ではありません。",
       "estimatedDifficulty": 3,
       "tags": [
         "マルチホップ",
@@ -6611,9 +6611,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:04bfcf295afe1ed139ffc535ab9fe4489a45841303c0804ea4db58994d301649",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:dc87c894964b929d277460e319531606325caeeb3528c5ef9eb73ae1aeaf1b67",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-17",
         "field": "strategy",
@@ -6623,7 +6623,7 @@
     },
     {
       "id": "ipa-it-passport-2024-q085",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-algorithm-flowchart",
@@ -6648,7 +6648,7 @@
         }
       ],
       "correctChoice": "D",
-      "explanation": "2進数の各桁の重みは、末尾から数えてi番目なら2の（i－1）乗です。1番目が1、2番目が2、3番目が4と対応するので、aには2の（i－1）乗が入ります。整数値は各桁の数字にその重みを掛けたものを足し合わせて求めるので、bにはintegerNum ＋ digitNum × exponentが入ります。掛け算で累積するとintegerNumの初期値0のまま変化しません。（2のi乗）－1では重みが1桁ずれてしまいます。",
+      "explanation": "2進数の各桁の重みは、末尾から数えてi番目なら2の（i－1）乗です。1番目が1、2番目が2、3番目が4と対応するので、aには2の（i－1）乗が入ります。整数値は各桁の数字にその重みを掛けたものを足し合わせて求めるので、bにはintegerNum ＋ digitNum × exponentが入ります。掛け算で累積するとintegerNumの初期値0のまま変化しません。（2のi乗）－1では値が1、3、7となり、各桁の重みである1、2、4と一致しません。",
       "estimatedDifficulty": 4,
       "tags": [
         "擬似言語",
@@ -6689,9 +6689,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:aff16635c7a26cca7a7adf2ce0b03b516ff3cd191576a24ae29d28f1eaa1741e",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:be9a959c66004f2dce4c38c68c0df2b60842b8914e785b3b4d9dc7828a6ace8f",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-37",
         "field": "technology",

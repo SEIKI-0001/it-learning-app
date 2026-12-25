@@ -940,7 +940,7 @@
     },
     {
       "id": "ipa-it-passport-2023-q013",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "strat-accounting-break-even",
@@ -965,7 +965,7 @@
         }
       ],
       "correctChoice": "D",
-      "explanation": "現在の1個当たりの変動費は700円で、固定費は600,000円です。販売単価を800円に下げると、1個売るごとに得られる限界利益は800－700＝100円になります。赤字にならないためには限界利益の合計が固定費以上であればよいので、100×販売個数 ≧ 600,000となり、販売個数は6,000個以上必要です。単価を200円下げると限界利益が3分の1以下になるため、必要な販売数量が大きく増える点がこの問題の要点です。",
+      "explanation": "現在の1個当たりの変動費は700円で、固定費は600,000円です。販売単価を800円に下げると、1個売るごとに得られる限界利益は800－700＝100円になります。赤字にならないためには限界利益の合計が固定費以上であればよいので、100×販売個数 ≧ 600,000となり、販売個数は6,000個以上必要です。単価を200円下げると限界利益が300円から100円へと3分の1になるため、必要な販売数量が大きく増える点がこの問題の要点です。",
       "estimatedDifficulty": 3,
       "tags": [
         "損益分岐点",
@@ -1009,9 +1009,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:7647b30feaa210dabb90b153e4b3ad790bcc183e82cdbe9ee38275a1622f0491",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:dc99d1211c857d8255bde8a072e3be0dcd6da2e3ddb0204cbae5d9d3cf520bb5",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "figures": [
         {
           "id": "q013-figure-1",
@@ -2277,7 +2277,7 @@
     },
     {
       "id": "ipa-it-passport-2023-q030",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "strat-legal-compliance",
@@ -2302,7 +2302,7 @@
         }
       ],
       "correctChoice": "A",
-      "explanation": "AML（Anti-Money Laundering）は、犯罪で得た資金を正当な収入に見せかけるマネーロンダリングを防ぐために、金融機関などが行う本人確認や取引のモニタリングといった一連の取組を指します。インサイダー取引規制は未公表の重要情報を使った株取引を禁じる制度、スキミングはカードの磁気情報を盗み取る手口、フィッシングは偽サイトへ誘導して情報を盗む手口で、いずれも防止する側の取組ではありません。",
+      "explanation": "AML（Anti-Money Laundering）は、犯罪で得た資金を正当な収入に見せかけるマネーロンダリングを防ぐために、金融機関などが行う本人確認や取引のモニタリングといった一連の取組を指します。インサイダー取引規制は未公表の重要情報を使った株取引を禁じる制度、スキミングはカードの磁気情報を盗み取る手口、フィッシングは偽サイトへ誘導して情報を盗む手口で、いずれもマネーロンダリングを防ぐための取組ではありません。",
       "estimatedDifficulty": 3,
       "tags": [
         "AML",
@@ -2343,9 +2343,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:87553b66e7a0569787e22de660990b2a507e4a89044b51cb19136fa3de8040e3",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:77cbc331872c7d59da4e19fa6d1c6e81211571b92e1544050910a29bbc2da939",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-07",
         "field": "strategy",
@@ -6885,7 +6885,7 @@
     },
     {
       "id": "ipa-it-passport-2023-q088",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-io-devices",
@@ -6910,7 +6910,7 @@
         }
       ],
       "correctChoice": "C",
-      "explanation": "DVD-ROMは、製造時に内容が書き込まれた読出し専用のDVDです。市販のソフトウェアや映像作品の配布に使われます。DVD-Rは一度だけ書き込めるライトワンス型、DVD-RWとDVD-RAMは繰り返し書き換えができる型です。名前の末尾がROMなら読出し専用、Rなら追記型、RWやRAMなら書換え型、と対応付けて覚えると、CDやBDでも同じ考え方が使えます。",
+      "explanation": "DVD-ROMは、製造時に内容が書き込まれた読出し専用のDVDです。市販のソフトウェアや映像作品の配布に使われます。DVD-Rは一度だけ書き込めるライトワンス型、DVD-RWとDVD-RAMは繰り返し書き換えができる型です。名前の末尾がROMなら読出し専用、Rなら追記型、RWやRAMなら書換え型、と対応付けて覚えましょう。CDのCD-ROM、CD-R、CD-RWも同じ考え方です。なお、BDの書換え型はBD-REと呼びます。",
       "estimatedDifficulty": 2,
       "tags": [
         "DVD-ROM",
@@ -6951,9 +6951,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:63fd1d208d4b04ff280598f6f46d3ae84d4b0709b6fc7d5ccecb22d91143c5da",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:868df91e02b38c255be0f6137e24889aafdd8dae79eed30433ff52ae87373224",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-42",
         "field": "technology",

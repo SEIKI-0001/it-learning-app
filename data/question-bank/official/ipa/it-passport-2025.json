@@ -5503,7 +5503,7 @@
     },
     {
       "id": "ipa-it-passport-2025-q071",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-wireless-mobile",
@@ -5528,7 +5528,7 @@
         }
       ],
       "correctChoice": "D",
-      "explanation": "電波は周波数が低いほど回折しやすく、障害物の裏側にも回り込んで届きやすい性質があります。日本国内の携帯電話で使われる周波数のうち、700MHz帯から900MHz帯はこの性質を持ち、屋内や建物の陰でもつながりやすいことからプラチナバンドと呼ばれています。周波数が高いほど回り込むという説明は逆になり、単位をGHzとすると700GHzという実在しない帯域を指すことになります。低い周波数とMHzという単位の組合せが正しい記述です。",
+      "explanation": "電波は周波数が低いほど回折しやすく、障害物の裏側にも回り込んで届きやすい性質があります。日本国内の携帯電話で使われる周波数のうち、700MHz帯から900MHz帯はこの性質を持ち、屋内や建物の陰でもつながりやすいことからプラチナバンドと呼ばれています。周波数が高いほど回り込むという説明は逆になり、単位をGHzとすると700GHz〜900GHzとなり、携帯電話で使われる周波数よりはるかに高くなってしまいます。低い周波数とMHzという単位の組合せが正しい記述です。",
       "estimatedDifficulty": 3,
       "tags": [
         "プラチナバンド",
@@ -5569,9 +5569,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:5dae8353b7c10ec68392d93d6fd2b2bb22d30f5c0d0806df029c83faf633b473",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:e475af71f106d50ed218b00651e7736c5f1942748a5bc07c9a6201579b7ba886",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-58",
         "field": "technology",
@@ -5816,7 +5816,7 @@
     },
     {
       "id": "ipa-it-passport-2025-q075",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-computer-core",
@@ -5841,7 +5841,7 @@
         }
       ],
       "correctChoice": "C",
-      "explanation": "半導体メモリは、電気的に情報を記憶する集積回路を使う記憶素子です。cのRAMは主記憶に使われる半導体メモリ、dのSSDはフラッシュメモリを使う補助記憶装置、eのUSBメモリも同じくフラッシュメモリを内蔵しています。一方、aのCD-ROMとbのDVD-RAMは、レーザー光でディスク上の記録面を読み書きする光ディスクであり、半導体は使っていません。名前にRAMと付いていても、DVD-RAMは光ディスクである点が引っかけになっています。",
+      "explanation": "半導体メモリは、電気的に情報を記憶する集積回路を使う記憶素子です。cのRAMは主記憶に使われる半導体メモリ、dのSSDはフラッシュメモリを使う補助記憶装置、eのUSBメモリも同じくフラッシュメモリを内蔵しています。一方、aのCD-ROMとbのDVD-RAMは、レーザー光を使ってディスクの記録面のデータを扱う光ディスクであり、記憶素子に半導体メモリは使っていません。CD-ROMは読出し専用、DVD-RAMは書換えができます。名前にRAMと付いていても、DVD-RAMは光ディスクである点が引っかけになっています。",
       "estimatedDifficulty": 2,
       "tags": [
         "半導体メモリ",
@@ -5882,9 +5882,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:061bef7202736b62115802711e9432f6e056c0d476cb054371d01481e89fd808",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:afb853722e12e4744a58a3162d7d9aed35a7c2584e45cb270736ad1bc3c92c0e",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-40",
         "field": "technology",
@@ -6139,7 +6139,7 @@
     },
     {
       "id": "ipa-it-passport-2025-q079",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-multimedia-compression",
@@ -6164,7 +6164,7 @@
         }
       ],
       "correctChoice": "A",
-      "explanation": "サムネイルは、画像や文書ファイルの内容を縮小して一覧表示したもので、開かなくても中身の見当が付くようにするための表示です。親指の爪ほどの小さな絵という意味からこの名前が付いています。イは処理内容を表す小さな絵記号であるアイコン、ウは利用者の分身として振る舞うアバター、エは複数のファイルをまとめたアーカイブの説明です。いずれも小さく表示するという点で似ていますが、元のファイルの内容を縮小して見せるかどうかで区別できます。",
+      "explanation": "サムネイルは、画像や文書ファイルの内容を縮小して表示したもので、ファイルを開かなくても中身の見当が付くようにします。一覧画面などでよく使われます。親指の爪ほどの小さな絵という意味からこの名前が付いています。イは処理内容を表す小さな絵記号であるアイコン、ウは利用者の分身として振る舞うアバター、エは複数のファイルをまとめたアーカイブの説明です。特にアイコンとは小さく表示する点が似ていますが、元のファイルの内容を縮小して見せるかどうかで区別できます。",
       "estimatedDifficulty": 2,
       "tags": [
         "サムネイル",
@@ -6205,9 +6205,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:c68dd75066ab6a56f65c53ccf45b2e8ae5b7f1fe0b28d89a29315abd572ddbc1",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:e33f74f0e29a9a80403ec80e800add47b929aa40ad71145fb2009d6cb136d3d8",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-35",
         "field": "technology",
