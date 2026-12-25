@@ -221,7 +221,9 @@ export default function PastExamRunner({ year, yearLabel, questions }: Props) {
     [finalizationIdentity],
   );
 
-  useEffect(() => {
+  // 描画と同じ commit の中で保存する。useEffect だと、画面に出てから保存されるまでに
+  // 隙間ができ、その間に別の処理が書いた・消した途中状態を古い内容で上書きしうる。
+  useLayoutEffect(() => {
     if (userReady && session) saveSession(sessionUserId, session);
   }, [session, sessionUserId, userReady]);
 
@@ -593,7 +595,10 @@ export default function PastExamRunner({ year, yearLabel, questions }: Props) {
     }
   }, [finalizationIdentity, isFinalizingCurrentIdentity, questions, year]);
 
-  useEffect(() => {
+  // 世代の切り替えは、再開ボタンが押せるようになるのと同じ commit で済ませる。
+  // useEffect に置くと、描画直後のクリックで始まった採点を「古い世代」とみなして
+  // 打ち切り、ロックだけが残って全ボタンが無効のまま固まる。
+  useLayoutEffect(() => {
     if (identityGenerationRef.current !== finalizationIdentity) {
       identityGenerationRef.current = finalizationIdentity;
       finalizationGenerationRef.current += 1;
@@ -610,6 +615,9 @@ export default function PastExamRunner({ year, yearLabel, questions }: Props) {
         setFinalizingIdentity(null);
       }
     }
+  }, [finalizationIdentity]);
+
+  useEffect(() => {
     if (!userReady) return;
     const existing = loadSession(sessionUserId, year, "exam");
     if (!existing || !hasFrozenFinalization(existing.pendingMutation)) return;
