@@ -1058,3 +1058,20 @@ a.todoRow:hover {
     transition: none;
   }
 }
+
+/* ───────── モチット配色（app/theme-mochit.css） ───────── */
+
+:global(html[data-theme="mochit"]) .card,
+:global(html[data-theme="mochit"]) .links {
+  border: 2.5px solid var(--ink);
+  border-radius: 22px;
+}
+
+:global(html[data-theme="mochit"]) .label {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+:global(html[data-theme="mochit"]) .next {
+  border-radius: 22px;
+}

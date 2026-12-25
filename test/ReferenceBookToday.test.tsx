@@ -255,8 +255,9 @@ describe("TodayReferenceGuide", () => {
 });
 
 // 初回設定は1画面1問。参考書は最後の質問なので「次へ」で送ってから選ぶ。
+// 画面の見た目 → 試験日 → 学習時間 → 知識 → 進め方 → 参考書
 function goToBookStep() {
-  for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole("button", { name: "次へ" }));
+  for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole("button", { name: "次へ" }));
 }
 
 describe("オンボーディングの参考書選択", () => {

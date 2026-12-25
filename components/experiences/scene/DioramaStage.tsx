@@ -601,6 +601,7 @@ export function DioramaStage({
         ref={stageRef}
         className={`${styles.stage} ${className ?? ""}`}
         style={{ "--aspect": aspect, "--aspect-mobile": aspectMobile } as CSSProperties}
+        data-light-island
         data-testid={testId}
         data-diorama-stage=""
         data-dragging={dragging ? "true" : "false"}

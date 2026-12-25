@@ -45,6 +45,7 @@ export function AuthFlow({ who, where, phase, reducedMotion }: { who: Who; where
   return (
     <div
       className={`${styles.stage} ${reducedMotion ? styles.reduced : ""} relative h-[168px] overflow-hidden rounded-xl bg-gray-50 ring-1 ring-gray-200`}
+      data-light-island
       data-testid="auth-flow"
       data-at={at}
       data-blocked={blocked ? "true" : "false"}

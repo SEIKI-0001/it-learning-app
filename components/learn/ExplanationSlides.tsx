@@ -82,7 +82,8 @@ export default function ExplanationSlides({
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <div className="grid">
+        {/* 改行できない長い語句で列が画面より広がり、右端が切れるのを防ぐ */}
+        <div className="grid grid-cols-[minmax(0,1fr)] break-words">
           {slides.map((slide, index) => {
             const isActive = index === activeIndex;
             return (

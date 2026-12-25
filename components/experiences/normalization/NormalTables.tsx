@@ -156,7 +156,7 @@ export function NormalTables({ stage, priceUp }: { stage: number; priceUp: boole
   const focus = STAGE_FOCUS[stage];
   const linked = focus === "link" ? linkedColumns(tables) : new Set<string>();
   return (
-    <div className={styles.board} data-stage={stage} data-focus={focus} data-testid="norm-board" key={stage}>
+    <div data-light-island="paper" className={styles.board} data-stage={stage} data-focus={focus} data-testid="norm-board" key={stage}>
       {tables.map((table) => {
         const rows = tableRows(table, priceUp);
         return (

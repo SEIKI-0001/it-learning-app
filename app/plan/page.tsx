@@ -27,6 +27,7 @@ import {
 } from "@/lib/checkpoints";
 import { useBadgeSync } from "@/lib/useBadgeSync";
 import BottomNav from "@/components/BottomNav";
+import PageHeader from "@/components/ui/PageHeader";
 import RoadmapMap from "@/components/RoadmapMap";
 import CheckpointGateCard from "@/components/checkpoints/CheckpointGateCard";
 import BookPlanSection from "@/components/plan/BookPlanSection";
@@ -137,34 +138,38 @@ export default function PlanPage() {
 
   return (
     <main className="min-h-screen pb-24">
-      <header className="pt-3 md:pt-6 lg:pt-8">
-        <div className="mx-auto w-full max-w-3xl px-3 md:px-4">
-          <div className="rounded-[14px] border border-[var(--panel-border)] bg-[var(--panel-bg)] px-[18px] py-5 md:rounded-2xl md:px-7 md:py-6">
-          <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-medium leading-snug tracking-[-0.015em] text-gray-900 md:text-[30px]">学習計画</h1>
-            <Link
-              href="/settings"
-              className="text-xs text-brand-700 underline decoration-brand-200 underline-offset-2 hover:decoration-brand-600"
-            >
-              設定
-            </Link>
-          </div>
-          <div className="mt-4 border-y border-gray-200 py-3">
-            <p className="text-xs text-gray-500">試験まで</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums text-gray-900">
-              {plan.daysUntilExam === null ? (
-                <span className="text-base font-normal text-gray-500">未設定</span>
-              ) : (
-                <>
-                  あと{plan.daysUntilExam}
-                  <span className="ml-0.5 text-sm font-normal text-gray-500">日</span>
-                </>
-              )}
-            </p>
-          </div>
+      <PageHeader
+        title="学習計画"
+        mochit={{
+          face: "cheering",
+          say:
+            plan.daysUntilExam === null
+              ? "試験日を決めると、毎日やる量をぼくが逆算するよ。"
+              : "試験日から逆算して並べておいたよ。遅れても、立て直せるから大丈夫。",
+        }}
+        accessory={
+          <Link
+            href="/settings"
+            className="text-xs text-brand-700 underline decoration-brand-200 underline-offset-2 hover:decoration-brand-600"
+          >
+            設定
+          </Link>
+        }
+      >
+        <div className="mt-4 border-y border-gray-200 py-3">
+          <p className="text-xs text-gray-500">試験まで</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-gray-900">
+            {plan.daysUntilExam === null ? (
+              <span className="text-base font-normal text-gray-500">未設定</span>
+            ) : (
+              <>
+                あと{plan.daysUntilExam}
+                <span className="ml-0.5 text-sm font-normal text-gray-500">日</span>
+              </>
+            )}
+          </p>
         </div>
-          </div>
-      </header>
+      </PageHeader>
 
       <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6">
         {/* バッジゲート型ロードマップ: 現在CP・必要バッジ・不足・最終問題の解放状態（詳細） */}

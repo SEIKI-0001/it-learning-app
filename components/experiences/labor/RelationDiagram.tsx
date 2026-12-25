@@ -87,7 +87,7 @@ function Diagram({ mode }: { mode: Mode }) {
   const haken = mode === "haken";
   const markerId = `labor-arrow-${mode}`;
   return (
-    <svg viewBox="0 0 320 236" className="block h-auto w-full" role="img" aria-label={`${c.title}の関係図：${c.left}と${c.right}が${c.contract}を結ぶ。${c.left}と${c.worker}は${c.leftLine}。${c.right}から${c.worker}へは${c.rightLine}。`}>
+    <svg data-light-island="paper" viewBox="0 0 320 236" className="block h-auto w-full" role="img" aria-label={`${c.title}の関係図：${c.left}と${c.right}が${c.contract}を結ぶ。${c.left}と${c.worker}は${c.leftLine}。${c.right}から${c.worker}へは${c.rightLine}。`}>
       <defs>
         <marker id={markerId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" fill="#0868c9" />

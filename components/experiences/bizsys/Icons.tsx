@@ -5,7 +5,7 @@
 /** POS：バーコードを読む → その場で商品・時刻・数量が記録される */
 export function PosIcon() {
   return (
-    <svg viewBox="0 0 240 100" className="mx-auto w-full max-w-xs" role="img" aria-label="レジでバーコードを読み取ると、商品・時刻・数量がその場で販売データとして記録される">
+    <svg data-light-island="paper" viewBox="0 0 240 100" className="mx-auto w-full max-w-xs" role="img" aria-label="レジでバーコードを読み取ると、商品・時刻・数量がその場で販売データとして記録される">
       {/* レジ本体 */}
       <rect x="4" y="16" width="48" height="58" rx="4" className="fill-white stroke-gray-900" strokeWidth="2" />
       <rect x="10" y="22" width="36" height="16" rx="2" className="fill-brand-50 stroke-brand-400" strokeWidth="1.5" />
@@ -66,7 +66,7 @@ export function PosIcon() {
 /** ICカード：内蔵チップをリーダーにかざす → 決済／乗車に使われる */
 export function IcCardIcon() {
   return (
-    <svg viewBox="0 0 220 92" className="mx-auto w-full max-w-xs" role="img" aria-label="ICカードのチップをリーダーにかざすと、決済や乗車に使われる">
+    <svg data-light-island="paper" viewBox="0 0 220 92" className="mx-auto w-full max-w-xs" role="img" aria-label="ICカードのチップをリーダーにかざすと、決済や乗車に使われる">
       {/* ICカード */}
       <rect x="6" y="26" width="70" height="44" rx="6" className="fill-white stroke-gray-900" strokeWidth="2" />
       <rect x="16" y="36" width="16" height="12" rx="2" className="fill-brand-100 stroke-brand-500" strokeWidth="1.5" />
@@ -110,7 +110,7 @@ export function GpsIcon() {
   ];
   const phone = { x: 64, y: 78 };
   return (
-    <svg viewBox="0 0 128 96" className="mx-auto w-full max-w-[9rem]" role="img" aria-label="複数の衛星からの信号で、スマホの現在位置を求める">
+    <svg data-light-island="paper" viewBox="0 0 128 96" className="mx-auto w-full max-w-[9rem]" role="img" aria-label="複数の衛星からの信号で、スマホの現在位置を求める">
       {sats.map((s, i) => (
         <g key={i}>
           <rect x={s.x - 10} y={s.y - 6} width="20" height="12" rx="2" className="fill-white stroke-gray-900" strokeWidth="1.5" />
@@ -132,7 +132,7 @@ export function GpsIcon() {
 /** GIS：地図の上に、人口や店舗などの情報を重ねて分析する */
 export function GisIcon() {
   return (
-    <svg viewBox="0 0 140 96" className="mx-auto w-full max-w-[10rem]" role="img" aria-label="地図の上に人口や店舗の情報を重ねて分析する">
+    <svg data-light-island="paper" viewBox="0 0 140 96" className="mx-auto w-full max-w-[10rem]" role="img" aria-label="地図の上に人口や店舗の情報を重ねて分析する">
       {/* 地図 */}
       <rect x="6" y="6" width="128" height="76" rx="4" className="fill-white stroke-gray-900" strokeWidth="2" />
       {[1, 2, 3].map((i) => (

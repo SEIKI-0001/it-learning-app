@@ -188,7 +188,7 @@ export function ValueChainDiorama({ stations, product, supports, value, stationN
       />
 
       {/* 価値の積み上がり（横棒） */}
-      <div className={base.valueRow} data-testid="value-column" data-total={total}>
+      <div data-light-island="paper" className={base.valueRow} data-testid="value-column" data-total={total}>
         <div className={base.valueHead}>
           <span className={base.valueTitle}>VALUE（生み出した価値）</span>
           <span className={base.valueTotal}>{value.final ? `売値 ${value.final.cost + value.final.margin}` : `価値 ${total}`}</span>

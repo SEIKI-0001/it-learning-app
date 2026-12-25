@@ -135,6 +135,7 @@ export function RequirementsStage({
 
   return (
     <div
+      data-light-island
       className={`${stage.stage} ${styles.stage} p-2.5`}
       data-reduced-motion={reducedMotion ? "true" : "false"}
       data-testid="req-stage"

@@ -83,7 +83,7 @@ function LongTailPanel() {
         />
       </div>
 
-      <svg viewBox="0 0 300 160" className="mx-auto mt-3 w-full max-w-md" role="img" data-testid="ib-longtail" data-shop={shop} aria-label={net ? "80点すべてを売ると、売れにくい70点の合計が売れ筋10点の合計を上回る" : "棚に置ける10点だけを売る実店舗"}>
+      <svg data-light-island="paper" viewBox="0 0 300 160" className="mx-auto mt-3 w-full max-w-md" role="img" data-testid="ib-longtail" data-shop={shop} aria-label={net ? "80点すべてを売ると、売れにくい70点の合計が売れ筋10点の合計を上回る" : "棚に置ける10点だけを売る実店舗"}>
         <text x="2" y="12" fontSize="11" className="fill-gray-500">販売数</text>
         <line x1={GX0} x2={GX0 + GW} y1={GY0} y2={GY0} className="stroke-gray-400" />
         {SALES.map((v, i) => {

@@ -56,7 +56,7 @@ export function SupervisedAnim() {
   const cy = sy(CENTER.ear);
 
   return (
-    <div ref={ref} className="mx-auto mt-3 max-w-sm" data-testid="ml-supervised" data-frame={frame}>
+    <div ref={ref} data-light-island="paper" className="mx-auto mt-3 max-w-sm" data-testid="ml-supervised" data-frame={frame}>
       <StoryCaption step={cap.step} total={4} text={cap.text} done={done} replay={replay} testId="ml-supervised-caption" />
       <div className="mt-1.5 rounded-xl p-2 ring-1 ring-gray-200">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="正解付きの犬と猫の写真から、分ける線を学んで新しい写真を当てる様子">

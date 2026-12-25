@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { createElement } from "react";
 import type { Topic } from "@/types/content";
 import DiagramRenderer from "@/components/diagrams/DiagramRenderer";
@@ -122,7 +123,7 @@ export default function TopicContent({
       {/* 導入: 用語説明の前に「なぜこの概念が必要か」を問いかけて引き込む。
           見た目は解説パネル冒頭（experiences/ui の Panel + SectionTitle + 説明文）に揃える。 */}
       {topic.hookQuestion && (
-        <section className="rounded-xl bg-white p-5 ring-1 ring-gray-200">
+        <section className="classic-only rounded-xl bg-white p-5 ring-1 ring-gray-200">
           <h2 className="flex items-start gap-2.5 text-lg font-bold leading-snug text-gray-900 [word-break:auto-phrase]">
             <span
               aria-hidden
@@ -135,6 +136,19 @@ export default function TopicContent({
           <p className="mt-2 text-sm leading-relaxed text-gray-600">
             {topic.hookQuestion}
           </p>
+        </section>
+      )}
+
+      {/* 配色「モチット」では、同じ問いかけをモチットの吹き出しで出す */}
+      {topic.hookQuestion && (
+        <section className="mochit-only" aria-label="最初に考えてみよう">
+          <div className="mochit-talk">
+            <Image src="/characters/mochit/thinking.webp" width={512} height={512} alt="" unoptimized />
+            <div className="mochit-say">
+              <p className="mochit-tag">最初に考えてみよう</p>
+              <p>{topic.hookQuestion}</p>
+            </div>
+          </div>
         </section>
       )}
 

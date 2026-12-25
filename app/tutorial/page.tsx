@@ -12,7 +12,7 @@ export default function TutorialPage() {
   const returning = Boolean(state?.profile);
 
   return (
-    <main className="min-h-screen bg-brand-800 px-4 py-8 text-white md:py-12">
+    <main data-light-island className="min-h-screen bg-brand-800 px-4 py-8 text-white md:py-12">
       <div className="mx-auto max-w-5xl">
         {returning ? (
           <Link href="/more" className="text-sm font-medium text-brand-100 underline underline-offset-4">
