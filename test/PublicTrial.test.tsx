@@ -19,7 +19,7 @@ describe("public learning trial", () => {
     fireEvent.click(forward);
     fireEvent.click(forward);
     expect(screen.getByTestId("dns-lookup")).toHaveAttribute("data-state", "searching");
-    act(() => vi.advanceTimersByTime(1400));
+    act(() => vi.advanceTimersByTime(2500));
     expect(screen.getByTestId("dns-lookup")).toHaveAttribute("data-state", "found");
     fireEvent.click(screen.getByRole("button", { name: "DNSを止める" }));
     expect(screen.getByTestId("network-scene-caption")).toHaveTextContent("応答が返ってこない");

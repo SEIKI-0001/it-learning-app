@@ -1,637 +1,390 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useGLTF, useTexture } from "@react-three/drei";
-import * as THREE from "three";
-import { damp, lift, pointOn, type V3 } from "../scene3d/math";
-import { CameraRig, CaptionBubble, CaptionProjector, Label, LabelProjector, Mover, useGlowTexture, useInView, useLabelRegistry, type Shot } from "../scene3d/parts";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useInView } from "../scene3d/parts";
 import type { NodeState } from "./NetworkSceneBase";
-import type { CapsuleKind, CapsuleStop, DnsSceneProps, LaneId, LaneState, NetworkNodeId } from "./dnsTypes";
+import type { CapsuleKind, CapsuleStop, DnsSceneProps, NetworkNodeId } from "./dnsTypes";
 import { DnsLookupTable } from "./DnsLookupTable";
 import styles from "./dnsdiorama.module.css";
 import tagStyles from "../netdev/netdev3d.module.css";
+import capStyles from "../scene3d/caption.module.css";
+import { along, ASPECT, camAt, paint, project, projectLine, Reel, world, type P2, type Place, type V3 } from "./zoomView";
 
-// IPアドレス・DNS の図解の「動く3D」版。Blender で作ったジオラマ（public/models/dns-net.glb）を three.js で表示する。
-//   左手前＝自宅の部屋（あなたの PC と Wi-Fi ルータ）/ 真ん中＝インターネット（地球儀）
-//   奥＝DNS サーバ室 / 右＝Web サーバのデータセンター
-// 名前（example.com）を DNS に問い合わせて IP アドレスを受け取り、その IP を宛先に Web サーバへ向かう。
-// 4本の車線（問い合わせ・応答・接続・ページ）は、同じケーブルを行き・帰りで使う（粒の向きで区別する）。
-// 座標は glTF（Y上・手前が +Z、単位 m）。Blender の (x, y, z) は (x, z, -y) になる（~/Blender/dns/scene.py）。
+// IPアドレス・DNS の図解の「ひと続きのズーム」版。
+// 街の全体（マクロ）と部屋の中（ミクロ）は同じ1つのモデル。データが動くと、カメラが「引く → 街を渡る → 寄る」と途切れずに動く。
 
-const MODEL_URL = "/models/dns-net.glb";
-/** Blender で焼き込んだ色×陰影（AO）。焼き込み用のUV（TEXCOORD_0）で貼る */
-const BAKED_URL = "/models/dns-net.webp";
-/** 部屋のパノラマ（金属・ガラスの映り込み用。PC模型と共用） */
-const ENV_URL = "/models/desk-pc-env.webp";
-const BAKED_NODES = ["Static", "Part_Router", "Part_DNS", "Part_Web"];
-
-/** 模型の中の場所。router・internet は通り道（名札は出さない） */
-type Place = NetworkNodeId | "router" | "internet";
-/** 配線。air＝PC と Wi-Fi ルータの間の電波 */
-type Wire = "air" | "wH" | "wD" | "wW";
-
-/** 運ぶ物が止まる点 */
-const STOP: Record<Place, V3> = {
-  user: [-0.53, 0.16, 0.22],
-  router: [-0.4, 0.095, 0.0],
-  internet: [-0.02, 0.215, 0.14],
-  dns: [-0.06, 0.06, -0.3],
-  web: [0.56, 0.06, 0.115],
-};
-/** 名札を置く点 */
-const LABEL_AT: Record<NetworkNodeId, V3> = {
-  // 椅子の右（真上は PC の画面と、手前は左下の札と重なり、左はスマホ幅で切れる）
-  user: [-0.55, 0.08, 0.36],
-  // ラックの左（真上はスマホ幅で上端の吹き出しに隠れる）
-  dns: [-0.1, 0.13, -0.36],
-  web: [0.56, 0.235, 0.04],
-};
-const LABEL_PLACE: Record<NetworkNodeId, "above" | "left" | "right"> = { user: "right", dns: "left", web: "above" };
-/** 吹き出しが指す点（あなた＝PC の画面） */
-const BUBBLE_AT: Record<NetworkNodeId, V3> = {
-  user: [-0.6, 0.23, 0.146],
-  dns: [-0.06, 0.2, -0.335],
-  web: [0.56, 0.2, 0.085],
-};
-/** 状態を示す足元の光 [中心, 幅, 奥行き] */
-const GLOW: Record<NetworkNodeId, { at: V3; size: [number, number] }> = {
-  user: { at: [-0.6, 0.0135, 0.2], size: [0.36, 0.36] },
-  dns: { at: [-0.06, 0.0135, -0.37], size: [0.2, 0.2] },
-  web: { at: [0.56, 0.0135, 0.03], size: [0.22, 0.22] },
-};
-
-/** 配線。Blender の模型のケーブルと同じ点（~/Blender/dns/routes.json を glTF 座標にしたもの） */
-const WIRES: Record<Wire, V3[]> = {
-  air: arc(STOP.user, STOP.router, 0.24),
-  wH: [[-0.4, 0.067, 0.03], [-0.4, 0.0145, 0.03], [-0.4, 0.0145, 0.14], [-0.3, 0.0145, 0.14], [-0.28, 0.0065, 0.14], [-0.075, 0.0065, 0.14]],
-  wD: [[-0.02, 0.0065, 0.085], [-0.02, 0.0065, -0.15], [-0.02, 0.0145, -0.17], [-0.02, 0.0145, -0.31], [-0.06, 0.0145, -0.31], [-0.06, 0.042, -0.331]],
-  wW: [[0.035, 0.0065, 0.14], [0.34, 0.0065, 0.14], [0.36, 0.0145, 0.14], [0.56, 0.0145, 0.14], [0.56, 0.042, 0.089]],
-};
-const WIRE_ENDS: Record<Wire, [Place, Place]> = { air: ["user", "router"], wH: ["router", "internet"], wD: ["internet", "dns"], wW: ["internet", "web"] };
-
-/** 2点を結ぶ空中の弧（電波の道） */
-function arc(a: V3, b: V3, peak: number): V3[] {
-  const pts: V3[] = [];
-  for (let i = 0; i <= 16; i++) {
-    const t = i / 16;
-    pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + 4 * (peak - Math.max(a[1], b[1])) * t * (1 - t), a[2] + (b[2] - a[2]) * t]);
-  }
-  return pts;
-}
-
-/** 車線ごとに通るケーブルと向き（行き＝あなたから先へ） */
-const LANE_WIRES: Record<LaneId, { wires: Wire[]; back: boolean }> = {
-  query: { wires: ["air", "wH", "wD"], back: false },
-  response: { wires: ["air", "wH", "wD"], back: true },
-  web: { wires: ["air", "wH", "wW"], back: false },
-  page: { wires: ["air", "wH", "wW"], back: true },
-};
-/** 行き（要求）は青、帰り（応答・ページ）は緑、塞がった道は赤 */
 const REQUEST = "#3b82f6";
 const RESPONSE = "#10b981";
 const BLOCKED = "#e11d48";
-
-type WireTone = { color: string; back: boolean; blocked: boolean } | null;
-
-function wireTones(lanes: Record<LaneId, LaneState>): Record<Wire, WireTone> {
-  const out: Record<Wire, WireTone> = { air: null, wH: null, wD: null, wW: null };
-  for (const id of Object.keys(lanes) as LaneId[]) {
-    if (lanes[id] !== "active") continue;
-    const { wires, back } = LANE_WIRES[id];
-    for (const w of wires) out[w] = { color: back ? RESPONSE : REQUEST, back, blocked: false };
-  }
-  // 塞がった道は、その先だけ（DNS・Web へのケーブル）を赤く薄く。家からインターネットまでは共有なので塞がない
-  if (!out.wD && (lanes.response === "blocked" || lanes.query === "blocked")) out.wD = { color: BLOCKED, back: false, blocked: true };
-  if (!out.wW && (lanes.web === "blocked" || lanes.page === "blocked")) out.wW = { color: BLOCKED, back: false, blocked: true };
-  return out;
-}
-
-/** 運ぶ物の道のり：止まる点ごとに、どこからどこへ行くか */
-const STOP_ROUTE: Record<CapsuleStop, { route: Place[]; at?: V3 }> = {
-  input: { route: ["user"] },
-  userOut: { route: ["user"] },
-  dnsIn: { route: ["user", "router", "internet", "dns"] },
-  dnsBlocked: { route: ["user", "router", "internet"], at: [-0.02, 0.03, -0.2] },
-  dnsOut: { route: ["dns"] },
-  userIn: { route: ["dns", "internet", "router", "user"] },
-  webOut: { route: ["user"] },
-  webIn: { route: ["user", "router", "internet", "web"] },
-  pageOut: { route: ["web"] },
-  pageIn: { route: ["web", "internet", "router", "user"] },
-};
-
-/** 場所の並びを、配線をたどる道のりにする */
-function routePath(route: Place[], end?: V3): V3[] | undefined {
-  if (route.length < 2) return undefined;
-  const pts: V3[] = [];
-  for (let i = 1; i < route.length; i++) {
-    const [a, b] = [route[i - 1], route[i]];
-    const hit = (Object.entries(WIRE_ENDS) as [Wire, [Place, Place]][]).find(([, [x, y]]) => (x === a && y === b) || (x === b && y === a));
-    if (!hit) continue;
-    const [id, [x]] = hit;
-    // 床のケーブルは少し浮かせてたどる（電波の弧はそのまま）
-    const lane = WIRES[id].map((p) => (id === "air" ? p : lift(p, 0.014)));
-    pts.push(...(x !== a ? [...lane].reverse() : lane));
-    if (i < route.length - 1) pts.push(STOP[b]);
-  }
-  if (end) pts.push(end);
-  return pts;
-}
-
-const PARCEL_COLOR: Record<CapsuleKind, string> = {
-  input: "#64748b",
-  query: "#2563eb",
-  response: "#059669",
-  connect: "#2563eb",
-  connected: "#2563eb",
-  page: "#059669",
-  timeout: "#e11d48",
-};
-
-const SHOT_WIDE: Shot = { pos: [0, 1.42, 1.5], look: [0, -0.02, -0.03] };
-const SHOT_SQUARE: Shot = { pos: [0, 1.8, 1.0], look: [0, 0, -0.1] };
-
-// ---------------------------------------------------------------------------
-// あなたの PC の画面：アドレス欄に名前を入れた状態 → 接続先を探している → ページが表示された状態
-
-const JP = '"Hiragino Sans", "Noto Sans JP", sans-serif';
-type ScreenKind = "typing" | "waiting" | "page";
-
-function drawScreen(kind: ScreenKind) {
-  const W = 320;
-  const H = 200;
-  const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#ffffff";
-  g.fillRect(0, 0, W, H);
-  // アドレス欄
-  g.fillStyle = "#e2e8f0";
-  g.fillRect(0, 0, W, 46);
-  g.fillStyle = "#ffffff";
-  g.beginPath();
-  g.roundRect(14, 9, W - 28, 28, 14);
-  g.fill();
-  g.fillStyle = "#0f172a";
-  g.font = `800 20px ${JP}`;
-  g.textBaseline = "middle";
-  g.fillText("example.com", 30, 24);
-  g.textAlign = "center";
-  if (kind === "page") {
-    g.fillStyle = "#3b82f6";
-    g.fillRect(24, 62, W - 48, 50);
-    g.fillStyle = "#0f172a";
-    g.font = `900 24px ${JP}`;
-    g.fillText("Example Domain", W / 2, 136);
-    g.fillStyle = "#cbd5e1";
-    g.fillRect(40, 158, W - 80, 9);
-    g.fillRect(40, 176, W - 140, 9);
-  } else if (kind === "waiting") {
-    g.fillStyle = "#be123c";
-    g.font = `800 22px ${JP}`;
-    g.fillText("接続先を探しています…", W / 2, 120);
-  }
-  return c;
-}
-
-function PcScreen({ mesh, kind }: { mesh: THREE.Mesh | null; kind: ScreenKind }) {
-  const mat = useMemo(() => new THREE.MeshBasicMaterial({ toneMapped: false }), []);
-  useEffect(() => {
-    const tex = new THREE.CanvasTexture(drawScreen(kind));
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
-    swapMap(mat, tex);
-  }, [kind, mat]);
-  useEffect(() => {
-    attach(mesh, mat);
-  }, [mesh, mat]);
-  return null;
-}
-
-function swapMap(mat: THREE.MeshBasicMaterial, tex: THREE.Texture) {
-  const old = mat.map;
-  mat.map = tex;
-  mat.needsUpdate = true;
-  old?.dispose();
-}
-
-function attach(mesh: THREE.Mesh | null, mat: THREE.Material) {
-  if (mesh) mesh.material = mat;
-}
-
-// ---------------------------------------------------------------------------
-
-type LedKey = "router" | "dns" | "web" | "other";
-type ModelParts = {
-  root: THREE.Object3D;
-  deviceMats: Partial<Record<"router" | NetworkNodeId, THREE.MeshStandardMaterial[]>>;
-  ledMats: Record<LedKey, THREE.MeshBasicMaterial>;
-  globeMats: THREE.MeshStandardMaterial[];
-  screen: THREE.Mesh | null;
-};
-
-const STATE_GLOW = "#60a5fa";
-const ERROR_GLOW = "#f43f5e";
-
-function Network({ nodes, routerOn, netOn, screen, reducedMotion }: { nodes: Record<NetworkNodeId, NodeState>; routerOn: boolean; netOn: boolean; screen: ScreenKind; reducedMotion: boolean }) {
-  const { scene } = useGLTF(MODEL_URL);
-  const baked = useTexture(BAKED_URL, (t) => {
-    t.flipY = false;
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
-  });
-
-  const model = useMemo<ModelParts>(() => {
-    const root = scene.clone(true);
-    const byName: Record<string, THREE.Object3D> = {};
-    root.traverse((o) => {
-      byName[o.name] = byName[o.name] ?? o;
-      const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-    });
-    const eachMesh = (name: string, fn: (m: THREE.Mesh) => void) =>
-      byName[name]?.traverse((o) => {
-        if ((o as THREE.Mesh).isMesh) fn(o as THREE.Mesh);
-      });
-    const partKey: Record<string, "router" | NetworkNodeId> = { Part_Router: "router", Part_DNS: "dns", Part_Web: "web" };
-    const deviceMats: ModelParts["deviceMats"] = {};
-    for (const name of BAKED_NODES) {
-      eachMesh(name, (mesh) => {
-        const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map((m) => {
-          const c = (m as THREE.MeshStandardMaterial).clone();
-          // 金属は焼き込みの「拡散色」が黒になるので貼らない
-          if (c.metalness <= 0.5) {
-            c.map = baked;
-            c.color.set("#ffffff");
-          }
-          const key = partKey[name];
-          if (key) (deviceMats[key] ??= []).push(c);
-          return c;
-        });
-        mesh.material = Array.isArray(mesh.material) ? mats : mats[0];
-      });
-    }
-    const led = (node: string) => {
-      const m = new THREE.MeshBasicMaterial({ color: "#22c55e", toneMapped: false });
-      eachMesh(node, (mesh) => (mesh.material = m));
-      return m;
-    };
-    const ledMats = { router: led("LED_Router"), dns: led("LED_DNS"), web: led("LED_Web"), other: led("LED_Other") };
-    // 地球儀（インターネット）は、使われている間だけ明るく光らせる
-    const globeMats: THREE.MeshStandardMaterial[] = [];
-    eachMesh("Net_Globe", (mesh) => {
-      const c = (mesh.material as THREE.MeshStandardMaterial).clone();
-      globeMats.push(c);
-      mesh.material = c;
-    });
-    let screenMesh: THREE.Mesh | null = null;
-    eachMesh("Scr_PC", (m) => (screenMesh = m));
-    return { root, deviceMats, ledMats, globeMats, screen: screenMesh };
-  }, [scene, baked]);
-
-  const live = useRef<ModelParts | null>(null);
-  useEffect(() => {
-    live.current = model;
-  }, [model]);
-
-  useFrame((state, dt) => {
-    const m3 = live.current;
-    if (!m3) return;
-    const t = state.clock.elapsedTime;
-    const working = (s: NodeState) => s === "active" || s === "sending";
-    const blink = (on: boolean, i: number) => (reducedMotion ? 1 : on ? (Math.sin(t * 14 + i) > 0 ? 1 : 0.3) : 0.55 + 0.15 * Math.sin(t * 2 + i));
-    // ランプ：ふだんは緑でゆっくり、働いている間は速く点滅。止まった DNS は赤、未接続の Web は消える
-    m3.ledMats.router.color.set("#22c55e").multiplyScalar(blink(routerOn, 0));
-    m3.ledMats.dns.color.set(nodes.dns === "error" ? "#ef4444" : "#22c55e").multiplyScalar(nodes.dns === "error" ? (reducedMotion ? 1 : Math.sin(t * 5) > 0 ? 1 : 0.25) : blink(working(nodes.dns), 1));
-    m3.ledMats.web.color.set("#22c55e").multiplyScalar(nodes.web === "disabled" ? 0.08 : blink(working(nodes.web), 2));
-    m3.ledMats.other.color.set("#22c55e").multiplyScalar(nodes.web === "disabled" ? 0.08 : blink(false, 3));
-    const glow = (key: "router" | NetworkNodeId, on: boolean, color: string) => {
-      for (const m of m3.deviceMats[key] ?? []) {
-        m.emissive.set(color);
-        m.setValues({ emissiveIntensity: damp(m.emissiveIntensity, on ? 0.22 : 0, 6, dt) });
-      }
-    };
-    glow("router", routerOn, STATE_GLOW);
-    glow("dns", working(nodes.dns) || nodes.dns === "error", nodes.dns === "error" ? ERROR_GLOW : STATE_GLOW);
-    glow("web", working(nodes.web), STATE_GLOW);
-    const pulse = reducedMotion ? 1 : 0.8 + 0.2 * Math.sin(t * 4);
-    for (const m of m3.globeMats) m.setValues({ emissiveIntensity: damp(m.emissiveIntensity, netOn ? 1.4 * pulse : 0.35, 5, dt) });
-  });
-
-  return (
-    <>
-      <primitive object={model.root} />
-      <PcScreen mesh={model.screen} kind={screen} />
-    </>
-  );
-}
-
-/** 場所の足元の光（止まった所は赤） */
-function NodeGlow({ id, state, reducedMotion }: { id: NetworkNodeId; state: NodeState; reducedMotion: boolean }) {
-  const tex = useGlowTexture();
-  const mat = useRef<THREE.MeshBasicMaterial>(null);
-  const on = state === "active" || state === "sending" || state === "error";
-  const color = state === "error" ? ERROR_GLOW : STATE_GLOW;
-  useFrame((s, dt) => {
-    const m = mat.current;
-    if (!m) return;
-    m.color.set(color);
-    const pulse = reducedMotion ? 1 : 0.8 + 0.2 * Math.sin(s.clock.elapsedTime * 4);
-    m.opacity = damp(m.opacity, on ? 0.45 * pulse : 0, 6, dt);
-  });
-  const g = GLOW[id];
-  return (
-    <mesh position={g.at} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={g.size} />
-      <meshBasicMaterial ref={mat} map={tex} color={color} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
-    </mesh>
-  );
-}
-
-/** 折れ線の管（ケーブルに重ねて光らせる） */
-function useTube(pts: V3[], radius: number) {
-  return useMemo(() => {
-    const path = new THREE.CurvePath<THREE.Vector3>();
-    for (let i = 1; i < pts.length; i++) path.add(new THREE.LineCurve3(new THREE.Vector3(...pts[i - 1]), new THREE.Vector3(...pts[i])));
-    return new THREE.TubeGeometry(path, Math.max(8, pts.length * 12), radius, 8, false);
-  }, [pts, radius]);
-}
-
-/**
- * 配線。ふだんは Blender のケーブルそのもの。使われている間だけ光る管を重ねて、向きに合わせて粒を流す。
- * 塞がった道は赤く薄く（粒は流さない）。air（電波）は管を出さず、弧に沿って粒だけ飛ばす。
- */
-function WireLane({ id, tone, reducedMotion }: { id: Wire; tone: WireTone; reducedMotion: boolean }) {
-  const pts = WIRES[id];
-  const air = id === "air";
-  const tube = useTube(pts, air ? 0.0015 : 0.0045);
-  const mat = useRef<THREE.MeshStandardMaterial>(null);
-  const dots = useRef<THREE.Group>(null);
-  const tmp = useRef(new THREE.Vector3());
-  const color = tone?.color ?? "#94a3b8";
-  const flowing = !!tone && !tone.blocked;
-  const count = air ? 6 : 4;
-  useFrame((s, dt) => {
-    const m = mat.current;
-    if (m) {
-      m.color.set(color);
-      m.emissive.set(color);
-      m.opacity = damp(m.opacity, tone ? (air ? (tone.blocked ? 0 : 0.35) : tone.blocked ? 0.5 : 0.95) : 0, 6, dt);
-      m.emissiveIntensity = tone?.blocked ? 0.5 : 1.4;
-    }
-    const g = dots.current;
-    if (!g) return;
-    g.visible = flowing;
-    if (!flowing) return;
-    g.children.forEach((c, i) => {
-      if (i >= count) {
-        c.visible = false;
-        return;
-      }
-      c.visible = true;
-      let t = reducedMotion ? (i + 0.5) / count : (s.clock.elapsedTime * (air ? 0.7 : 0.5) + i / count) % 1;
-      if (tone?.back) t = 1 - t;
-      const p = pointOn(pts, t, tmp.current);
-      c.position.set(p.x, p.y + (air ? 0 : 0.005), p.z);
-      ((c as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(color);
-    });
-  });
-  return (
-    <group>
-      <mesh geometry={tube} renderOrder={1}>
-        <meshStandardMaterial ref={mat} color={color} roughness={0.4} emissive={color} emissiveIntensity={1.4} transparent opacity={0} depthWrite={false} />
-      </mesh>
-      <group ref={dots} visible={false}>
-        {Array.from({ length: 6 }, (_, i) => (
-          <mesh key={i}>
-            <sphereGeometry args={[air ? 0.005 : 0.0055, 12, 8]} />
-            <meshBasicMaterial color={color} toneMapped={false} />
-          </mesh>
-        ))}
-      </group>
-    </group>
-  );
-}
-
-/** 運ぶ物：データの小包。種類が変わったら一瞬大きくして気づかせる */
-function Parcel({ kind }: { kind: CapsuleKind }) {
-  const ref = useRef<THREE.Group>(null);
-  const flash = useRef(0);
-  const prevKind = useRef(kind);
-  useFrame((s, dt) => {
-    const g = ref.current;
-    if (!g) return;
-    if (prevKind.current !== kind) {
-      prevKind.current = kind;
-      flash.current = 1;
-    }
-    flash.current = Math.max(0, flash.current - dt * 1.6);
-    g.rotation.y = s.clock.elapsedTime * 1.5;
-    g.scale.setScalar(1 + flash.current * 0.6);
-  });
-  const c = PARCEL_COLOR[kind];
-  return (
-    <group ref={ref}>
-      <mesh castShadow>
-        <boxGeometry args={[0.024, 0.018, 0.024]} />
-        <meshStandardMaterial color={c} emissive={c} emissiveIntensity={1.1} roughness={0.4} />
-      </mesh>
-    </group>
-  );
-}
-
-function RoomEnvironment() {
-  const env = useTexture(ENV_URL, (t) => {
-    t.mapping = THREE.EquirectangularReflectionMapping;
-    t.colorSpace = THREE.SRGBColorSpace;
-  });
-  return <primitive object={env} attach="environment" />;
-}
-
-function setFov(cam: THREE.PerspectiveCamera, fov: number) {
-  cam.fov = fov;
-  cam.updateProjectionMatrix();
-}
-
-/** 縦長・正方形に近い枠（スマホ）では真上寄りから見る。横幅 1.8m のジオラマが左右で切れないように */
-function FitView({ reducedMotion }: { reducedMotion: boolean }) {
-  const { camera, size } = useThree();
-  const square = size.width / size.height < 1.4;
-  useEffect(() => {
-    setFov(camera as THREE.PerspectiveCamera, square ? 44 : 43);
-  }, [camera, square]);
-  return <CameraRig shot={square ? SHOT_SQUARE : SHOT_WIDE} reducedMotion={reducedMotion} />;
-}
-
-// ---------------------------------------------------------------------------
-
-/** データの札の向き。吹き出しが指す物（着いた先）を隠さないよう、横へずらす */
-function capsulePlace(stop: CapsuleStop | null, lookup: boolean) {
-  if (stop === "webIn") return "left" as const;
-  // 名札（左）と吹き出し（上）を避けて下へ
-  if (lookup) return "below" as const;
-  if (stop === "dnsBlocked") return "below" as const;
-  return "right" as const;
-}
-
+const COLOR: Record<CapsuleKind, string> = { input: "#64748b", query: "#2563eb", response: "#059669", connect: "#2563eb", connected: "#2563eb", page: "#059669", timeout: "#e11d48" };
 const NAME: Record<NetworkNodeId, string> = { user: "あなた", dns: "DNSサーバ", web: "Webサーバ" };
-// 状態の小札は「止まっている」ときだけ（処理中・送信は動きと吹き出しで分かる）
 const STATUS_WORD: Partial<Record<NodeState, string>> = { error: "応答なし", disabled: "未接続" };
+const PLACES: Place[] = ["user", "dns", "web"];
+// 暗い帯の上でも線が見えるよう、ブラウザ任せにせず線とつまみを描く（指で押せる高さは 44px）
+const ZOOM_BAR = "h-11 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-amber-400 [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-slate-500 [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-slate-500 [&::-webkit-slider-thumb]:-mt-[7px] [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-amber-400";
+const rev = <T,>(a: T[]) => [...a].reverse();
+const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
-export default function DnsScene3D({ nodes, lanes, capsule, showBrowser = false, outage, reducedMotion, inspectOpen, onInspect, forward, caption = null, lookup = null }: DnsSceneProps) {
+/** カメラ：どの場所へ向かう線の、どこにいるか（0=街の全体 / 1=手元） */
+type View = { place: Place; t: number };
+/** 台本の1区間。zoom は寄り具合の始めと終わり、light はその間に光が通る道 */
+type Leg = { place: Place; zoom: [number, number]; light: V3[]; dur: number };
+
+// 人の目で追える速さ（秒）。寄る・渡る・引くの間に、全体を見渡す一拍を置く
+const OUT = 2.0;
+const IN = 2.1;
+const CROSS = 1.7;
+const LOOK = 0.4;
+const INTRO_LOOK = 1.8;
+const INTRO_ZOOM = 2.6;
+
+function script(stop: CapsuleStop, finale: boolean): Leg[] {
+  const { inside: WAY, road: R, points: P } = world;
+  /** 全体を見渡す間 */
+  const pause = (place: Place, t: number, at: V3): Leg[] => [{ place, zoom: [t, t], light: [at, at], dur: LOOK }];
+  const go = (a: Place, b: Place): Leg[] => {
+    const out = a === "user" ? WAY.user : rev(WAY[a]);
+    const into = b === "user" ? rev(WAY.user) : WAY[b];
+    const mid = a === "user" ? [...R.home, ...R[b as "dns" | "web"]] : [...rev(R[a as "dns" | "web"]), ...rev(R.home)];
+    return [
+      { place: a, zoom: [1, 0], light: out, dur: OUT },
+      ...pause(a, 0, out[out.length - 1]),
+      { place: b, zoom: [0, 0], light: mid, dur: CROSS },
+      ...pause(b, 0, into[0]),
+      { place: b, zoom: [0, 1], light: into, dur: IN },
+    ];
+  };
+  const stay = (place: Place, at: V3): Leg[] => [{ place, zoom: [1, 1], light: [at, at], dur: 0 }];
+  if (finale) return [{ place: "user", zoom: [1, 1], light: [P.userRest, P.userRest], dur: 3.4 }, { place: "user", zoom: [1, 0], light: [P.userRest, P.userRest], dur: 2.4 }];
+  switch (stop) {
+    case "dnsIn": return go("user", "dns");
+    case "userIn": return go("dns", "user");
+    case "webIn": return go("user", "web");
+    case "pageIn": return go("web", "user");
+    case "dnsBlocked": return [{ place: "user", zoom: [1, 0], light: WAY.user, dur: OUT }, ...pause("user", 0, WAY.user[WAY.user.length - 1]), { place: "user", zoom: [0, 0], light: [...R.home, P.block], dur: 1.6 }];
+    case "dnsOut": return stay("dns", WAY.dns[WAY.dns.length - 1]);
+    case "pageOut": return stay("web", WAY.web[WAY.web.length - 1]);
+    default: return stay("user", P.userRest);
+  }
+}
+
+export default function DnsScene3D({ nodes, lanes, capsule, showBrowser = false, outage, reducedMotion, inspectOpen, onInspect, forward, caption = null, lookup = null, onBusy }: DnsSceneProps) {
   const wrap = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const cap = useRef<HTMLDivElement>(null);
+  const bubble = useRef<HTMLDivElement>(null);
+  const slider = useRef<HTMLInputElement>(null);
+  const tags = useRef<Partial<Record<Place, HTMLButtonElement | null>>>({});
+  const reel = useRef<Reel | null>(null);
   const visible = useInView(wrap);
-  const registry = useLabelRegistry();
-  const captionRoot = useRef<HTMLDivElement>(null);
-  const parcelRef = useRef<THREE.Group>(null);
-  const moving = useRef(false);
+  const [size, setSize] = useState<P2>([0, 0]);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  if (failed) throw new Error("zoom images failed to load"); // 元と同じ 2.5D の代替図へ
 
-  const tones = wireTones(lanes);
-  const stop = capsule?.stop ?? null;
-  const leg = stop ? STOP_ROUTE[stop] : null;
-  const end = leg ? (leg.at ?? STOP[leg.route[leg.route.length - 1]]) : null;
-  // 戻る・飛ばすときは小包を瞬間移動させる（道のりを渡さない）
-  const path = leg && forward ? routePath(leg.route, leg.at) : undefined;
-  const dnsDown = nodes.dns === "error";
-  // IPアドレスが分かるのは DNS の応答を受け取ってから
-  const knowsIp = showBrowser || (!!stop && !["input", "userOut", "dnsIn", "dnsBlocked"].includes(stop));
-  const screen: ScreenKind = showBrowser ? "page" : dnsDown ? "waiting" : "typing";
-  const routerOn = !!tones.air && !tones.air.blocked;
-  const netOn = routerOn;
-  // 名札はその場面で関わる物だけ（待機中の物は名前を出さない）
-  const involved = (Object.keys(NAME) as NetworkNodeId[]).filter((id) => nodes[id] !== "idle");
+  const stop = capsule?.stop ?? "input";
+  const legs = useMemo(() => script(stop, showBrowser), [stop, showBrowser]);
+  const total = legs.reduce((s, l) => s + l.dur, 0);
+  const travel = forward && !reducedMotion && total > 0;
+  // 最後の場面へ飛んだときは、表示されたページが見える手元で止める
+  const restT = showBrowser && !travel ? 1 : legs[legs.length - 1].zoom[1];
+  const [landed, setLanded] = useState<Leg[] | null>(null);
+  const [intro, setIntro] = useState(!reducedMotion);
+  const arrived = !travel || landed === legs;
+  const showIntro = intro && stop === "input" && !outage;
+  const view = useRef<View>({ place: "user", t: reducedMotion ? 1 : 0 });
+  /** 学習者が自分で動かしたズーム。場面が進むと元の台本へ戻る */
+  const [own, setOwn] = useState<{ scene: string; to: View } | null>(null);
+  const scene = `${stop}|${caption?.id ?? ""}|${capsule?.tag ?? ""}`;
+  const manual = own?.scene === scene && arrived ? own.to : null;
+  const [near, setNear] = useState<Place | null>(null);
+
+  const settled = arrived && ready && !showIntro;
+  useEffect(() => { onBusy?.(!settled); }, [onBusy, settled, scene]);
+  useEffect(() => () => onBusy?.(false), [onBusy]);
+
+  useLayoutEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const read = () => setSize([el.clientWidth, el.clientHeight]);
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const px = (wrap.current?.clientWidth ?? 640) * Math.min(2, window.devicePixelRatio || 1);
+    const r = new Reel("/models/dns-zoom/", px > 800 ? "l" : "s");
+    reel.current = r;
+    let on = true;
+    // まず全体と自宅。サーバ側は、その後に続けて読む
+    Promise.all([r.still("all"), r.still("user"), r.pack("user")])
+      .then(() => { if (on) setReady(true); return Promise.all([r.still("dns"), r.pack("dns")]); })
+      .then(() => Promise.all([r.still("web"), r.pack("web")]))
+      .catch(() => on && setFailed(true));
+    return () => { on = false; r.close(); };
+  }, []);
+
+  const active = (id: keyof typeof lanes) => lanes[id] === "active";
+  const down = nodes.dns === "error";
+  const done = showBrowser && arrived;
+  const tone = (go: boolean, back: boolean, blocked: boolean) => (go ? { c: REQUEST, back: false, blocked: false } : back ? { c: RESPONSE, back: true, blocked: false } : blocked ? { c: BLOCKED, back: false, blocked: true } : null);
+  const tones = {
+    home: tone(active("query") || active("web") || down, active("response") || active("page") || done, false),
+    dns: tone(active("query"), active("response") || done, lanes.query === "blocked" || lanes.response === "blocked"),
+    web: tone(active("web"), active("page") || done, lanes.web === "blocked" || lanes.page === "blocked"),
+  };
+  const color = capsule ? COLOR[capsule.kind] : REQUEST;
+  // 描画ループから読む最新の値
+  const live = { tones, nodes, down, color, caption, capsule, showPage: showBrowser, manual, showIntro, arrived };
+  const liveRef = useRef(live);
+  useLayoutEffect(() => { liveRef.current = live; });
+
+  useEffect(() => {
+    const [w, h] = size;
+    const cv = canvas.current;
+    const g = cv?.getContext("2d");
+    if (!w || !ready || !cv || !g || !reel.current) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    const H = w / ASPECT;
+    const oy = (h - H) / 2; // 幅いっぱい・縦は中央でそろえる
+    const px = (p: P2): P2 => [p[0] * w, p[1] * H + oy];
+    let id = 0;
+    let last = 0;
+    let clock = travel ? 0 : total;
+    let introAt = 0;
+    let told = !travel;
+    let nearNow: Place | null | undefined;
+    if (!travel && !liveRef.current.showIntro) view.current = { place: legs[legs.length - 1].place, t: restT };
+
+    const draw = (now: number) => {
+      id = requestAnimationFrame(draw);
+      const L = liveRef.current;
+      const dt = last ? Math.min(1, (now - last) / 1000) : 0; // 実時間で進める。遅い端末では、遅れずにコマが減る
+      last = now;
+      if (!visible) return;
+      const V = view.current;
+      let light = legs[legs.length - 1].light[legs[legs.length - 1].light.length - 1];
+      if (L.showIntro) {
+        // 始まりは街の全体。少し見せてから自宅へ寄る
+        introAt += dt;
+        V.place = "user";
+        V.t = ease(clamp((introAt - INTRO_LOOK) / INTRO_ZOOM, 0, 1));
+        if (introAt >= INTRO_LOOK + INTRO_ZOOM) setIntro(false);
+      } else if (clock < total) {
+        clock = Math.min(total, clock + dt);
+        let c = clock;
+        let i = 0;
+        while (i < legs.length - 1 && c > legs[i].dur) c -= legs[i++].dur;
+        const leg = legs[i];
+        const k = leg.dur ? c / leg.dur : 1;
+        V.place = leg.place;
+        V.t = leg.zoom[0] + (leg.zoom[1] - leg.zoom[0]) * ease(k);
+        light = along(leg.light, k);
+      } else {
+        if (!told) { told = true; setLanded(legs); }
+        const end = legs[legs.length - 1];
+        const to = L.manual ?? { place: end.place, t: restT };
+        // 別の建物へは、いったん全体に引いてから寄る
+        const goal = to.place === V.place ? to.t : 0;
+        const d = goal - V.t;
+        V.t = reducedMotion ? goal : Math.abs(d) < 0.002 ? goal : V.t + Math.sign(d) * Math.min(Math.abs(d), Math.max(0.0015, Math.min(0.55 * dt, Math.abs(d) * 4 * dt)));
+        if (V.t < 0.002 && to.place !== V.place) V.place = to.place;
+      }
+      const { place, t } = V;
+      const cam = camAt(place, t);
+      const at = (q: V3) => { const p = project(cam, q); return p && px(p); };
+
+      g.setTransform(dpr, 0, 0, dpr, 0, oy * dpr);
+      paint(g, reel.current!, place, t, w, H);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // 引いているとき：関係のない所を暗くし、働いている建物だけを残す
+      const far = clamp(1 - t * 2.2, 0, 1);
+      const box = (n: Place) => { const f = world.floors[n]; return [f[0], f[1], [f[1][0], f[1][1], 2.6], [f[2][0], f[2][1], 2.7], [f[3][0], f[3][1], 2.7], [f[0][0], f[0][1], 2.6]]; };
+      if (far > 0) {
+        const shape = (n: Place) => { const p = box(n).map(at); if (p.every(Boolean)) { p.forEach((q, i) => (i ? g.lineTo(q![0], q![1]) : g.moveTo(q![0], q![1]))); g.closePath(); } };
+        g.globalAlpha = far;
+        g.beginPath();
+        g.rect(0, 0, w, h);
+        for (const n of PLACES) if (L.nodes[n] === "active" || L.nodes[n] === "sending" || L.nodes[n] === "error" || (L.showPage && L.arrived)) shape(n);
+        g.fillStyle = "rgba(10,18,34,.42)";
+        g.fill("evenodd");
+        for (const n of PLACES) if (L.nodes[n] !== "idle" && L.nodes[n] !== "disabled") {
+          const bad = L.nodes[n] === "error";
+          g.beginPath();
+          shape(n);
+          if (bad) { g.fillStyle = "rgba(225,29,72,.42)"; g.fill(); }
+          g.strokeStyle = bad ? BLOCKED : n === "web" ? RESPONSE : REQUEST;
+          g.lineWidth = Math.max(2, w * 0.005);
+          g.lineJoin = "round";
+          g.stroke();
+        }
+        g.globalAlpha = 1;
+      }
+
+      // 回線：同じ線が、引けば街の道に、寄れば部屋のケーブルに見える
+      const flow = reducedMotion ? 0 : now * 0.03;
+      const lane = (pts: V3[], o: typeof L.tones.home, alpha: number) => {
+        if (!o || alpha <= 0.01) return;
+        const lw = clamp((0.05 / cam.h) * H, 2, 5);
+        for (const run of projectLine(cam, pts)) {
+          g.beginPath();
+          run.map(px).forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+          g.lineJoin = g.lineCap = "round";
+          g.strokeStyle = o.c;
+          g.setLineDash([]);
+          g.globalAlpha = 0.32 * alpha; g.lineWidth = lw * 2.8; g.stroke();
+          g.globalAlpha = alpha; g.lineWidth = lw; if (o.blocked) g.setLineDash([1, lw * 2.6]); g.stroke();
+          if (!o.blocked) { g.strokeStyle = "#fff"; g.lineWidth = lw * 0.5; g.setLineDash([1, 11]); g.lineDashOffset = (o.back ? 1 : -1) * flow; g.stroke(); }
+        }
+        g.setLineDash([]);
+        g.globalAlpha = 1;
+      };
+      // 寄っている間は、その部屋の外の線を壁ごしに見せない
+      const out = clamp(1.6 - t * 2.4, 0, 1);
+      const inn = (n: Place) => (n === place ? 1 : out);
+      lane(world.inside.user, L.tones.home, inn("user"));
+      lane(world.road.home, L.tones.home, out);
+      lane(L.tones.dns?.blocked ? [world.points.block, ...world.road.dns.slice(1)] : world.road.dns, L.tones.dns, out);
+      lane(world.road.web, L.tones.web, out);
+      lane(world.inside.dns, L.tones.dns, inn("dns"));
+      lane(world.inside.web, L.tones.web, inn("web"));
+
+      // PC の画面（十分に寄ってから中身を出す）
+      if (place === "user" && t > 0.8) {
+        const s = world.screen.map(at);
+        if (s.every(Boolean)) {
+          const [a, b, , d] = s as P2[];
+          g.save();
+          g.globalAlpha = clamp((t - 0.8) / 0.12, 0, 1);
+          g.transform((b[0] - a[0]) / 160, (b[1] - a[1]) / 160, (d[0] - a[0]) / 90, (d[1] - a[1]) / 90, a[0], a[1]);
+          g.fillStyle = "#f8fafc"; g.fillRect(0, 0, 160, 90);
+          g.fillStyle = "#cfd6e1"; g.fillRect(0, 0, 160, 19);
+          g.fillStyle = "#fff"; g.fillRect(8, 4, 144, 11);
+          g.fillStyle = "#0f172a"; g.font = "700 9px ui-monospace,Menlo,monospace"; g.fillText("example.com", 13, 12.8);
+          if (L.showPage) { g.fillStyle = "#3b82f6"; g.fillRect(12, 27, 136, 24); g.fillStyle = "#0f172a"; g.font = "800 11px sans-serif"; g.fillText("Example Domain", 12, 65); g.fillStyle = "#94a3b8"; g.fillRect(12, 72, 136, 4); g.fillRect(12, 80, 90, 4); }
+          else if (L.down) { g.fillStyle = "#be123c"; for (const i of [0, 1, 2]) { g.beginPath(); g.arc(68 + i * 12, 52, 3.5, 0, 7); g.fill(); } }
+          g.restore();
+        }
+      }
+
+      // 寄っているときは、光がその部屋にあるときだけ見せる（壁ごしに別の部屋の光を出さない）
+      const fl = world.floors[place];
+      const here = light[0] > fl[0][0] - 0.3 && light[0] < fl[1][0] + 0.3 && light[1] > fl[0][1] - 1.5 && light[1] < fl[2][1] + 0.3;
+      const dot = L.capsule && (t < 0.5 || here) ? at(light) : null;
+      if (dot) {
+        const r = clamp((0.045 / cam.h) * H, 6, 9);
+        g.fillStyle = L.color; g.globalAlpha = 0.35; g.beginPath(); g.arc(dot[0], dot[1], r * 2.1, 0, 7); g.fill();
+        g.globalAlpha = 1; g.beginPath(); g.arc(dot[0], dot[1], r, 0, 7); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 2.5; g.stroke();
+      }
+      const el = wrap.current!;
+      el.dataset.zoom = t.toFixed(3);
+      el.dataset.place = place;
+      el.dataset.light = dot ? dot.map(Math.round).join(",") : "";
+
+      // データの札は最下段で光を追う
+      const card = cap.current;
+      if (card) {
+        const [cw, ch] = [card.offsetWidth, card.offsetHeight];
+        const x = clamp((dot?.[0] ?? w / 2) - cw / 2, 8, w - cw - 8);
+        card.style.transform = `translate(${x.toFixed(1)}px, ${(h - ch - 8).toFixed(1)}px)`;
+        card.style.visibility = "visible";
+      }
+      // 名前の札：引いていれば建物の手前、寄っていればその部屋の名前だけを左上に
+      const top = bubble.current ? bubble.current.offsetTop + bubble.current.offsetHeight + 6 : 8;
+      const close = t > 0.55;
+      for (const n of PLACES) {
+        const tag = tags.current[n];
+        if (!tag) continue;
+        const show = !close || n === place;
+        tag.style.visibility = show ? "visible" : "hidden";
+        if (!show) continue;
+        const f = world.floors[n];
+        const q = at([(f[0][0] + f[1][0]) / 2, f[0][1], 0]);
+        const [tw, th] = [tag.offsetWidth, tag.offsetHeight];
+        const [x, y] = close || !q ? [8, top] : [clamp(q[0] - tw / 2, 6, w - tw - 6), clamp(q[1] - th / 2, top, h - th - 66)];
+        tag.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      }
+      const nn = close ? place : null;
+      if (nn !== nearNow) { nearNow = nn; setNear(nn); }
+      if (slider.current && document.activeElement !== slider.current) slider.current.value = String(Math.round(t * 100));
+    };
+    id = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(id);
+  }, [legs, travel, total, restT, size, ready, visible, reducedMotion]);
+
+  const zoomTo = (t: number, place: Place = view.current.place) => { if (arrived) { setIntro(false); setOwn({ scene, to: { place, t: clamp(t, 0, 1) } }); } };
+  // ピンチ（タッチ2本指・トラックパッド）
+  const pinch = useRef(0);
+  const zoomRef = useRef(zoomTo);
+  useLayoutEffect(() => { zoomRef.current = zoomTo; });
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const wheel = (e: WheelEvent) => { if (!e.ctrlKey) return; e.preventDefault(); zoomRef.current(view.current.t - e.deltaY * 0.012); };
+    const gap = (e: TouchEvent) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    const start = (e: TouchEvent) => { if (e.touches.length === 2) pinch.current = gap(e); };
+    const move = (e: TouchEvent) => { if (e.touches.length !== 2 || !pinch.current) return; e.preventDefault(); const d = gap(e); zoomRef.current(view.current.t + Math.log(d / pinch.current) * 0.9); pinch.current = d; };
+    el.addEventListener("wheel", wheel, { passive: false });
+    el.addEventListener("touchstart", start, { passive: true });
+    el.addEventListener("touchmove", move, { passive: false });
+    return () => { el.removeEventListener("wheel", wheel); el.removeEventListener("touchstart", start); el.removeEventListener("touchmove", move); };
+  }, []);
 
   return (
+    <div className="w-full overflow-hidden rounded-2xl" data-testid="zoom-frame">
     <div
       ref={wrap}
-      className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#d9dde3] sm:aspect-[16/11]"
+      className="relative aspect-[4/3] w-full overflow-hidden bg-[#d9d8d4] sm:aspect-[16/11]"
+      style={{ touchAction: "pan-x pan-y" }}
       data-testid="network-scene"
-      data-scene="3d"
+      data-scene="zoom"
+      data-arrived={settled ? "true" : "false"}
       data-outage={outage ? "true" : "false"}
       data-reduced-motion={reducedMotion ? "true" : "false"}
-      role="img"
-      aria-label="自宅の部屋のPCとWi-Fiルータ、真ん中の地球儀（インターネット）、奥のDNSサーバ室、右のWebサーバのデータセンターが並ぶジオラマ（3D）。ケーブルでつながっている"
+      role="group"
+      aria-label="自宅、DNSサーバ、Webサーバがある1つの街の模型。全体から部屋の中まで続けて拡大できる"
     >
-      <Canvas
-        shadows
-        dpr={[1, 1.75]}
-        frameloop={visible ? "always" : "never"}
-        camera={{ fov: 43, near: 0.05, far: 20, position: SHOT_WIDE.pos }}
-        gl={{ antialias: true, powerPreference: "high-performance" }}
-        onCreated={({ gl, scene }) => {
-          gl.toneMapping = THREE.NeutralToneMapping;
-          gl.toneMappingExposure = 1.0;
-          scene.environmentRotation.set(0, -Math.PI / 2, 0);
-          scene.environmentIntensity = 0.9;
-        }}
-      >
-        <color attach="background" args={["#d9dde3"]} />
-        <hemisphereLight args={["#f3f6ff", "#6b5a48", 0.75]} />
-        <directionalLight
-          position={[-0.5, 2.6, 0.7]}
-          intensity={2.0}
-          color="#fff6ea"
-          castShadow
-          shadow-mapSize={[2048, 2048]}
-          shadow-camera-left={-1}
-          shadow-camera-right={1}
-          shadow-camera-top={0.8}
-          shadow-camera-bottom={-0.8}
-          shadow-bias={-0.0004}
-          shadow-normalBias={0.01}
-        />
-        <directionalLight position={[1.4, 1.2, 1.4]} intensity={0.45} color="#dfe8ff" />
-        <RoomEnvironment />
-        <FitView reducedMotion={reducedMotion} />
-
-        <Network nodes={nodes} routerOn={routerOn} netOn={netOn} screen={screen} reducedMotion={reducedMotion} />
-
-        {(Object.keys(GLOW) as NetworkNodeId[]).map((id) => (
-          <NodeGlow key={id} id={id} state={nodes[id]} reducedMotion={reducedMotion} />
-        ))}
-        {(Object.keys(WIRES) as Wire[]).map((id) => (
-          <WireLane key={id} id={id} tone={tones[id]} reducedMotion={reducedMotion} />
-        ))}
-
-        <Mover at={end} start={leg ? STOP[leg.route[0]] : undefined} path={path} speed={0.7} reducedMotion={reducedMotion} objRef={parcelRef} movingRef={moving}>
-          {capsule && <Parcel kind={capsule.kind} />}
-        </Mover>
-
-        <LabelProjector registry={registry} />
-        <CaptionProjector at={caption ? BUBBLE_AT[caption.focus] : null} place="band" root={captionRoot} />
-      </Canvas>
-
+      <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden />
       <div className="pointer-events-none absolute inset-0">
-        {involved.map((id) => (
-          <Label key={id} registry={registry} id={`name-${id}`} at={LABEL_AT[id]} place={LABEL_PLACE[id]}>
-            <span className={tagStyles.tag} data-node-label={id} data-state={nodes[id]}>
-              {NAME[id]}
-              {STATUS_WORD[nodes[id]] && <span className="ml-1 text-rose-200">{STATUS_WORD[nodes[id]]}</span>}
+        {PLACES.map((n) => (
+          <button key={n} type="button" ref={(e) => { tags.current[n] = e; }} onClick={() => zoomTo(near ? 0 : 1, n)} aria-label={near ? "街の全体を見る" : `${NAME[n]}に寄る`} className="pointer-events-auto absolute left-0 top-0 cursor-pointer" style={{ visibility: "hidden" }}>
+            <span className={tagStyles.tag} style={{ position: "static", transform: "none", background: nodes[n] === "error" ? "#be123c" : "rgba(15,23,42,.84)" }} data-node-label={n} data-state={nodes[n]}>
+              {NAME[n]}
+              {STATUS_WORD[nodes[n]] && <span className="ml-1 text-rose-200">{STATUS_WORD[nodes[n]]}</span>}
             </span>
-          </Label>
+          </button>
         ))}
-        {/* 流れているデータの札。押すと中身を見られる */}
-        {capsule && (
-          <Label registry={registry} id="capsule" at={[0, 0.025, 0]} follow={parcelRef as RefObject<THREE.Object3D | null>} place={capsulePlace(stop, !!lookup)}>
-            <button
-              type="button"
-              onClick={onInspect}
-              aria-expanded={inspectOpen}
-              aria-label="流れているデータの中身を見る"
-              className={`pointer-events-auto ${styles.capsule}`}
-              data-capsule-kind={capsule.kind}
-            >
+        {/* 対応表が出ている間は、同じ中身の札を重ねない */}
+        {capsule && !(lookup && arrived) && (
+          <div ref={cap} className="absolute left-0 top-0" style={{ visibility: "hidden" }}>
+            <button type="button" onClick={onInspect} aria-expanded={inspectOpen} aria-label="流れているデータの中身を見る" className={`pointer-events-auto ${styles.capsule}`} data-capsule-kind={capsule.kind}>
               <span className={styles.capsuleTag}>{capsule.tag}</span>
               <span className={styles.capsulePayload}>{capsule.payload}</span>
             </button>
-          </Label>
-        )}
-        {/* DNSの対応表。ラックの横はスマホ幅で吹き出しと重なり右へはみ出すので、空いている右下の隅に出す */}
-        {lookup && (
-          <div className="absolute bottom-2 right-2">
-            <DnsLookupTable state={lookup} />
           </div>
         )}
-        {/* 模型の PC の画面は小さいので、表示されたページは右下の隅に大きく出す */}
-        {showBrowser && (
-          <div className="absolute bottom-2 right-2 w-[44%] max-w-[220px] overflow-hidden rounded-lg shadow-lg" data-testid="browser-window" role="img" aria-label="ブラウザに example.com のページが表示された画面">
-            <div className={styles.browser}>
-              <div className={styles.browserBar}>
-                <span className={styles.dots} aria-hidden>
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className={styles.url}>example.com</span>
-              </div>
-              <div className={styles.page}>
-                <span className={styles.hero} />
-                <b>Example Domain</b>
-                <span className={styles.line} />
-                <span className={`${styles.line} ${styles.short}`} />
-              </div>
+        {lookup && arrived && (
+          <div className="absolute bottom-2 right-2"><DnsLookupTable state={lookup} /></div>
+        )}
+        {caption && (
+            <div ref={bubble} className="absolute left-2 top-2 max-w-[80%]">
+              <p key={caption.id} className={capStyles.caption} data-tone={caption.tone === "danger" ? "danger" : undefined} data-target={caption.focus} data-testid="network-scene-caption" role="status">{caption.text}</p>
             </div>
-          </div>
         )}
-        {/* 名前と IP の対応札。ページを出す場面は、ブラウザの窓とスマホ幅で重なるので隠す */}
-        {!showBrowser && (
-          <span className={`absolute bottom-2 left-2 ${styles.plate}`} data-outage={dnsDown ? "true" : "false"}>
-            {dnsDown ? "DNS 停止中" : knowsIp ? "example.com → 93.184.216.34" : "example.com → ?"}
-          </span>
-        )}
-        <CaptionBubble
-          caption={caption ? { id: caption.id, text: caption.text, tone: caption.tone === "danger" ? "danger" : undefined, target: caption.focus } : null}
-          root={captionRoot}
-          testId="network-scene-caption"
-        />
+      </div>
+    </div>
+      {/* ズーム：いつでも自分で「全体 ⇄ 手元」を行き来できる。絵や札を隠さないよう、画面の外に置く */}
+      <div className="flex items-center gap-1 bg-slate-900 px-2 text-white" data-zoom-control="">
+        <button type="button" className="min-h-11 min-w-11 rounded-md text-[12px] font-extrabold" onClick={() => zoomTo(0)}>全体</button>
+        <input ref={slider} type="range" min={0} max={100} defaultValue={0} aria-label="ズーム（全体から手元まで）" onChange={(e) => zoomTo(+e.target.value / 100)} onPointerUp={(e) => e.currentTarget.blur()} className={ZOOM_BAR} />
+        <button type="button" className="min-h-11 min-w-11 rounded-md text-[12px] font-extrabold" onClick={() => zoomTo(1)}>手元</button>
       </div>
     </div>
   );
 }
-
-useGLTF.preload(MODEL_URL);
-useTexture.preload([BAKED_URL, ENV_URL]);

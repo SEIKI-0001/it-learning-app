@@ -41,4 +41,6 @@ export type DnsSceneProps = {
   caption?: DnsCaption | null;
   /** DNSの横に対応表を出す（名前 → IPアドレスの変換を見せる場面） */
   lookup?: DnsLookup | null;
+  /** カメラやデータが動いている間は true。止まって読み始められるようになったら false（自動再生はそこから読む時間を数える） */
+  onBusy?: (busy: boolean) => void;
 };
