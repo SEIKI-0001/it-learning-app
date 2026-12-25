@@ -43,7 +43,7 @@ export function UnsupervisedAnim() {
     <div ref={ref} className="mx-auto mt-3 max-w-sm" data-testid="ml-unsupervised" data-frame={frame}>
       <StoryCaption step={cap.step} total={3} text={cap.text} done={done} replay={replay} testId="ml-unsupervised-caption" />
       <div className="mt-1.5 rounded-xl p-2 ring-1 ring-gray-200">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="正解のない8枚の写真を、近いもの同士の2グループにまとめる様子">
+        <svg data-light-island="paper" viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="正解のない8枚の写真を、近いもの同士の2グループにまとめる様子">
           <PlotAxes />
 
           {KINDS.map((k, g) => {

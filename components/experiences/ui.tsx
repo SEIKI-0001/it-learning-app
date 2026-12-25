@@ -103,7 +103,6 @@ export function ExperienceSlideDeck({
     <DeckContext.Provider value={deck}>
       <div
         data-testid="experience-slides-viewport"
-        data-light-island
         tabIndex={ids.length > 1 ? 0 : undefined}
         onKeyDown={handleKeyDown}
         onTouchStart={handleTouchStart}
@@ -119,15 +118,15 @@ export function ExperienceSlideDeck({
             onClick={() => move(active - 1)}
             disabled={active === 0}
             aria-label="前の解説へ"
-            className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 transition hover:border-brand-200 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex-none whitespace-nowrap rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 transition hover:border-brand-200 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
           >
             ← 前へ
           </button>
           <div className="flex items-center gap-2" aria-label="解説の進み具合">
-            <span aria-live="polite" className="text-xs font-bold text-gray-600">
+            <span aria-live="polite" className="whitespace-nowrap text-xs font-bold text-gray-600">
               {active + 1} / {ids.length}
             </span>
-            <div className="flex items-center gap-1" aria-label="解説を選ぶ">
+            <div className="flex flex-wrap items-center gap-1" aria-label="解説を選ぶ">
               {ids.map((id, index) => (
                 <button
                   key={id}
@@ -147,7 +146,7 @@ export function ExperienceSlideDeck({
             onClick={() => move(active + 1)}
             disabled={active === ids.length - 1}
             aria-label="次の解説へ"
-            className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 transition hover:border-brand-200 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex-none whitespace-nowrap rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 transition hover:border-brand-200 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
           >
             次へ →
           </button>

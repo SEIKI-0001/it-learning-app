@@ -394,6 +394,10 @@ export default function MockExamPage() {
         back={{ href: "/progress", label: "進捗へ戻る" }}
         title="本番形式 100問模試"
         description="現行試験（2027年3月まで）の3分野の配分で出題。結果は分野別の見直しに使えます。"
+        mochit={{
+          face: "cheering",
+          say: "本番と同じ100問だよ。いまの試験（2027年3月まで）の配分で出すね。まちがえても大丈夫、弱い分野が分かるよ。",
+        }}
       />
 
       <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6">

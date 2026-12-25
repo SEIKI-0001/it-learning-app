@@ -460,6 +460,7 @@ export default function WifiScene3D({ mode, phase, forward, reducedMotion }: Wif
     <div
       ref={wrap}
       className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#d9dde3] sm:aspect-[16/11]"
+      data-light-island
       data-testid="wifi-scene"
       data-scene="3d"
       data-mode={mode}

@@ -10,8 +10,9 @@
 //   2. 同じ変数を「塗りつぶしの背景（bg-brand-600 に text-white など）」にも使っているので、
 //      500 以上の bg-* はソースを走査して、ライト時と同じ濃さの塗りに戻すルールを出す。
 //      bg-white（カード）も暗いカード色にする（text-white は白のまま残すため変数は触らない）。
-//   3. 図解（模型・アニメ）は色を直書きしているので、[data-light-island] の中は
-//      ライトの変数に戻し、明るい紙面のまま見せる（ExperienceSlideDeck が付ける）。
+//   3. レッスンの解説も暗い面で描く。色を直書きした絵（立体模型・物語の舞台など）だけは、
+//      その部品の一番外側に data-light-island を付けて、中の変数をライトに戻す。
+//      自分の背景を持たない絵は data-light-island="paper" にして、明るい紙を敷く。
 //
 // 新しい画面で 500 以上の bg-* に透明度や新しい装飾子を付けたら、このスクリプトを再実行する。
 
@@ -120,7 +121,9 @@ for (const file of [...walk(join(root, "app")), ...walk(join(root, "components")
 
 const escapeClass = (cls) => cls.replace(/[:/.[\]]/g, (c) => `\\${c}`);
 const DARK = 'html[data-theme="dark"]';
-const OUTSIDE_ISLAND = ":not([data-light-island] *)";
+// 白文字を載せた濃い塗りの面。中の色はライトのまま使う
+const SOLID_DARK = ":is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)";
+const OUTSIDE_ISLAND = `:not(:is([data-light-island], ${SOLID_DARK}) *)`;
 
 function selectorFor(token, variant) {
   const cls = `.${escapeClass(token)}`;
@@ -161,9 +164,12 @@ lines.push("  --emph-bar: 4px;");
 lines.push("}");
 lines.push("");
 
-// 図解はライトのまま（明るい紙面）
-lines.push(`/* 図解（模型・アニメ）は色を直書きしているので、明るい紙面のまま見せる */`);
-lines.push(`${DARK} [data-light-island] {`);
+// 色を直書きした絵の中だけ、色の変数をライトの値に戻す
+lines.push(`/* 色を直書きした絵（立体模型・物語の舞台）は、中の色の変数をライトの値に戻す。"paper" は自分の地を持たない絵に明るい紙を敷く */`);
+// 濃い塗りに白文字の面と、明るい琥珀に濃い文字の面も、中の文字の色はライトの値で読ませる
+const ALWAYS_LIGHT_VARS =
+  `:is([data-light-island], ${SOLID_DARK}, :is(.bg-amber-300, .bg-amber-400, .bg-accent-400):is(.text-amber-950, .text-accent-800))`;
+lines.push(`${DARK} ${ALWAYS_LIGHT_VARS} {`);
 lines.push("  color-scheme: light;");
 lines.push("  --foreground: #0f172a;");
 const iceGray = ["#f8fafc", "#f1f5f9", "#e2e8f0", "#cbd5e1", "#94a3b8", "#5b6b80", "#475569", "#334155", "#1e293b", "#0f172a", "#020617"];
@@ -177,10 +183,14 @@ for (const [name, l] of Object.entries(light)) {
 lines.push("  --color-cta: #175cd3;");
 lines.push("  --color-cta-hover: #184ca4;");
 lines.push("  --surface-card: #ffffff;");
+lines.push("}");
+lines.push(`${DARK} [data-light-island] {`);
 lines.push("  color: var(--foreground);");
+lines.push("}");
+lines.push(`${DARK} [data-light-island="paper"] {`);
 lines.push("  background: #edf5fa;");
-lines.push("  padding: 12px;");
-lines.push("  border-radius: 14px;");
+lines.push("  border-radius: 12px;");
+lines.push("  padding: 6px;");
 lines.push("}");
 lines.push("");
 

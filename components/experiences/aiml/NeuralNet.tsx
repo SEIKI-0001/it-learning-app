@@ -8,7 +8,7 @@ export function NeuralNet() {
   ] as const;
   const nodes = L.map(([x, ...ys]) => ys.map((y) => ({ x, y })));
   return (
-    <svg viewBox="0 0 250 172" className="mx-auto w-full max-w-sm" role="img" aria-label="入力層・中間層・出力層のニューラルネットワーク" data-testid="ml-nn">
+    <svg data-light-island="paper" viewBox="0 0 250 172" className="mx-auto w-full max-w-sm" role="img" aria-label="入力層・中間層・出力層のニューラルネットワーク" data-testid="ml-nn">
       {nodes.slice(0, -1).flatMap((layer, li) =>
         layer.flatMap((a, ai) => nodes[li + 1].map((b, bi) => <line key={`${li}-${ai}-${bi}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#cbd5e1" />)),
       )}

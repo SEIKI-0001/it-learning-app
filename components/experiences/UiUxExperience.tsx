@@ -172,7 +172,7 @@ const LATCH: { key: string; ja: string; what: string; body: ReactNode }[] = [
     ja: "場所",
     what: "地図・地域で並べる",
     body: (
-      <svg viewBox="0 0 100 90" className="mt-1 h-20 w-full" aria-hidden>
+      <svg data-light-island="paper" viewBox="0 0 100 90" className="mt-1 h-20 w-full" aria-hidden>
         <rect x={1} y={1} width={98} height={88} rx={6} fill="#f9fafb" stroke="#d1d5db" />
         <path d="M0 50 H100 M55 0 V90" stroke="#e5e7eb" strokeWidth={6} />
         {SHOPS.map((s) => (

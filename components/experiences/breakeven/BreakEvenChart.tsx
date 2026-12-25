@@ -35,7 +35,7 @@ export function BreakEvenChart({ econ, qty, draw = false }: { econ: Econ; qty: n
     : "";
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={`売上線と総費用線のグラフ。損益分岐点は${Math.round(bep)}個`} data-testid="be-chart">
+    <svg data-light-island="paper" viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={`売上線と総費用線のグラフ。損益分岐点は${Math.round(bep)}個`} data-testid="be-chart">
       {/* 目盛り */}
       {[0, 20000, 40000, 60000].map((v) => (
         <g key={v}>

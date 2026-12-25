@@ -11,6 +11,7 @@ export function VennScene({ researched, focus, costTries, strategy, onResearch }
 
   return (
     <div
+      data-light-island="paper"
       className={styles.venn}
       data-complete={complete ? "true" : "false"}
       data-testid="venn-3c"

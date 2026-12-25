@@ -61,7 +61,7 @@ function TimingPanel() {
         <AxisBadge>処理タイミング</AxisBadge>
       </div>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">1か月の間に、データ（●）が発生します。処理（▼）はいつ行われる？</p>
-      <svg viewBox="0 0 300 150" className="mt-2 w-full mx-auto max-w-md" role="img" aria-label="バッチはデータをためて月末にまとめて処理し、リアルタイムはデータが来るたびにすぐ処理する" data-testid="arch-timing">
+      <svg data-light-island="paper" viewBox="0 0 300 150" className="mt-2 w-full mx-auto max-w-md" role="img" aria-label="バッチはデータをためて月末にまとめて処理し、リアルタイムはデータが来るたびにすぐ処理する" data-testid="arch-timing">
         {/* バッチ */}
         <text x="4" y="40" fontSize="12" className="fill-gray-800 font-bold">バッチ</text>
         <line x1={TX0} x2={TX0 + TW} y1="40" y2="40" className="stroke-gray-300" strokeWidth="2" />

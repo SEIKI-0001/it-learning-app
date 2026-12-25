@@ -125,7 +125,7 @@ function KeyRoles() {
       <ul className="mt-3 space-y-2">
         <li className="rounded-xl bg-gray-50 p-3 ring-1 ring-gray-200">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1">
+            <span data-light-island="paper" className="inline-flex items-center gap-1">
               <span className="inline-block w-[30px]"><KeyGlyph kind="public" /></span>
               <KeyTag kind="public" />
             </span>
@@ -136,7 +136,7 @@ function KeyRoles() {
         </li>
         <li className="rounded-xl bg-gray-50 p-3 ring-1 ring-gray-200">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1">
+            <span data-light-island="paper" className="inline-flex items-center gap-1">
               <span className="inline-block w-[30px]"><KeyGlyph kind="private" /></span>
               <KeyTag kind="private" />
             </span>

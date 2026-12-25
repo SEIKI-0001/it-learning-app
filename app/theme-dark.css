@@ -284,8 +284,8 @@ html[data-theme="dark"] {
   --emph-bar: 4px;
 }
 
-/* 図解（模型・アニメ）は色を直書きしているので、明るい紙面のまま見せる */
-html[data-theme="dark"] [data-light-island] {
+/* 色を直書きした絵（立体模型・物語の舞台）は、中の色の変数をライトの値に戻す。"paper" は自分の地を持たない絵に明るい紙を敷く */
+html[data-theme="dark"] :is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400), :is(.bg-amber-300, .bg-amber-400, .bg-accent-400):is(.text-amber-950, .text-accent-800)) {
   color-scheme: light;
   --foreground: #0f172a;
   --color-gray-50: #f8fafc;
@@ -555,77 +555,88 @@ html[data-theme="dark"] [data-light-island] {
   --color-cta: #175cd3;
   --color-cta-hover: #184ca4;
   --surface-card: #ffffff;
+}
+html[data-theme="dark"] [data-light-island] {
   color: var(--foreground);
+}
+html[data-theme="dark"] [data-light-island="paper"] {
   background: #edf5fa;
-  padding: 12px;
-  border-radius: 14px;
+  border-radius: 12px;
+  padding: 6px;
 }
 
 /* カード（bg-white）を暗いカード色に。text-white は白のまま */
-html[data-theme="dark"] .bg-white:not([data-light-island] *) { background-color: #172231; }
-html[data-theme="dark"] .bg-white\/20:not([data-light-island] *) { background-color: color-mix(in oklab, #172231 20%, transparent); }
-html[data-theme="dark"] .bg-white\/60:not([data-light-island] *) { background-color: color-mix(in oklab, #172231 60%, transparent); }
-html[data-theme="dark"] .bg-white\/70:not([data-light-island] *) { background-color: color-mix(in oklab, #172231 70%, transparent); }
-html[data-theme="dark"] .bg-white\/75:not([data-light-island] *) { background-color: color-mix(in oklab, #172231 75%, transparent); }
-html[data-theme="dark"] .bg-white\/80:not([data-light-island] *) { background-color: color-mix(in oklab, #172231 80%, transparent); }
-html[data-theme="dark"] .bg-white\/85:not([data-light-island] *) { background-color: color-mix(in oklab, #172231 85%, transparent); }
-html[data-theme="dark"] .bg-white\/88:not([data-light-island] *) { background-color: color-mix(in oklab, #172231 88%, transparent); }
-html[data-theme="dark"] .bg-white\/90:not([data-light-island] *) { background-color: color-mix(in oklab, #172231 90%, transparent); }
-html[data-theme="dark"] .bg-white\/95:not([data-light-island] *) { background-color: color-mix(in oklab, #172231 95%, transparent); }
-html[data-theme="dark"] .border-white:not([data-light-island] *) { border-color: #172231; }
-html[data-theme="dark"] .border-white\/70:not([data-light-island] *) { border-color: color-mix(in oklab, #172231 70%, transparent); }
-html[data-theme="dark"] .hover\:bg-white:not([data-light-island] *):hover { background-color: #172231; }
-html[data-theme="dark"] .hover\:bg-white\/60:not([data-light-island] *):hover { background-color: color-mix(in oklab, #172231 60%, transparent); }
-html[data-theme="dark"] .ring-white:not([data-light-island] *) { --tw-ring-color: #172231; }
-html[data-theme="dark"] .ring-white\/70:not([data-light-island] *) { --tw-ring-color: color-mix(in oklab, #172231 70%, transparent); }
-html[data-theme="dark"] .ring-white\/90:not([data-light-island] *) { --tw-ring-color: color-mix(in oklab, #172231 90%, transparent); }
+html[data-theme="dark"] .bg-white:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #172231; }
+html[data-theme="dark"] .bg-white\/10:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: color-mix(in oklab, #172231 10%, transparent); }
+html[data-theme="dark"] .bg-white\/20:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: color-mix(in oklab, #172231 20%, transparent); }
+html[data-theme="dark"] .bg-white\/5:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: color-mix(in oklab, #172231 5%, transparent); }
+html[data-theme="dark"] .bg-white\/60:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: color-mix(in oklab, #172231 60%, transparent); }
+html[data-theme="dark"] .bg-white\/70:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: color-mix(in oklab, #172231 70%, transparent); }
+html[data-theme="dark"] .bg-white\/75:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: color-mix(in oklab, #172231 75%, transparent); }
+html[data-theme="dark"] .bg-white\/80:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: color-mix(in oklab, #172231 80%, transparent); }
+html[data-theme="dark"] .bg-white\/85:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: color-mix(in oklab, #172231 85%, transparent); }
+html[data-theme="dark"] .bg-white\/88:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: color-mix(in oklab, #172231 88%, transparent); }
+html[data-theme="dark"] .bg-white\/90:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: color-mix(in oklab, #172231 90%, transparent); }
+html[data-theme="dark"] .bg-white\/95:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: color-mix(in oklab, #172231 95%, transparent); }
+html[data-theme="dark"] .border-white:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { border-color: #172231; }
+html[data-theme="dark"] .border-white\/70:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { border-color: color-mix(in oklab, #172231 70%, transparent); }
+html[data-theme="dark"] .hover\:bg-white:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *):hover { background-color: #172231; }
+html[data-theme="dark"] .hover\:bg-white\/10:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *):hover { background-color: color-mix(in oklab, #172231 10%, transparent); }
+html[data-theme="dark"] .hover\:bg-white\/60:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *):hover { background-color: color-mix(in oklab, #172231 60%, transparent); }
+html[data-theme="dark"] .ring-white:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { --tw-ring-color: #172231; }
+html[data-theme="dark"] .ring-white\/10:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { --tw-ring-color: color-mix(in oklab, #172231 10%, transparent); }
+html[data-theme="dark"] .ring-white\/15:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { --tw-ring-color: color-mix(in oklab, #172231 15%, transparent); }
+html[data-theme="dark"] .ring-white\/20:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { --tw-ring-color: color-mix(in oklab, #172231 20%, transparent); }
+html[data-theme="dark"] .ring-white\/70:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { --tw-ring-color: color-mix(in oklab, #172231 70%, transparent); }
+html[data-theme="dark"] .ring-white\/90:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { --tw-ring-color: color-mix(in oklab, #172231 90%, transparent); }
 
 /* 塗りの背景（bg-*-500 以上）はライトと同じ濃さに戻す（白い文字を読めるように） */
-html[data-theme="dark"] .active\:bg-brand-700:not([data-light-island] *):active { background-color: #184ca4; }
-html[data-theme="dark"] .bg-accent-500:not([data-light-island] *) { background-color: #d78b17; }
-html[data-theme="dark"] .bg-accent-600:not([data-light-island] *) { background-color: #a46804; }
-html[data-theme="dark"] .bg-amber-500:not([data-light-island] *) { background-color: oklch(76.9% 0.188 70.08); }
-html[data-theme="dark"] .bg-amber-600:not([data-light-island] *) { background-color: oklch(66.6% 0.179 58.318); }
-html[data-theme="dark"] .bg-blue-600:not([data-light-island] *) { background-color: oklch(54.6% 0.245 262.881); }
-html[data-theme="dark"] .bg-blue-700:not([data-light-island] *) { background-color: oklch(48.8% 0.243 264.376); }
-html[data-theme="dark"] .bg-brand-500:not([data-light-island] *) { background-color: #2b6de2; }
-html[data-theme="dark"] .bg-brand-600:not([data-light-island] *) { background-color: #175cd3; }
-html[data-theme="dark"] .bg-brand-700:not([data-light-island] *) { background-color: #184ca4; }
-html[data-theme="dark"] .bg-brand-800:not([data-light-island] *) { background-color: #184ca4; }
-html[data-theme="dark"] .bg-brand-900:not([data-light-island] *) { background-color: #184ca4; }
-html[data-theme="dark"] .bg-emerald-500:not([data-light-island] *) { background-color: #12a07c; }
-html[data-theme="dark"] .bg-emerald-600:not([data-light-island] *) { background-color: #0c8064; }
-html[data-theme="dark"] .bg-emerald-700:not([data-light-island] *) { background-color: #066950; }
-html[data-theme="dark"] .bg-gray-500:not([data-light-island] *) { background-color: #4f627a; }
-html[data-theme="dark"] .bg-gray-600:not([data-light-island] *) { background-color: #45576e; }
-html[data-theme="dark"] .bg-gray-700:not([data-light-island] *) { background-color: #3d4f66; }
-html[data-theme="dark"] .bg-gray-800:not([data-light-island] *) { background-color: #34465d; }
-html[data-theme="dark"] .bg-gray-800\/60:not([data-light-island] *) { background-color: rgb(0 0 0 / 75%); }
-html[data-theme="dark"] .bg-gray-900:not([data-light-island] *) { background-color: #2f425a; }
-html[data-theme="dark"] .bg-gray-900\/10:not([data-light-island] *) { background-color: rgb(0 0 0 / 25%); }
-html[data-theme="dark"] .bg-gray-900\/60:not([data-light-island] *) { background-color: rgb(0 0 0 / 75%); }
-html[data-theme="dark"] .bg-gray-900\/85:not([data-light-island] *) { background-color: rgb(0 0 0 / 100%); }
-html[data-theme="dark"] .bg-gray-950:not([data-light-island] *) { background-color: #26374c; }
-html[data-theme="dark"] .bg-gray-950\/35:not([data-light-island] *) { background-color: rgb(0 0 0 / 50%); }
-html[data-theme="dark"] .bg-indigo-500:not([data-light-island] *) { background-color: oklch(58.5% 0.233 277.117); }
-html[data-theme="dark"] .bg-lime-700:not([data-light-island] *) { background-color: oklch(53.2% 0.157 131.589); }
-html[data-theme="dark"] .bg-red-500:not([data-light-island] *) { background-color: oklch(63.7% 0.237 25.331); }
-html[data-theme="dark"] .bg-rose-500:not([data-light-island] *) { background-color: oklch(64.5% 0.246 16.439); }
-html[data-theme="dark"] .bg-rose-600:not([data-light-island] *) { background-color: oklch(58.6% 0.253 17.585); }
-html[data-theme="dark"] .bg-rose-700:not([data-light-island] *) { background-color: oklch(51.4% 0.222 16.935); }
-html[data-theme="dark"] .bg-sky-500:not([data-light-island] *) { background-color: oklch(68.5% 0.169 237.323); }
-html[data-theme="dark"] .bg-sky-600:not([data-light-island] *) { background-color: oklch(58.8% 0.158 241.966); }
-html[data-theme="dark"] .bg-sky-700:not([data-light-island] *) { background-color: oklch(50% 0.134 242.749); }
-html[data-theme="dark"] .bg-slate-500:not([data-light-island] *) { background-color: #4f627a; }
-html[data-theme="dark"] .bg-slate-800:not([data-light-island] *) { background-color: #34465d; }
-html[data-theme="dark"] .bg-slate-900:not([data-light-island] *) { background-color: #2f425a; }
-html[data-theme="dark"] .bg-slate-950\/55:not([data-light-island] *) { background-color: rgb(0 0 0 / 70%); }
-html[data-theme="dark"] .bg-stone-700:not([data-light-island] *) { background-color: #3d4f66; }
-html[data-theme="dark"] .bg-teal-700:not([data-light-island] *) { background-color: oklch(51.1% 0.096 186.391); }
-html[data-theme="dark"] .bg-violet-600:not([data-light-island] *) { background-color: oklch(54.1% 0.281 293.009); }
-html[data-theme="dark"] .bg-yellow-500:not([data-light-island] *) { background-color: oklch(79.5% 0.184 86.047); }
-html[data-theme="dark"] .hover\:bg-brand-700:not([data-light-island] *):hover { background-color: #184ca4; }
-html[data-theme="dark"] .hover\:bg-brand-800:not([data-light-island] *):hover { background-color: #184ca4; }
-html[data-theme="dark"] .hover\:bg-emerald-700:not([data-light-island] *):hover { background-color: #066950; }
-html[data-theme="dark"] .hover\:bg-gray-800:not([data-light-island] *):hover { background-color: #34465d; }
-html[data-theme="dark"] .peer:checked ~ .peer-checked\:bg-emerald-500:not([data-light-island] *) { background-color: #12a07c; }
+html[data-theme="dark"] .active\:bg-brand-700:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *):active { background-color: #184ca4; }
+html[data-theme="dark"] .bg-accent-500:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #d78b17; }
+html[data-theme="dark"] .bg-accent-600:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #a46804; }
+html[data-theme="dark"] .bg-amber-500:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(76.9% 0.188 70.08); }
+html[data-theme="dark"] .bg-amber-600:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(66.6% 0.179 58.318); }
+html[data-theme="dark"] .bg-blue-600:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(54.6% 0.245 262.881); }
+html[data-theme="dark"] .bg-blue-700:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(48.8% 0.243 264.376); }
+html[data-theme="dark"] .bg-brand-500:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #2b6de2; }
+html[data-theme="dark"] .bg-brand-600:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #175cd3; }
+html[data-theme="dark"] .bg-brand-700:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #184ca4; }
+html[data-theme="dark"] .bg-brand-800:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #184ca4; }
+html[data-theme="dark"] .bg-brand-900:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #184ca4; }
+html[data-theme="dark"] .bg-emerald-500:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #12a07c; }
+html[data-theme="dark"] .bg-emerald-600:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #0c8064; }
+html[data-theme="dark"] .bg-emerald-700:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #066950; }
+html[data-theme="dark"] .bg-gray-500:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #4f627a; }
+html[data-theme="dark"] .bg-gray-600:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #45576e; }
+html[data-theme="dark"] .bg-gray-700:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #3d4f66; }
+html[data-theme="dark"] .bg-gray-800:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #34465d; }
+html[data-theme="dark"] .bg-gray-800\/60:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: rgb(0 0 0 / 75%); }
+html[data-theme="dark"] .bg-gray-900:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #2f425a; }
+html[data-theme="dark"] .bg-gray-900\/10:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: rgb(0 0 0 / 25%); }
+html[data-theme="dark"] .bg-gray-900\/60:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: rgb(0 0 0 / 75%); }
+html[data-theme="dark"] .bg-gray-900\/85:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: rgb(0 0 0 / 100%); }
+html[data-theme="dark"] .bg-gray-950:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #26374c; }
+html[data-theme="dark"] .bg-gray-950\/35:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: rgb(0 0 0 / 50%); }
+html[data-theme="dark"] .bg-indigo-500:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(58.5% 0.233 277.117); }
+html[data-theme="dark"] .bg-lime-700:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(53.2% 0.157 131.589); }
+html[data-theme="dark"] .bg-red-500:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(63.7% 0.237 25.331); }
+html[data-theme="dark"] .bg-rose-500:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(64.5% 0.246 16.439); }
+html[data-theme="dark"] .bg-rose-500\/15:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: color-mix(in oklab, oklch(64.5% 0.246 16.439) 15%, transparent); }
+html[data-theme="dark"] .bg-rose-600:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(58.6% 0.253 17.585); }
+html[data-theme="dark"] .bg-rose-700:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(51.4% 0.222 16.935); }
+html[data-theme="dark"] .bg-sky-500:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(68.5% 0.169 237.323); }
+html[data-theme="dark"] .bg-sky-600:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(58.8% 0.158 241.966); }
+html[data-theme="dark"] .bg-sky-700:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(50% 0.134 242.749); }
+html[data-theme="dark"] .bg-slate-500:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #4f627a; }
+html[data-theme="dark"] .bg-slate-800:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #34465d; }
+html[data-theme="dark"] .bg-slate-900:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #2f425a; }
+html[data-theme="dark"] .bg-slate-950\/55:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: rgb(0 0 0 / 70%); }
+html[data-theme="dark"] .bg-stone-700:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #3d4f66; }
+html[data-theme="dark"] .bg-teal-700:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(51.1% 0.096 186.391); }
+html[data-theme="dark"] .bg-violet-600:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(54.1% 0.281 293.009); }
+html[data-theme="dark"] .bg-yellow-500:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: oklch(79.5% 0.184 86.047); }
+html[data-theme="dark"] .hover\:bg-brand-700:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *):hover { background-color: #184ca4; }
+html[data-theme="dark"] .hover\:bg-brand-800:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *):hover { background-color: #184ca4; }
+html[data-theme="dark"] .hover\:bg-emerald-700:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *):hover { background-color: #066950; }
+html[data-theme="dark"] .hover\:bg-gray-800:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *):hover { background-color: #34465d; }
+html[data-theme="dark"] .peer:checked ~ .peer-checked\:bg-emerald-500:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #12a07c; }

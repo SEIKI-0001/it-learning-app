@@ -388,6 +388,7 @@ export default function AiGradingPage() {
       <PageHeader
         title="AI採点"
         description="用語を覚えるだけでなく、説明できるかをAIがチェックします。"
+        mochit={{ face: "thinking", say: "ぼくに説明するつもりで書いてみて。足りないところはAIが教えてくれるよ。" }}
       />
 
       <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6">

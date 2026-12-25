@@ -11,7 +11,7 @@ const MUTED = "#d1d5db"; // gray-300
 
 function Frame({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <svg viewBox="0 0 140 84" className="mx-auto h-16 w-auto" role="img" aria-label={label}>
+    <svg data-light-island="paper" viewBox="0 0 140 84" className="mx-auto h-16 w-auto" role="img" aria-label={label}>
       {children}
     </svg>
   );

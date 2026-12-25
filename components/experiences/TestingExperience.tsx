@@ -36,7 +36,7 @@ function ScopeIllust({ scope }: { scope: Scope }) {
   const frameOn = scope === "system" || scope === "accept";
   const userOn = scope === "accept";
   return (
-    <svg viewBox="0 0 250 92" className="block h-auto w-full" aria-hidden>
+    <svg data-light-island="paper" viewBox="0 0 250 92" className="block h-auto w-full" aria-hidden>
       {/* システムの枠 */}
       <rect x="4" y="8" width="192" height="76" rx="10" fill={frameOn ? "#eff7ff" : "#ffffff"} stroke={frameOn ? "#0868c9" : "#d1d5db"} strokeWidth={frameOn ? 2 : 1.2} strokeDasharray={frameOn ? undefined : "4 4"} />
       <text x="12" y="22" fontSize="10" fontWeight="700" fill={frameOn ? "#0756a8" : "#9ca3af"}>

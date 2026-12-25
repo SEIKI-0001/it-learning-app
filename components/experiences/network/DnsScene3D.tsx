@@ -337,7 +337,7 @@ export default function DnsScene3D({ nodes, lanes, capsule, showBrowser = false,
   }, []);
 
   return (
-    <div className="w-full overflow-hidden rounded-2xl" data-testid="zoom-frame">
+    <div data-light-island className="w-full overflow-hidden rounded-2xl" data-testid="zoom-frame">
     <div
       ref={wrap}
       className="relative aspect-[4/3] w-full overflow-hidden bg-[#d9d8d4] sm:aspect-[16/11]"
