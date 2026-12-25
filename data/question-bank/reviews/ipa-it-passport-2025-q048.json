@@ -1,0 +1,11 @@
+{
+  "questionId": "ipa-it-passport-2025-q048",
+  "version": 3,
+  "contentReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "explanationReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "similarityReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "reviewedAt": "2026-12-25T00:00:00.000Z",
+  "decision": "approve",
+  "notes": "冒頭の文のつながりが不自然だったため、スコープの定義を書き直した。",
+  "authoredBy": "claude-code:explanation-fix-2026-12"
+}
