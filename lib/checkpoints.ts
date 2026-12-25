@@ -93,7 +93,7 @@ export const CHECKPOINTS: CheckpointDef[] = [
     phaseId: "phase4",
     emoji: "🔁",
     title: "弱点克服",
-    summary: "復習対象と苦手タグを減らして穴をふさぎます。",
+    summary: "復習でテーマを身につけ、苦手タグを減らして穴をふさぎます。",
     requiredBadgeCount: 3,
     requiredFieldCoverage: [],
     finalExam: { questionCount: 10, passThreshold: 7, weakRatio: 0.4 },

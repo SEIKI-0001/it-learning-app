@@ -76,7 +76,7 @@ describe("Today follows the current checkpoint", () => {
     expect(selected[0].reason).toContain("確認問題");
   });
 
-  it("CP4 still puts an overdue review first while review reduction is needed", () => {
+  it("CP4 still puts an overdue review first while reviewed topics are needed", () => {
     const s = state("cp4", [...tech.slice(0, 10)]);
     s.progress.reviewQueue = tech.slice(0, 5).map((topic, index) => ({
       topicId: topic.id,
@@ -98,20 +98,20 @@ describe("Today follows the current checkpoint", () => {
     expect(selected[0].reason).toContain("習熟度");
   });
 
-  it("CP4 review shortfall falls after a successful review is rescheduled", () => {
+  it("CP4 review shortfall counts topics answered correctly in due reviews", () => {
     const s = state("cp4", tech.slice(0, 10));
-    s.progress.reviewQueue = tech.slice(0, 5).map((topic) => ({
-      topicId: topic.id, dueAt: "2020-01-01T00:00:00.000Z", reason: "復習",
-    }));
-    const before = buildCheckpointNeeds(s).badges.find((need) => need.badge.id === "b-cp4-review-light");
-    s.progress.reviewQueue[0] = { ...s.progress.reviewQueue[0], dueAt: "2099-01-01T00:00:00.000Z" };
-    const after = buildCheckpointNeeds(s).badges.find((need) => need.badge.id === "b-cp4-review-light");
-    expect(before?.paths[0][0]).toEqual({
-      metric: "reviewCount", current: 5, target: 3, direction: "decrease",
-    });
-    expect(after?.paths[0][0]).toEqual({
-      metric: "reviewCount", current: 4, target: 3, direction: "decrease",
-    });
+    s.progress.reviewQueue = [{ topicId: tech[0].id, dueAt: "2020-01-01T00:00:00.000Z", reason: "復習" }];
+    const shortfall = (next: AppState) => buildCheckpointNeeds(next).badges
+      .find((need) => need.badge.id === "b-cp4-review-light")?.paths[0][0];
+    const review = (next: AppState) => completeTopicStudy(next, tech[0].id, tech[0].checkQuestions.map((q) => ({
+      questionId: q.id, isCorrect: true, answeredAt: new Date().toISOString(), tag: "x", topicId: tech[0].id,
+    })), {});
+    const target = { metric: "reviewedCount", target: 20, direction: "increase" };
+    expect(shortfall(s)).toEqual({ ...target, current: 0 });
+    const once = review(s);
+    expect(shortfall(once)).toEqual({ ...target, current: 1 });
+    // 期限前に解き直しても、同じトピックを重ねても増えない。
+    expect(shortfall(review(once))).toEqual({ ...target, current: 1 });
   });
 
   it("CP4 weak-tag shortfall can fall after a correct retry of that tag", () => {

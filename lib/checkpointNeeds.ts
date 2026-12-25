@@ -2,7 +2,7 @@ import type { AppState } from "@/types";
 import type { BadgeDef, CheckpointGate } from "@/types/checkpoint";
 import type { TopicField } from "@/types/content";
 import type { BadgeGap, BadgeSignals } from "@/lib/badges";
-import { getRequiredBadgeGaps, MASTERED, QUIZ_CLEARED } from "@/lib/badges";
+import { getRequiredBadgeGaps, isReviewedTopic, MASTERED, QUIZ_CLEARED } from "@/lib/badges";
 import { buildCheckpointGate, getCheckpointProgress, measureCheckpoint } from "@/lib/checkpoints";
 import { masteryForTopic } from "@/lib/mastery";
 import type { Topic } from "@/types/content";
@@ -72,8 +72,11 @@ export function assessTopicForCheckpoint(
     if (gap.metric === "quizClearedTotal" || gap.metric === "quizClearedByField") return mastery < QUIZ_CLEARED;
     if (gap.metric === "masteredCount") return completed && mastery < MASTERED;
     if (gap.metric === "fieldMasteryAvg") return mastery < gap.target;
-    if (gap.metric === "reviewCount") return state.progress.reviewQueue.some((item) =>
-      item.topicId === topic.id && Date.parse(item.dueAt) <= now.getTime());
+    // 期限の来た復習だけが数えられる。身につけ済みのトピックを解いても増えない。
+    if (gap.metric === "reviewedCount") return completed
+      && !isReviewedTopic(state.progress.topicMasteryStats?.[topic.id])
+      && state.progress.reviewQueue.some((item) =>
+        item.topicId === topic.id && Date.parse(item.dueAt) <= now.getTime());
     if (gap.metric === "weakTagCount") return topic.tags.some((tag) => state.progress.weakTags.includes(tag));
     if (gap.metric === "recentAccuracy") return completed;
     return false; // readiness and external exam-level signals cannot be predicted per Topic
@@ -109,8 +112,8 @@ export function assessTopicForCheckpoint(
       ? `${cp}突破に必要な${firstGap.field ? `${fieldName[firstGap.field]}の` : ""}確認問題クリアを目指します`
       : firstGap?.metric === "masteredCount" || firstGap?.metric === "fieldMasteryAvg"
         ? `${cp}突破に必要な${firstGap.field ? `${fieldName[firstGap.field]}の` : ""}習熟度を高めます`
-        : firstGap?.metric === "reviewCount"
-          ? `${cp}突破に向けて復習対象を確認します`
+        : firstGap?.metric === "reviewedCount"
+          ? `${cp}突破に向けて、復習で身につけたテーマを増やします`
           : firstGap?.metric === "weakTagCount"
             ? `${cp}突破に向けて苦手を確認します`
             : firstGap?.metric === "recentAccuracy"
