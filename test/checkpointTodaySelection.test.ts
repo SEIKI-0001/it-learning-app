@@ -89,12 +89,12 @@ describe("Today follows the current checkpoint", () => {
   });
 
   it("CP4 can recommend a completed topic near mastery when no review is due", () => {
-    const completed = [...tech.slice(0, 20), ...mgmt.slice(0, 10)];
-    const mastery = Object.fromEntries(completed.slice(0, 29).map((topic) => [topic.id, 75]));
-    mastery[completed[29].id] = 70;
+    const completed = [...tech.slice(0, 13), ...mgmt.slice(0, 7)];
+    const mastery = Object.fromEntries(completed.slice(0, 19).map((topic) => [topic.id, 75]));
+    mastery[completed[19].id] = 70;
     const s = state("cp4", completed, mastery);
-    const selected = queue(s, [completed[29], strat[0]]);
-    expect(selected[0].topicId).toBe(completed[29].id);
+    const selected = queue(s, [completed[19], strat[0]]);
+    expect(selected[0].topicId).toBe(completed[19].id);
     expect(selected[0].reason).toContain("習熟度");
   });
 
@@ -132,18 +132,18 @@ describe("Today follows the current checkpoint", () => {
   });
 
   it("CP5 recommends a nearly mastered topic for the mastered count", () => {
-    const completed = [...tech.slice(0, 24), ...mgmt.slice(0, 13), ...strat.slice(0, 8)];
-    const mastery = Object.fromEntries(completed.slice(0, 44).map((topic) => [topic.id, 75]));
-    mastery[completed[44].id] = 70;
+    const completed = [...tech.slice(0, 16), ...mgmt.slice(0, 9), ...strat.slice(0, 5)];
+    const mastery = Object.fromEntries(completed.slice(0, 29).map((topic) => [topic.id, 75]));
+    mastery[completed[29].id] = 70;
     const s = state("cp5", completed, mastery);
-    const selected = queue(s, [completed[44], tech[25]]);
-    expect(selected[0].topicId).toBe(completed[44].id);
+    const selected = queue(s, [completed[29], tech[25]]);
+    expect(selected[0].topicId).toBe(completed[29].id);
     expect(selected[0].reason).toContain("CP5");
   });
 
   it("CP5 favors practice in the field below its mastery requirement", () => {
     const mastery = Object.fromEntries(all.map((topic) => [
-      topic.id, topic.field === "management" ? 50 : 75,
+      topic.id, topic.field === "management" ? 49 : 75,
     ]));
     const s = state("cp5", all, mastery);
     const selected = queue(s, [tech[0], mgmt[0]]);
@@ -152,12 +152,12 @@ describe("Today follows the current checkpoint", () => {
   });
 
   it("CP6 recommends a nearly mastered topic without predicting readiness", () => {
-    const completed = [...tech.slice(0, 32), ...mgmt.slice(0, 17), ...strat.slice(0, 11)];
-    const mastery = Object.fromEntries(completed.slice(0, 59).map((topic) => [topic.id, 75]));
-    mastery[completed[59].id] = 70;
+    const completed = [...tech.slice(0, 21), ...mgmt.slice(0, 12), ...strat.slice(0, 7)];
+    const mastery = Object.fromEntries(completed.slice(0, 39).map((topic) => [topic.id, 75]));
+    mastery[completed[39].id] = 70;
     const s = state("cp6", completed, mastery);
-    const selected = queue(s, [completed[59], tech[33]]);
-    expect(selected[0].topicId).toBe(completed[59].id);
+    const selected = queue(s, [completed[39], tech[33]]);
+    expect(selected[0].topicId).toBe(completed[39].id);
     expect(selected[0].reason).not.toMatch(/準備度.*(上がる|達成)/);
   });
 

@@ -14,7 +14,7 @@ import type {
 } from "@/types/checkpoint";
 import { FIELD_LABELS } from "@/types/content";
 import type { BadgeGap, BadgeSignals } from "@/lib/badges";
-import { buildBadgeStatuses, getRequiredBadgeGaps } from "@/lib/badges";
+import { buildBadgeStatuses, getRequiredBadgeGaps, QUIZ_CLEARED } from "@/lib/badges";
 import {
   buildCheckpointGate,
   CHECKPOINTS,
@@ -173,8 +173,8 @@ export function buildGateConditions(
 const GAP_SUBJECT: Record<BadgeGap["metric"], string> = {
   completedTotal: "完了したトピック",
   completedByField: "完了したトピック",
-  quizClearedTotal: "確認問題をクリアしたトピック",
-  quizClearedByField: "確認問題をクリアしたトピック",
+  quizClearedTotal: `習熟度${QUIZ_CLEARED}以上のトピック`,
+  quizClearedByField: `習熟度${QUIZ_CLEARED}以上のトピック`,
   masteredCount: "定着したトピック",
   reviewedCount: "復習で身につけたトピック",
   weakTagCount: "苦手タグ",

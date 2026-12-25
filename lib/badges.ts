@@ -24,7 +24,8 @@ import { KAKOMON_FIELD_DRILL_TARGET } from "@/lib/pastExam/kakomonRules";
 import type { ExamReadinessResult } from "@/types/examReadiness";
 import { isBookPaced } from "@/lib/studyModeState";
 
-// 習熟度のしきい値。初回満点は約72、日を空けた再確認で定着度が上がる前提で調整。
+// 習熟度のしきい値。初回は全問正解でも 4問で32・8問で64（lib/learningLoop の1問8点）。
+// どちらの水準も、日を空けた復習での正解を重ねて届く。
 export const QUIZ_CLEARED = 60; // 確認問題を「解ける」水準
 export const MASTERED = 75; // 時間を空けて再確認した定着水準
 
@@ -36,6 +37,14 @@ export const REVIEWED_MIN_CORRECT = 3;
  * 学習が進むほど（＝期限の来るトピックが増えるほど）満たせなくなるため。
  */
 const REVIEWED_TARGET = { cp4: 20, cp6: 50 } as const;
+/**
+ * CP4〜6 の定着テーマ数（習熟度 MASTERED 以上）。
+ * 定着には同じトピックの2回目以降の復習が要り、新規を進める間はほとんど増えない。
+ * 多く求めると、合格水準に届く人でも途中の CP から進めなくなる。
+ */
+const MASTERED_TARGET = { cp4: 20, cp5: 30, cp6: 40 } as const;
+/** CP5 の3分野それぞれの平均習熟度。 */
+const FIELD_MASTERY_TARGET = 50;
 
 // ---------------------------------------------------------------------------
 // バッジ定義（チェックポイント別）
@@ -185,7 +194,7 @@ export const BADGES: BadgeDef[] = [
     rarity: "common",
     checkpointId: "cp3",
     requiredForGate: true,
-    conditionLabel: "テクノロジ系の確認問題を8トピックでクリア",
+    conditionLabel: `習熟度${QUIZ_CLEARED}%以上のテクノロジ系トピックを8個にする`,
     field: "technology",
     xp: 25,
     emoji: "✏️",
@@ -198,7 +207,7 @@ export const BADGES: BadgeDef[] = [
     rarity: "common",
     checkpointId: "cp3",
     requiredForGate: true,
-    conditionLabel: "マネジメント系の確認問題を4トピックでクリア",
+    conditionLabel: `習熟度${QUIZ_CLEARED}%以上のマネジメント系トピックを4個にする`,
     field: "management",
     xp: 25,
     emoji: "🖊️",
@@ -211,7 +220,7 @@ export const BADGES: BadgeDef[] = [
     rarity: "common",
     checkpointId: "cp3",
     requiredForGate: true,
-    conditionLabel: "ストラテジ系の確認問題を5トピックでクリア",
+    conditionLabel: `習熟度${QUIZ_CLEARED}%以上のストラテジ系トピックを5個にする`,
     field: "strategy",
     xp: 25,
     emoji: "🖋️",
@@ -219,24 +228,24 @@ export const BADGES: BadgeDef[] = [
   {
     id: "b-cp3-quiz-20",
     label: "確認問題20突破",
-    description: "20トピックの確認問題をクリアした証。",
+    description: "20トピックの確認問題を解ける水準にした証。",
     category: "topic",
     rarity: "common",
     checkpointId: "cp3",
     requiredForGate: true,
-    conditionLabel: "確認問題を20トピックでクリア（過半正解）",
+    conditionLabel: `習熟度${QUIZ_CLEARED}%以上のトピックを20個にする`,
     xp: 25,
     emoji: "🎯",
   },
   {
     id: "b-cp3-perfect-5",
     label: "満点コレクター",
-    description: "確認問題で満点を5トピック取った証（任意）。",
+    description: "5トピックの習熟度を満点にした証（任意）。",
     category: "collection",
     rarity: "rare",
     checkpointId: "cp3",
     requiredForGate: false,
-    conditionLabel: "確認問題を満点クリアしたトピックを5つ作る",
+    conditionLabel: "習熟度100%のトピックを5個にする",
     xp: 30,
     emoji: "💯",
   },
@@ -279,14 +288,15 @@ export const BADGES: BadgeDef[] = [
     emoji: "🩹",
   },
   {
+    // ID の数字は旧条件のもの。獲得済みバッジとの互換のため変えない（CP5・CP6 も同じ）。
     id: "b-cp4-mastered-30",
-    label: "定着30テーマ",
-    description: "30トピックをしっかり定着させた証。",
+    label: `定着${MASTERED_TARGET.cp4}テーマ`,
+    description: `${MASTERED_TARGET.cp4}トピックをしっかり定着させた証。`,
     category: "topic",
     rarity: "common",
     checkpointId: "cp4",
     requiredForGate: true,
-    conditionLabel: "習熟度75%以上のトピックを30個にする",
+    conditionLabel: `習熟度${MASTERED}%以上のトピックを${MASTERED_TARGET.cp4}個にする`,
     xp: 30,
     emoji: "🛡️",
   },
@@ -318,13 +328,13 @@ export const BADGES: BadgeDef[] = [
   // ---- CP5 過去問実戦 ------------------------------------------------------
   {
     id: "b-cp5-mastered-45",
-    label: "定着45テーマ",
-    description: "45トピックを定着させた証。",
+    label: `定着${MASTERED_TARGET.cp5}テーマ`,
+    description: `${MASTERED_TARGET.cp5}トピックを定着させた証。`,
     category: "topic",
     rarity: "common",
     checkpointId: "cp5",
     requiredForGate: true,
-    conditionLabel: "習熟度75%以上のトピックを45個にする",
+    conditionLabel: `習熟度${MASTERED}%以上のトピックを${MASTERED_TARGET.cp5}個にする`,
     xp: 35,
     emoji: "⚙️",
   },
@@ -336,7 +346,7 @@ export const BADGES: BadgeDef[] = [
     rarity: "rare",
     checkpointId: "cp5",
     requiredForGate: true,
-    conditionLabel: "3分野すべてで平均習熟度60%以上にする",
+    conditionLabel: `3分野すべてで平均習熟度${FIELD_MASTERY_TARGET}%以上にする`,
     xp: 35,
     emoji: "🌈",
   },
@@ -384,13 +394,13 @@ export const BADGES: BadgeDef[] = [
   // ---- CP6 直前総仕上げ ----------------------------------------------------
   {
     id: "b-cp6-mastered-60",
-    label: "定着60テーマ",
-    description: "60トピックを定着させた総仕上げの証。",
+    label: `定着${MASTERED_TARGET.cp6}テーマ`,
+    description: `${MASTERED_TARGET.cp6}トピックを定着させた総仕上げの証。`,
     category: "topic",
     rarity: "rare",
     checkpointId: "cp6",
     requiredForGate: true,
-    conditionLabel: "習熟度75%以上のトピックを60個にする",
+    conditionLabel: `習熟度${MASTERED}%以上のトピックを${MASTERED_TARGET.cp6}個にする`,
     xp: 40,
     emoji: "🏗️",
   },
@@ -438,7 +448,7 @@ export const BADGES: BadgeDef[] = [
     rarity: "epic",
     checkpointId: "cp6",
     requiredForGate: false,
-    conditionLabel: "確認問題を満点クリアしたトピックを20個作る",
+    conditionLabel: "習熟度100%のトピックを20個にする",
     xp: 45,
     emoji: "👑",
   },
@@ -563,15 +573,15 @@ const REQUIRED_BADGE_RULES: Record<string, BadgeRule> = {
   "b-cp3-quiz-20": [[up("quizClearedTotal", 20)]],
   "b-cp4-review-light": [[up("reviewedCount", REVIEWED_TARGET.cp4)]],
   "b-cp4-weak-reduce": [[up("completedTotal", 10), down("weakTagCount", 2)]],
-  "b-cp4-mastered-30": [[up("masteredCount", 30)]],
-  "b-cp5-mastered-45": [[up("masteredCount", 45)]],
-  "b-cp5-fields-solid": [[...FIELDS.map((field) => up("fieldMasteryAvg", 60, field))]],
+  "b-cp4-mastered-30": [[up("masteredCount", MASTERED_TARGET.cp4)]],
+  "b-cp5-mastered-45": [[up("masteredCount", MASTERED_TARGET.cp5)]],
+  "b-cp5-fields-solid": [[...FIELDS.map((field) => up("fieldMasteryAvg", FIELD_MASTERY_TARGET, field))]],
   // 正答率は問わない（理解度は CP5 の3分野習熟度バッジと突破試験が見る）。
   // ここは「公式過去問を実際に使ったか」だけを保証する。前倒し解禁中の実績もそのまま数える。
   "b-cp5-kakomon-ready": [
     FIELDS.map((field) => up("officialAnsweredByField", KAKOMON_FIELD_DRILL_TARGET, field)),
   ],
-  "b-cp6-mastered-60": [[up("masteredCount", 60)]],
+  "b-cp6-mastered-60": [[up("masteredCount", MASTERED_TARGET.cp6)]],
   "b-cp6-review-clean": [[up("reviewedCount", REVIEWED_TARGET.cp6)]],
   "b-cp6-high-readiness": [[up("highReadiness", 1)]],
 };
@@ -603,9 +613,9 @@ export const BOOK_PACED_CONDITION_LABELS: Record<string, string> = {
   "b-cp2-basics-tech": "参考書の順でトピックを13個完了する",
   "b-cp2-basics-mgmt": "参考書の順でトピックを13個完了する",
   "b-cp2-basics-strat": "参考書の順でトピックを13個完了する",
-  "b-cp3-quiz-tech": "参考書で学んだトピックの確認問題を17個クリアする",
-  "b-cp3-quiz-mgmt": "参考書で学んだトピックの確認問題を17個クリアする",
-  "b-cp3-quiz-strat": "参考書で学んだトピックの確認問題を17個クリアする",
+  "b-cp3-quiz-tech": `習熟度${QUIZ_CLEARED}%以上のトピックを17個にする`,
+  "b-cp3-quiz-mgmt": `習熟度${QUIZ_CLEARED}%以上のトピックを17個にする`,
+  "b-cp3-quiz-strat": `習熟度${QUIZ_CLEARED}%以上のトピックを17個にする`,
 };
 
 /** いまの学習モードでのバッジの条件文。 */
