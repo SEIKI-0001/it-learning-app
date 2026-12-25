@@ -115,7 +115,7 @@ describe("NetworkAddressExperience", () => {
     expect(capsuleKind()).toBe("query");
 
     act(() => {
-      vi.advanceTimersByTime(1400);
+      vi.advanceTimersByTime(2500);
     });
     expect(screen.getByTestId("dns-lookup")).toHaveAttribute("data-state", "found");
     expect(packet).toHaveTextContent("変換結果");
@@ -234,17 +234,17 @@ describe("NetworkAddressExperience", () => {
     expect(stateOf('[data-lane="web"]')).toBe("blocked");
   });
 
-  it("advances autoplay at half speed", () => {
+  it("waits for reading time before autoplay advances", () => {
     vi.useFakeTimers();
     renderJourney();
     fireEvent.click(screen.getByRole("button", { name: "名前解決を再生" }));
 
     act(() => {
-      vi.advanceTimersByTime(1600);
+      vi.advanceTimersByTime(3500);
     });
     expect(capsuleKind()).toBe("input");
     act(() => {
-      vi.advanceTimersByTime(1500);
+      vi.advanceTimersByTime(700);
     });
     expect(capsuleKind()).toBe("query");
   });
