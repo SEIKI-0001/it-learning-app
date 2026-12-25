@@ -152,7 +152,7 @@ function ChasmPanel() {
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         新製品を買う人を、<b className="text-gray-800">買うのが早い順</b>に5つのグループに分けます（左ほど早い）。
       </p>
-      <svg viewBox="0 0 300 196" className="mx-auto mt-3 w-full max-w-md" role="img" data-testid="inv-chasm" aria-label="イノベーター2.5%、アーリーアダプター13.5%、アーリーマジョリティ34%、レイトマジョリティ34%、ラガード16%。アーリーアダプターとアーリーマジョリティの間にキャズム">
+      <svg data-light-island="paper" viewBox="0 0 300 196" className="mx-auto mt-3 w-full max-w-md" role="img" data-testid="inv-chasm" aria-label="イノベーター2.5%、アーリーアダプター13.5%、アーリーマジョリティ34%、レイトマジョリティ34%、ラガード16%。アーリーアダプターとアーリーマジョリティの間にキャズム">
         {ADOPTERS.map((g) => {
           // キャズムの位置（z=-1）で左右の面を少し離して「溝」に見せる
           const a = g.from === -1 ? g.from + CHASM_GAP : g.from;
@@ -198,7 +198,7 @@ function DilemmaPanel() {
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         業界トップの優良企業ほど、新技術に負けてしまうことがある ― その理由をグラフで見ます。
       </p>
-      <svg viewBox="0 0 300 184" className="mx-auto mt-3 w-full max-w-md" role="img" data-testid="inv-dilemma" aria-label="既存技術は顧客が求める性能を超えて改良を続け、性能の低い新技術が後から求める性能に届いて市場を奪う">
+      <svg data-light-island="paper" viewBox="0 0 300 184" className="mx-auto mt-3 w-full max-w-md" role="img" data-testid="inv-dilemma" aria-label="既存技術は顧客が求める性能を超えて改良を続け、性能の低い新技術が後から求める性能に届いて市場を奪う">
         <line x1="30" y1="160" x2="290" y2="160" className="stroke-gray-400" />
         <line x1="30" y1="160" x2="30" y2="12" className="stroke-gray-400" />
         <text x="26" y="20" textAnchor="end" fontSize="11" className="fill-gray-500">性能</text>
@@ -248,7 +248,7 @@ function HypePanel() {
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         新技術への<b className="text-gray-800">世の中の期待</b>は、一度ふくらみすぎてしぼみ、そのあと実力に見合った形で落ち着きます。
       </p>
-      <svg viewBox="0 0 300 182" className="mx-auto mt-3 w-full max-w-md" role="img" data-testid="inv-hype" aria-label="黎明期から期待が急上昇してピークを迎え、幻滅期に落ち込み、啓発期を経て生産性の安定期に落ち着く曲線">
+      <svg data-light-island="paper" viewBox="0 0 300 182" className="mx-auto mt-3 w-full max-w-md" role="img" data-testid="inv-hype" aria-label="黎明期から期待が急上昇してピークを迎え、幻滅期に落ち込み、啓発期を経て生産性の安定期に落ち着く曲線">
         <line x1="24" y1="160" x2="292" y2="160" className="stroke-gray-400" />
         <line x1="24" y1="160" x2="24" y2="8" className="stroke-gray-400" />
         <text x="20" y="18" textAnchor="end" fontSize="11" className="fill-gray-500">期待</text>

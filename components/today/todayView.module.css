@@ -350,6 +350,10 @@
   transition: left 480ms var(--ease);
 }
 
+:global(html[data-theme="dark"]) .caret {
+  color: #0f1722;
+}
+
 .caret::after {
   content: "";
   position: absolute;
@@ -1298,4 +1302,148 @@
 .focusCtaNote {
   font-size: 12px;
   color: var(--ink-3);
+}
+
+/* ───────── モチット配色（app/theme-mochit.css） ───────── */
+
+/* 見出しのまとまり。他の配色では無いものとして扱い、.hero の並び（PCの grid-area）を保つ */
+.heroGroup {
+  display: contents;
+}
+
+:global(html[data-theme="mochit"]) .heroGroup:global(.mochit-say) {
+  display: block;
+}
+
+.heroStart {
+  width: 100%;
+  margin-top: 18px;
+}
+
+:global(html[data-theme="mochit"]) .view {
+  --wash: #e3f8f4;
+  --wash-line: #cfdfe4;
+  --mono: var(--sans);
+  --orange-soft: #ffe9bd;
+}
+
+:global(html[data-theme="mochit"]) .hero {
+  margin-top: 0;
+}
+
+:global(html[data-theme="mochit"]) .eyebrow {
+  color: var(--ink);
+}
+
+:global(html[data-theme="mochit"]) .headline {
+  margin-top: 0;
+  font-size: clamp(20px, 5.4vw, 28px);
+  font-weight: 900;
+}
+
+:global(html[data-theme="mochit"]) .headlineNum {
+  font-weight: 900;
+  font-size: 1.35em;
+}
+
+/* 予定の順番と時間は下の進行表にあるので、見出しの定規は出さない */
+:global(html[data-theme="mochit"]) .ruler {
+  display: none;
+}
+
+:global(html[data-theme="mochit"]) .budgetTrack {
+  gap: 8px;
+  padding: 0;
+  background: none;
+}
+
+:global(html[data-theme="mochit"]) .chip {
+  min-height: 44px;
+  padding: 6px 13px;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  background: #fff;
+  color: var(--ink);
+}
+
+:global(html[data-theme="mochit"]) .chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: none;
+}
+
+:global(html[data-theme="mochit"]) :is(.sheet, .missions) {
+  border: 2.5px solid var(--ink);
+  border-radius: 22px;
+}
+
+:global(html[data-theme="mochit"]) .sectionTitle {
+  font-size: 19px;
+  font-weight: 900;
+}
+
+:global(html[data-theme="mochit"]) .cue[data-state="now"] {
+  border-radius: 18px;
+}
+
+:global(html[data-theme="mochit"]) .cue[data-state="now"] .cueTitle {
+  font-weight: 900;
+}
+
+:global(html[data-theme="mochit"]) .kind {
+  padding-inline: 10px;
+  border-radius: 99px;
+}
+
+:global(html[data-theme="mochit"]) .bubble {
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: none;
+  color: var(--ink);
+}
+
+:global(html[data-theme="mochit"]) .bubble::before {
+  left: -9px;
+  width: 14px;
+  height: 14px;
+  border: solid var(--ink);
+  border-width: 0 0 2.5px 2.5px;
+}
+
+/* 主ボタンは見出しに1つ。進行表の中は白い丸ボタンにして、同じ強さで並べない */
+:global(html[data-theme="mochit"]) .start {
+  border: 2.5px solid var(--ink);
+  border-radius: 99px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 900;
+}
+
+:global(html[data-theme="mochit"]) :is(.claim, .focusCtaButton) {
+  border-radius: 99px;
+}
+
+:global(html[data-theme="mochit"]) .focusCtaButton {
+  border: 2px solid var(--ink);
+}
+
+@media (min-width: 768px) {
+  .heroStart {
+    width: auto;
+    min-width: 260px;
+  }
+
+  :global(html[data-theme="mochit"]) .hero {
+    display: block;
+    padding: 0 6px;
+  }
+
+  :global(html[data-theme="mochit"]) .heroStart,
+  :global(html[data-theme="mochit"]) .budget {
+    margin-left: 180px;
+  }
+
+  :global(html[data-theme="mochit"]) .budget {
+    justify-content: flex-start;
+  }
 }

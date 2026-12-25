@@ -139,6 +139,7 @@ export function IsoCafeScene({ mode, index, step, plain, cipher, reducedMotion }
       data-step={index}
       data-reduced-motion={reducedMotion ? "true" : "false"}
       style={{ "--tone": tone } as CSSProperties}
+      data-light-island
       data-testid="isocafe-scene"
     >
       <svg

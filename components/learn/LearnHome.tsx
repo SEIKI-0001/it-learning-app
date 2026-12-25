@@ -126,6 +126,7 @@ export default function LearnHome({ themeExams = [] }: { themeExams?: ThemeExamS
         title="学ぶ"
         description="試験範囲を参考書の章立てで整理しています。気になる章から開けます。"
         widthClass="max-w-3xl"
+        mochit={{ say: "どこからでも大丈夫。迷ったら「前回の続き」から進もう。" }}
       >
         <div className="mt-4" data-guide="learn-overall">
           <div className="flex items-baseline justify-between text-sm">

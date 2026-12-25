@@ -282,6 +282,7 @@ export function DioramaScene({ mode, index, step, plain, cipher, forward, reduce
       data-dragging={dragging ? "true" : "false"}
       data-intercepted={step.intercepted ? "true" : "false"}
       data-reduced-motion={reducedMotion ? "true" : "false"}
+      data-light-island
       data-testid="diorama-scene"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

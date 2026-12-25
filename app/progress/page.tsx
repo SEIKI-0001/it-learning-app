@@ -33,6 +33,7 @@ import { kakomonAccessFor } from "@/lib/studyPlanner";
 import { selectNextAction } from "@/lib/progressNextAction";
 import BottomNav from "@/components/BottomNav";
 import LoadingScreen from "@/components/LoadingScreen";
+import PageHeader from "@/components/ui/PageHeader";
 import CheckpointDetailSheet from "@/components/progress/CheckpointDetailSheet";
 import FirstRunGuide from "@/components/guide/FirstRunGuide";
 import { StudyDaysCard } from "@/components/progress/ProgressDetailCards";
@@ -200,8 +201,19 @@ export default function ProgressPage() {
 
   return (
     <main className={`${t.view} ${c.theme}`}>
+      <PageHeader
+        className="mochit-only"
+        title="進捗"
+        widthClass="max-w-[1100px]"
+        mochit={{
+          face: readiness ? "happy" : "thinking",
+          say: readiness
+            ? `いまの合格準備度は${readiness.score}点だよ。${nextAction ? `次は「${nextAction.label}」をやってみよう。` : ""}`
+            : `まだ判定前だよ。問題に答えると、合格までの距離が見えてくるよ。${nextAction ? `まずは「${nextAction.label}」から。` : ""}`,
+        }}
+      />
       <div className={`${t.inner} ${c.layout}`}>
-        <h1 className="sr-only">進捗</h1>
+        <h1 className="classic-only sr-only">進捗</h1>
         <HeroCard
           dateLabel={dateLabel}
           readiness={readiness}

@@ -26,7 +26,7 @@ const STROKE = "stroke-gray-500";
 
 function WaterfallFig() {
   return (
-    <svg viewBox="0 0 80 48" className="h-12 w-20" aria-hidden>
+    <svg data-light-island="paper" viewBox="0 0 80 48" className="h-12 w-20" aria-hidden>
       {[0, 1, 2, 3].map((i) => (
         <g key={i}>
           <rect x={4 + i * 17} y={4 + i * 10} width={16} height={7} rx={1.5} className="fill-sky-200 stroke-sky-500" strokeWidth={1} />
@@ -39,7 +39,7 @@ function WaterfallFig() {
 
 function PrototypeFig() {
   return (
-    <svg viewBox="0 0 80 48" className="h-12 w-20" aria-hidden>
+    <svg data-light-island="paper" viewBox="0 0 80 48" className="h-12 w-20" aria-hidden>
       <rect x={6} y={8} width={22} height={14} rx={2} className="fill-amber-100 stroke-amber-500" strokeWidth={1} strokeDasharray="2 1.5" />
       <text x={17} y={18} textAnchor="middle" className="fill-amber-800 text-[7px] font-bold">試作</text>
       <circle cx={60} cy={13} r={5} className="fill-gray-200 stroke-gray-500" strokeWidth={1} />
@@ -58,7 +58,7 @@ function PrototypeFig() {
 
 function SpiralFig() {
   return (
-    <svg viewBox="0 0 80 48" className="h-12 w-20" aria-hidden>
+    <svg data-light-island="paper" viewBox="0 0 80 48" className="h-12 w-20" aria-hidden>
       <path d="M40 24 h22 M40 24 h-22 M40 24 v20 M40 24 v-20" className="stroke-gray-200" strokeWidth={1} />
       <path
         d="M40 24 m3 0 a3 3 0 0 1 -6 0 a6 6 0 0 1 12 0 a9 9 0 0 1 -18 0 a12 12 0 0 1 24 0 a15 15 0 0 1 -30 0 a18 18 0 0 1 36 0"
@@ -72,7 +72,7 @@ function SpiralFig() {
 
 function AgileFig() {
   return (
-    <svg viewBox="0 0 80 48" className="h-12 w-20" aria-hidden>
+    <svg data-light-island="paper" viewBox="0 0 80 48" className="h-12 w-20" aria-hidden>
       {[0, 1, 2].map((i) => (
         <g key={i}>
           <circle cx={14 + i * 26} cy={22} r={10} className="fill-emerald-50 stroke-emerald-500" strokeWidth={1.2} />

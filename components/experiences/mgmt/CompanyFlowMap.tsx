@@ -53,6 +53,7 @@ export function CompanyFlowMap({ sys, reducedMotion }: { sys: SysKey | null; red
     <div
       className={`${styles.map} ${reducedMotion ? styles.reduced : ""} relative overflow-hidden rounded-xl ring-1 ring-gray-200`}
       style={{ height: H }}
+      data-light-island
       data-testid="mgmt-map"
       data-sys={sys ?? "none"}
     >

@@ -30,6 +30,10 @@ export default function PastExamsPage() {
         back={{ href: "/more", label: "その他" }}
         title="公式過去問"
         description="IPAが公開している過去問を、公式の並びのまま解けます。解説は本サービスが独自に作成したものです。"
+        mochit={{
+          face: "thinking",
+          say: "IPAが公開している本物の過去問だよ。解説はこのアプリの書き下ろし。まずは分野をしぼって12問からどう？",
+        }}
       />
 
       <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-6">

@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { examDateNotice } from "@/lib/examReform";
 import { STUDY_AMOUNT_OPTIONS, type StudyAmountOption } from "@/lib/studyAmount";
+import MochitGuide from "@/components/mochit/MochitGuide";
 import type { PaceBudget } from "@/types/checkpoint";
 import type { TodaySlot } from "./todaySlots";
 import s from "./todayView.module.css";
@@ -23,6 +24,7 @@ export default function TodayHero({
   pace,
   provisionalExam,
   examDate,
+  start,
 }: {
   dateLabel: string;
   slots: TodaySlot[];
@@ -38,6 +40,8 @@ export default function TodayHero({
   provisionalExam: boolean;
   /** 試験日（"YYYY-MM-DD"）。新制度の試験になる日と休止期間の日には、1行の注記を添える。 */
   examDate?: string;
+  /** 次にやる1件への入口（配色「モチット」で見出しの中に出す）。 */
+  start?: { href: string; label: string } | null;
 }) {
   const examNotice = examDateNotice(examDate);
   const newScheme = examNotice === "new-scheme";
@@ -57,14 +61,18 @@ export default function TodayHero({
   if (hasPlan) tickLabels.push(total);
 
   return (
-    <header className={s.inner}>
-      <div className={s.hero}>
+    <header className="mochit-band">
+      <div className={s.inner}>
+      <div className={`mochit-panel ${s.hero}`}>
+        <div className={`mochit-head ${s.heroGroup}`}>
         {/* ページの見出しは「今日の学習」。大きな一文は状況を伝える本文として置く */}
         <div className={s.eyebrow}>
-          <h1 className={s.eyebrowTitle}>今日の学習</h1>
+          <h1 className={`mochit-title ${s.eyebrowTitle}`}>今日の学習</h1>
           <span className={s.eyebrowDate}>{dateLabel}</span>
         </div>
 
+        <MochitGuide face={allDone ? "happy" : "cheering"} />
+        <div className={`mochit-say ${s.heroGroup}`}>
         <p className={s.headline} aria-live="polite">
           {!hasPlan ? (
             <>今日の新しい学習は、ひと段落です。</>
@@ -110,6 +118,15 @@ export default function TodayHero({
             "復習やテーマ一覧から、気になるレッスンを選べます。"
           )}
         </p>
+        </div>
+        </div>
+
+        {/* 配色「モチット」では、分の定規の代わりに、次の1つを大きなボタンで出す（予定の順番は下の進行表にある） */}
+        {start && (
+          <Link href={start.href} className={`mochit-only mochit-cta ${s.heroStart}`}>
+            {start.label}
+          </Link>
+        )}
 
         {hasPlan && (
           <figure className={s.ruler} aria-label={`予定${total}分のうち${doneMinutes}分完了`}>
@@ -199,6 +216,7 @@ export default function TodayHero({
             ))}
           </span>
         </div>
+      </div>
       </div>
     </header>
   );

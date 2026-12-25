@@ -273,6 +273,7 @@ export function OfficeScene({
   return (
     <div
       className={styles.scene}
+      data-light-island
       data-testid="office-scene"
       data-mode={mode}
       data-scenario={scenario}

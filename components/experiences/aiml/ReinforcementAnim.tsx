@@ -111,7 +111,7 @@ export function ReinforcementAnim() {
     <div ref={ref} className="mx-auto mt-3 max-w-sm" data-testid="ml-rl-anim" data-frame={frame}>
       <StoryCaption step={0} total={0} text={caption(f)} done={done} replay={replay} testId="ml-rl-caption" />
       <div className="mt-1.5 flex items-center gap-3 rounded-xl p-2 ring-1 ring-gray-200">
-        <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-[62%] flex-none" role="img" aria-label="迷路のロボットが試行錯誤でゴールへの近道を覚える様子">
+        <svg data-light-island="paper" viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-[62%] flex-none" role="img" aria-label="迷路のロボットが試行錯誤でゴールへの近道を覚える様子">
           {MAZE.map((row, y) =>
             row.map((ch, x) => (
               <rect

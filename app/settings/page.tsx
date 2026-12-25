@@ -186,6 +186,7 @@ function SettingsForm({
         back={{ href: "/more", label: "その他" }}
         title="学習プランの設定"
         description="試験日や学習時間はいつでも変更できます。"
+        mochit={{ say: "試験日と使える時間を教えてね。あとから何度でも変えられるよ。" }}
       />
 
       <div className="mx-auto w-full max-w-3xl px-4 py-6">
@@ -292,10 +293,10 @@ function SettingsForm({
 
           <FloatingMochitVisibilityControl />
 
-          {/* 画面の配色（lib/theme。選んだ時点でこの端末に保存し、保存ボタンとは別に反映する） */}
+          {/* 画面の見た目（lib/theme。選んだ時点でこの端末に保存し、保存ボタンとは別に反映する） */}
           <fieldset>
             <legend className="mb-1 flex items-center gap-2 text-base font-semibold text-gray-900">
-              <Icon name="palette" className="h-4 w-4 text-gray-500" />画面の配色
+              <Icon name="palette" className="h-4 w-4 text-gray-500" />画面の見た目
             </legend>
             <p className="mb-3 text-xs text-gray-500">選ぶとすぐに切り替わり、この端末に保存されます。</p>
             <ThemePicker />

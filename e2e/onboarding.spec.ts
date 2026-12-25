@@ -4,10 +4,13 @@ test("a new learner can complete onboarding and open today's learning", async ({
   // ログイン直後の「/」は紹介を挟まず初回設定へ進む。
   await page.goto("/");
   await expect(page).toHaveURL(/\/onboarding$/, { timeout: 15_000 });
-  await expect(page.getByRole("heading", { name: "試験はいつ受けますか？" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "どんな画面で学びますか？" })).toBeVisible();
+  await page.getByRole("radio", { name: /ダーク/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
   // 1画面1問。既定値のまま最後まで進める。
   for (const heading of [
+    "試験はいつ受けますか？",
     "1日にどれくらい勉強できますか？",
     "今のITの知識はどのくらいですか？",
     "どう進めたいですか？",

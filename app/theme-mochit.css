@@ -1,0 +1,409 @@
+/*
+ * モチット配色: lib/theme.ts が <html data-theme="mochit"> を付けたときだけ効く。
+ * LP のB案（app/lp/v/b/b.css）と同じ見た目をアプリ画面へ広げたもの。
+ *   - ミントの見出し帯に、モチットと吹き出し
+ *   - 白い地に、モチットの輪郭線と同じ太い紺の線
+ *   - 主ボタンは紺の丸ボタン。丸ゴシック（Zen Maru Gothic。components/theme/ThemeSync.tsx が読み込む）
+ * 色の意味はほかの配色と同じ: brand=現在地・選択中 / accent=復習・注意 / emerald=完了・正解。
+ */
+
+html:not([data-theme="mochit"]) .mochit-only,
+html[data-theme="mochit"] .classic-only {
+  display: none;
+}
+
+html[data-theme="mochit"] {
+  --mochit-ink: #14214d;
+  --mochit-mint: #bdede6;
+  --mochit-stroke: 2.5px solid var(--mochit-ink);
+
+  --color-brand-50: #e3f8f4;
+  --color-brand-100: #bdede6;
+  --color-brand-200: #7fe3d0;
+  --color-brand-300: #4fc4b0;
+  --color-brand-400: #3d5490;
+  --color-brand-500: #26386f;
+  --color-brand-600: #14214d;
+  --color-brand-700: #14214d;
+  --color-brand-800: #14214d;
+  --color-brand-900: #14214d;
+  --color-brand-950: #0c1534;
+  --color-accent-50: #fff6e3;
+  --color-accent-100: #ffe9bd;
+  --color-accent-200: #f6cf86;
+  --color-accent-300: #ecb557;
+  --color-accent-400: #e2a037;
+  --color-accent-500: #d78b17;
+  --color-accent-600: #a46804;
+  --color-accent-700: #85500a;
+  --color-accent-800: #6b4204;
+  --color-emerald-50: #e2f5ec;
+  --color-emerald-100: #cbeedd;
+  --color-emerald-500: #12906e;
+  --color-emerald-600: #0b7560;
+  --color-emerald-700: #0a6351;
+  --color-emerald-800: #084f41;
+  --color-gray-50: #f3fbf9;
+  --color-gray-100: #e6f1f2;
+  --color-gray-200: #cfdfe4;
+  --color-gray-300: #a9bfca;
+  --color-gray-400: #7c88a8;
+  --color-gray-500: #56618a;
+  --color-gray-600: #47527a;
+  --color-gray-700: #2b3863;
+  --color-gray-800: #14214d;
+  --color-gray-900: #14214d;
+  --color-gray-950: #0c1534;
+  --color-cta: #14214d;
+  --color-cta-hover: #26386f;
+  --background: #ffffff;
+  --foreground: #14214d;
+  --panel-bg: transparent;
+  --panel-border: transparent;
+  --card-bg: #ffffff;
+  --card-border: var(--mochit-ink);
+  --emph-bg: #e3f8f4;
+  --emph-hover: #bdede6;
+  --emph-bg-accent: #fff6e3;
+  --emph-hover-accent: #ffe9bd;
+  --emph-border: var(--mochit-ink);
+  --emph-bar: 2.5px;
+
+  --font-app-num: "Zen Maru Gothic";
+  --font-app-sans: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+  /* 読み込むのは 500 と 900 だけ。強調は 900 に揃える */
+  --font-weight-normal: 500;
+  --font-weight-semibold: 900;
+  --font-weight-bold: 900;
+}
+
+html[data-theme="mochit"] body {
+  font-weight: 500;
+}
+
+html[data-theme="mochit"] :is(h1, h2, h3, strong, b) {
+  font-weight: 900;
+}
+
+/* ───────── 見出し帯 ───────── */
+
+html[data-theme="mochit"] .mochit-band {
+  padding: 18px 0 24px;
+  background: var(--mochit-mint);
+  border-bottom: var(--mochit-stroke);
+}
+
+html[data-theme="mochit"] .mochit-panel {
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+html[data-theme="mochit"] .mochit-band a {
+  color: var(--mochit-ink);
+}
+
+/* 1段目: 戻る導線とタイトル / 2段目: モチットと吹き出し */
+html[data-theme="mochit"] .mochit-head {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  column-gap: 18px;
+  align-items: center;
+}
+
+html[data-theme="mochit"] .mochit-head > * {
+  grid-column: 1 / -1;
+}
+
+html[data-theme="mochit"] .mochit-head > .mochit-guide {
+  grid-column: 1;
+}
+
+html[data-theme="mochit"] .mochit-head > .mochit-say {
+  grid-column: 2;
+}
+
+html[data-theme="mochit"] .mochit-head :is(h1, .mochit-title) {
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+html[data-theme="mochit"] .mochit-guide {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 92%;
+  animation: mochit-guide-bob 3.4s ease-in-out infinite;
+}
+
+html[data-theme="mochit"] .mochit-guide:active {
+  transform: scale(1.05, 0.93);
+  animation: none;
+}
+
+html[data-theme="mochit"] .mochit-guide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* 絵の周りの余白ぶんを広げる（枠の大きさは変えない） */
+  transform: scale(1.28);
+}
+
+@keyframes mochit-guide-bob {
+  50% { transform: scale(1.02, 0.98); }
+}
+
+/* 吹き出し */
+html[data-theme="mochit"] .mochit-say {
+  position: relative;
+  margin: 12px 0 0;
+  padding: 13px 16px;
+  border: var(--mochit-stroke);
+  border-radius: 22px;
+  background: #fff;
+  color: var(--mochit-ink);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+html[data-theme="mochit"] .mochit-say::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 8px);
+  left: -10.5px;
+  width: 17px;
+  height: 17px;
+  border: solid var(--mochit-ink);
+  border-width: 2.5px 0 0 2.5px;
+  background: #fff;
+  transform: rotate(-45deg);
+}
+
+html[data-theme="mochit"] .mochit-talk {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+html[data-theme="mochit"] .mochit-talk > img {
+  transform: scale(1.28);
+}
+
+html[data-theme="mochit"] .mochit-talk .mochit-say {
+  margin-top: 0;
+}
+
+/* 見出しの下に置く数字（進み具合・残り日数など）は白いカードにまとめる */
+html[data-theme="mochit"] .mochit-extra {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: var(--mochit-stroke);
+  border-radius: 18px;
+  background: #fff;
+}
+
+html[data-theme="mochit"] .mochit-extra > * {
+  margin-top: 0;
+  padding-block: 0;
+  border-block: 0;
+}
+
+@media (min-width: 768px) {
+  html[data-theme="mochit"] .mochit-band {
+    padding: 30px 0 34px;
+  }
+
+  html[data-theme="mochit"] .mochit-head {
+    grid-template-columns: 150px minmax(0, 1fr);
+    column-gap: 30px;
+  }
+
+  html[data-theme="mochit"] .mochit-head > * {
+    grid-row: auto;
+    grid-column: 2;
+  }
+
+  html[data-theme="mochit"] .mochit-head > .mochit-guide {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+
+  html[data-theme="mochit"] .mochit-head :is(h1, .mochit-title) {
+    font-size: 36px;
+  }
+
+  html[data-theme="mochit"] .mochit-say {
+    padding: 16px 22px;
+    font-size: 16px;
+  }
+}
+
+/* ───────── ボタン ───────── */
+
+.mochit-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 10px 26px;
+  border-radius: 99px;
+  background: var(--color-cta);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+}
+
+html[data-theme="mochit"] .mochit-band a.mochit-cta {
+  color: #fff;
+}
+
+.mochit-cta:hover {
+  background: var(--color-cta-hover);
+}
+
+.mochit-pick {
+  min-height: 60px;
+  padding: 10px 12px;
+  border: var(--mochit-stroke);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--mochit-ink);
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.mochit-pick[aria-pressed="true"] {
+  background: var(--mochit-ink);
+  color: #fff;
+}
+
+html[data-theme="mochit"] :is(a, button).bg-cta {
+  min-height: 52px;
+  border-radius: 99px;
+  font-weight: 900;
+}
+
+html[data-theme="mochit"] :is(a, button).rounded-lg.border {
+  border: 2px solid var(--mochit-ink);
+  border-radius: 99px;
+  color: var(--mochit-ink);
+}
+
+/* 選択中（塗り＋文字色）は他の配色と同じクラスで決まるので、面だけミントにする */
+html[data-theme="mochit"] :is(a, button).rounded-lg.border.bg-brand-50 {
+  background: var(--mochit-mint);
+  font-weight: 900;
+}
+
+html[data-theme="mochit"] :is(a, button).rounded-lg.bg-brand-50:not(.border) {
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 2px var(--mochit-ink);
+}
+
+/* 4択などの選択肢。正解・不正解の色は回答後にそのまま出す */
+html[data-theme="mochit"] button.rounded-xl.border-2 {
+  border-width: 2.5px;
+  border-radius: 18px;
+}
+
+html[data-theme="mochit"] button.rounded-xl.border-2.border-gray-200:not(.text-gray-400) {
+  border-color: var(--mochit-ink);
+}
+
+html[data-theme="mochit"] :is(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, select).border {
+  border: 2px solid var(--mochit-ink);
+  border-radius: 16px;
+}
+
+/* ───────── カード ───────── */
+
+html[data-theme="mochit"] :is(section, article, div, ul, a, details):is(.rounded-xl, .rounded-2xl).border:not(.border-dashed) {
+  border: var(--mochit-stroke);
+  border-radius: 22px;
+}
+
+html[data-theme="mochit"] :is(section.bg-brand-50, section.ring-1).rounded-xl {
+  border: var(--mochit-stroke);
+  border-radius: 22px;
+  box-shadow: none;
+}
+
+/* 設定の中の小さなカード（div.rounded-lg） */
+html[data-theme="mochit"] fieldset div.rounded-lg.border.bg-white,
+html[data-theme="mochit"] section > div.rounded-lg.border.bg-white {
+  border: 2px solid var(--mochit-ink);
+  border-radius: 18px;
+}
+
+/* ───────── ナビ ───────── */
+
+html[data-theme="mochit"] nav[data-app-nav] {
+  border-color: var(--mochit-ink);
+  border-top-width: 2.5px;
+  background: #fff;
+}
+
+html[data-theme="mochit"] nav[data-app-nav] a[aria-current="page"] {
+  font-weight: 900;
+}
+
+html[data-theme="mochit"] nav[data-app-nav] a > span:first-child {
+  border-radius: 99px;
+}
+
+html[data-theme="mochit"] nav[data-app-nav] a[aria-current="page"] > span:first-child {
+  background: var(--mochit-mint);
+}
+
+@media (min-width: 1024px) {
+  html[data-theme="mochit"] nav[data-app-nav] {
+    border-top-width: 0;
+    border-right-width: 2.5px;
+  }
+
+  html[data-theme="mochit"] nav[data-app-nav] a {
+    border-radius: 99px;
+  }
+
+  html[data-theme="mochit"] nav[data-app-nav] a[aria-current="page"] {
+    background: var(--mochit-mint);
+  }
+}
+
+/* 見出しのモチットが見えているあいだは常駐を隠す。集中タイマーの表示中は残す */
+html[data-theme="mochit"][data-mochit-guide-in-view] .mochit-companion:not(:has([data-focus-chip])) {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="mochit"] .mochit-guide {
+    animation: none;
+  }
+}
+
+/* 吹き出しの中の小さな札 */
+html[data-theme="mochit"] .mochit-tag {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 1px 12px;
+  border-radius: 99px;
+  background: #7fe3d0;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+/* レッスン見出しの補助情報（分数・問題数など） */
+html[data-theme="mochit"] .mochit-meta {
+  margin-top: 12px;
+  color: var(--mochit-ink);
+}

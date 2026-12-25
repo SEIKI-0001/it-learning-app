@@ -192,7 +192,7 @@ function InventoryPanel() {
       </div>
 
       <div ref={ref} className="mt-2" data-testid="prod-inventory" data-mode={mode} data-beat={beat}>
-        <svg key={`${mode}-${run}`} viewBox="0 0 300 186" className="w-full mx-auto max-w-md" role="img" aria-label={mode === "fixedQty" ? "定量発注：在庫が発注点50を切るたびに毎回70個を発注" : "定期発注：10日ごとに、その時の在庫から計算した量を発注"}>
+        <svg data-light-island="paper" key={`${mode}-${run}`} viewBox="0 0 300 186" className="w-full mx-auto max-w-md" role="img" aria-label={mode === "fixedQty" ? "定量発注：在庫が発注点50を切るたびに毎回70個を発注" : "定期発注：10日ごとに、その時の在庫から計算した量を発注"}>
           <defs>
             <clipPath id={`prod-clip-${mode}`}>
               <rect x={GX0} y="0" width={GW + 4} height="186" className={playing ? d.wipe : undefined} style={{ ["--dur" as string]: `${DUR}ms` }} />

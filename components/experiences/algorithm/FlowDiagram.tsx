@@ -102,7 +102,7 @@ export function FlowDiagram({
   const marker = (k: string) => `flow-${uid}-${k}`;
   const kinds = ["plain", "yes", "no", "loop", "call", "focus"] as const;
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className={`mx-auto block w-full ${maxWidth}`} role="img" aria-label={title} data-testid={testId}>
+    <svg data-light-island="paper" viewBox={`0 0 ${width} ${height}`} className={`mx-auto block w-full ${maxWidth}`} role="img" aria-label={title} data-testid={testId}>
       <defs>
         {kinds.map((k) => (
           <marker key={k} id={marker(k)} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">

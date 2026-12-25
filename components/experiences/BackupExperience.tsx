@@ -256,7 +256,7 @@ function RpoRtoPanel() {
     <Panel>
       <SectionTitle step={3}>RPO と RTO ― 過去向きと未来向き</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">故障した瞬間を真ん中に置くと、2つの目標は<b className="text-gray-800">逆向き</b>です。</p>
-      <svg viewBox="0 0 300 128" className="mt-3 w-full mx-auto max-w-md" role="img" aria-label="故障の時点から左へ、最後のバックアップまでがRPO。右へ、復旧までがRTO" data-testid="backup-rpo">
+      <svg data-light-island="paper" viewBox="0 0 300 128" className="mt-3 w-full mx-auto max-w-md" role="img" aria-label="故障の時点から左へ、最後のバックアップまでがRPO。右へ、復旧までがRTO" data-testid="backup-rpo">
         <line x1="10" x2="290" y1="64" y2="64" className="stroke-gray-400" strokeWidth="2" />
         {/* 最後のバックアップ */}
         <circle cx="60" cy="64" r="6" className="fill-brand-600" />

@@ -3,7 +3,7 @@
 .ob-bubble {
   position: relative;
   border-radius: 16px;
-  background: #f2f6fc;
+  background: var(--color-brand-50);
   padding: 12px 14px;
 }
 .ob-bubble::before {
@@ -12,7 +12,7 @@
   left: -7px;
   top: 22px;
   border: 7px solid transparent;
-  border-right-color: #f2f6fc;
+  border-right-color: var(--color-brand-50);
   border-left: 0;
 }
 .ob-pop {
@@ -25,7 +25,7 @@
   position: relative;
   height: 10px;
   border-radius: 999px;
-  background: #eef0f6;
+  background: var(--color-gray-100);
   overflow: hidden;
 }
 .ob-meter > span {
@@ -39,7 +39,7 @@
   top: -3px;
   bottom: -3px;
   width: 2px;
-  background: #1a2340;
+  background: var(--color-gray-900);
   border-radius: 2px;
 }
 .ob-check {
@@ -49,7 +49,7 @@
   height: 22px;
   flex-shrink: 0;
   border-radius: 999px;
-  border: 2px solid #d5dae6;
+  border: 2px solid var(--color-gray-300);
   transition: background 0.2s, border-color 0.2s;
 }
 .ob-check[data-done="true"] {
@@ -61,8 +61,8 @@
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  border: 2px solid #c9cfe2;
-  border-top-color: #2463d1;
+  border: 2px solid var(--color-gray-300);
+  border-top-color: var(--color-brand-600);
   animation: ob-spin 0.8s linear infinite;
 }
 .ob-confetti {

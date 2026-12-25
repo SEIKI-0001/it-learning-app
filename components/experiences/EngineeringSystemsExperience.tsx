@@ -52,7 +52,7 @@ function Step({ name, what, icon, testId }: { name: string; what: ReactNode; ico
 
 function IconSvg({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <svg viewBox="0 0 48 36" className="h-9 w-12" role="img" aria-label={label}>
+    <svg data-light-island="paper" viewBox="0 0 48 36" className="h-9 w-12" role="img" aria-label={label}>
       {children}
     </svg>
   );
