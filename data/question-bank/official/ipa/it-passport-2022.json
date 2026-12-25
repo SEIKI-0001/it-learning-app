@@ -316,7 +316,7 @@
     },
     {
       "id": "ipa-it-passport-2022-q005",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "strat-legal-compliance",
@@ -341,7 +341,7 @@
         }
       ],
       "correctChoice": "B",
-      "explanation": "NDA（Non-Disclosure Agreement）は秘密保持契約のことで、取引や協業の過程で知り得た相手の営業秘密などを特定し、それを目的外に使わず第三者へ漏らさないことを約束する契約です。アはCSIRTなどのセキュリティ専門組織、ウはSLA（サービスレベル合意書）、エはWBS（作業分解構成図）の説明であり、いずれも秘密情報の取扱いを取り決める契約ではありません。",
+      "explanation": "NDA（Non-Disclosure Agreement）は秘密保持契約のことで、取引や協業の過程で知り得た相手の営業秘密などを特定し、それを目的外に使わず第三者へ漏らさないことを約束する契約です。アはSOC（Security Operation Center）などのセキュリティ専門組織、ウはSLA（サービスレベル合意書）、エはWBS（作業分解構成図）の説明であり、いずれも秘密情報の取扱いを取り決める契約ではありません。",
       "estimatedDifficulty": 2,
       "tags": [
         "NDA",
@@ -382,9 +382,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:dca04fb75661dbf956eb6d9a2e145636342fde7f28858187860187dfe7d20fd3",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:5524d0243d60cd9bf617016472f3a1a9dfce72bdb880e6184d4a88b884942df8",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-07",
         "field": "strategy",
@@ -1352,7 +1352,7 @@
     },
     {
       "id": "ipa-it-passport-2022-q018",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "strat-technology-development-strategy",
@@ -1377,7 +1377,7 @@
         }
       ],
       "correctChoice": "A",
-      "explanation": "インダストリー4.0は、IoTやAIを活用して工場と情報システムをつなぎ、顧客ごとに異なる仕様の製品でも低コストかつ短納期で提供できるようにする取組が特徴です。いわゆるマスカスタマイゼーションを目指します。エの蒸気機関による機械化が第1次、エの次に来るベルトコンベアによる大量生産が第2次、コンピュータ制御による自動化が第3次にあたり、世代ごとの原動力で区別できます。",
+      "explanation": "インダストリー4.0は、IoTやAIを活用して工場と情報システムをつなぎ、顧客ごとに異なる仕様の製品でも低コストかつ短納期で提供できるようにする取組が特徴です。いわゆるマスカスタマイゼーションを目指します。イの蒸気機関による機械化が第1次、エのベルトコンベアによる大量生産が第2次、ウのコンピュータ制御による自動化が第3次の産業革命にあたり、世代ごとの原動力で区別できます。",
       "estimatedDifficulty": 3,
       "tags": [
         "インダストリー4.0",
@@ -1418,9 +1418,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:f53ea6a99f21c255c1d1f47b616805300dcfa83fbeed90e5dbc1e6242e39b8d7",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:2e56d881debf791c6efd3cb5712430a6ce6929e03c666de450194d3bdbfd6f49",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-13",
         "field": "strategy",
@@ -5374,7 +5374,7 @@
     },
     {
       "id": "ipa-it-passport-2022-q069",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-cyber-attacks",
@@ -5399,7 +5399,7 @@
         }
       ],
       "correctChoice": "A",
-      "explanation": "サイバーキルチェーンは、攻撃者が目的を達成するまでの流れを、偵察、武器化、配送、攻撃、インストール、遠隔操作、目的の実行といった複数のフェーズに分けてモデル化したものです。どの段階で断ち切るかを考える指針になります。イはカスケード接続、ウはブロックチェーン、エはチェーンメールの説明で、名前に「チェーン」が含まれる別概念との取り違えを狙った問題です。",
+      "explanation": "サイバーキルチェーンは、攻撃者が目的を達成するまでの流れを、偵察、武器化、配送、攻撃、インストール、遠隔操作、目的の実行といった複数のフェーズに分けてモデル化したものです。どの段階で断ち切るかを考える指針になります。イはデイジーチェーン接続、ウはブロックチェーン、エはチェーンメールの説明で、名前に「チェーン」が含まれる別概念との取り違えを狙った問題です。",
       "estimatedDifficulty": 3,
       "tags": [
         "サイバーキルチェーン",
@@ -5440,9 +5440,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:8d4ce0108e3f2d9c15026312416306f449ff1ac88abbba21c0e5c9edf49ba0b3",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:74b5e1c2d4460c12bd838681102d6c62d24f64af21cb0a926280403c3f831774",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-61",
         "field": "technology",

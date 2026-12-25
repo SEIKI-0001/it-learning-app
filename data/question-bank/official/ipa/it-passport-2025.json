@@ -5894,7 +5894,7 @@
     },
     {
       "id": "ipa-it-passport-2025-q076",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-spreadsheet",
@@ -5919,7 +5919,7 @@
         }
       ],
       "correctChoice": "C",
-      "explanation": "セルC4の式をC5、C6へ複写すると、相対参照の行番号は複写先に合わせて1ずつずれます。税抜価格はB4、B5、B6と対応してずれてほしいので、B4は相対参照のままにします。一方、消費税率が入っているB1は複写してもB1を指し続けてほしいので、行を固定する絶対参照B$1にします。したがってB4×(1＋B$1)が正しい式です。B$4とすると税抜価格が常にB4のままになり、B1のままにすると複写でB2、B3という空白セルを参照してしまいます。",
+      "explanation": "セルC4の式をC5、C6へ複写すると、相対参照の行番号は複写先に合わせて1ずつずれます。税抜価格はB4、B5、B6と対応してずれてほしいので、B4は相対参照のままにします。一方、消費税率が入っているB1は複写してもB1を指し続けてほしいので、行を固定する絶対参照B$1にします。したがってB4×(1＋B$1)が正しい式です。B$4とすると税抜価格が常にB4のままになり、B1のままにすると、複写先で空白のB2や見出しのB3を参照してしまい、正しく計算できません。",
       "estimatedDifficulty": 3,
       "tags": [
         "表計算",
@@ -5963,9 +5963,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:9f464b227dd31c52eac00de35f1cde2e8e3865d1ba4db0c7603745e2c240d13e",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:a854f9d980929b45a3e85a58b978a5e0fd18a842cba2691a278b76e1cc188f45",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "figures": [
         {
           "id": "q076-figure-1",
@@ -7621,7 +7621,7 @@
     },
     {
       "id": "ipa-it-passport-2025-q098",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-algorithm-flowchart",
@@ -7646,7 +7646,7 @@
         }
       ],
       "correctChoice": "C",
-      "explanation": "手順は、整列対象の中の最大値を最後の要素と入れ替え、その最後の要素を対象から外し、1個以上残っていれば繰り返すというものです。最初の対象は4個で、1回目で42が3番目の位置から4番目へ移り対象は3個になります。2回目で33が確定して2個、3回目で27が確定して1個、4回目で残った1個を処理して対象が0個になり終了します。要素が1個の状態でも「1個以上残っている」ため手順が実行される点を見落とすと、3回と数えてしまいます。",
+      "explanation": "手順は、整列対象の中の最大値を最後の要素と入れ替え、その最後の要素を対象から外し、1個以上残っていれば繰り返すというものです。最初の対象は4個で、1回目で42が2番目の位置から4番目へ移り対象は3個になります。2回目で33が確定して2個、3回目で27が確定して1個、4回目で残った1個を処理して対象が0個になり終了します。要素が1個の状態でも「1個以上残っている」ため手順が実行される点を見落とすと、3回と数えてしまいます。",
       "estimatedDifficulty": 4,
       "tags": [
         "整列",
@@ -7687,9 +7687,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:671896c75f985f33f134017a85ca9c04676773f0ec1f5acec3136a1265f40ef7",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:50a28b292cd09396445dfad2bd7c4201fc7d09ab74f47760b6ad7b20c66de8e2",
+      "reviewedAt": "2026-12-25T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-37",
         "field": "technology",

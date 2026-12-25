@@ -1,0 +1,11 @@
+{
+  "questionId": "ipa-it-passport-2022-q018",
+  "version": 3,
+  "contentReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "explanationReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "similarityReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "reviewedAt": "2026-12-25T00:00:00.000Z",
+  "decision": "approve",
+  "notes": "第1次〜第3次産業革命に対応する選択肢の記号がずれていたため、イ・エ・ウに直した。",
+  "authoredBy": "claude-code:explanation-fix-2026-12"
+}

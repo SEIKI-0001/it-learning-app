@@ -1,0 +1,11 @@
+{
+  "questionId": "ipa-it-passport-2023-q015",
+  "version": 3,
+  "contentReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "explanationReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "similarityReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "reviewedAt": "2026-12-25T00:00:00.000Z",
+  "decision": "approve",
+  "notes": "記述aも規制対象とする説明が正解エ（dのみ）と矛盾していたため、法が禁じるのは他人の識別符号の提供で、aは対象外という説明に直した。",
+  "authoredBy": "claude-code:explanation-fix-2026-12"
+}

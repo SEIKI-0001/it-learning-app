@@ -1,0 +1,11 @@
+{
+  "questionId": "ipa-it-passport-2025-q098",
+  "version": 3,
+  "contentReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "explanationReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "similarityReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "reviewedAt": "2026-12-25T00:00:00.000Z",
+  "decision": "approve",
+  "notes": "1回目に動く42の元の位置を3番目としていたため、2番目に直した。",
+  "authoredBy": "claude-code:explanation-fix-2026-12"
+}
