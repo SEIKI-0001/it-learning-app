@@ -207,7 +207,7 @@ describe("過去問誤答 → Review Queue → 後日の Today", () => {
     const answeredAt = now.toISOString();
     const answers = { 1: { selected: wrongChoice, answeredAt, timeSpentSeconds: 30 } };
     const graded = gradePastExam({ sessionId: "s1", year: 0, mode: "practice", questions: [gradable], answers });
-    const before = state("cp5");
+    const before = state("cp5", { completedTopics: [question.primaryTopicId] });
     const after = recordPastExamLearningResult(before, graded, answers, {}, now);
 
     // 復習キュー: 翌日期限・公式過去問の誤答として

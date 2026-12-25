@@ -7,6 +7,7 @@ import {
   fetchCurrentExamReadiness,
   loadCachedProgressBootstrap,
 } from "@/lib/userSession";
+import { getDueReviewTopics } from "@/lib/learningLoop";
 import { getMochitProgressPresentation } from "@/lib/mochitPresentation";
 import { DEFAULT_MOCHIT_NAME, getMochitDisplayName } from "@/lib/mochitName";
 import FloatingMochit from "./FloatingMochit";
@@ -73,7 +74,7 @@ function ConfiguredFloatingMochit({ pathname }: { pathname: string }) {
     readiness: presentationSources.readiness,
     currentCheckpointId:
       state?.progress?.checkpointProgress?.currentCheckpointId ?? "cp0",
-    reviewCount: state?.progress?.reviewQueue?.length ?? 0,
+    reviewCount: getDueReviewTopics(state?.progress?.reviewQueue ?? []).length,
     planAdjustmentProposal: presentationSources.hasPlanAdjustment,
     lastPlayedAt: state?.progress?.lastPlayedAt,
   });

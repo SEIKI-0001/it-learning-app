@@ -247,7 +247,7 @@ function todayText(
     lines.push("やること：" + learn.map((i) => i.title).join("、"));
   }
   if (menu.reviewItems.length > 0) {
-    lines.push(`🔁 復習 ${menu.reviewItems.length}件あり`);
+    lines.push(`🔁 今日の復習 ${menu.reviewItems.length}件`);
   }
   lines.push("Webで続ける👇", withToken(baseUrl, "/today", token));
   return lines.join("\n");
@@ -316,7 +316,7 @@ function reviewText(
     .slice(0, 3)
     .map((r) => `・${getTopic(r.topicId)?.title ?? r.topicId}`);
   return [
-    `🔁 復習対象が${items.length}件あります`,
+    "🔁 復習の時期がきたレッスンがあります。まずはこの順でどうぞ",
     ...titles,
     "まとめて解く👇",
     withToken(baseUrl, "/review", token),

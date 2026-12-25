@@ -15,7 +15,7 @@ describe("Mochit presentations", () => {
     expect(getMochitProgressPresentation({ readiness: makeExamReadinessResult({ score: 88, band: "stable" }), currentCheckpointId: "cp6", reviewCount: 9, planAdjustmentProposal: true, lastPlayedAt: undefined }).state).toBe("thinking");
   });
   it("covers review and the shared score, band, and saved primary improvement", () => {
-    expect(getMochitProgressPresentation({ readiness: makeExamReadinessResult(), currentCheckpointId: "cp1", reviewCount: 5, planAdjustmentProposal: false, lastPlayedAt: undefined }).message).toContain("復習が5件");
+    expect(getMochitProgressPresentation({ readiness: makeExamReadinessResult(), currentCheckpointId: "cp1", reviewCount: 5, planAdjustmentProposal: false, lastPlayedAt: undefined }).message).toBe("復習の時期がきたレッスンがあるよ。まずは3件だけ進めよう");
 
     const ready = getMochitProgressPresentation({
       readiness: makeExamReadinessResult({

@@ -8,3 +8,8 @@
 
 /** 分野別演習を「ひと通り終えた」とみなす、1分野あたりの公式過去問の回答数（重複なし）。 */
 export const KAKOMON_FIELD_DRILL_TARGET = 15;
+
+/** 本番は100問120分。1問あたり約1.2分で見積もる。 */
+export const MINUTES_PER_QUESTION = 1.2;
+/** 1日の学習量のうち、公式過去問（解き直し＋演習）に使う割合。 */
+export const EXAM_SHARE = 0.25;

@@ -1,6 +1,9 @@
 import { isSameOrderKey } from "@/lib/studyContext";
 import { getTopic } from "@/lib/content";
 import { getLessonLocation } from "@/lib/learningCatalog";
+import { topicMinutes } from "@/lib/learningLoop";
+import { isOfficialQuestionId } from "@/lib/pastExam/officialHistory";
+import { learnedBeforeToday } from "@/lib/todayAllocation";
 import {
   COMBO_BONUS_CAP,
   studyXpReward,
@@ -59,10 +62,16 @@ function sameLocalDate(a: Date, b: Date): boolean {
   );
 }
 
-/** 今日すでにそのトピックへ解答したか（=今日のルート上で「済み」扱いにできるか）。 */
+/**
+ * 今日すでにそのトピックへ解答したか（=今日のルート上で「済み」扱いにできるか）。
+ * 公式過去問でそのテーマの問題に当たっただけなら、まだ済みにしない。
+ */
 export function isTaskDoneToday(state: AppState, topicId: string, now: Date = new Date()): boolean {
   return state.answers.some(
-    (answer) => answer.topicId === topicId && sameLocalDate(new Date(answer.answeredAt), now),
+    (answer) =>
+      answer.topicId === topicId &&
+      !isOfficialQuestionId(answer.questionId) &&
+      sameLocalDate(new Date(answer.answeredAt), now),
   );
 }
 
@@ -76,7 +85,7 @@ export function isTaskDoneToday(state: AppState, topicId: string, now: Date = ne
  *   - tasks に無くなっていても、今日すでに解答済み（done）なら「済みノード」として
  *     そのままの位置に残す（達成感を消さない）。
  *   - tasks に無く、かつ未解答なら、getTopic/getLessonLocation で解決できる限り
- *     フォールバック情報（activity="learn"）で残し、解決できなければ落とす。
+ *     フォールバック情報（今日より前から学習済みなら復習、それ以外は新規）で残し、解決できなければ落とす。
  * その後、stored に含まれていない tasks を末尾に追加する。
  * 最後に topicId で重複排除し、非doneの先頭2件を current/up_next、残りを locked とする。
  */
@@ -114,11 +123,12 @@ export function buildQuestRoute(
     const location = getLessonLocation(topicId);
     if (!topic || !location) continue;
     seen.add(topicId);
+    const review = learnedBeforeToday(topicId, state.progress.completedTopics, state.answers, now);
     ordered.push({
       topicId,
       title: topic.title,
-      estimatedMinutes: topic.estimatedMinutes,
-      activity: "learn",
+      estimatedMinutes: topicMinutes(topic, review),
+      activity: review ? "review" : "learn",
     });
   }
 
