@@ -293,10 +293,10 @@ function SettingsForm({
 
           <FloatingMochitVisibilityControl />
 
-          {/* 画面の配色（lib/theme。選んだ時点でこの端末に保存し、保存ボタンとは別に反映する） */}
+          {/* 画面の見た目（lib/theme。選んだ時点でこの端末に保存し、保存ボタンとは別に反映する） */}
           <fieldset>
             <legend className="mb-1 flex items-center gap-2 text-base font-semibold text-gray-900">
-              <Icon name="palette" className="h-4 w-4 text-gray-500" />画面の配色
+              <Icon name="palette" className="h-4 w-4 text-gray-500" />画面の見た目
             </legend>
             <p className="mb-3 text-xs text-gray-500">選ぶとすぐに切り替わり、この端末に保存されます。</p>
             <ThemePicker />

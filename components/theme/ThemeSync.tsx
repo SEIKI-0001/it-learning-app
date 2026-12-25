@@ -13,8 +13,9 @@ export default function ThemeSync() {
   useEffect(() => {
     const theme = documentThemeFor(preference, pathname ?? "/");
     document.documentElement.setAttribute("data-theme", theme);
-    // 丸ゴシックはモチット配色を選んだ人だけが読み込む（文字の範囲ごとに分割済み）
+    // 専用の書体は、その配色を選んだ人だけが読み込む（文字の範囲ごとに分割済み）
     if (theme === "mochit") void import("./mochitFonts");
+    if (theme === "calm") void import("./calmFonts");
   }, [preference, pathname]);
   return null;
 }

@@ -48,7 +48,7 @@ export function VModel({
 }) {
   const bottomY = y(V_LEVELS.length - 1);
   return (
-    <svg viewBox={`0 0 ${W} ${bottomY + BOX_H / 2 + 8}`} className="block h-auto w-full" role="img" aria-label={label} data-testid="v-model">
+    <svg data-light-island="paper" viewBox={`0 0 ${W} ${bottomY + BOX_H / 2 + 8}`} className="block h-auto w-full" role="img" aria-label={label} data-testid="v-model">
       {/* 左右の辺の見出し */}
       <text x={LX[0] - BOX_W / 2} y={14} fontSize={13} fontWeight={700} fill="#111827">
         設計して作る ↓

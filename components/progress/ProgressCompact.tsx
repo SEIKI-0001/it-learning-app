@@ -589,7 +589,7 @@ export function LinkRow({
 
 // ───────────────────────── 画面の配色 ─────────────────────────
 
-/** アイス / クラシック / ダーク の切り替え（この端末に保存。設定画面と同じ値）。 */
+/** 画面の見た目の切り替え（この端末に保存。設定画面と同じ値）。 */
 export function SchemeToggle({
   preference,
   className,
@@ -599,7 +599,7 @@ export function SchemeToggle({
 }) {
   return (
     <div className={`${c.scheme} ${className ?? ""}`}>
-      <span id="scheme-label">画面の配色</span>
+      <span id="scheme-label">画面の見た目</span>
       <div role="radiogroup" aria-labelledby="scheme-label" className={c.schemeOptions}>
         {THEME_OPTIONS.map((option) => (
           <button

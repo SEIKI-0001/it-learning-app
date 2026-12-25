@@ -280,7 +280,7 @@ function ArrowDiagram({
   // 同じページに図が複数ある（非表示スライドにも）ので、矢じりの id は図ごとに分ける
   const uid = useId().replace(/:/g, "");
   return (
-    <svg viewBox={`0 0 320 ${height}`} className="w-full" role="img" aria-label="アローダイアグラム" data-testid={testId}>
+    <svg data-light-island="paper" viewBox={`0 0 320 ${height}`} className="w-full" role="img" aria-label="アローダイアグラム" data-testid={testId}>
       <defs>
         {(Object.keys(EDGE_COLOR) as EdgeState[]).map((k) => (
           <marker key={k} id={`pert-arrow-${uid}-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">

@@ -116,7 +116,7 @@ test("登録後、初回設定から最初の確認問題に答えるまでの�
 }) => {
   const sent = await captureFunnel(page);
   await page.goto("/onboarding");
-  await expect(page.getByRole("heading", { name: "試験はいつ受けますか？" })).toBeVisible({
+  await expect(page.getByRole("heading", { name: "どんな画面で学びますか？" })).toBeVisible({
     timeout: 30_000,
   });
   await expect.poll(() => events(sent)).toContain("onboarding_view");

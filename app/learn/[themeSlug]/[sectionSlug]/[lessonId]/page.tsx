@@ -90,7 +90,7 @@ export default async function LessonPage({
     <main className="min-h-screen pb-24">
       {/* 見出しは「現在位置(小) → タイトル → 補助情報(小)」の3行に絞り、
           開いた直後に解説本文の冒頭が見える高さに収める。 */}
-      <header className="mochit-band pt-3 md:pt-5">
+      <header data-reading className="mochit-band pt-3 md:pt-5">
         <div className="mx-auto w-full max-w-3xl px-3 md:px-4">
           <div className="mochit-panel rounded-[14px] bg-brand-50 px-[18px] py-3.5 md:rounded-2xl md:px-7 md:py-4">
             <div className="mochit-head">
@@ -152,7 +152,7 @@ export default async function LessonPage({
         </div>
       </header>
 
-      <div className="mx-auto w-full max-w-3xl space-y-10 px-4 pb-7 pt-5">
+      <div data-reading className="mx-auto w-full max-w-3xl space-y-10 px-4 pb-7 pt-5">
         <section id="lesson-content" className="scroll-mt-24" aria-label="レッスン本文">
           <LessonReferenceGuide
             topic={{ id: topic.id, title: topic.title, referenceHints: topic.referenceHints }}

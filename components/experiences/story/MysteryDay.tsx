@@ -68,7 +68,7 @@ export function detectiveRank(firstTry: number, total: number): { rank: string; 
 
 /** 謎解き版のパネルの中身。Panel の白地の上に、暗い事件ファイルを敷く */
 export function CaseSheet({ children }: { children: ReactNode }) {
-  return <div className="-m-5 rounded-xl bg-[#151a24] p-5 text-slate-100">{children}</div>;
+  return <div data-light-island className="-m-5 rounded-xl bg-[#151a24] p-5 text-slate-100">{children}</div>;
 }
 
 /** 謎解き版のパネルの見出し（英字の小見出し＋題） */

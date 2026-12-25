@@ -31,6 +31,7 @@ export function ScreenStoryScene({ mode, index, step, plain, cipher, reducedMoti
       className={styles.story}
       data-mode={mode}
       data-reduced-motion={reducedMotion ? "true" : "false"}
+      data-light-island
       data-testid="screenstory-scene"
     >
       {/* ---------- あなたのPC（ブラウザ） ---------- */}

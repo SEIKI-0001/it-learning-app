@@ -1,0 +1,238 @@
+/*
+ * 「目にやさしい」配色: lib/theme.ts が <html data-theme="calm"> を付けたときだけ効く。
+ *   - 地は明るすぎない灰緑、文字は真っ黒を避けた濃い灰。強調の色は青緑の1色に絞る
+ *   - 書体は BIZ UDPゴシック（形の似た文字を見分けやすい UD 書体。ThemeSync が読み込む）
+ *   - 飾りの動きと影を止める
+ * 後半の [data-reading] は、レッスン（解説・確認問題）の文字組み。ダークでも使う。
+ */
+
+html[data-theme="calm"] {
+  --color-brand-50: #e8f0ef;
+  --color-brand-100: #d8e6e4;
+  --color-brand-200: #b9d0cd;
+  --color-brand-300: #8fb1ad;
+  --color-brand-400: #5f8c88;
+  --color-brand-500: #3f726e;
+  --color-brand-600: #2f625e;
+  --color-brand-700: #28544f;
+  --color-brand-800: #234843;
+  --color-brand-900: #1f3d39;
+  --color-brand-950: #162c29;
+  --color-accent-50: #f5efe3;
+  --color-accent-100: #ece2cd;
+  --color-accent-200: #dccba8;
+  --color-accent-300: #c6ad7c;
+  --color-accent-400: #a88b53;
+  --color-accent-500: #8f7139;
+  --color-accent-600: #785c2a;
+  --color-accent-700: #664d22;
+  --color-accent-800: #533f1d;
+  --color-emerald-50: #e7f1ea;
+  --color-emerald-100: #d3e5d9;
+  --color-emerald-200: #b3d1bd;
+  --color-emerald-500: #3b7a57;
+  --color-emerald-600: #2f6a49;
+  --color-emerald-700: #28593e;
+  --color-emerald-800: #214a34;
+  --color-green-50: #e7f1ea;
+  --color-green-100: #d3e5d9;
+  --color-green-500: #3b7a57;
+  --color-green-600: #2f6a49;
+  --color-green-700: #28593e;
+  --color-green-800: #214a34;
+  --color-rose-50: #f7eceb;
+  --color-rose-100: #efdad8;
+  --color-rose-200: #e0bfbc;
+  --color-rose-300: #cc9b97;
+  --color-rose-400: #b8736e;
+  --color-rose-500: #a9534e;
+  --color-rose-600: #984540;
+  --color-rose-700: #813833;
+  --color-rose-800: #6b2f2b;
+  --color-gray-50: #f3f5f3;
+  --color-gray-100: #e9edea;
+  --color-gray-200: #d9dfdb;
+  --color-gray-300: #b9c2bd;
+  --color-gray-400: #67716c;
+  --color-gray-500: #5a645f;
+  --color-gray-600: #4b5550;
+  --color-gray-700: #3e4743;
+  --color-gray-800: #323a36;
+  --color-gray-900: #2b322f;
+  --color-gray-950: #1f2522;
+  --color-cta: #2f625e;
+  --color-cta-hover: #28544f;
+  --background: #eff2ef;
+  --foreground: #2b322f;
+  --panel-bg: transparent;
+  --panel-border: transparent;
+  --card-bg: #fbfcfa;
+  --card-border: var(--color-gray-200);
+  --emph-bg: #fbfcfa;
+  --emph-hover: var(--color-brand-50);
+  --emph-bg-accent: #fbfcfa;
+  --emph-hover-accent: var(--color-accent-50);
+  --emph-border: var(--color-gray-200);
+  --emph-bar: 4px;
+
+  --font-app-num: "BIZ UDPGothic";
+  --font-app-sans: "BIZ UDPGothic", "BIZ UDGothic", "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+  /* 読み込むのは 400 と 700 だけ */
+  --font-weight-medium: 700;
+  --font-weight-semibold: 700;
+  --font-weight-bold: 700;
+}
+
+/* 字間を詰めない（読む速さより、1文字ずつの見分けやすさを優先） */
+html[data-theme="calm"] body {
+  font-feature-settings: normal;
+  letter-spacing: 0.03em;
+}
+
+html[data-theme="calm"] .bg-white {
+  background-color: #fbfcfa;
+}
+
+html[data-theme="calm"] nav[data-app-nav] {
+  background: #fbfcfa;
+}
+
+/* 読んでいる横で動くものを止める */
+html[data-theme="calm"] .mochit-companion :is(.mochit-idle, .floating-mochit-body) {
+  animation: none;
+}
+
+/* ───────── レッスンの文字組み（目にやさしい・ダーク共通） ───────── */
+
+html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] {
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.7;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.75;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.7;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.55;
+  --leading-relaxed: 1.85;
+  --leading-snug: 1.55;
+}
+
+html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] [class*="text-[15px]"] {
+  font-size: 1.0625rem;
+  line-height: 1.9;
+}
+
+/* 見出しの右上は、常駐のモチットが重なるので空けておく */
+@media (max-width: 767px) {
+  html:is([data-theme="calm"], [data-theme="dark"]) header[data-reading] :is(h1, .classic-only) {
+    padding-right: 84px;
+  }
+
+  html:is([data-theme="calm"], [data-theme="dark"]) header[data-reading] .classic-only {
+    -webkit-line-clamp: none;
+    line-clamp: none;
+  }
+}
+
+/* 桁の重み（components/experiences/binary）: 「32(2⁵)」を2段に分け、小さすぎる 2ⁿ を読める大きさにする */
+html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] :is([data-testid="binary-switch-play"], [data-testid="bit-boxes"], [data-testid="bit-group"]) span > span.font-sans {
+  display: block;
+  color: var(--color-gray-500);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* 0 も情報なので、読める濃さにする */
+html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] .text-gray-300:not(:is(.bg-gray-800, .bg-gray-900) *) {
+  color: var(--color-gray-500);
+}
+
+html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] :is([data-testid="binary-switch-play"], [data-testid="bit-boxes"], [data-testid="bit-group"]) span:has(> span.font-sans) {
+  text-align: center;
+}
+
+/* 小さすぎる・薄すぎる補助の文字を、読める下限まで引き上げる */
+html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] :is([class*="text-[11px]"], [class*="text-[10px]"]) {
+  font-size: 0.8125rem;
+}
+
+html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] .text-gray-400:not(:is(.bg-gray-800, .bg-gray-900) *) {
+  color: var(--color-gray-500);
+}
+
+html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] :is(sub, sup) {
+  font-size: max(0.75em, 0.75rem);
+}
+
+html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] .font-mono .font-sans sup {
+  font-size: 0.6875rem;
+}
+
+/* 濃い面（数式・SQL の帯）に残る薄い文字は、明るくして読ませる */
+html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] :is(.bg-gray-800.text-white, .bg-gray-900:is(.text-gray-100, .text-gray-400)) :is(.text-gray-400, .text-gray-500) {
+  color: var(--color-gray-300);
+}
+
+html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] .bg-gray-900.text-gray-400 {
+  color: var(--color-gray-300);
+}
+
+/* 等幅の書体は 0 に斜線が入り、2進数では読み取りの邪魔になるので本文の書体で描く */
+html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] .font-mono {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] [data-testid="binary-greedy"] .font-mono {
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+}
+
+html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] .bg-gray-900 sub {
+  color: inherit;
+}
+
+/* 目にやさしい: 強い塗りは「1 の箱」と主ボタンだけにし、答えの帯と番号札は淡い面にする */
+html[data-theme="calm"] [data-reading] .bg-gray-900.text-white {
+  background: var(--color-brand-100);
+  color: var(--color-gray-900);
+}
+
+html[data-theme="calm"] [data-reading] .bg-gray-900.text-white .text-gray-300 {
+  color: var(--color-gray-600);
+}
+
+@media (max-width: 767px) {
+  /* 常駐のモチットは見出しと一緒に流し、読んでいる文章に重ねない。集中タイマーの表示中は残す */
+  html:is([data-theme="calm"], [data-theme="dark"]) body:has([data-reading]) .mochit-companion:not(:has([data-focus-chip])) {
+    position: absolute;
+  }
+}
+
+/* 3列の比較（デジタイゼーション・デジタライゼーション・DX）の真ん中を、大きめの文字でも読める幅にする */
+@media (max-width: 639px) {
+  html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] [class*="grid-cols-[minmax(7.5rem,10rem)_1fr_5rem]"] {
+    grid-template-columns: 6rem minmax(0, 1fr) 4.75rem;
+  }
+}
+
+/* 幅の狭いスマホでも、16進数の4桁×2組と割り算の列を収める */
+@media (max-width: 374px) {
+  html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] [data-experience-slide-id] {
+    padding: 12px;
+  }
+
+  html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] [data-testid="bit-group"] .w-8 {
+    width: 1.625rem;
+  }
+
+  html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] [data-testid="bit-group"] span > span.font-sans {
+    font-size: 0.75rem;
+    letter-spacing: -0.02em;
+  }
+
+  html:is([data-theme="calm"], [data-theme="dark"]) [data-reading] [data-testid="binary-division"] > li {
+    grid-template-columns: 4.5rem auto auto;
+    gap: 4px;
+  }
+}

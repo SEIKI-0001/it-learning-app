@@ -32,7 +32,7 @@ function TimeAxis() {
   const W = 300;
   const x = (s: number) => 40 + (s / 3) * 220;
   return (
-    <svg viewBox={`0 0 ${W} 132`} className="mx-auto mt-3 block w-full max-w-md" role="img" aria-label="0秒で検索ボタンを押し、0.8秒で最初の結果が出て、3秒ですべての結果が出そろう。0から0.8秒がレスポンスタイム、0から3秒がターンアラウンドタイム" data-testid="perf-timeline">
+    <svg data-light-island="paper" viewBox={`0 0 ${W} 132`} className="mx-auto mt-3 block w-full max-w-md" role="img" aria-label="0秒で検索ボタンを押し、0.8秒で最初の結果が出て、3秒ですべての結果が出そろう。0から0.8秒がレスポンスタイム、0から3秒がターンアラウンドタイム" data-testid="perf-timeline">
       <defs>
         <marker id="perf-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
           <path d="M 0 0 L 8 4 L 0 8 z" fill="#6b7280" />

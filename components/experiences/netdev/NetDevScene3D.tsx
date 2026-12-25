@@ -642,6 +642,7 @@ export default function NetDevScene3D({ mode, phase, firstPhase = false, epoch =
     <div
       ref={wrap}
       className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#d9dde3] sm:aspect-[16/11]"
+      data-light-island
       data-testid="netdev-scene"
       data-scene="3d"
       data-mode={mode ?? "none"}

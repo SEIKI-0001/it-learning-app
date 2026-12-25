@@ -90,6 +90,7 @@ export function LetterScene({ mode, index, step, plain, cipher, forward, reduced
       data-mode={mode}
       data-step={index}
       data-reduced-motion={reducedMotion ? "true" : "false"}
+      data-light-island
       data-testid="letter-scene"
     >
       <svg viewBox={`0 0 ${W} ${H}`} className={styles.svg} role="img" aria-label={

@@ -438,6 +438,7 @@ export default function IotScene3D({ phase, forward, reducedMotion, caption = nu
     <div
       ref={wrap}
       className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#d9dde3] sm:aspect-[16/11]"
+      data-light-island
       data-testid="iot-scene"
       data-scene="3d"
       data-phase={String(phase)}

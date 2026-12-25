@@ -32,6 +32,9 @@ import { loadReferenceBook, switchReferenceBook } from "@/lib/referenceBook";
 import { persistReferenceBook } from "@/lib/referenceBookSync";
 import { FIRST_RUN_GUIDE_HREF } from "@/lib/firstRunGuide";
 import { resolveExamDateChoice, type ExamDateChoice } from "@/lib/examDateChoice";
+import ThemePicker from "@/components/theme/ThemePicker";
+import { THEME_OPTIONS } from "@/lib/theme";
+import { useThemePreference } from "@/lib/useTheme";
 import ExamDateField from "@/components/settings/ExamDateField";
 
 // 初回設定。試験予定日・学習可能時間・理解度・苦手分野・学習スタイル・使用する参考書を取得し、
@@ -71,6 +74,7 @@ export default function OnboardingPage() {
 
   // 設定済みのユーザーはダッシュボードへ（LINE 経由の ?t=トークンも useAppState が解決する）。
   // ログイン済みの人が体験ページの「登録」から来ても、既存のプランを作り直させない。
+  const themePreference = useThemePreference();
   const [appState] = useAppState();
   const startingRef = useRef(false);
   // ?preview=1 は設定済みの人が画面を確かめるための表示専用モード（何も保存しない・計測しない）。
@@ -226,10 +230,13 @@ export default function OnboardingPage() {
             weakFields,
             studyStyle,
             hasBook: bookChoice.kind !== "later",
+            themeLabel: THEME_OPTIONS.find((o) => o.value === themePreference)?.label ?? "",
           })}
         />
 
         <div className="mt-5">
+          {current.id === "theme" && <ThemePicker />}
+
           {current.id === "exam" && (
             <ExamDateField choice={examChoice} onChange={setExamChoice} />
           )}
@@ -371,6 +378,7 @@ function isPreviewMode(): boolean {
 }
 
 const ONBOARDING_STEPS = [
+  { id: "theme", title: "どんな画面で学びますか？" },
   { id: "exam", title: "試験はいつ受けますか？" },
   { id: "time", title: "1日にどれくらい勉強できますか？" },
   { id: "level", title: "今のITの知識はどのくらいですか？" },
@@ -398,10 +406,13 @@ function reactionFor(
     weakFields: TopicField[];
     studyStyle: StudyStyle;
     hasBook: boolean;
+    themeLabel: string;
   },
 ): string {
   const { projection } = ctx;
   switch (id) {
+    case "theme":
+      return `いまは「${ctx.themeLabel}」。あとから「その他」の設定でいつでも変えられるよ。`;
     case "exam":
       if (ctx.examUndecided) return "未定でも大丈夫。3か月後を仮の試験日にして組んでおくね。";
       if (projection.days === null) return "決まっていなくても大丈夫だよ。";

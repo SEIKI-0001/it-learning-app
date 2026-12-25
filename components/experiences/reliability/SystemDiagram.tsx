@@ -87,7 +87,7 @@ export function SystemDiagram({
   const end = path[path.length - 1];
 
   return (
-    <div className="relative mt-4 w-full rounded-xl bg-gray-50 ring-1 ring-gray-200" style={{ aspectRatio: "320 / 150" }} data-testid="system-diagram" data-up={up ? "true" : "false"}>
+    <div data-light-island className="relative mt-4 w-full rounded-xl bg-gray-50 ring-1 ring-gray-200" style={{ aspectRatio: "320 / 150" }} data-testid="system-diagram" data-up={up ? "true" : "false"}>
       <svg viewBox="0 0 320 150" className="absolute inset-0 h-full w-full">
         {wires.map((d, i) => (
           <path key={i} d={d} fill="none" stroke="#d1d5db" strokeWidth={3} strokeLinejoin="round" />

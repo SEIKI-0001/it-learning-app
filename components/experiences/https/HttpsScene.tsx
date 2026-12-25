@@ -114,6 +114,7 @@ export function HttpsScene({ mode, nodes, laneActive, capsule, eveSees, trail, r
       className={`${netStyles.scene} ${cryptoStyles.scene} ${styles.scene}`}
       data-reduced-motion={reducedMotion ? "true" : "false"}
       data-mode={mode}
+      data-light-island
       data-testid="https-scene"
     >
       <svg

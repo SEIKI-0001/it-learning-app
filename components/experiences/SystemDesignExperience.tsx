@@ -75,7 +75,7 @@ function FlowPanel() {
 
 function ScreenIllust() {
   return (
-    <svg viewBox="0 0 96 64" className="h-14 w-auto flex-none" aria-hidden>
+    <svg data-light-island="paper" viewBox="0 0 96 64" className="h-14 w-auto flex-none" aria-hidden>
       <rect x="2" y="2" width="92" height="60" rx="6" fill="#fff" stroke="#111827" strokeWidth="2" />
       <line x1="2" y1="14" x2="94" y2="14" stroke="#111827" strokeWidth="1.5" />
       <circle cx="9" cy="8" r="1.8" fill="#111827" />
@@ -91,7 +91,7 @@ function ScreenIllust() {
 
 function FormIllust() {
   return (
-    <svg viewBox="0 0 64 72" className="h-14 w-auto flex-none" aria-hidden>
+    <svg data-light-island="paper" viewBox="0 0 64 72" className="h-14 w-auto flex-none" aria-hidden>
       <path d="M4 2 H48 L60 14 V70 H4 Z" fill="#fff" stroke="#111827" strokeWidth="2" strokeLinejoin="round" />
       <path d="M48 2 V14 H60" fill="none" stroke="#111827" strokeWidth="1.5" />
       <rect x="14" y="10" width="24" height="5" rx="1" fill="#111827" />
@@ -109,7 +109,7 @@ function FormIllust() {
 
 function ModuleIllust() {
   return (
-    <svg viewBox="0 0 110 64" className="h-14 w-auto flex-none" aria-hidden>
+    <svg data-light-island="paper" viewBox="0 0 110 64" className="h-14 w-auto flex-none" aria-hidden>
       <rect x="37" y="2" width="36" height="18" rx="4" fill="#374151" />
       {[4, 40, 76].map((x) => (
         <g key={x}>

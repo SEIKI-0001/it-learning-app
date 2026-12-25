@@ -1,15 +1,17 @@
 @import "tailwindcss";
 @import "./theme-dark.css";
 @import "./theme-mochit.css";
+@import "./theme-calm.css";
 
 /*
- * デザイントークン。配色は4つのテーマから選べる（lib/theme.ts。端末ごとに保存）。
- *   - クラシック（ここの @theme が基準値）: 白地に淡い面（brand-50）、主ボタンは墨。2026-09 の配色。
- *   - アイス（html[data-theme="ice"] で上書き・既定）: 氷色の地 #EDF5FA に白いカード、主ボタンは青。
+ * デザイントークン。配色は4つのテーマから選べる（名前と一覧は lib/theme.ts。端末ごとに保存）。
+ *   - classic（ここの @theme が基準値）: 白地に淡い面（brand-50）、主ボタンは墨。公開ページ専用で、選択肢には出さない。
+ *   - スタンダード（html[data-theme="ice"] で上書き・既定）: 氷色の地 #EDF5FA に白いカード、主ボタンは青。
  *     /progress の配色を全画面に広げたもの。灰は slate 系、青 #175CD3・琥珀 #D78B17・青緑 #0C8064。
- *   - モチット（html[data-theme="mochit"]）: LP のB案の見た目。ミントの見出し帯・紺の太線・丸ゴシック。theme-mochit.css。
+ *   - ポップ（html[data-theme="mochit"]）: LP のB案の見た目。ミントの見出し帯・紺の太線・丸ゴシック。theme-mochit.css。
+ *   - 目にやさしい（html[data-theme="calm"]）: 灰緑の地に落ち着いた文字色、強調は青緑1色、UD書体。theme-calm.css。
  *   - ダーク（html[data-theme="dark"]）: 色ランプを暗い地用に差し替える。中身は theme-dark.css（生成物）。
- * 公開ページ（LP・ガイド・解説など）は常にクラシック。
+ * 公開ページ（LP・ガイド・解説など）は常に classic。
  * テーマで変わる面は CSS 変数（--panel-* / --card-* / --emph-* / --color-cta）で持ち、部品はそれを参照する。
  * - brand: 新規・現在地・進捗バー・リンク。テキストは 700 以上。
  * - accent: 復習・注意・受取可能な報酬。テキストは 700 以上。
@@ -62,7 +64,7 @@
   --color-gray-900: #16191d;
   --color-gray-950: #0d0f12;
 
-  /* 主ボタンの塗り（クラシック=墨 / アイス=青。html[data-theme] で切り替える） */
+  /* 主ボタンの塗り（classic=墨 / スタンダード=青。html[data-theme] で切り替える） */
   --color-cta: #16191d;
   --color-cta-hover: #000000;
 
@@ -84,7 +86,7 @@
     "Noto Sans CJK JP", "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif;
 }
 
-/* クラシック（基準）でのテーマ変数 */
+/* classic（基準）でのテーマ変数 */
 :root {
   --panel-bg: var(--color-brand-50); /* 画面見出し・今日の上部 */
   --panel-border: transparent;
@@ -98,7 +100,7 @@
   --emph-bar: 0px;
 }
 
-/* アイス: 氷色の地に白いカード。淡い面はカードの中の選択中・強調・札にだけ使う */
+/* スタンダード: 氷色の地に白いカード。淡い面はカードの中の選択中・強調・札にだけ使う */
 html[data-theme="ice"] {
   --color-brand-50: #f2f6fd;
   --color-brand-100: #dfebff;
@@ -545,3 +547,37 @@ p, li, dd {
 .mochit-speech-bubble[data-placement="bottom"]::after { top: -5px; left: var(--bubble-tip-x); transform: rotate(225deg); }
 .mochit-speech-bubble[data-placement="left"]::after { right: -5px; top: var(--bubble-tip-y); transform: rotate(-45deg); }
 .mochit-speech-bubble[data-placement="right"]::after { left: -5px; top: var(--bubble-tip-y); transform: rotate(135deg); }
+
+/* ───────── レッスンの解説: 狭い画面での切れ・縦折れ防止（公開ページ以外の全テーマ） ───────── */
+
+/* 折り返せない語句が枠からはみ出して切れるのを防ぐ */
+html:not([data-theme="classic"]) [data-reading] [data-experience-slide-id] :is(h3, table, [class*="grid-cols-[1fr_auto"], button.flex-1.px-1) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+  html:not([data-theme="classic"]) [data-reading] .flex.justify-center.gap-2.text-center > .px-3 {
+    padding-inline: 6px;
+  }
+}
+
+/* 模型や図の中の札は、位置が決まっているので折り返さない */
+html:not([data-theme="classic"]) [data-reading] [data-experience-slide-id] [data-light-island],
+html:not([data-theme="classic"]) [data-reading] [data-experience-slide-id] [data-light-island] .grid {
+  overflow-wrap: normal;
+}
+
+html:not([data-theme="classic"]) [data-reading] [class*="w-[4.6rem]"] {
+  width: auto;
+}
+
+@media (max-width: 639px) {
+  html:not([data-theme="classic"]) [data-reading] table.text-sm :is(th, td) {
+    padding-inline: 8px;
+  }
+}
+
+/* 比較表の左端の見出しが、1文字ずつ縦に折れないようにする */
+html:not([data-theme="classic"]) [data-reading] table.text-sm td:first-child.font-bold {
+  min-width: 4.5em;
+}

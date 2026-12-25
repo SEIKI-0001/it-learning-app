@@ -60,7 +60,7 @@ const GROUPS: readonly {
     title: "成長・設定",
     links: [
       { href: "/avatar", icon: "sprout", title: "モチットのプロフィール", description: "Lv・ランク・称号・バッジコレクション" },
-      { href: "/settings", icon: "settings", title: "設定", description: "試験日・学習時間など" },
+      { href: "/settings", icon: "settings", title: "設定", description: "試験日・学習時間・画面の見た目など" },
     ],
   },
   {

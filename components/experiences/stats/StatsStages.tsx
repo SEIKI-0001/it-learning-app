@@ -363,7 +363,7 @@ export function SpreadStage() {
       </p>
 
       <div ref={ref} className="mt-2" data-testid="st-spread" data-beat={b}>
-        <svg viewBox="0 0 320 196" className="w-full" role="img" aria-label="A組 48,49,50,51,52 と B組 20,35,50,65,80。平均はどちらも50">
+        <svg data-light-island="paper" viewBox="0 0 320 196" className="w-full" role="img" aria-label="A組 48,49,50,51,52 と B組 20,35,50,65,80。平均はどちらも50">
           {GROUPS.map((g) => (
             <g key={g.id}>
               <text x={4} y={g.top - 8} fontSize="11" fontWeight="700" fill="#374151">

@@ -1,6 +1,6 @@
 "use client";
 
-// 設定画面の「画面の配色」。値は lib/theme（端末ごとに保存）。
+// 画面の見た目の選択肢（初回設定と設定画面で使う）。値は lib/theme（端末ごとに保存）。
 
 import { saveThemePreference, THEME_OPTIONS, type ThemePreference } from "@/lib/theme";
 import { useThemePreference } from "@/lib/useTheme";
@@ -8,15 +8,15 @@ import { useThemePreference } from "@/lib/useTheme";
 // 選択肢の見本（地・カード・主ボタンの色）
 const SWATCH: Record<ThemePreference, { ground: string; card: string; cta: string }> = {
   ice: { ground: "#edf5fa", card: "#ffffff", cta: "#175cd3" },
-  classic: { ground: "#ffffff", card: "#f2f6fc", cta: "#16191d" },
   mochit: { ground: "#bdede6", card: "#ffffff", cta: "#14214d" },
+  calm: { ground: "#eff2ef", card: "#fbfcfa", cta: "#2f625e" },
   dark: { ground: "#0f1722", card: "#172231", cta: "#3d6be0" },
 };
 
 export default function ThemePicker() {
   const preference = useThemePreference();
   return (
-    <div role="radiogroup" aria-label="画面の配色" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div role="radiogroup" aria-label="画面の見た目" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {THEME_OPTIONS.map((option) => {
         const selected = preference === option.value;
         const swatch = SWATCH[option.value];
@@ -27,7 +27,7 @@ export default function ThemePicker() {
             role="radio"
             aria-checked={selected}
             onClick={() => saveThemePreference(option.value)}
-            className={`rounded-lg border p-2 text-left transition ${
+            className={`rounded-xl border p-2 text-left transition ${
               selected ? "border-brand-500 ring-1 ring-brand-500" : "border-gray-200 bg-white hover:border-gray-300"
             }`}
           >

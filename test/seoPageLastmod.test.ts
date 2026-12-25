@@ -27,6 +27,9 @@ const MANIFEST_PATH = path.join(ROOT, "data/seo/page-lastmod.json");
 const EXPERIENCES_DIR = path.join(ROOT, "components/experiences");
 const UPDATE = process.env.SEO_LASTMOD_UPDATE === "1";
 
+// ダーク配色の目印（公開ページは常に明るい配色なので、見た目も本文も変わらない）は指紋に入れない
+const stripThemeMarks = (src: string) => src.replace(/\s+data-light-island(?:="[^"]*")?/g, "");
+
 const sha = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 16);
 
 /** 日本時間の今日（YYYY-MM-DD）。 */
@@ -96,7 +99,7 @@ function experienceSourcesByTopic(): Map<string, string> {
   const out = new Map<string, string>();
   for (const [topicId, name] of topicComponent) {
     const files = [...(closures.get(name) ?? [])].filter((f) => usedBy.get(f) === 1).sort();
-    out.set(topicId, files.map((f) => `${path.relative(ROOT, f)}\n${readFileSync(f, "utf8")}`).join("\n"));
+    out.set(topicId, files.map((f) => `${path.relative(ROOT, f)}\n${stripThemeMarks(readFileSync(f, "utf8"))}`).join("\n"));
   }
   return out;
 }

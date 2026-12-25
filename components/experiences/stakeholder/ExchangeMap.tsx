@@ -126,6 +126,7 @@ export function ExchangeMap({
     <div
       className={`relative mx-auto mt-5 w-full max-w-[340px] ${reducedMotion ? styles.reduced : ""}`}
       style={{ aspectRatio: `${W} / ${H}` }}
+      data-light-island="paper"
       data-testid="stakeholder-map"
       data-sel={sel === null ? "none" : String(sel)}
     >

@@ -177,7 +177,7 @@ function ListInsert({ done }: { done: boolean }) {
   // 上段：A → B → C → D（以降省略）。done のときは B→C の矢印を薄くし、下段の「新」を経由させる
   return (
     <div>
-      <svg viewBox="0 0 300 120" className="mx-auto w-full max-w-md" role="img" aria-label={done ? "Bの次を新に、新の次をCに付け替えたリスト" : "A、B、C、Dがポインタでつながったリスト"}>
+      <svg data-light-island="paper" viewBox="0 0 300 120" className="mx-auto w-full max-w-md" role="img" aria-label={done ? "Bの次を新に、新の次をCに付け替えたリスト" : "A、B、C、Dがポインタでつながったリスト"}>
         <defs>
           <marker id="dsl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" className="fill-gray-500" />
@@ -259,7 +259,7 @@ function TreePanel() {
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         パソコンのフォルダがそのまま木構造です。木を<b className="text-gray-800">逆さま</b>にした形で、根が一番上にきます。
       </p>
-      <svg viewBox="0 0 300 172" className="mx-auto mt-3 w-full max-w-md" role="img" aria-label="ルートの下に書類と写真のフォルダ、その下にファイルがある木構造" data-testid="dsl-tree">
+      <svg data-light-island="paper" viewBox="0 0 300 172" className="mx-auto mt-3 w-full max-w-md" role="img" aria-label="ルートの下に書類と写真のフォルダ、その下にファイルがある木構造" data-testid="dsl-tree">
         {TREE.filter((n) => n.parent).map((n) => {
           const p = at(n.parent!);
           return <line key={n.id} x1={p.x} y1={p.y + 13} x2={n.x} y2={n.y - 13} className="stroke-gray-400" strokeWidth="1.5" />;

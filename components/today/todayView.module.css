@@ -350,6 +350,10 @@
   transition: left 480ms var(--ease);
 }
 
+:global(html[data-theme="dark"]) .caret {
+  color: #0f1722;
+}
+
 .caret::after {
   content: "";
   position: absolute;
