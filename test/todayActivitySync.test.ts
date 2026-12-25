@@ -47,7 +47,7 @@ function cp5State(): AppState {
       checkpointProgress: { ...INITIAL_CHECKPOINT_PROGRESS, currentCheckpointId: "cp5" },
     },
     answers: [
-      { questionId: "ipa-it-passport-2026-q060", isCorrect: false, answeredAt: yesterday, tag: "t", topicId: "tech-network-address" },
+      { questionId: "ipa-it-passport-2026-q060", selectedChoice: "B", isCorrect: false, answeredAt: yesterday, tag: "t", topicId: "tech-network-address" },
     ],
   } as unknown as AppState;
 }

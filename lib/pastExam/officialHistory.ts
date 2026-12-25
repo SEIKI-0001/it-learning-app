@@ -90,6 +90,8 @@ export function summarizeOfficialHistory(
   for (const answer of answers) {
     const ref = parseOfficialQuestionId(answer.questionId);
     if (!ref) continue;
+    // 以前は未回答も誤答として残していた（選択肢なし）。解いた問題には数えない。
+    if (!answer.isCorrect && answer.selectedChoice === undefined) continue;
     const time = Date.parse(answer.answeredAt);
     const safeTime = Number.isFinite(time) ? time : 0;
     if (safeTime >= todayStart) today.add(ref.id);

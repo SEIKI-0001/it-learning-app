@@ -119,7 +119,7 @@ export function simulate({ days, weekday, holiday, seed = 1, book, declaredOnly 
         pastQuestions += ids.length;
         const results = ids.map((questionId, i) => {
           const topicId = questionById.get(questionId)?.topicId ?? "";
-          return { questionId, questionNumber: i + 1, topicId, isCorrect: next() < chance(topicId, day) - 0.05 };
+          return { questionId, questionNumber: i + 1, topicId, selected: "A", isCorrect: next() < chance(topicId, day) - 0.05 };
         });
         for (const { topicId } of results) {
           const m = memory.get(topicId);

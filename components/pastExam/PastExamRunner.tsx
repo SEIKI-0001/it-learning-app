@@ -1264,7 +1264,7 @@ function QuestionStage({
         <p className="text-xs text-gray-600">
           {answeredCount} / {questions.length} 問に回答しました。
           {answeredCount < questions.length &&
-            "未回答のまま採点すると、その問題は不正解として集計されます。"}
+            "未回答のまま採点すると、点数では不正解になります（習熟度や復習には入りません）。"}
         </p>
         <Button
           className="mt-3 w-full"

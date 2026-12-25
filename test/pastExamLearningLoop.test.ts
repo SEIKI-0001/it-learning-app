@@ -1,7 +1,9 @@
 import { expect, it } from "vitest";
 import type { AppState, QuestionExposureMap } from "@/types";
 import type { PastExamResult } from "@/types/pastExam";
-import { recordPastExamLearningResult } from "@/lib/pastExam/scoring";
+import { gradePastExam, recordPastExamLearningResult } from "@/lib/pastExam/scoring";
+import { buildOfficialDrillIndex } from "@/lib/pastExam/officialIndex";
+import { summarizeOfficialHistory } from "@/lib/pastExam/officialHistory";
 import { getWeakTopics } from "@/lib/learningLoop";
 
 it("records official past-exam misses as distinct evidence and next-day review", () => {
@@ -97,4 +99,38 @@ it("unknownの公式過去問回答には初見加点を付けない", () => {
     .toBe(seen.progress.topicMastery["tech-binary-data"]);
   expect(first.progress.topicMastery["tech-binary-data"])
     .toBeGreaterThan(unknown.progress.topicMastery["tech-binary-data"]);
+});
+
+it("scores unanswered questions as wrong but keeps them out of the learning record", () => {
+  const now = new Date("2026-08-11T00:00:00.000Z");
+  const questions = buildOfficialDrillIndex().filter((q) => q.topicId).slice(0, 100)
+    .map((q, i) => ({ id: q.id, questionNumber: i + 1, examField: q.field, correctChoice: "A" as const, topicId: q.topicId! }));
+  const topicIds = [...new Set(questions.map((q) => q.topicId))];
+  const state: AppState = {
+    progress: {
+      level: 1, exp: 0, streakCount: 0, weakTags: [], completedTopics: topicIds,
+      topicMastery: Object.fromEntries(topicIds.map((id) => [id, 80])), topicMasteryStats: {},
+      reviewQueue: [], currentDay: 1, completedDays: [],
+    },
+    answers: [],
+  };
+  const answers = { 1: { selected: "B" as const, answeredAt: now.toISOString(), timeSpentSeconds: 10 } };
+  const graded = gradePastExam({ sessionId: "s", year: 2026, mode: "practice", questions, answers });
+  expect(graded).toMatchObject({ total: 100, correct: 0, unanswered: 99, rate: 0 });
+
+  const next = recordPastExamLearningResult(state, graded, answers, {}, now);
+  expect(next.answers.map((a) => a.questionId)).toEqual([questions[0].id]);
+  expect(topicIds.filter((id) => next.progress.topicMastery[id] !== 80)).toEqual([questions[0].topicId]);
+  expect(next.progress.reviewQueue.map((r) => r.topicId)).toEqual([questions[0].topicId]);
+});
+
+it("ignores unanswered questions that older versions saved as misses", () => {
+  const [skipped, missed] = buildOfficialDrillIndex();
+  const base = { isCorrect: false, answeredAt: "2026-08-10T00:00:00.000Z", tag: "x" };
+  const history = summarizeOfficialHistory([
+    { ...base, questionId: skipped.id },
+    { ...base, questionId: missed.id, selectedChoice: "B" },
+  ], new Date("2026-08-11T12:00:00.000Z"));
+  expect([...history.answeredIds]).toEqual([missed.id]);
+  expect(history.pendingWrongIds).toEqual([missed.id]);
 });

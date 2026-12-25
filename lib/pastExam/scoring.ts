@@ -127,7 +127,11 @@ export function gradePastExam(params: {
   };
 }
 
-/** 公式過去問の採点結果をAppStateの共通学習ループへ反映する。 */
+/**
+ * 公式過去問の採点結果をAppStateの共通学習ループへ反映する。
+ * 未回答は点数では不正解だが、解いていないので学習の記録には入れない（習熟度・復習・
+ * 解いた問題数のどれも動かさない）。途中で採点しただけで大量の誤答になるのを防ぐ。
+ */
 export function recordPastExamLearningResult(
   state: AppState,
   result: PastExamResult,
@@ -137,7 +141,7 @@ export function recordPastExamLearningResult(
 ): AppState {
   const answers: UserAnswer[] = result.questions.flatMap((question) => {
     const topic = getTopic(question.topicId);
-    if (!topic) return [];
+    if (!topic || question.isUnanswered) return [];
     return [{
       questionId: question.questionId,
       selectedChoice: question.selected ?? undefined,

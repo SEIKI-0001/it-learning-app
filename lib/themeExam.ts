@@ -179,7 +179,8 @@ export function recordThemeExamLearningResult(
 ): AppState {
   const answers: UserAnswer[] = result.questions.flatMap((question) => {
     const topic = getTopic(question.topicId);
-    if (!topic) return [];
+    // 未回答は点数では不正解だが、解いていないので学習の記録には入れない。
+    if (!topic || question.isUnanswered) return [];
     return [{
       questionId: question.questionId,
       selectedChoice: question.selected ?? undefined,

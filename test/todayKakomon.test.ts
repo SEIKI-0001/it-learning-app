@@ -24,7 +24,7 @@ function progress(cp: CheckpointId, completedRatio = 0): UserProgress {
 }
 
 function answer(id: string, isCorrect: boolean, answeredAt = yesterday): UserAnswer {
-  return { questionId: id, isCorrect, answeredAt, tag: "t", topicId: "tech-network-address" };
+  return { questionId: id, selectedChoice: "A", isCorrect, answeredAt, tag: "t", topicId: "tech-network-address" };
 }
 
 /** 2026年度の問番号 from〜to（2026: ストラテジ1-34 / マネジメント35-54 / テクノロジ55-100）。 */

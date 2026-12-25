@@ -90,4 +90,14 @@ describe("theme summary exam learning loop", () => {
     ]);
     expect(next.progress.reviewQueue[0].dueAt).toBe("2026-08-16T05:00:00.000Z");
   });
+
+  it("keeps unanswered questions out of the learning record", () => {
+    const before = state();
+    const graded = result(false);
+    graded.questions[0] = { ...graded.questions[0], selected: null, isUnanswered: true };
+    const next = recordThemeExamLearningResult(before, graded, "2026-08-15T05:00:00.000Z", {});
+    expect(next.answers).toEqual(before.answers);
+    expect(next.progress.topicMastery).toEqual(before.progress.topicMastery);
+    expect(next.progress.reviewQueue).toEqual(before.progress.reviewQueue);
+  });
 });
