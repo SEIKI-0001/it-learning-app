@@ -107,7 +107,7 @@ describe("CP2 / CP3 in book mode", () => {
   it("uses the total count (13 completed) for the CP2 field badges", () => {
     const twelve = book(state(strategy.slice(0, 12), { currentCheckpointId: "cp2" }));
     expect(getRequiredBadgeGaps("b-cp2-basics-tech", twelve, undefined, NOW)).toEqual([
-      [{ metric: "completedTotal", target: 13, current: 12, direction: "increase", field: undefined }],
+      [{ metric: "completedTotal", target: 13, current: 12, field: undefined }],
     ]);
     const thirteen = book(state(strategy.slice(0, 13), { currentCheckpointId: "cp2" }));
     const after = applyBadgeProgress(thirteen, undefined, NOW).state;

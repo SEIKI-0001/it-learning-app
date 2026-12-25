@@ -177,7 +177,6 @@ const GAP_SUBJECT: Record<BadgeGap["metric"], string> = {
   quizClearedByField: `習熟度${QUIZ_CLEARED}以上のトピック`,
   masteredCount: "定着したトピック",
   reviewedCount: "復習で身につけたトピック",
-  weakTagCount: "苦手タグ",
   fieldMasteryAvg: "平均習熟度",
   recentAccuracy: "直近の正答率",
   examLevelClearedTopicCount: "過去問レベルをクリアしたトピック",
@@ -196,13 +195,11 @@ export function formatBadgeGap(gap: BadgeGap, short = false): string {
   if (short && gap.metric !== "highReadiness") {
     if (gap.metric === "recentAccuracy") return `いま ${pct(gap.current)}`;
     if (gap.metric === "fieldMasteryAvg") return `いま ${Math.round(gap.current)}`;
-    if (gap.direction === "decrease") return `いま ${gap.current}件`;
     return `いま ${gap.current} / ${gap.target}`;
   }
   if (gap.metric === "highReadiness") return "合格準備度が高い判定になる";
   if (gap.metric === "recentAccuracy") return `${subject} いま ${pct(gap.current)}（${pct(gap.target)}以上で達成）`;
   if (gap.metric === "fieldMasteryAvg") return `${subject} いま ${Math.round(gap.current)}（${gap.target}以上で達成）`;
-  if (gap.direction === "decrease") return `${subject} いま ${gap.current}件（${gap.target}件以下で達成）`;
   return `${subject} ${gap.current} / ${gap.target}`;
 }
 

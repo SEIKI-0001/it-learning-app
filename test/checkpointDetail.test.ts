@@ -179,11 +179,10 @@ describe("gateCompletionRatio", () => {
 });
 
 describe("formatBadgeGap", () => {
-  it("phrases decreasing and percentage criteria", () => {
-    expect(formatBadgeGap({ metric: "weakTagCount", current: 5, target: 2, direction: "decrease" })).toBe("苦手タグ いま 5件（2件以下で達成）");
-    expect(formatBadgeGap({ metric: "reviewedCount", current: 11, target: 20, direction: "increase" })).toBe("復習で身につけたトピック 11 / 20");
-    expect(formatBadgeGap({ metric: "completedByField", field: "technology", current: 4, target: 6, direction: "increase" })).toBe("テクノロジ系の完了したトピック 4 / 6");
-    expect(formatBadgeGap({ metric: "completedByField", field: "technology", current: 4, target: 6, direction: "increase" }, true)).toBe("いま 4 / 6");
-    expect(formatBadgeGap({ metric: "recentAccuracy", current: 0.55, target: 0.7, direction: "increase" })).toBe("直近の正答率 いま 55%（70%以上で達成）");
+  it("phrases count and percentage criteria", () => {
+    expect(formatBadgeGap({ metric: "reviewedCount", current: 11, target: 20 })).toBe("復習で身につけたトピック 11 / 20");
+    expect(formatBadgeGap({ metric: "completedByField", field: "technology", current: 4, target: 6 })).toBe("テクノロジ系の完了したトピック 4 / 6");
+    expect(formatBadgeGap({ metric: "completedByField", field: "technology", current: 4, target: 6 }, true)).toBe("いま 4 / 6");
+    expect(formatBadgeGap({ metric: "recentAccuracy", current: 0.55, target: 0.7 })).toBe("直近の正答率 いま 55%（70%以上で達成）");
   });
 });
