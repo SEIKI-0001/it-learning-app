@@ -234,8 +234,11 @@ export function recordMockExamResult(
   exposures: QuestionExposureMap,
   now: Date = new Date(),
 ): AppState {
+  // 時間切れの未回答は点数では不正解だが、解いていないので学習の記録には入れない。
   const validAnswers = answers.filter(
-    (answer) => answer.topicId && getTopic(answer.topicId),
+    (answer) =>
+      answer.topicId && getTopic(answer.topicId)
+      && (answer.isCorrect || answer.selectedChoice !== undefined),
   );
   const allAnswers = [...state.answers, ...validAnswers];
   const weakTags = unresolvedWeakTags(allAnswers);

@@ -76,6 +76,24 @@ describe("100-question mock exam", () => {
     expect(insights.primaryTopicId).toBe(insights.topics[0].topicId);
   });
 
+  it("時間切れの未回答は点数だけ不正解にし、学習の記録に入れない", () => {
+    const exam = generateMockExam(state, "unanswered-seed");
+    const answers = exam.questions.map((question, index) => ({
+      questionId: question.id,
+      ...(index === 0 ? { selectedChoice: question.correctChoice } : {}),
+      isCorrect: index === 0,
+      answeredAt: "2026-08-11T00:00:00.000Z",
+      tag: question.id,
+      topicId: exam.topicIdByQuestionId[question.id],
+    }));
+    const result = scoreMockExam(exam, answers);
+    const next = recordMockExamResult(state, answers, result, {}, new Date("2026-08-11T00:00:00.000Z"));
+
+    expect(result.correct).toBe(1);
+    expect(next.answers).toHaveLength(1);
+    expect(Object.keys(next.progress.topicMasteryStats ?? {})).toEqual([answers[0].topicId]);
+  });
+
   it("preserves mock_exam as the mastery evaluation type", () => {
     const exam = generateMockExam(state, "evaluation-type-seed");
     const question = exam.questions[0];
