@@ -8,7 +8,7 @@ import {
   getKakomonChoiceNotes,
   getKakomonDetailedExplanation,
 } from "@/lib/publicPages/kakomonEnrich";
-import { getPublishedOfficialQuestionsByYear } from "@/lib/questionBank";
+import { getPlayableOfficialExamYears, getPublishedOfficialQuestionsByYear } from "@/lib/questionBank";
 
 const view = (year: number, no: number) =>
   toPracticeQuestionView(
@@ -31,22 +31,21 @@ function card(question: ReturnType<typeof view>, revealAnswer: boolean) {
 afterEach(cleanup);
 
 describe("アプリ内の過去問演習のくわしい解説", () => {
-  it("令和8年度の100問すべてに、公開ページと同じ解説が付く", () => {
-    const records = getPublishedOfficialQuestionsByYear(2026);
+  it.each(getPlayableOfficialExamYears())("%i年度の100問すべてに、公開ページと同じ解説が付く", (year) => {
+    const records = getPublishedOfficialQuestionsByYear(year);
     expect(records).toHaveLength(100);
     for (const record of records) {
       const { extraExplanation, questionNumber, correctChoice } = toPracticeQuestionView(record);
-      const detailed = getKakomonDetailedExplanation(2026, questionNumber);
+      const detailed = getKakomonDetailedExplanation(year, questionNumber);
       expect(extraExplanation, `問${questionNumber}`).toEqual(
         detailed
           ? { kind: "detailed", detailed }
-          : { kind: "notes", notes: getKakomonChoiceNotes(2026, questionNumber, correctChoice) },
+          : { kind: "notes", notes: getKakomonChoiceNotes(year, questionNumber, correctChoice) },
       );
     }
   });
 
-  it("用意していない年度と、公開ページ用の形には付かない", () => {
-    expect(view(2025, 1).extraExplanation).toBeUndefined();
+  it("公開ページ用の形には付かない", () => {
     const record = getPublishedOfficialQuestionsByYear(2026)[0];
     expect(toPastExamQuestionView(record).extraExplanation).toBeUndefined();
   });
