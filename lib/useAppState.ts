@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { AppState } from "@/types";
 import { loadAppState, saveAppState } from "@/lib/storage";
 import { mergeAppState } from "@/lib/mergeAppState";
+import { repairUnansweredMisses } from "@/lib/unansweredRepair";
 import {
   clearLocalUserData,
   getUserId,
@@ -49,6 +50,14 @@ export function useAppState() {
   useEffect(() => {
     let cancelled = false;
 
+    /** サーバー状態をそのまま採用する。未回答の誤答を直した場合だけ、DB にも書き戻す。 */
+    function adoptServerState(userId: string, server: AppState) {
+      const next = repairUnansweredMisses(server);
+      saveAppState(next);
+      setState(next);
+      if (next !== server) saveProgressToDb(userId, next.progress);
+    }
+
     async function init() {
       // 1) localStorage を即時反映（ネットワーク不要）。既存データがあれば即表示し、
       //    全画面「読み込み中」を出さない。
@@ -68,8 +77,7 @@ export function useAppState() {
           }
           setUserId(resolved.userId);
           if (resolved.appState) {
-            saveAppState(resolved.appState);
-            setState(resolved.appState);
+            adoptServerState(resolved.userId, resolved.appState);
             return;
           }
         }
@@ -96,8 +104,7 @@ export function useAppState() {
         clearLocalUserData();
         setUserId(restored.userId);
         if (restored.appState) {
-          saveAppState(restored.appState);
-          setState(restored.appState);
+          adoptServerState(restored.userId, restored.appState);
         } else {
           setState(null);
         }
@@ -109,8 +116,7 @@ export function useAppState() {
       if (restored.appState) {
         if (!local) {
           // 別端末などローカルが空のケースはサーバー状態を採用。
-          saveAppState(restored.appState);
-          setState(restored.appState);
+          adoptServerState(restored.userId, restored.appState);
           return;
         }
         if (!sessionReconciled) {

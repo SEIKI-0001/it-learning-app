@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAppState } from "@/lib/useAppState";
 import { mergeAppState } from "@/lib/mergeAppState";
+import { repairUnansweredMisses } from "@/lib/unansweredRepair";
 import { saveAppState } from "@/lib/storage";
 import {
   fetchProgressBootstrap,
@@ -91,7 +92,9 @@ export default function ProgressPage() {
         if (data?.userId) bootstrappedKeyRef.current = data.userId;
 
         if (data?.appState) {
-          const next = state ? mergeAppState(state, data.appState) : data.appState;
+          const next = state
+            ? mergeAppState(state, data.appState)
+            : repairUnansweredMisses(data.appState);
           if (JSON.stringify(next) !== JSON.stringify(state)) {
             saveAppState(next);
             setState(next);

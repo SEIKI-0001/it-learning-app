@@ -1,16 +1,28 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { UserProgress } from '@/types';
 import { mergeProgress } from '@/lib/mergeAppState';
+import { loadUserAnswers } from '@/lib/serverAppState';
+import { hasUnansweredMisses,repairUnansweredMisses } from '@/lib/unansweredRepair';
 import { progressRowToProgress,progressToRow,type ProgressRow } from '@/lib/dbMappers';
 function payload(userId:string,progress:UserProgress) {
  const row:Record<string,unknown>={...progressToRow(userId,progress)};
  delete row.user_id;delete row.updated_at;return row;
 }
-export async function saveSharedProgress(db:SupabaseClient,userId:string,progress:UserProgress,trigger?:{triggerType:string;triggerId:string}) {
+export async function saveSharedProgress(db:SupabaseClient,userId:string,incoming:UserProgress,trigger?:{triggerType:string;triggerId:string}) {
  for(let attempt=0;attempt<3;attempt++) {
   const existing=await db.from('user_progress').select('*').eq('user_id',userId).maybeSingle();
   if(existing.error)return {data:null,error:existing.error};
-  const merged=existing.data?mergeProgress(progressRowToProgress(existing.data as ProgressRow),progress):progress;
+  let saved=existing.data?progressRowToProgress(existing.data as ProgressRow):null;
+  let progress=incoming;
+  // DB か古い画面のどちらかに「未回答による誤答」が残っていると、日付の新しいそちらが勝って
+  // 直した習熟度が戻る。合わせる前に両方から除く。
+  if((saved&&hasUnansweredMisses(saved))||hasUnansweredMisses(incoming)) {
+   const {data:answers,error}=await loadUserAnswers(db,userId);
+   if(error)return {data:null,error};
+   if(saved)saved=repairUnansweredMisses({progress:saved,answers}).progress;
+   progress=repairUnansweredMisses({progress:incoming,answers}).progress;
+  }
+  const merged=saved?mergeProgress(saved,progress):progress;
   // Cosmetic selection and pity resets are intentional replacements, not facts
   // to union. Keep the caller's selection while merging earned learning records.
   if (merged.checkpointProgress && progress.checkpointProgress) {
@@ -23,7 +35,7 @@ export async function saveSharedProgress(db:SupabaseClient,userId:string,progres
     }
   }
   const result=await db.rpc('save_shared_user_progress',{
-   p_user_id:userId,p_original:payload(userId,progress),p_expected:existing.data??null,p_merged:payload(userId,merged),
+   p_user_id:userId,p_original:payload(userId,incoming),p_expected:existing.data??null,p_merged:payload(userId,merged),
    p_trigger_type:trigger?.triggerType??null,p_trigger_id:trigger?.triggerId??null,
   });
   // Rolling deployment: old databases have no aliases yet, so preserve their existing RPC.

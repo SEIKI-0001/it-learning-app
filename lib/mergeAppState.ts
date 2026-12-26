@@ -31,6 +31,7 @@ import type {
   UnderstandingCheckRecord,
   UnderstandingSignal,
 } from "@/types/chapterReview";
+import { repairUnansweredMisses } from "@/lib/unansweredRepair";
 import { dropResolvedWeakTags } from "@/lib/weakTags";
 
 const CP_ORDER: CheckpointId[] = ["cp0", "cp1", "cp2", "cp3", "cp4", "cp5", "cp6"];
@@ -516,8 +517,12 @@ export function mergeAnswers(a: UserAnswer[], b: UserAnswer[]): UserAnswer[] {
  * local: この端末の localStorage / server: DB から復元した状態。
  */
 export function mergeAppState(local: AppState, server: AppState): AppState {
-  const answers = mergeAnswers(local.answers, server.answers);
-  const progress = mergeProgress(local.progress, server.progress);
+  const allAnswers = mergeAnswers(local.answers, server.answers);
+  // 未回答による誤答の記録は、合わせる前に両方から除く（片方に残ると、そちらが勝って戻る）。
+  const fixedLocal = repairUnansweredMisses({ progress: local.progress, answers: allAnswers });
+  const fixedServer = repairUnansweredMisses({ progress: server.progress, answers: fixedLocal.answers });
+  const answers = fixedServer.answers;
+  const progress = mergeProgress(fixedLocal.progress, fixedServer.progress);
   return {
     profile: server.profile ?? local.profile,
     // 苦手タグは和集合なので、片方の端末で克服したものを合わせた回答履歴で外す。

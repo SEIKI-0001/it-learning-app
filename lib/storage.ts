@@ -2,6 +2,7 @@ import type { AppState, UserProfile } from "@/types";
 import { INITIAL_CHECKPOINT_PROGRESS } from "@/types/checkpoint";
 import { migrateCheckpointProgress } from "@/lib/checkpoints";
 import { calculateLevel } from "@/lib/game";
+import { repairUnansweredMisses } from "@/lib/unansweredRepair";
 
 // localStorage 操作をこのファイルに隠蔽する。
 // プロトタイプのため保存先は localStorage のみ（将来はDBへ差し替え予定）。
@@ -71,7 +72,8 @@ export function normalizeAppState(state: AppState): AppState {
     normalized.progress.checkpointProgress = withoutLegacyAvatar as typeof normalized.progress.checkpointProgress;
   }
 
-  return normalized;
+  // 未回答を誤答として残していた過去の記録を取り除く（無ければ何もしない）。
+  return repairUnansweredMisses(normalized);
 }
 
 /** AppState を保存する。 */
