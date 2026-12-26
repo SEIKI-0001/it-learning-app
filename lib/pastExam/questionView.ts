@@ -8,6 +8,7 @@
 import type { ChoiceKey } from "@/types";
 import type { TopicField } from "@/types/content";
 import type { QuestionFigure } from "@/types/questionBank";
+import type { KakomonChoiceNotes, KakomonDetailedExplanation } from "@/lib/publicPages/kakomonEnrich";
 
 /** 表示用の図表。実寸が読めた画像には width / height が付く。 */
 export type PastExamFigureView = {
@@ -20,6 +21,14 @@ export type PastExamFigureView = {
   width?: number;
   height?: number;
 };
+
+/**
+ * 1段落の解説に足す、くわしい解説。公開過去問ページ（/kakomon）と同じデータを使う。
+ * 問題バンクの explanation とは別物なので、足しても問題の version は変わらない。
+ */
+export type PastExamExtraExplanation =
+  | { kind: "detailed"; detailed: KakomonDetailedExplanation }
+  | { kind: "notes"; notes: KakomonChoiceNotes };
 
 /** 表示用の問題1件。 */
 export type PastExamQuestionView = {
@@ -44,6 +53,8 @@ export type PastExamQuestionView = {
   version: number;
   origin: string;
   year: number;
+  /** くわしい解説。用意していない年度・問題では付かない。 */
+  extraExplanation?: PastExamExtraExplanation;
 };
 
 /** 画面上の選択肢記号。内部キー A〜D は変えず、表示だけ ア〜エ にする。 */

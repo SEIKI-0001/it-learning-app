@@ -9,7 +9,7 @@ import {
   getPublishedOfficialQuestionsByYear,
   isPlayableOfficialExamYear,
 } from "@/lib/questionBank";
-import { toPastExamQuestionView } from "@/lib/pastExam/viewModel";
+import { toPracticeQuestionView } from "@/lib/pastExam/viewModel";
 
 /** 西暦 → 和暦の表示名（lib/pastExam/yearLabel が正）。 */
 const yearLabel = formatJapaneseExamYear;
@@ -41,7 +41,7 @@ export default async function PastExamYearPage({ params }: Props) {
   }
 
   const questions = getPublishedOfficialQuestionsByYear(year).map(
-    toPastExamQuestionView,
+    toPracticeQuestionView,
   );
   const label = yearLabel(year);
 

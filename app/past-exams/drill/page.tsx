@@ -7,7 +7,7 @@ import { FIELD_LABELS, type TopicField } from "@/types/content";
 import { getQuestionForDelivery } from "@/lib/questionBank";
 import { buildOfficialDrillIndex } from "@/lib/pastExam/officialIndex";
 import { isOfficialExamField } from "@/lib/questionBank/officialExamField";
-import { toPastExamQuestionView } from "@/lib/pastExam/viewModel";
+import { toPracticeQuestionView } from "@/lib/pastExam/viewModel";
 import { clampDrillCount, type DrillSelectionStage } from "@/lib/pastExam/drillSelection";
 
 // 公式過去問の部分演習（CP5 以降の Today から開く）。
@@ -75,7 +75,7 @@ export default async function PastExamDrillPage({
   const questions = [...new Set(ids)]
     .map((id) => getQuestionForDelivery(id, "official_past_exam"))
     .filter((q) => q !== undefined)
-    .map(toPastExamQuestionView);
+    .map(toPracticeQuestionView);
 
   const title = stageTitle(stage, field);
   const back = fromToday ? { href: "/today", label: "今日の学習" } : { href: "/past-exams", label: "公式過去問" };

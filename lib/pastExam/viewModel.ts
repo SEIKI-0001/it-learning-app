@@ -10,7 +10,9 @@
 
 import { getTopic } from "@/lib/content";
 import { getPngSize } from "@/lib/pastExam/figureSize";
+import { getKakomonChoiceNotes, getKakomonDetailedExplanation } from "@/lib/publicPages/kakomonEnrich";
 import type {
+  PastExamExtraExplanation,
   PastExamFigureView,
   PastExamQuestionView,
 } from "@/lib/pastExam/questionView";
@@ -57,4 +59,22 @@ export function toPastExamQuestionView(record: QuestionRecord): PastExamQuestion
     origin: record.origin,
     year: official?.year ?? 0,
   };
+}
+
+/** 詳しい解説があればそれを、無ければ選択肢ごとの解説を返す（公開ページと同じ優先順）。 */
+function toExtraExplanation(view: PastExamQuestionView): PastExamExtraExplanation | undefined {
+  const detailed = getKakomonDetailedExplanation(view.year, view.questionNumber);
+  if (detailed) return { kind: "detailed", detailed };
+  const notes = getKakomonChoiceNotes(view.year, view.questionNumber, view.correctChoice);
+  return notes ? { kind: "notes", notes } : undefined;
+}
+
+/**
+ * アプリ内の演習（年度別・部分演習）に渡す形。表示用の形に、くわしい解説を足す。
+ * 公開ページは別に解説を引くので、そちらは toPastExamQuestionView のまま使う。
+ */
+export function toPracticeQuestionView(record: QuestionRecord): PastExamQuestionView {
+  const view = toPastExamQuestionView(record);
+  const extraExplanation = toExtraExplanation(view);
+  return extraExplanation ? { ...view, extraExplanation } : view;
 }

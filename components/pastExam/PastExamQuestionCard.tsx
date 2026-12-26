@@ -10,6 +10,7 @@ import Link from "next/link";
 import AskMochitButton from "@/components/mochit/AskMochitButton";
 import OfficialQuestionSource from "@/components/questions/OfficialQuestionSource";
 import QuestionFigures from "@/components/questions/QuestionFigures";
+import ExtraExplanation from "@/components/pastExam/ExtraExplanation";
 import { CHOICE_LABELS, type PastExamQuestionView } from "@/lib/pastExam/questionView";
 import type { ChoiceKey } from "@/types";
 
@@ -95,6 +96,15 @@ export default function PastExamQuestionCard({
                 {question.explanation}
               </p>
             </div>
+
+            {question.extraExplanation && (
+              // key を付けて、次の問題へ進んだときに開いたままにしない。
+              <ExtraExplanation
+                key={question.id}
+                extra={question.extraExplanation}
+                correctChoice={question.correctChoice}
+              />
+            )}
 
             <AskMochitButton
               context={{
