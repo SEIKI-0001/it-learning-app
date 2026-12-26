@@ -43,6 +43,8 @@ const REVIEWED_TARGET = { cp4: 20, cp6: 50 } as const;
  * 多く求めると、合格水準に届く人でも途中の CP から進めなくなる。
  */
 const MASTERED_TARGET = { cp4: 20, cp5: 30, cp6: 40 } as const;
+/** 任意バッジ「弱点圧縮」で、復習で克服するトピック数。 */
+const OVERCOME_TARGET = 10;
 /** CP5 の3分野それぞれの平均習熟度。 */
 const FIELD_MASTERY_TARGET = 50;
 
@@ -278,12 +280,13 @@ export const BADGES: BadgeDef[] = [
   {
     id: "b-cp4-weak-reduce",
     label: "弱点圧縮",
-    description: "苦手タグを絞り込んだ証。",
+    description: "間違えたテーマを、復習で克服した証（任意）。",
     category: "revenge",
     rarity: "common",
     checkpointId: "cp4",
-    requiredForGate: true,
-    conditionLabel: "10トピック以上学んだ上で、苦手タグを2件以下にする",
+    // 必須にはしない。間違いの少ない人ほど取りにくいため。
+    requiredForGate: false,
+    conditionLabel: `間違えたことのあるトピックを、復習で全問正解して${OVERCOME_TARGET}個克服する`,
     xp: 25,
     emoji: "🩹",
   },
@@ -521,7 +524,8 @@ export type BadgeMetrics = {
   reviewCount: number;
   /** 復習で身につけたトピック数。復習した分だけ増え、休んでも減らない。 */
   reviewedCount: number;
-  weakTagCount: number;
+  /** 間違えた後、復習で全問正解したトピック数（任意バッジ「弱点圧縮」用）。 */
+  overcomeCount: number;
   fieldMasteryAvg: Record<TopicField, number>;
   recentAccuracy: number; // 直近20問の正答率（回答不足なら0）
   highReadiness: boolean;
@@ -539,7 +543,7 @@ const FIELDS: TopicField[] = ["technology", "management", "strategy"];
 
 export type BadgeMetricKey =
   | "completedTotal" | "completedByField" | "quizClearedTotal" | "quizClearedByField"
-  | "masteredCount" | "reviewedCount" | "weakTagCount" | "fieldMasteryAvg"
+  | "masteredCount" | "reviewedCount" | "fieldMasteryAvg"
   | "recentAccuracy" | "examLevelClearedTopicCount" | "highReadiness"
   | "officialAnsweredByField";
 
@@ -548,15 +552,12 @@ export type BadgeGap = {
   field?: TopicField;
   current: number;
   target: number;
-  direction: "increase" | "decrease";
 };
 
 type Criterion = Omit<BadgeGap, "current">;
 type BadgeRule = Criterion[][]; // outer: alternative paths; inner: all criteria must be met
 const up = (metric: BadgeMetricKey, target: number, field?: TopicField): Criterion =>
-  ({ metric, target, field, direction: "increase" });
-const down = (metric: BadgeMetricKey, target: number): Criterion =>
-  ({ metric, target, direction: "decrease" });
+  ({ metric, target, field });
 
 // Required badge thresholds live here; both award checks and Today gaps consume these rules.
 const REQUIRED_BADGE_RULES: Record<string, BadgeRule> = {
@@ -572,7 +573,6 @@ const REQUIRED_BADGE_RULES: Record<string, BadgeRule> = {
   "b-cp3-quiz-strat": [[up("quizClearedByField", 5, "strategy")]],
   "b-cp3-quiz-20": [[up("quizClearedTotal", 20)]],
   "b-cp4-review-light": [[up("reviewedCount", REVIEWED_TARGET.cp4)]],
-  "b-cp4-weak-reduce": [[up("completedTotal", 10), down("weakTagCount", 2)]],
   "b-cp4-mastered-30": [[up("masteredCount", MASTERED_TARGET.cp4)]],
   "b-cp5-mastered-45": [[up("masteredCount", MASTERED_TARGET.cp5)]],
   "b-cp5-fields-solid": [[...FIELDS.map((field) => up("fieldMasteryAvg", FIELD_MASTERY_TARGET, field))]],
@@ -649,10 +649,7 @@ function criterionValue(metrics: BadgeMetrics, criterion: Criterion): number {
 function gapsForRule(metrics: BadgeMetrics, rule: BadgeRule): BadgeGap[][] {
   return rule.map((path) => path.flatMap((criterion) => {
     const current = criterionValue(metrics, criterion);
-    const unmet = criterion.direction === "increase"
-      ? current < criterion.target
-      : current > criterion.target;
-    return unmet ? [{ ...criterion, current }] : [];
+    return current < criterion.target ? [{ ...criterion, current }] : [];
   }));
 }
 
@@ -670,6 +667,14 @@ export function getRequiredBadgeGaps(
 /** 期限の来た復習で、必要な数だけ正解しているか。 */
 export function isReviewedTopic(stats: TopicMasteryStats | undefined): boolean {
   return (stats?.reviewSuccessCount ?? 0) >= REVIEWED_MIN_CORRECT;
+}
+
+/** 間違えたことのあるトピックのうち、その後の復習で全問正解し、また間違えていない数。 */
+function countOvercomeTopics(progress: UserProgress): number {
+  // 誤答があると reviewStage は 0 に戻り、期限の来た復習で全問正解したときだけ進む。
+  return (progress.reviewQueue ?? []).filter((item) =>
+    (item.reviewStage ?? 0) >= 1
+    && (progress.topicMasteryStats?.[item.topicId]?.incorrectCount ?? 0) > 0).length;
 }
 
 function requiredRuleMet(id: string, metrics: BadgeMetrics): boolean {
@@ -752,7 +757,7 @@ function computeMetrics(
     }).length,
     reviewedCount: Object.values(progress.topicMasteryStats ?? {})
       .filter(isReviewedTopic).length,
-    weakTagCount: (progress.weakTags ?? []).length,
+    overcomeCount: countOvercomeTopics(progress),
     fieldMasteryAvg: fieldMastery(progress, topics, state.answers),
     recentAccuracy: recentAccuracy(state.answers),
     highReadiness: Boolean(
@@ -801,7 +806,7 @@ const BADGE_CONDITIONS: Record<string, (m: BadgeMetrics) => boolean> = {
   "b-cp3-final": (m) => m.finalPassedCheckpointIds.has("cp3"),
   // CP4
   "b-cp4-review-light": (m) => requiredRuleMet("b-cp4-review-light", m),
-  "b-cp4-weak-reduce": (m) => requiredRuleMet("b-cp4-weak-reduce", m),
+  "b-cp4-weak-reduce": (m) => m.overcomeCount >= OVERCOME_TARGET,
   "b-cp4-mastered-30": (m) => requiredRuleMet("b-cp4-mastered-30", m),
   "b-cp4-revenge-zero": (m) => m.completedTotal >= 10 && m.reviewCount === 0,
   "b-cp4-final": (m) => m.finalPassedCheckpointIds.has("cp4"),

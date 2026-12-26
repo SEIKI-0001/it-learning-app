@@ -17,6 +17,7 @@ const at = new Date(2026, 8, 20, 12, 0, 0).toISOString();
 function official(from: number, count: number, isCorrect = false): UserAnswer[] {
   return Array.from({ length: count }, (_, i) => ({
     questionId: `ipa-it-passport-2026-q${String(from + i).padStart(3, "0")}`,
+    selectedChoice: "A",
     isCorrect,
     answeredAt: at,
     tag: "t",

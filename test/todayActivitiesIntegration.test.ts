@@ -112,7 +112,7 @@ describe("Today の学習キューへの統合", () => {
       },
       reviewQueue: [{ topicId: due.id, dueAt: yesterday, reason: "期限" }],
     }, [
-      { questionId: "ipa-it-passport-2026-q060", isCorrect: false, answeredAt: yesterday, tag: "x", topicId: due.id },
+      { questionId: "ipa-it-passport-2026-q060", selectedChoice: "B", isCorrect: false, answeredAt: yesterday, tag: "x", topicId: due.id },
     ]);
     const { active } = activitiesFor(s, {
       wordProgress: {

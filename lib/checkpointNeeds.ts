@@ -77,7 +77,6 @@ export function assessTopicForCheckpoint(
       && !isReviewedTopic(state.progress.topicMasteryStats?.[topic.id])
       && state.progress.reviewQueue.some((item) =>
         item.topicId === topic.id && Date.parse(item.dueAt) <= now.getTime());
-    if (gap.metric === "weakTagCount") return topic.tags.some((tag) => state.progress.weakTags.includes(tag));
     if (gap.metric === "recentAccuracy") return completed;
     return false; // readiness and external exam-level signals cannot be predicted per Topic
   };
@@ -114,13 +113,11 @@ export function assessTopicForCheckpoint(
         ? `${cp}突破に必要な${firstGap.field ? `${fieldName[firstGap.field]}の` : ""}習熟度を高めます`
         : firstGap?.metric === "reviewedCount"
           ? `${cp}突破に向けて、復習で身につけたテーマを増やします`
-          : firstGap?.metric === "weakTagCount"
-            ? `${cp}突破に向けて苦手を確認します`
-            : firstGap?.metric === "recentAccuracy"
-              ? `${cp}突破に向けて直近の理解度を確認します`
-              : first
-                ? `${cp}突破に必要な${first.badge.label}を進めます`
-                : `${cp}突破に必要な${fieldName[topic.field]}を進めます`;
+          : firstGap?.metric === "recentAccuracy"
+            ? `${cp}突破に向けて直近の理解度を確認します`
+            : first
+              ? `${cp}突破に必要な${first.badge.label}を進めます`
+              : `${cp}突破に必要な${fieldName[topic.field]}を進めます`;
   const practice = completed;
   const nearMastery = practice && mastery >= QUIZ_CLEARED && mastery < MASTERED
     ? mastery - QUIZ_CLEARED + 1 : 0;

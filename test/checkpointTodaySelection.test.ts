@@ -106,7 +106,7 @@ describe("Today follows the current checkpoint", () => {
     const review = (next: AppState) => completeTopicStudy(next, tech[0].id, tech[0].checkQuestions.map((q) => ({
       questionId: q.id, isCorrect: true, answeredAt: new Date().toISOString(), tag: "x", topicId: tech[0].id,
     })), {});
-    const target = { metric: "reviewedCount", target: 20, direction: "increase" };
+    const target = { metric: "reviewedCount", target: 20 };
     expect(shortfall(s)).toEqual({ ...target, current: 0 });
     const once = review(s);
     expect(shortfall(once)).toEqual({ ...target, current: 1 });
@@ -165,10 +165,10 @@ describe("Today follows the current checkpoint", () => {
     const s = state("cp2", [...tech.slice(0, 5), mgmt[0], ...strat.slice(0, 4)]);
     const needs = buildCheckpointNeeds(s);
     expect(needs.badges.find((need) => need.badge.id === "b-cp2-basics-tech")?.paths).toEqual([[
-      { metric: "completedByField", field: "technology", current: 5, target: 6, direction: "increase" },
+      { metric: "completedByField", field: "technology", current: 5, target: 6 },
     ]]);
     expect(needs.badges.find((need) => need.badge.id === "b-cp2-basics-mgmt")?.paths).toEqual([[
-      { metric: "completedByField", field: "management", current: 1, target: 3, direction: "increase" },
+      { metric: "completedByField", field: "management", current: 1, target: 3 },
     ]]);
   });
 });
