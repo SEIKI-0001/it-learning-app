@@ -82,7 +82,7 @@
     },
     {
       "id": "ipa-it-passport-2024-q002",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "strat-security-laws",
@@ -107,7 +107,7 @@
         }
       ],
       "correctChoice": "B",
-      "explanation": "サイバーセキュリティ基本法は、サイバーセキュリティに関する施策を国全体で体系的に進めるための基本理念を定め、国・地方公共団体・重要社会基盤事業者などの責務を明らかにした法律です。公益通報者保護法は組織の不正を通報した人を保護する法律、不正アクセス禁止法はなりすましアクセスなどの個別の行為を禁じる法律、プロバイダ責任制限法はネット上の権利侵害におけるプロバイダの責任範囲と発信者情報開示を定める法律です。",
+      "explanation": "サイバーセキュリティ基本法は、サイバーセキュリティに関する施策を国全体で体系的に進めるための基本理念を定め、国・地方公共団体・重要社会基盤事業者などの責務を明らかにした法律です。公益通報者保護法は組織の不正を通報した人を保護する法律、不正アクセス禁止法はなりすましアクセスなどの個別の行為を禁じる法律、プロバイダ責任制限法はネット上の権利侵害におけるプロバイダの責任範囲と発信者情報開示を定める法律です。なお、プロバイダ責任制限法は改正により、2025年4月から通称が「情報流通プラットフォーム対処法」に変わりました。",
       "estimatedDifficulty": 2,
       "tags": [
         "サイバーセキュリティ基本法",
@@ -148,9 +148,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:7068277549abb39dfa624bf153f96437bc8a70623b6a379309eda73d3d67a0f8",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:97ccbbe2cd2bc3756e4a3a2b1fc35aee7d985e9b3cb9f08127c8b0f23ba2d456",
+      "reviewedAt": "2026-12-26T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-05",
         "field": "strategy",
@@ -5910,7 +5910,7 @@
     },
     {
       "id": "ipa-it-passport-2024-q076",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-io-devices",
@@ -5935,7 +5935,7 @@
         }
       ],
       "correctChoice": "C",
-      "explanation": "静電容量方式は、指がパネル表面に近づいたときに生じる静電容量の変化を検出して位置を特定する方式です。軽く触れるだけで反応し、複数の指の同時操作にも対応できるため、スマートフォンやタブレットで広く採用されています。感圧式は押す力で二枚の膜を接触させて検出する方式、光学式は赤外線などの遮りで検出する方式、電磁誘導方式は専用ペンとの間の電磁誘導で検出する方式で、いずれも指の接近そのものは捉えません。",
+      "explanation": "静電容量方式は、指がパネル表面に近づいたときに生じる静電容量の変化を検出して位置を特定する方式です。軽く触れるだけで反応し、複数の指の同時操作にも対応できるため、スマートフォンやタブレットで広く採用されています。感圧式は押す力で二枚の膜を接触させて検出する方式、光学式は赤外線などの遮りで検出する方式、電磁誘導方式は専用ペンとの間の電磁誘導で検出する方式で、いずれもスマートフォンで広く採用されている方式ではありません。",
       "estimatedDifficulty": 2,
       "tags": [
         "タッチパネル",
@@ -5976,9 +5976,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:15ced7525ab3366b064cb92d0b430df7a8944cc5543ccb034ccf76dff0238056",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:ffa14abd380bced0ddccf395f221d30e244b58e71511e76f16455cf5b94c3e14",
+      "reviewedAt": "2026-12-26T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-42",
         "field": "technology",

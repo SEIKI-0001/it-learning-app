@@ -1,0 +1,11 @@
+{
+  "questionId": "ipa-it-passport-2022-q063",
+  "version": 3,
+  "contentReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "explanationReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "similarityReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "reviewedAt": "2026-12-26T00:00:00.000Z",
+  "decision": "approve",
+  "notes": "iOSの一部はソースコードが公開されているため、未公開なのはOS全体だと分かるように直した。",
+  "authoredBy": "claude-code:explanation-fix-2026-12"
+}

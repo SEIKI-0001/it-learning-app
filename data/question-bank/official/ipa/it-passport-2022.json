@@ -1820,7 +1820,7 @@
     },
     {
       "id": "ipa-it-passport-2022-q024",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-ai-ml",
@@ -1845,7 +1845,7 @@
         }
       ],
       "correctChoice": "D",
-      "explanation": "教師あり学習は、入力データとその正解をセットにして学習させ、未知の入力に対する答えを予測できるようにする方法です。エは泣き声（入力）と泣いている原因（正解）の組を与えて学習させており、まさにこれにあたります。アはラベルを与えずに特徴から好みを把握しているので教師なし学習、イはあらかじめ人が定めたルールベースの処理、ウは試行錯誤を繰り返して上達する強化学習の例です。",
+      "explanation": "教師あり学習は、入力データとその正解をセットにして学習させ、未知の入力に対する答えを予測できるようにする方法です。エは泣き声（入力）と泣いている原因（正解）の組を与えて学習させており、まさにこれにあたります。アは画像の特徴から好みを把握していて、正解のデータは与えていないので、教師なし学習に近い例です。イはあらかじめ人が定めたルールベースの処理、ウは試行錯誤を繰り返して上達する強化学習の例です。",
       "estimatedDifficulty": 3,
       "tags": [
         "教師あり学習",
@@ -1886,9 +1886,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:86ee683c6c23c10a6ed30ab998b7092f11a8eba95a12a35619e021367ff4befd",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:578390854e5ebb99cbaf5c7e123011a53b1ec771fecfde015ddad0b2c229b329",
+      "reviewedAt": "2026-12-26T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-35",
         "field": "technology",
@@ -4895,7 +4895,7 @@
     },
     {
       "id": "ipa-it-passport-2022-q063",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-os-software-hardware",
@@ -4920,7 +4920,7 @@
         }
       ],
       "correctChoice": "A",
-      "explanation": "AndroidはLinuxカーネルを基にしたOSで、中核部分がAOSP（Android Open Source Project）としてオープンソースで公開されています。携帯端末向けのOSとしてはこれがOSSにあたります。iOSとWindowsはソースコードが公開されていない商用のOSです。SafariはOSではなくWebブラウザなので、そもそも問われている対象に当てはまりません。",
+      "explanation": "AndroidはLinuxカーネルを基にしたOSで、中核部分がAOSP（Android Open Source Project）としてオープンソースで公開されています。携帯端末向けのOSとしてはこれがOSSにあたります。iOSとWindowsは、OS全体のソースコードは公開されていない商用のOSで、OSSではありません。SafariはOSではなくWebブラウザなので、そもそも問われている対象に当てはまりません。",
       "estimatedDifficulty": 2,
       "tags": [
         "Android",
@@ -4961,9 +4961,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:9a16e0aacc3ce3bf690d4973485802f90e0480ae199b0b5e492f09055d93bf4c",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:f0af98578cd74a88f9f9b7b21e101c65fcff25e4b12c90bf6dd8634cfdf2c77c",
+      "reviewedAt": "2026-12-26T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-45",
         "field": "technology",

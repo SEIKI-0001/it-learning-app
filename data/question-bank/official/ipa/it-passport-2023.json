@@ -6250,7 +6250,7 @@
     },
     {
       "id": "ipa-it-passport-2023-q080",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-malware-phishing-ransomware",
@@ -6275,7 +6275,7 @@
         }
       ],
       "correctChoice": "D",
-      "explanation": "オートランは、USBメモリなどの外部記憶媒体をPCに接続したときに、媒体内のプログラムを自動的に実行するOSの機能です。便利な反面、マルウェアが仕込まれた媒体を挿しただけで感染するため、現在は既定で無効にされることが一般的です。オートコレクトは入力の自動修正、オートコンプリートは入力候補の補完、オートフィルターは表計算での絞り込み機能で、いずれも媒体の自動実行とは関係ありません。",
+      "explanation": "オートランは、USBメモリなどの外部記憶媒体をPCに接続したときに、媒体内のプログラムを自動的に実行するOSの機能です。便利な反面、マルウェアが仕込まれた媒体を挿しただけで感染するおそれがあるため、現在は既定で無効にされることが一般的です。オートコレクトは入力の自動修正、オートコンプリートは入力候補の補完、オートフィルターは表計算での絞り込み機能で、いずれも媒体の自動実行とは関係ありません。",
       "estimatedDifficulty": 3,
       "tags": [
         "オートラン",
@@ -6316,9 +6316,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:1a7f211e1ccee5c020b6b810dac83fd28607d0d16915380f45839eb114cf2624",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:7cf789f5bb1ce2a575e309bdd942d6e48a2f60af4eb1fb81f072cc2471d6b9a2",
+      "reviewedAt": "2026-12-26T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-61",
         "field": "technology",
