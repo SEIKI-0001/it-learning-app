@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CHOICE_LABELS } from "@/lib/pastExam/questionView";
+import { getPlayableOfficialExamYears } from "@/lib/questionBank";
 import { getAllKakomonQuestions, getKakomonQuestionsByYear, kakomonQuestionDescription, kakomonYearLabel } from "@/lib/publicPages/kakomon";
 import {
   getKakomonChoiceNotes,
@@ -16,40 +17,42 @@ import slideFigures from "@/data/kakomon/slideFigures.json";
 
 const ROOT = path.resolve(__dirname, "..");
 
-describe("kakomon choice notes (令和8年度)", () => {
-  const questions = getKakomonQuestionsByYear(2026);
+describe.each(getPlayableOfficialExamYears())("kakomon choice notes (%i)", (year) => {
+  const entries = getKakomonQuestionsByYear(year).map((q) => ({
+    no: q.view.questionNumber,
+    view: q.view,
+    notes: getKakomonChoiceNotes(year, q.view.questionNumber, q.view.correctChoice),
+  }));
 
   it("covers all 100 questions", () => {
-    expect(questions).toHaveLength(100);
-    for (const q of questions) {
-      expect(getKakomonChoiceNotes(2026, q.view.questionNumber, q.view.correctChoice), `問${q.view.questionNumber}`).not.toBeNull();
-    }
+    expect(entries).toHaveLength(100);
+    expect(entries.filter((e) => e.notes === null).map((e) => e.no)).toEqual([]);
   });
 
-  it("gives one note per choice and marks exactly the official answer as correct", () => {
-    for (const q of questions) {
-      const notes = getKakomonChoiceNotes(2026, q.view.questionNumber, q.view.correctChoice)!;
-      expect(notes.point.length).toBeGreaterThan(10);
-      if (notes.kind === "choices") {
-        expect(notes.items.map((i) => i.label), `問${q.view.questionNumber}`).toEqual(["ア", "イ", "ウ", "エ"]);
-        expect(notes.items.filter((i) => i.correct)).toHaveLength(1);
-      }
+  it("gives one distinct note per choice and marks exactly the official answer as correct", () => {
+    for (const { no, view, notes } of entries) {
+      expect(notes!.point.length, `問${no}`).toBeGreaterThan(10);
+      for (const item of notes!.items) expect(item.text.length, `問${no} ${item.label}`).toBeGreaterThanOrEqual(10);
+      if (notes!.kind !== "choices") continue;
+      expect(notes!.items.map((i) => i.label), `問${no}`).toEqual(["ア", "イ", "ウ", "エ"]);
+      expect(new Set(notes!.items.map((i) => i.text)).size, `問${no}`).toBe(4);
+      expect(notes!.items.filter((i) => i.correct).map((i) => i.label), `問${no}`).toEqual([
+        CHOICE_LABELS[view.correctChoice],
+      ]);
     }
   });
 
   it("uses statement notes only for questions that list statements a, b, c…, with the same labels", () => {
-    for (const q of questions) {
-      const notes = getKakomonChoiceNotes(2026, q.view.questionNumber, q.view.correctChoice)!;
-      const labels = [...q.view.prompt.matchAll(/^([a-d]) /gm)].map((m) => m[1]);
-      if (notes.kind === "statements") {
-        expect(notes.items.map((i) => i.label), `問${q.view.questionNumber}`).toEqual(labels);
-      }
+    for (const { no, view, notes } of entries) {
+      if (notes!.kind !== "statements") continue;
+      const labels = [...view.prompt.matchAll(/^([a-e]) /gm)].map((m) => m[1]);
+      expect(notes!.items.map((i) => i.label), `問${no}`).toEqual(labels);
     }
   });
+});
 
-  it("returns null for years without notes", () => {
-    expect(getKakomonChoiceNotes(2022, 1, "A")).toBeNull();
-  });
+it("returns no choice notes for unknown years", () => {
+  expect(getKakomonChoiceNotes(2021, 1, "A")).toBeNull();
 });
 
 describe("kakomon detailed explanations (令和8年度・優先10問)", () => {

@@ -2,7 +2,7 @@
 //
 // - 選択肢ごとの解説（data/kakomon/choiceNotes/<年度>.json）:
 //   要点1文＋選択肢（ア〜エ）ごと、または組合せ問題では記述（a〜d）ごとの「なぜそうなるか」。
-//   問題データの解説（1段落）と同じ内容を、選択肢単位に分けて書き直したもの。
+//   問題データの解説（1段落）に足して出す。段落のほうにだけ法改正などの補足があるので、置き換えないこと。
 // - 詳しい解説（data/kakomon/detailedExplanations/<年度>.json）:
 //   考え方・選択肢ごと・用語のおさらい・試験でのポイントまで書いた解説と、その問題専用のメタ説明。
 //   ある問題では選択肢ごとの解説の代わりにこちらを出す。アプリ内の解説（問題バンクの explanation）は変えない。
@@ -14,6 +14,10 @@
 //   その問題の論点を扱うテーマ別解説のスライドを静止画で載せる。
 //
 // まだ用意していない年度・問題では null を返し、ページは従来の表示のまま。
+import notes2022 from "@/data/kakomon/choiceNotes/2022.json";
+import notes2023 from "@/data/kakomon/choiceNotes/2023.json";
+import notes2024 from "@/data/kakomon/choiceNotes/2024.json";
+import notes2025 from "@/data/kakomon/choiceNotes/2025.json";
 import notes2026 from "@/data/kakomon/choiceNotes/2026.json";
 import descriptions2022 from "@/data/kakomon/descriptions/2022.json";
 import descriptions2023 from "@/data/kakomon/descriptions/2023.json";
@@ -33,6 +37,10 @@ type RawNote = {
 };
 
 const CHOICE_NOTES: Record<number, Record<string, RawNote>> = {
+  2022: notes2022 as Record<string, RawNote>,
+  2023: notes2023 as Record<string, RawNote>,
+  2024: notes2024 as Record<string, RawNote>,
+  2025: notes2025 as Record<string, RawNote>,
   2026: notes2026 as Record<string, RawNote>,
 };
 

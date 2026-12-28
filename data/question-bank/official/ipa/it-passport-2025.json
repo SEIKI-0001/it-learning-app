@@ -706,7 +706,7 @@
     },
     {
       "id": "ipa-it-passport-2025-q010",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "strat-generative-ai-dx",
@@ -731,7 +731,7 @@
         }
       ],
       "correctChoice": "D",
-      "explanation": "ハルシネーションは、生成AIが事実に基づかない内容を、あたかも正しいかのように自然な文章で出力してしまう現象です。学習データにない事柄を推測で埋めてしまうために起こるので、生成結果は必ず一次情報で裏取りする姿勢が欠かせません。エコーチェンバーは同じ意見ばかりが返ってくる閉じた情報環境、シンギュラリティはAIの能力が人間を超えるとされる技術的特異点、ディープフェイクはAIで作られた本物そっくりの偽の画像や動画のことで、いずれも別の概念です。",
+      "explanation": "ハルシネーションは、生成AIが事実に基づかない内容を、あたかも正しいかのように自然な文章で出力してしまう現象です。学習データにない事柄を推測で埋めてしまうことなどが原因で起こるので、生成結果は必ず一次情報で裏取りする姿勢が欠かせません。エコーチェンバーは同じ意見ばかりが返ってくる閉じた情報環境、シンギュラリティはAIの能力が人間を超えるとされる技術的特異点、ディープフェイクはAIで作られた本物そっくりの偽の画像や動画のことで、いずれも別の概念です。",
       "estimatedDifficulty": 2,
       "tags": [
         "生成AI",
@@ -772,9 +772,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:621c5f2c1a651d1c01f035e0c3abe7bd93a801c051f8763c33e6f22dc80be7c3",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:9651e8ea3ea0a31c80c376b5baa002dcdad22dd75531ac92838e0c95d7769791",
+      "reviewedAt": "2026-12-26T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-20",
         "field": "strategy",
@@ -6763,7 +6763,7 @@
     },
     {
       "id": "ipa-it-passport-2025-q087",
-      "version": 2,
+      "version": 3,
       "origin": "official_past",
       "status": "published",
       "primaryTopicId": "tech-digital-signature",
@@ -6788,7 +6788,7 @@
         }
       ],
       "correctChoice": "C",
-      "explanation": "CRL（Certificate Revocation List）は、有効期間内であるにもかかわらず失効させられたデジタル証明書の一覧です。秘密鍵の漏えいや所属の変更などがあると、認証局は期限前でも証明書を失効させ、その情報をCRLで公開します。利用者側はこれを参照して、期限内だからといって無条件に信頼しないようにします。アの有効期間が満了した証明書は期限切れとして判断できるので掲載する必要がありません。イやエのような証明書はそもそも存在しません。",
+      "explanation": "CRL（Certificate Revocation List）は、有効期間内であるにもかかわらず失効させられたデジタル証明書の一覧です。秘密鍵の漏えいや所属の変更などがあると、認証局は期限前でも証明書を失効させ、その情報をCRLで公開します。利用者側はこれを参照して、期限内だからといって無条件に信頼しないようにします。アの有効期間が満了した証明書は期限切れとして判断できるので掲載する必要がありません。イの有効期間の長さやエの期間の延長は、失効とは別の話なので、CRLに掲載する条件にはなりません。",
       "estimatedDifficulty": 4,
       "tags": [
         "CRL",
@@ -6829,9 +6829,9 @@
         },
         "retrievedAt": "2026-08-15"
       },
-      "contentHash": "sha256:9ce67fc690392f3e36cf41ef8b4f67aeea7d72d6060eb6ba7847ec68723013ec",
-      "reviewedAt": "2026-08-15T00:00:00.000Z",
-      "reviewedBy": "claude-code:two-pass-explanation-review",
+      "contentHash": "sha256:ec1c45e07252e31ef6c9358a2b1a373ae26eef81e42d340eaa77939e483464c4",
+      "reviewedAt": "2026-12-26T00:00:00.000Z",
+      "reviewedBy": "claude-code:independent-explanation-review-2026-12",
       "syllabusNode": {
         "itemId": "ipa-63",
         "field": "technology",

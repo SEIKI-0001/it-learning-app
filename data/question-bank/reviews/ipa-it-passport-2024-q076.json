@@ -1,0 +1,11 @@
+{
+  "questionId": "ipa-it-passport-2024-q076",
+  "version": 3,
+  "contentReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "explanationReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "similarityReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "reviewedAt": "2026-12-26T00:00:00.000Z",
+  "decision": "approve",
+  "notes": "光学式は触れる直前の指でも検出し得るため、「接近そのものは捉えない」という言い切りを直した。",
+  "authoredBy": "claude-code:explanation-fix-2026-12"
+}

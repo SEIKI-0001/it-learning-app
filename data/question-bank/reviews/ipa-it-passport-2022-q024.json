@@ -1,0 +1,11 @@
+{
+  "questionId": "ipa-it-passport-2022-q024",
+  "version": 3,
+  "contentReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "explanationReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "similarityReviewedBy": "claude-code:independent-explanation-review-2026-12",
+  "reviewedAt": "2026-12-26T00:00:00.000Z",
+  "decision": "approve",
+  "notes": "選択肢アを教師なし学習と断定していたため、問題文から分かる範囲の「近い例」に直した。",
+  "authoredBy": "claude-code:explanation-fix-2026-12"
+}

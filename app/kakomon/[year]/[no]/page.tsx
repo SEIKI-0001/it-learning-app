@@ -118,6 +118,7 @@ export default async function KakomonQuestionPage({ params }: Props) {
             ) : notes ? (
               <>
                 <p className="k-point">{notes.point}</p>
+                <p className="k-explanation">{view.explanation}</p>
                 <h2 className="k-notes-title">
                   {notes.kind === "choices" ? "選択肢ごとの解説" : "記述ごとの解説"}
                 </h2>
