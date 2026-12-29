@@ -1,7 +1,7 @@
 // 共通ボタン規約。ページごとに手書きされていたCTAスタイルをここに一本化する。
 // <Link> にも同じ見た目を使えるよう、クラス生成関数 buttonClass を公開する。
 
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentPropsWithRef } from "react";
 
 export type ButtonVariant =
   | "primary" // 画面の主CTA（1画面1つが原則）。青（brand-600）の塗り
@@ -37,7 +37,7 @@ export function buttonClass(
   return [BASE, VARIANTS[variant], SIZES[size], extra].filter(Boolean).join(" ");
 }
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type ButtonProps = ComponentPropsWithRef<"button"> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
 };

@@ -254,6 +254,12 @@ p, li, dd {
   background: var(--background);
 }
 
+/* 進んだあとの読み始め位置としてだけフォーカスを受ける（操作する部品ではないので枠は出さない） */
+[data-quiz-card]:focus,
+.paging-bar [role="group"]:focus {
+  outline: none;
+}
+
 /* キーボード操作時のフォーカスを常に見えるようにする */
 :focus-visible {
   outline: 2px solid var(--color-brand-600);

@@ -75,7 +75,12 @@ describe("OfficialDrillRunner", () => {
 
     // 1問目: 正解、2問目: 不正解
     choose(LABEL[questions[0].correctChoice]);
-    fireEvent.click(await screen.findByRole("button", { name: "次の問題へ" }));
+    // 回答後はそのまま Enter で進める（画面下のバーにある「次の問題へ」が選ばれる）。
+    const next = await screen.findByRole("button", { name: "次の問題へ" });
+    expect(next).toHaveFocus();
+    expect(next.closest(".paging-bar")).not.toBeNull();
+    fireEvent.click(next);
+    expect(screen.getByRole("article")).toHaveFocus();
     const wrong = (["A", "B", "C", "D"] as const).find((k) => k !== questions[1].correctChoice)!;
     choose(LABEL[wrong]);
     fireEvent.click(await screen.findByRole("button", { name: "結果を見る" }));

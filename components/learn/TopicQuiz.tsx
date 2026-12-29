@@ -1,12 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ChoiceKey, UserAnswer } from "@/types";
 import type { CheckQuestion } from "@/types/content";
 import ChoiceButton from "@/components/ChoiceButton";
 import Icon from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
-import { PagingBar, useRevealAboveBar, useScrollToTopOnPageChange } from "@/components/learn/slidePaging";
+import {
+  PagingBar,
+  ignoreHeldEnter,
+  useEnterToAdvance,
+  useRevealAboveBar,
+  useScrollToTopOnPageChange,
+} from "@/components/learn/slidePaging";
 import { emitMochitEvent } from "@/components/mochit/mochitEventBus";
 import OfficialQuestionSource from "@/components/questions/OfficialQuestionSource";
 import QuestionFigures from "@/components/questions/QuestionFigures";
@@ -101,11 +107,6 @@ function mochitQuestionContext(
   };
 }
 
-/** 選択肢を Enter で選んだとき、押しっぱなしのまま解説を飛ばして進まないようにする。 */
-function ignoreHeldEnter(event: KeyboardEvent<HTMLButtonElement>) {
-  if (event.key === "Enter" && event.repeat) event.preventDefault();
-}
-
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
@@ -155,11 +156,8 @@ export default function TopicQuiz({
   const quizRef = useRef<HTMLDivElement>(null);
   useScrollToTopOnPageChange(currentIndex, quizRef);
   useRevealAboveBar(order.length, quizRef);
-  // 回答したら「次へ」（最後は完了ボタン）へフォーカスを移し、そのまま Enter で進めるようにする。
   const advanceRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (order.length > 0) advanceRef.current?.focus({ preventScroll: true });
-  }, [order.length]);
+  useEnterToAdvance(order.length, currentIndex, quizRef, advanceRef);
   const timeLimited = typeof timeLimitSeconds === "number" && timeLimitSeconds > 0;
   const [timeLeft, setTimeLeft] = useState<number | null>(
     timeLimited ? timeLimitSeconds : null,
@@ -403,6 +401,8 @@ export default function TopicQuiz({
           <div
             key={q.id}
             data-funnel-question
+            data-quiz-card
+            tabIndex={-1}
             className={`rounded-xl border border-gray-200 bg-white ${dense ? "p-3" : "p-4"}${
               revealed && isCorrect && streak >= 5 ? " animate-glow-ring" : ""
             }`}

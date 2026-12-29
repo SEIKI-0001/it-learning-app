@@ -1,8 +1,10 @@
 "use client";
 
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
+  type KeyboardEvent,
   type ReactNode,
   type RefObject,
   type TouchEvent,
@@ -10,7 +12,8 @@ import {
 import Icon from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
 
-// 解説スライド（ExplanationSlides / ExperienceSlideDeck）と確認問題（TopicQuiz）で
+// 解説スライド（ExplanationSlides / ExperienceSlideDeck）・確認問題（TopicQuiz）・
+// 単語帳（QuizDeck / FlashcardDeck）・公式過去問（OfficialDrillRunner / PastExamRunner）で
 // 共通の「1枚ずつ進める」操作。次へは画面下に留め、進んだら先頭から読めるようにする。
 
 const SWIPE_THRESHOLD = 56;
@@ -81,7 +84,7 @@ export function useRevealAboveBar(answeredCount: number, ref: RefObject<HTMLElem
   useLayoutEffect(() => {
     if (previous.current === answeredCount) return;
     previous.current = answeredCount;
-    const card = ref.current?.querySelector("[data-funnel-question]")?.getBoundingClientRect();
+    const card = ref.current?.querySelector("[data-quiz-card]")?.getBoundingClientRect();
     const feedback = ref.current?.querySelector("[data-quiz-feedback]")?.getBoundingClientRect();
     const bar = ref.current?.querySelector(".paging-bar")?.getBoundingClientRect();
     if (!card || !feedback || !bar) return;
@@ -90,6 +93,44 @@ export function useRevealAboveBar(answeredCount: number, ref: RefObject<HTMLElem
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     window.scrollBy({ top: distance, behavior: reduce ? "instant" : "smooth" });
   }, [answeredCount, ref]);
+}
+
+/**
+ * 回答後、そのまま Enter で次の問題へ進めるようにする。
+ * 回答したら「次へ」へフォーカスを移し、進んだら次の問題のカードへ移す
+ * （Tab ですぐ選択肢に届き、続けて Enter を押しても未回答の問題を飛ばさない）。
+ */
+export function useEnterToAdvance(
+  answeredCount: number,
+  page: number,
+  ref: RefObject<HTMLElement | null>,
+  nextRef: RefObject<HTMLButtonElement | null>,
+) {
+  const previousCount = useRef(answeredCount);
+  const previousPage = useRef(page);
+  const justAnswered = useRef(false);
+
+  useEffect(() => {
+    if (previousPage.current === page) return;
+    previousPage.current = page;
+    if (justAnswered.current) {
+      ref.current?.querySelector<HTMLElement>("[data-quiz-card]")?.focus({ preventScroll: true });
+    }
+    justAnswered.current = false;
+  }, [page, ref]);
+
+  useEffect(() => {
+    const answered = answeredCount > previousCount.current;
+    previousCount.current = answeredCount;
+    if (!answered) return;
+    justAnswered.current = true;
+    nextRef.current?.focus({ preventScroll: true });
+  }, [answeredCount, nextRef]);
+}
+
+/** 選択肢を Enter で選んだとき、押しっぱなしのまま解説を飛ばして進まないようにする。 */
+export function ignoreHeldEnter(event: KeyboardEvent<HTMLButtonElement>) {
+  if (event.key === "Enter" && event.repeat) event.preventDefault();
 }
 
 /** 画面下に留まる操作バー。下部ナビがある画面ではその上に付く（globals.css の .paging-bar）。 */
