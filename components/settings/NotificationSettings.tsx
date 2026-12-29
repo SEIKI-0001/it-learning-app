@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { DeliveryFailure } from "@/lib/notifications/deliveryHealth";
 import type { NotificationPreference } from "@/types/notification";
 import { REMIND_HOUR_OPTIONS } from "@/types/notification";
 import {
@@ -23,6 +24,8 @@ export default function NotificationSettings() {
   const [preference, setPreference] = useState<NotificationPreference | null>(null);
   // LINE 未連携だと push の宛先が無い。設定は保存できるが届かないので警告する。
   const [lineLinked, setLineLinked] = useState(true);
+  // 連携済みでも、LINE に断られて届いていないことがある（ブロックなど）。
+  const [deliveryFailure, setDeliveryFailure] = useState<DeliveryFailure | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -38,6 +41,7 @@ export default function NotificationSettings() {
       }
       setPreference(loaded.preference);
       setLineLinked(loaded.lineLinked);
+      setDeliveryFailure(loaded.deliveryFailure);
       setLoadState("ready");
     })();
     return () => {
@@ -100,6 +104,19 @@ export default function NotificationSettings() {
           <p className="mt-1 text-xs text-amber-900">
             このアカウントは LINE と連携していないため、受け取る設定にしても通知は届きません。
             LINE で「はじめる」と送ると連携できます。設定はこのまま保存でき、連携後に有効になります。
+          </p>
+        </div>
+      )}
+
+      {lineLinked && preference.optIn && deliveryFailure && (
+        <div className="mb-3 rounded-xl bg-amber-50 p-3 ring-1 ring-amber-100">
+          <p className="text-sm font-semibold text-amber-950">
+            LINE のお知らせが届いていません
+          </p>
+          <p className="mt-1 text-xs text-amber-900">
+            {formatSince(deliveryFailure.since)}から、LINE へ送れない状態が続いています。
+            公式アカウントをブロックしていないか、友だちから外れていないかを確認してください。
+            次のお知らせが届くと、この表示は消えます。
           </p>
         </div>
       )}
@@ -190,6 +207,12 @@ export default function NotificationSettings() {
       </p>
     </fieldset>
   );
+}
+
+/** "YYYY-MM-DD" → 「9月23日」。 */
+function formatSince(date: string): string {
+  const [, month, day] = date.split("-").map(Number);
+  return `${month}月${day}日`;
 }
 
 function Legend() {

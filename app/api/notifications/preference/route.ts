@@ -6,6 +6,11 @@ import {
   preferenceRowToPreference,
   preferenceToRow,
 } from "@/lib/notifications/preferences";
+import {
+  DELIVERY_HISTORY_LIMIT,
+  findDeliveryFailure,
+  type DeliveryRecord,
+} from "@/lib/notifications/deliveryHealth";
 import { DEFAULT_NOTIFICATION_PREFERENCE } from "@/types/notification";
 
 export const runtime = "nodejs";
@@ -18,6 +23,7 @@ const SELECT_COLUMNS =
  * 現在の通知設定を返す。行が無ければ既定値（オプトイン OFF）を返す。
  * あわせて LINE 連携の有無（lineLinked）を返す。未連携だと push の宛先が無く、
  * オプトインしても届かないため、設定画面で警告するのに使う。
+ * 直近の送信が続けて失敗していれば deliveryFailure に、届かなくなった最初の日を入れる。
  */
 export async function GET() {
   const userId = await getRequestUserId();
@@ -33,13 +39,20 @@ export async function GET() {
     );
   }
 
-  const [{ data, error }, { data: lineUser }] = await Promise.all([
+  const [{ data, error }, { data: lineUser }, { data: deliveries }] = await Promise.all([
     supabase
       .from("notification_preferences")
       .select(SELECT_COLUMNS)
       .eq("user_id", userId)
       .maybeSingle(),
     supabase.from("line_users").select("line_user_id").eq("id", userId).maybeSingle(),
+    supabase
+      .from("notification_deliveries")
+      .select("status, local_date")
+      .eq("user_id", userId)
+      .order("local_date", { ascending: false })
+      .order("updated_at", { ascending: false })
+      .limit(DELIVERY_HISTORY_LIMIT),
   ]);
 
   if (error) {
@@ -54,6 +67,8 @@ export async function GET() {
       ? preferenceRowToPreference(data as Parameters<typeof preferenceRowToPreference>[0])
       : DEFAULT_NOTIFICATION_PREFERENCE,
     lineLinked: Boolean(lineUser?.line_user_id),
+    // 配信記録が読めなければ null（設定画面は警告を出さないだけで、使えなくはしない）。
+    deliveryFailure: findDeliveryFailure((deliveries ?? []) as DeliveryRecord[]),
   });
 }
 

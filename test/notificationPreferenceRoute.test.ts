@@ -34,12 +34,15 @@ let upserted: Record<string, unknown> | null = null;
 /** line_users.line_user_id の有無（LINE 連携済みか）。 */
 let lineLinked = true;
 
+/** notification_deliveries の行（新しい順）。null は読み取り失敗。 */
+let deliveries: { status: string; local_date: string }[] | null = [];
+
 function createSupabase() {
   return {
     from(table: string) {
       const chain: Record<string, unknown> = {};
       let pendingUpsert: Record<string, unknown> | null = null;
-      for (const fn of ["select", "eq"]) {
+      for (const fn of ["select", "eq", "order", "limit"]) {
         chain[fn] = () => chain;
       }
       chain.upsert = (row: Record<string, unknown>) => {
@@ -57,6 +60,12 @@ function createSupabase() {
         onFulfilled: (v: unknown) => unknown,
         onRejected?: (e: unknown) => unknown,
       ) => {
+        if (table === "notification_deliveries") {
+          return Promise.resolve({
+            data: deliveries,
+            error: deliveries ? null : { message: "timeout" },
+          }).then(onFulfilled, onRejected);
+        }
         if (pendingUpsert) {
           upserted = pendingUpsert;
           stored = {
@@ -87,6 +96,7 @@ beforeEach(() => {
   stored = null;
   upserted = null;
   lineLinked = true;
+  deliveries = [];
   mocks.getRequestUserId.mockResolvedValue(USER);
   mocks.getServiceSupabase.mockReturnValue(createSupabase());
 });
@@ -103,7 +113,24 @@ describe("GET /api/notifications/preference", () => {
       ok: true,
       preference: DEFAULT_NOTIFICATION_PREFERENCE,
       lineLinked: true,
+      deliveryFailure: null,
     });
+  });
+
+  it("送信が続けて失敗していれば、届かなくなった最初の日を返す", async () => {
+    deliveries = [
+      { status: "failed", local_date: "2026-09-25" },
+      { status: "failed", local_date: "2026-09-23" },
+      { status: "sent", local_date: "2026-09-22" },
+    ];
+    expect(await (await GET()).json()).toMatchObject({ deliveryFailure: { since: "2026-09-23" } });
+  });
+
+  it("配信記録が読めなくても、設定は返す", async () => {
+    deliveries = null;
+    const res = await GET();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, deliveryFailure: null });
   });
 
   it("LINE 未連携なら lineLinked: false を返す", async () => {

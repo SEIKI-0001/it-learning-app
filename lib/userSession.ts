@@ -19,6 +19,7 @@ import type {
   ProgressReason,
 } from "@/types/studyProgress";
 import type { NotificationPreference } from "@/types/notification";
+import type { DeliveryFailure } from "@/lib/notifications/deliveryHealth";
 import type { IntegratedLearningStatus, ProgressHistoryPoint } from "@/types/integratedStatus";
 import type { PlanAdjustmentProposal } from "@/types/planAdjustment";
 import type { AiGradingBootstrapResult } from "@/types/aiGrading";
@@ -1269,6 +1270,8 @@ export type NotificationPreferenceState = {
   preference: NotificationPreference;
   /** LINE 連携済みか。未連携なら push の宛先が無く、設定しても届かない。 */
   lineLinked: boolean;
+  /** 直近の送信が続けて失敗しているとき、届かなくなった最初の日。届いていれば null。 */
+  deliveryFailure: DeliveryFailure | null;
 };
 
 /**
@@ -1283,9 +1286,14 @@ export async function fetchNotificationPreference(): Promise<NotificationPrefere
       ok: boolean;
       preference?: NotificationPreference;
       lineLinked?: boolean;
+      deliveryFailure?: DeliveryFailure | null;
     };
     if (!data.ok || !data.preference) return null;
-    return { preference: data.preference, lineLinked: Boolean(data.lineLinked) };
+    return {
+      preference: data.preference,
+      lineLinked: Boolean(data.lineLinked),
+      deliveryFailure: data.deliveryFailure ?? null,
+    };
   } catch {
     return null;
   }
