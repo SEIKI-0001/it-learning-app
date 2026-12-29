@@ -235,6 +235,25 @@ p, li, dd {
   }
 }
 
+/* 解説・確認問題の「次へ」を画面下に留めるバー（components/learn/slidePaging.tsx）。
+   下部ナビ（BottomNav）がある画面では、その高さだけ上に付ける。 */
+:root {
+  --app-nav-height: 0px;
+}
+@media (max-width: 1023.98px) {
+  body:has(nav[data-app-nav]) {
+    --app-nav-height: calc(71px + env(safe-area-inset-bottom, 0px));
+  }
+}
+.paging-bar {
+  position: sticky;
+  bottom: var(--app-nav-height);
+  z-index: 10;
+  margin-top: 0.75rem;
+  padding-block: 0.5rem max(0.5rem, calc(env(safe-area-inset-bottom, 0px) - var(--app-nav-height)));
+  background: var(--background);
+}
+
 /* キーボード操作時のフォーカスを常に見えるようにする */
 :focus-visible {
   outline: 2px solid var(--color-brand-600);

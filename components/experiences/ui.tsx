@@ -2,6 +2,11 @@
 
 import Icon, { type IconName } from "@/components/ui/Icon";
 import {
+  SlidePager,
+  useScrollToTopOnPageChange,
+  useSwipePaging,
+} from "@/components/learn/slidePaging";
+import {
   createContext,
   useCallback,
   useContext,
@@ -13,7 +18,6 @@ import {
   useState,
   type KeyboardEvent,
   type ReactNode,
-  type TouchEvent,
 } from "react";
 
 // テーマ専用「体験コンポーネント」で共通して使う小さなUI部品。
@@ -32,22 +36,25 @@ const SlideVisibleContext = createContext(true);
 export function useSlideVisible() {
   return useContext(SlideVisibleContext);
 }
-const SWIPE_THRESHOLD = 56;
 
 export function ExperienceSlideDeck({
   children,
   onActiveChange,
+  quizHref,
 }: {
   children: ReactNode;
   /** 表示中のスライドが変わったとき（体験ページの完了計測用。教材の動きには使わない）。 */
   onActiveChange?: (active: number, total: number) => void;
+  /** 最後のスライドから進む確認問題（ページ内リンク）。 */
+  quizHref?: string;
 }) {
   const [ids, setIds] = useState<string[]>([]);
   const [active, setActive] = useState(0);
   useEffect(() => {
     if (ids.length > 0) onActiveChange?.(active, ids.length);
   }, [active, ids.length, onActiveChange]);
-  const touchStartX = useRef<number | null>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  useScrollToTopOnPageChange(active, viewportRef);
   const panels = useRef(new Map<string, HTMLElement>());
   const register = useCallback(
     (id: string, panel: HTMLElement) => {
@@ -65,27 +72,11 @@ export function ExperienceSlideDeck({
     (index: number) => setActive(Math.max(0, Math.min(index, ids.length - 1))),
     [ids.length],
   );
+  const swipe = useSwipePaging((direction) => move(active + direction));
   const deck = useMemo(
     () => ({ active, ids, register, unregister }),
     [active, ids, register, unregister],
   );
-
-  function handleTouchStart(event: TouchEvent<HTMLDivElement>) {
-    touchStartX.current =
-      event.touches[0]?.clientX ?? event.changedTouches[0]?.clientX ?? null;
-  }
-
-  function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
-    const startX = touchStartX.current;
-    const endX = event.changedTouches[0]?.clientX;
-    touchStartX.current = null;
-    if (startX === null || endX === undefined) return;
-
-    const distance = endX - startX;
-    if (Math.abs(distance) >= SWIPE_THRESHOLD) {
-      move(active + (distance < 0 ? 1 : -1));
-    }
-  }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget) return;
@@ -102,55 +93,17 @@ export function ExperienceSlideDeck({
   return (
     <DeckContext.Provider value={deck}>
       <div
+        ref={viewportRef}
         data-testid="experience-slides-viewport"
         tabIndex={ids.length > 1 ? 0 : undefined}
         onKeyDown={handleKeyDown}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
+        {...swipe}
         className="touch-pan-y rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
       >
         <div className="space-y-5">{children}</div>
       </div>
       {ids.length > 1 && (
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => move(active - 1)}
-            disabled={active === 0}
-            aria-label="前の解説へ"
-            className="flex-none whitespace-nowrap rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 transition hover:border-brand-200 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            ← 前へ
-          </button>
-          <div className="flex items-center gap-2" aria-label="解説の進み具合">
-            <span aria-live="polite" className="whitespace-nowrap text-xs font-bold text-gray-600">
-              {active + 1} / {ids.length}
-            </span>
-            <div className="flex flex-wrap items-center gap-1" aria-label="解説を選ぶ">
-              {ids.map((id, index) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => move(index)}
-                  aria-label={`解説${index + 1}`}
-                  aria-current={index === active ? "step" : undefined}
-                  className={`h-2.5 w-2.5 rounded-full transition ${
-                    index === active ? "bg-brand-600" : "bg-gray-200 hover:bg-brand-200"
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => move(active + 1)}
-            disabled={active === ids.length - 1}
-            aria-label="次の解説へ"
-            className="flex-none whitespace-nowrap rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 transition hover:border-brand-200 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            次へ →
-          </button>
-        </div>
+        <SlidePager index={active} slides={ids.map((id) => ({ id }))} onMove={move} quizHref={quizHref} />
       )}
     </DeckContext.Provider>
   );
