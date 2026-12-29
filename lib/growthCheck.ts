@@ -8,20 +8,18 @@
 // 復習履歴から「以前 → 現在」を抽出して見せるだけで、比較材料が足りないときに
 // 限り lib/growthChallenge の任意ミニチャレンジへ委ねる。
 //
-// 発火はCPの中間地点で最大1回。緊急の復習が溜まっているときは導線ごと延期する。
+// 発火はCPの中間地点で最大1回。期限切れの復習があるうちは、その日の復習を1件終えてから出す。
 
 import type { AppState, UserAnswer } from "@/types";
 import type { CheckpointGate, CheckpointId } from "@/types/checkpoint";
 import { getAllTopics } from "@/lib/content";
 import { getCheckpointProgress, getCheckpoint, CHECKPOINTS } from "@/lib/checkpoints";
-import { getDueReviewTopics } from "@/lib/learningLoop";
+import { getDueReviewTopics, REVIEW_TOPIC_MINUTES } from "@/lib/learningLoop";
+import { spentToday } from "@/lib/todayAllocation";
 import { MASTERED } from "@/lib/badges";
 
 /** CPの折り返し地点とみなす必須バッジの充足率。 */
 export const GROWTH_CHECK_MIDPOINT_RATIO = 0.5;
-
-/** 期限切れ復習がこの件数を超えていたら成長確認を延期する。 */
-export const GROWTH_CHECK_URGENT_REVIEW_LIMIT = 2;
 
 /** これ以上のエビデンスが揃えば、出題せず可視化だけで完結させる。 */
 export const GROWTH_EVIDENCE_SUFFICIENT = 2;
@@ -40,7 +38,7 @@ export type GrowthCheckBlockedReason =
   | "before_midpoint" // まだCPの折り返しに達していない
   | "final_exam_ready" // 突破試験が解放済み＝踊り場ではない
   | "already_shown" // このCPでは表示済み
-  | "urgent_reviews"; // 期限切れ復習が溜まっている（延期）
+  | "review_first"; // 期限切れの復習があり、今日はまだ1件も終えていない（延期）
 
 export type GrowthCheckGate =
   | { available: true; checkpointId: CheckpointId }
@@ -48,7 +46,7 @@ export type GrowthCheckGate =
 
 /**
  * 成長確認を出してよいかを判定する。
- * 順に: CP中間到達 → そのCPで未表示 → 緊急復習が溜まっていない。
+ * 順に: CP中間到達 → そのCPで未表示 → 今日の復習を1件以上終えた（期限切れが無ければ不要）。
  */
 export function evaluateGrowthCheckGate(input: {
   state: AppState;
@@ -71,10 +69,13 @@ export function evaluateGrowthCheckGate(input: {
   const shown = getShownCheckpointIds(state);
   if (shown.includes(checkpointId)) return { available: false, reason: "already_shown" };
 
-  // 緊急の復習が溜まっているときは学習を優先し、成長確認は延期する
-  // （状態は書き換えないので、復習が片付けば次回また出る）。
-  if (getDueReviewTopics(state.progress.reviewQueue, now).length > GROWTH_CHECK_URGENT_REVIEW_LIMIT) {
-    return { available: false, reason: "urgent_reviews" };
+  // 学習を優先し、今日の復習を1件終えるまで成長確認は延期する（状態は書き換えない）。
+  // 残りの件数では決めない。計画どおり毎日学ぶ人でも期限切れは数十件になり、開かなくなるため。
+  if (
+    getDueReviewTopics(state.progress.reviewQueue, now).length > 0
+    && spentToday(state.progress, state.answers, getAllTopics(), now).review < REVIEW_TOPIC_MINUTES
+  ) {
+    return { available: false, reason: "review_first" };
   }
 
   return { available: true, checkpointId };

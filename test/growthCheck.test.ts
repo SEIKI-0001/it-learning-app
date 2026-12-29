@@ -11,7 +11,6 @@ import {
   hasSufficientEvidence,
   markGrowthCheckShown,
   resolveCheckpointStartedAt,
-  GROWTH_CHECK_URGENT_REVIEW_LIMIT,
   GROWTH_EVIDENCE_SUFFICIENT,
 } from "@/lib/growthCheck";
 
@@ -166,27 +165,32 @@ describe("gate: once per checkpoint", () => {
 });
 
 describe("gate: reviews come first", () => {
-  it("defers while urgent reviews are piled up", () => {
-    const overdue = Array.from({ length: GROWTH_CHECK_URGENT_REVIEW_LIMIT + 1 }, (_, i) =>
-      review(`topic-${i}`, new Date(NOW.getTime() - DAY_MS).toISOString()),
-    );
-    const result = evaluateGrowthCheckGate({
-      state: state({ reviewQueue: overdue }),
+  const overdue = Array.from({ length: 60 }, (_, i) =>
+    review(`topic-${i}`, new Date(NOW.getTime() - DAY_MS).toISOString()),
+  );
+  const session = (at: Date) =>
+    [0, 1, 2, 3].map((i) => answer(`q-${i}`, true, at.toISOString()));
+  const today = new Date(NOW.getTime() - 60_000);
+  const lastWeek = new Date(NOW.getTime() - 7 * DAY_MS);
+  const evaluate = (reviewQueue: ReviewItem[], answers: UserAnswer[]) =>
+    evaluateGrowthCheckGate({
+      state: state({ reviewQueue, completedTopics: [TOPIC_A.id] }, answers),
       gate: gateWith(),
       now: NOW,
     });
 
-    expect(result).toEqual({ available: false, reason: "urgent_reviews" });
+  it("defers until one review is finished today, even when only one is overdue", () => {
+    const deferred = { available: false, reason: "review_first" };
+    expect(evaluate(overdue, session(lastWeek))).toEqual(deferred);
+    expect(evaluate(overdue.slice(0, 1), session(lastWeek))).toEqual(deferred);
   });
 
-  it("opens when the overdue reviews are within the limit", () => {
-    const overdue = Array.from({ length: GROWTH_CHECK_URGENT_REVIEW_LIMIT }, (_, i) =>
-      review(`topic-${i}`, new Date(NOW.getTime() - DAY_MS).toISOString()),
-    );
+  it("opens after one review today, however many are still overdue", () => {
+    expect(evaluate(overdue, [...session(lastWeek), ...session(today)])).toMatchObject({ available: true });
+  });
 
-    expect(
-      evaluateGrowthCheckGate({ state: state({ reviewQueue: overdue }), gate: gateWith(), now: NOW }),
-    ).toMatchObject({ available: true });
+  it("does not count a topic learned for the first time today as a review", () => {
+    expect(evaluate(overdue, session(today))).toEqual({ available: false, reason: "review_first" });
   });
 
   it("ignores reviews that are not due yet", () => {
