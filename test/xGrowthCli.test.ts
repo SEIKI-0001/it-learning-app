@@ -25,7 +25,8 @@ const run = (args: string[], extra: Record<string, string> = {}) => {
 };
 const xCreds = { X_API_KEY: "k", X_API_SECRET: "s", X_ACCESS_TOKEN: "t", X_ACCESS_TOKEN_SECRET: "ts" };
 
-describe("x:growth CLI", () => {
+// CLI を別プロセスで起動するため、CI が混むと既定の5秒を超える。
+describe("x:growth CLI", { timeout: 30_000 }, () => {
   it("is disabled by default: no DB, no X, no credentials needed", () => {
     const r = run(["collect"]);
     expect(r.status, r.stderr).toBe(0);
