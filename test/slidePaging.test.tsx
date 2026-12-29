@@ -121,6 +121,10 @@ describe("確認問題の「次へ」", () => {
     fireEvent.click(screen.getByText("一のA").closest("button")!);
     expect(scrollTo).not.toHaveBeenCalled();
     const next = screen.getByRole("button", { name: "次へ" });
+    // 回答後はそのまま Enter で進める。押しっぱなしの連続入力では進めない。
+    expect(next).toHaveFocus();
+    expect(fireEvent.keyDown(next, { key: "Enter", repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(next, { key: "Enter" })).toBe(true);
     expect(next.closest(".paging-bar")).not.toBeNull();
     fireEvent.click(next);
     expect(screen.getByText(/問題二/)).toBeInTheDocument();
