@@ -43,7 +43,7 @@ function UpsToggle() {
       <div className="mt-3 rounded-xl bg-gray-50 p-4 ring-1 ring-gray-200">
         <div className="flex items-center justify-center gap-3 text-center">
           <Icon name="zap" className="h-8 w-8 text-gray-700" />
-          <span className="text-xs font-bold text-gray-400">停電</span>
+          <span className="text-xs font-bold text-gray-500">停電</span>
           <span className="text-2xl text-gray-300">→</span>
           {ups && (
             <>
@@ -95,7 +95,7 @@ function Facilities() {
               <Icon name={f.icon} className="h-5 w-5 text-gray-700" />
               <span className="text-sm font-bold text-gray-800">{f.name}</span>
             </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-gray-500">{f.d}</p>
+            <p className="mt-1 text-xs leading-relaxed text-gray-500">{f.d}</p>
           </div>
         ))}
       </div>

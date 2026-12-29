@@ -179,7 +179,7 @@ export function StepNav({
   const atEnd = index >= total - 1;
   return (
     <div className="mt-3 flex items-center justify-between">
-      <span className="text-xs text-gray-400">
+      <span className="text-xs text-gray-500">
         ステップ {Math.min(index, total - 1) + 1} / {total}
       </span>
       <div className="flex gap-2">

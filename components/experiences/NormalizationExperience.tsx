@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { NormalTables, STAGE_FOCUS, type Focus } from "./normalization/NormalTables";
 import { Panel } from "./ui";
-import { InlineIcon } from "@/components/ui/Pictogram";
 
 // ============================================================================
 // 「正規化」専用の体験。
@@ -206,21 +205,6 @@ export default function NormalizationExperience() {
             {stage === STAGES.length - 1 ? "完成" : "次へ進む →"}
           </button>
         </div>
-      </Panel>
-
-      <Panel>
-        <h3 className="text-base font-bold text-gray-800"><InlineIcon name="flag" />3行で覚える正規形</h3>
-        <ul className="mt-2 space-y-2 text-sm">
-          <li className="rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200">
-            <b>第1正規形</b>：繰り返し項目をなくし、1マス1値にする。
-          </li>
-          <li className="rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200">
-            <b>第2正規形</b>：複合主キーの「一部」で決まる項目を別表に分ける（部分関数従属の排除）。
-          </li>
-          <li className="rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200">
-            <b>第3正規形</b>：主キー以外で決まる項目を別表に分ける（推移的関数従属の排除）。
-          </li>
-        </ul>
       </Panel>
     </div>
   );

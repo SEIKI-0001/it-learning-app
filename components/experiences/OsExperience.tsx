@@ -301,19 +301,33 @@ export default function OsExperience() {
       <Relay />
 
       <Panel>
-        <SectionTitle step={3}>分類のおさらい</SectionTitle>
-        <div className="mt-3 space-y-2 text-sm">
-          <div className="rounded-xl bg-gray-50 px-3 py-2.5 ring-1 ring-gray-200">
-            <b>ハードウェア</b>＝目に見える<b>機械</b>　／　<b>ソフトウェア</b>＝機械に仕事をさせる<b>命令</b>（見えない）
-          </div>
-          <div className="rounded-xl bg-gray-50 px-3 py-2.5 ring-1 ring-gray-200">
-            ソフトウェアは2種類：<b className="text-brand-700">基本ソフト（OS）</b>＝全体を管理／
-            <b className="text-sky-700">応用ソフト（アプリ）</b>＝やりたいこと専用
-          </div>
-        </div>
-        <p className="mt-2 text-xs leading-relaxed text-gray-500">
-          ※ よくある勘違い：「OSとアプリは同じ」ではありません。アプリはOSの上で動きます。
+        <SectionTitle step={3}>ソフトウェアの分類とOSS</SectionTitle>
+        <dl className="mt-3 divide-y divide-gray-200 border-y border-gray-200 text-sm">
+          {[
+            ["基本ソフト（OS）", "アプリと機械の間で、全体を管理する"],
+            ["応用ソフト（アプリ）", "文書作成・表計算・ブラウザなど、やりたいことごとに使う"],
+          ].map(([k, v]) => (
+            <div key={k} className="grid grid-cols-[8.5rem_1fr] gap-2 py-2.5">
+              <dt className="font-bold text-gray-900">{k}</dt>
+              <dd className="text-gray-700">{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <h4 className="mt-5 text-base font-bold text-gray-900">OSS（オープンソースソフトウェア）</h4>
+        <p className="mt-1 text-sm leading-relaxed text-gray-700">
+          <b className="text-gray-900">ソースコードが公開</b>され、だれでも利用・改変・再配布できるソフトウェアです。LinuxやFirefoxが代表例。
+          著作権は作者に残るので、<b className="text-gray-900">ライセンスの条件</b>は守ります。
         </p>
+        <div className="mt-3 rounded-xl bg-gray-50 px-3 py-3 text-sm ring-1 ring-gray-200" data-testid="os-copyleft">
+          <p className="font-bold text-gray-900">コピーレフト（代表はGPL）</p>
+          <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center text-[13px] leading-snug">
+            <span className="rounded-lg bg-white px-2 py-2 text-gray-800 ring-1 ring-gray-300">GPLのソフトを<br />改変して配布</span>
+            <span aria-hidden className="font-bold text-brand-600">→</span>
+            <span className="rounded-lg bg-brand-50 px-2 py-2 font-bold text-brand-900 ring-1 ring-brand-200">配布する側も<br />ソースコードを公開</span>
+          </div>
+          <p className="mt-2 leading-relaxed text-gray-600">「自由に使える」状態を、改変した後のソフトにも引き継がせる考え方です。</p>
+        </div>
       </Panel>
     </div>
   );

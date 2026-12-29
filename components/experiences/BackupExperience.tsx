@@ -32,12 +32,12 @@ export default function BackupExperience() {
         points={[
           <>フル＝全部、差分＝<b>直近のフル以降</b>の変更、増分＝<b>直前のバックアップ以降</b>の変更</>,
           <>復元：差分は<b>フル＋最新の差分</b>、増分は<b>フル＋すべての増分を古い順に</b></>,
-          <>RPO＝どの時点まで戻れればよいか（失ってよいデータ量）、RTO＝何時間で復旧するか</>,
+          <>RPO＝どの時点まで戻れればよいか（<b>失ってよいデータ量</b>）、RTO＝<b>何時間で復旧するか</b></>,
         ]}
         traps={[
-          ["差分と増分の基準を逆に覚える", "差分の基準＝フル、増分の基準＝前回のバックアップ（フルでも増分でも）"],
-          ["増分は新しいものから戻す", "フルを戻したあと、増分を古い順（月→火→水）に重ねる"],
-          ["RPO と RTO を逆に覚える", "P＝Point（時点・データ）、T＝Time（時間）"],
+          ["差分と増分の基準を逆に覚える", "差分の基準＝**フル**、増分の基準＝**前回のバックアップ**（フルでも増分でも）"],
+          ["増分は新しいものから戻す", "フルを戻したあと、増分を**古い順**（月→火→水）に重ねる"],
+          ["RPO と RTO を逆に覚える", "P＝Point（**時点**・データ）、T＝Time（**時間**）"],
         ]}
       />
     </div>
@@ -219,7 +219,7 @@ function RestorePanel() {
                   <Chip i={i} />
                 </span>
               ) : (
-                <span key={c} className="grid h-6 place-items-center rounded border border-dashed border-gray-300 text-[11px] text-gray-400">
+                <span key={c} className="grid h-6 place-items-center rounded border border-dashed border-gray-300 text-[11px] text-gray-500">
                   {c}
                 </span>
               ),

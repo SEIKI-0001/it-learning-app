@@ -20,10 +20,15 @@ const balance = (id: "a" | "b") => screen.getByTestId(`balance-${id}`);
 const money = () => screen.queryByTestId("money");
 
 describe("TransactionExperience", () => {
-  it("keeps the transfer demo and the ACID slide", () => {
+  it("has the transfer demo, the lock slide and the ACID slide", () => {
     renderDeck();
-    expect(screen.getByText("1 / 2")).toBeInTheDocument();
+    expect(screen.getByText("1 / 3")).toBeInTheDocument();
     click("解説2");
+    expect(screen.getByTestId("lock-table").querySelector("tbody tr:last-child")).toHaveTextContent("8と書く");
+    click("ロックあり");
+    expect(screen.getByTestId("lock-table").querySelector("tbody tr:last-child")).toHaveTextContent("7と書く");
+    expect(screen.getByTestId("deadlock")).toBeInTheDocument();
+    click("解説3");
     for (const t of ["原子性", "一貫性", "独立性", "永続性"]) expect(screen.getByText(t)).toBeInTheDocument();
   });
 

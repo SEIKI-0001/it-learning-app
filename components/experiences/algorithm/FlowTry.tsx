@@ -168,7 +168,7 @@ export function FlowTry() {
 
         {started && !waiting && !done && (
           <div className="rounded-xl bg-gray-900 px-3 py-2 text-white" data-testid="flow-try-now">
-            <span className="block text-[10px] font-bold text-gray-400">{answered ? "正解！ コンピュータもこう実行する" : "コンピュータが実行中"}</span>
+            <span className="block text-[10px] font-bold text-gray-500">{answered ? "正解！ コンピュータもこう実行する" : "コンピュータが実行中"}</span>
             <span className="font-mono text-sm font-bold">{code}</span>
             <span className="ml-2 text-xs text-amber-300">{calc}</span>
           </div>

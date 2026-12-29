@@ -32,10 +32,10 @@ export default function FileSystemExperience() {
           <>アクセス権は読取り・書込み・実行。<b>仕事に必要な分だけ</b>与える（最小権限）</>,
         ]}
         traps={[
-          ["ディレクトリは必ず節になる", "中身が空のディレクトリは子を持たないので葉になる"],
-          ["同じファイルなら、相対パスはどこから見ても同じ書き方", "現在地が変わると相対パスの書き方が変わる。変わらないのは絶対パス"],
-          ["拡張子を .txt に変えると文字のデータに変換される", "中身は元の形式のまま。開くアプリが変わるだけ"],
-          ["共有フォルダは全員に書込みを許すと便利", "見るだけの人には読取りだけ。誤って消す・書き換える危険を減らす"],
+          ["ディレクトリは必ず節になる", "**中身が空**のディレクトリは子を持たないので**葉**になる"],
+          ["同じファイルなら、相対パスはどこから見ても同じ書き方", "現在地が変わると相対パスの書き方が変わる。変わらないのは**絶対パス**"],
+          ["拡張子を .txt に変えると文字のデータに変換される", "中身は**元の形式のまま**。開くアプリが変わるだけ"],
+          ["共有フォルダは全員に書込みを許すと便利", "見るだけの人には**読取りだけ**。誤って消す・書き換える危険を減らす"],
         ]}
       />
     </div>
@@ -235,7 +235,7 @@ function PathPanel() {
             if (n.id === target) return { row: "bg-brand-600 !text-white", tag: <Tag tone="gray">行き先</Tag>, ...pick };
             if (onUp.has(n.id)) return { row: "bg-amber-50 ring-1 ring-amber-300", tag: <Tag tone="amber">「..」で上がる</Tag>, ...pick };
             if (onDown.has(n.id)) return { row: "bg-brand-50 ring-1 ring-brand-200", ...pick };
-            if (pickable) return { row: "ring-1 ring-dashed ring-gray-300", tag: <span className="text-[11px] text-gray-400">選べる</span>, ...pick };
+            if (pickable) return { row: "ring-1 ring-dashed ring-gray-300", tag: <span className="text-[11px] text-gray-500">選べる</span>, ...pick };
             return {};
           }}
         />

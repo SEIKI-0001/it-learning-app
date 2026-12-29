@@ -12,13 +12,96 @@ import { Panel, SectionTitle } from "./ui";
 //   ① 同じオフィスの 2.5D 模型で、派遣／請負の「指示の矢印」の通り道を見比べる。
 //      請負では注文主が作業者へ直接指示してみる → 責任者を飛び越える赤い矢印＋指揮命令関係の警告
 //   ② 指示してよい？ ○×クイズ（偽装請負に注意）
-//   ③ 労働基準法＝働く人を守る基本ルール
+//   ③ 契約の3つの形（派遣・請負・準委任）
+//   ④ 取適法（旧 下請法）と労働基準法
 // ============================================================================
+
+const CONTRACTS = [
+  { k: "派遣", promise: "労働力の提供", cmd: "できる", done: "―" },
+  { k: "請負", promise: "仕事の完成", cmd: "できない", done: "負う" },
+  { k: "準委任", promise: "業務の遂行", cmd: "できない", done: "負わない" },
+];
+
+function ContractTable() {
+  return (
+    <Panel>
+      <SectionTitle step={4}>もう1つの形「準委任」と並べる</SectionTitle>
+      <p className="mt-2 text-sm leading-relaxed text-gray-600">
+        <b className="text-gray-900">準委任</b>は、システム運用の支援や調査のように、<b className="text-gray-900">仕事を適切に行うこと</b>を約束する契約です。
+      </p>
+      <div className="mt-3 overflow-hidden rounded-xl ring-1 ring-gray-300" data-testid="labor-contracts">
+        <table className="w-full text-[13px] leading-snug">
+          <thead>
+            <tr className="bg-gray-100 text-gray-700">
+              <th className="px-2 py-2 text-left font-bold">契約</th>
+              <th className="px-2 py-2 text-center font-bold">約束すること</th>
+              <th className="px-2 py-2 text-center font-bold">頼む側の直接指示</th>
+              <th className="px-2 py-2 text-center font-bold">完成の責任</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CONTRACTS.map((c) => (
+              <tr key={c.k} className="border-t border-gray-200 bg-white text-gray-700">
+                <td className="whitespace-nowrap px-2 py-2.5 font-bold text-gray-900">{c.k}</td>
+                <td className="px-2 py-2.5 text-center">{c.promise}</td>
+                <td className={`px-2 py-2.5 text-center font-bold ${c.cmd === "できる" ? "text-emerald-700" : "text-rose-700"}`}>{c.cmd}</td>
+                <td className="px-2 py-2.5 text-center">{c.done}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-sm leading-relaxed text-gray-700">
+        直接指示できるのは<b className="text-gray-900">派遣だけ</b>。請負と準委任の違いは<b className="text-gray-900">完成を約束するか</b>です。
+      </p>
+    </Panel>
+  );
+}
+
+const TORITEKI = [
+  ["呼び名", "親事業者・下請事業者", "委託事業者・中小受託事業者"],
+  ["対象の決め方", "資本金の基準", "資本金に加えて、従業員数の基準"],
+  ["支払い", "手形が使われていた", "手形払は禁止"],
+  ["代金の決定", "買いたたきを禁止", "協議に応じず一方的に決めることも禁止"],
+];
+
+function ToritekiPanel() {
+  return (
+    <Panel>
+      <SectionTitle step={5}>取適法 ― 仕事を受ける中小の会社を守る</SectionTitle>
+      <p className="mt-2 text-sm leading-relaxed text-gray-600">
+        <b className="text-gray-900">中小受託取引適正化法（取適法）</b>は、以前の<b className="text-gray-900">下請法</b>が改正され、2026年1月に施行された法律です。
+        発注側が強い立場を使って、支払いを遅らせたり代金を値切ったりするのを防ぎます。
+      </p>
+      <div className="mt-3 overflow-hidden rounded-xl ring-1 ring-gray-300" data-testid="labor-toriteki">
+        <table className="w-full table-fixed text-[13px] leading-snug [word-break:auto-phrase]">
+          <thead>
+            <tr className="bg-gray-100 text-gray-700">
+              <th className="w-[5.2rem] px-2 py-2 text-left font-bold">変わった点</th>
+              <th className="px-2 py-2 text-left font-bold">下請法</th>
+              <th className="px-2 py-2 text-left font-bold text-brand-800">取適法</th>
+            </tr>
+          </thead>
+          <tbody>
+            {TORITEKI.map(([k, before, after]) => (
+              <tr key={k} className="border-t border-gray-200 bg-white">
+                <td className="px-2 py-2.5 font-bold text-gray-900">{k}</td>
+                <td className="px-2 py-2.5 text-gray-600">{before}</td>
+                <td className="px-2 py-2.5 font-bold text-gray-900">{after}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-[13px] leading-relaxed text-gray-600">「下請法」で出てきたら、取適法の古い呼び名だと考えます。</p>
+    </Panel>
+  );
+}
 
 function Basics() {
   return (
     <Panel>
-      <SectionTitle step={4}>労働基準法＝働く人を守る基本ルール</SectionTitle>
+      <SectionTitle step={6}>労働基準法＝働く人を守る基本ルール</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         <b className="text-gray-800">労働基準法</b>は、労働時間・休日・賃金などの最低限のルールを定め、
         働く人を守る基本の法律です。
@@ -215,6 +298,8 @@ export default function LaborLawsExperience() {
       <RelationPanel />
       <InstructionOffice />
       <Quiz />
+      <ContractTable />
+      <ToritekiPanel />
       <Basics />
     </div>
   );

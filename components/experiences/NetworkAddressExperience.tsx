@@ -296,7 +296,7 @@ function IpAddressIntro() {
         </p>
       </div>
 
-      <p className="mt-3 text-[11px] leading-relaxed text-gray-500">
+      <p className="mt-3 text-xs leading-relaxed text-gray-500">
         IPv4（32ビット）は約43億個しかなく不足しているため、128ビットの <b className="text-gray-700">IPv6</b> への移行も進んでいます。
       </p>
     </Panel>

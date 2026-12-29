@@ -39,10 +39,10 @@ export default function CorporationOrganizationExperience() {
           <>独立採算の社内会社＝<b>カンパニー制</b>、経営者への監視・監督＝<b>ガバナンス</b></>,
         ]}
         traps={[
-          ["株主が日々の業務を直接指揮する", "株主は株主総会で取締役を選ぶ。業務は経営者が執行する"],
-          ["取締役会が取締役を選任する", "取締役を選任するのは株主総会"],
-          ["情報システム戦略の責任者はCTO", "情報（Information）＝CIO。CTOは技術（Technology）戦略の責任者"],
-          ["マトリックス組織とプロジェクト組織は同じ", "マトリックス＝上司2人の常設組織／プロジェクト＝期間限定チーム"],
+          ["株主が日々の業務を直接指揮する", "株主は株主総会で**取締役を選ぶ**。業務は**経営者**が執行する"],
+          ["取締役会が取締役を選任する", "取締役を選任するのは**株主総会**"],
+          ["情報システム戦略の責任者はCTO", "情報（**I**nformation）＝**CIO**。CTOは技術（Technology）戦略の責任者"],
+          ["マトリックス組織とプロジェクト組織は同じ", "マトリックス＝**上司2人の常設組織**／プロジェクト＝**期間限定**チーム"],
         ]}
       />
     </div>
@@ -176,7 +176,7 @@ function PurposePanel() {
           </div>
         ))}
       </div>
-      <div className="mt-1 flex justify-between px-1 text-[11px] font-bold text-gray-400" aria-hidden>
+      <div className="mt-1 flex justify-between px-1 text-[11px] font-bold text-gray-500" aria-hidden>
         <span>↑ 変わりにくい・抽象的</span>
         <span>具体的・数字 ↓</span>
       </div>

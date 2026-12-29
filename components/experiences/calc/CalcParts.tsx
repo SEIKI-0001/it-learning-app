@@ -186,7 +186,7 @@ export function Term({
       <span key={flipKey} className={`rounded-lg px-2 py-1 font-bold ring-1 ${color} ${flipKey ? styles.flip : ""}`}>
         {children}
       </span>
-      {was !== undefined && <span className="mt-0.5 text-[10px] font-bold text-gray-400">{was}</span>}
+      {was !== undefined && <span className="mt-0.5 text-[10px] font-bold text-gray-500">{was}</span>}
     </span>
   );
 }

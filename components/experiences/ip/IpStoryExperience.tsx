@@ -93,7 +93,7 @@ function IpNote({ state }: { state: StoryState }) {
     <div className="mt-3 rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200" data-testid="ip-note">
       <div className="text-[11px] font-bold text-gray-500">知財ノート（とどくん）</div>
       {rows.length === 0 ? (
-        <p className="mt-1 text-[12px] text-gray-400">まだ何も取っていません</p>
+        <p className="mt-1 text-[12px] text-gray-500">まだ何も取っていません</p>
       ) : (
         <ul className="mt-1 space-y-1">
           {rows.map((r) => {

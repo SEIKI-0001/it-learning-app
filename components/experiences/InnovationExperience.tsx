@@ -33,9 +33,9 @@ export default function InnovationExperience() {
           <>イノベーションのジレンマ＝優良企業が<b>既存顧客を大切にするあまり</b>新技術に負ける</>,
         ]}
         traps={[
-          ["3つの壁の順番は 死の谷→魔の川→ダーウィンの海", "川（研究の出口）→谷（開発の出口）→海（事業化の後）の順"],
-          ["キャズムはイノベーターとアーリーアダプターの間", "アーリーアダプター（約16%まで）とアーリーマジョリティの間"],
-          ["プロセスイノベーション＝新製品を出すこと", "新製品はプロダクト。プロセスは作り方・業務の進め方の革新"],
+          ["3つの壁の順番は 死の谷→魔の川→ダーウィンの海", "**川**（研究の出口）→**谷**（開発の出口）→**海**（事業化の後）の順"],
+          ["キャズムはイノベーターとアーリーアダプターの間", "**アーリーアダプター**（ここまでで約16%）と**アーリーマジョリティ**の間"],
+          ["プロセスイノベーション＝新製品を出すこと", "新製品は**プロダクト**。プロセスは**作り方・業務の進め方**の革新"],
         ]}
       />
     </div>
@@ -176,12 +176,12 @@ function ChasmPanel() {
           );
         })}
       </svg>
-      <div className="mt-2 grid grid-cols-2 gap-1.5 text-[12px] leading-snug">
+      <div className="mt-2 grid grid-cols-2 gap-1.5 text-[13px] leading-snug">
         <div className="rounded-lg bg-gray-50 px-2 py-1.5 ring-1 ring-gray-200"><b className="text-gray-800">溝の左</b>：新しさに価値を感じて、多少不便でも試す人たち</div>
         <div className="rounded-lg bg-gray-50 px-2 py-1.5 ring-1 ring-gray-200"><b className="text-gray-800">溝の右</b>：みんなが使って安心できるなら買う、慎重な多数派</div>
       </div>
-      <p className="mt-3 text-[13px] leading-relaxed text-gray-600">
-        <InlineIcon name="lightbulb" />買う理由がまったく違うので、ここで普及が止まりやすい。この溝を越えられるかが、新製品が大きく広まるかの分かれ目です。
+      <p className="mt-3 text-sm leading-relaxed text-gray-700">
+        <InlineIcon name="lightbulb" /><b className="text-gray-900">買う理由がまったく違う</b>ので、ここで普及が止まりやすい。この溝を越えられるかが、新製品が大きく広まるかの分かれ目です。
       </p>
     </Panel>
   );
@@ -219,12 +219,12 @@ function DilemmaPanel() {
         <line x1="263" y1="100" x2="263" y2="140" className="stroke-rose-400" strokeWidth="1.2" />
         <text x="290" y="152" textAnchor="end" fontSize="11" className="fill-rose-700 font-bold">ここで市場を奪われる</text>
       </svg>
-      <ol className="mt-2 space-y-1 text-[13px] leading-relaxed text-gray-700">
-        <li>1. 大企業は大切な既存顧客の要望に応え、性能を上げ続ける（やがて性能が過剰に）</li>
-        <li>2. 性能の低い新技術は「うちの顧客は欲しがらない」と後回しにされる</li>
-        <li>3. 新技術が「十分な性能」に届くと、安さや手軽さで一気に市場を奪う</li>
+      <ol className="mt-3 space-y-1.5 text-sm leading-relaxed text-gray-700">
+        <li>1. 大企業は大切な<b className="text-gray-900">既存顧客の要望</b>に応え、性能を上げ続ける（やがて性能が過剰に）</li>
+        <li>2. 性能の低い新技術は「うちの顧客は欲しがらない」と<b className="text-gray-900">後回し</b>にされる</li>
+        <li>3. 新技術が「十分な性能」に届くと、安さや手軽さで<b className="text-gray-900">一気に市場を奪う</b></li>
       </ol>
-      <p className="mt-2 text-[12px] leading-relaxed text-gray-500">※ 正しい経営判断を続けた結果として負けるので「ジレンマ（板ばさみ）」と呼びます。</p>
+      <p className="mt-3 border-t border-gray-200 pt-3 text-sm leading-relaxed text-gray-700"><b className="text-gray-900">正しい経営判断を続けた結果</b>として負けるので「ジレンマ（板ばさみ）」と呼びます。</p>
     </Panel>
   );
 }
@@ -258,8 +258,8 @@ function HypePanel() {
           <text key={p.label} x={p.x} y={p.y} textAnchor={p.anchor} fontSize="11" className="fill-gray-800 font-bold">{p.label}</text>
         ))}
       </svg>
-      <p className="mt-2 text-[13px] leading-relaxed text-gray-600">
-        <InlineIcon name="lightbulb" />「話題になっている技術がいまどの段階か」を見て、導入の時期を判断するのに使います。
+      <p className="mt-2 text-sm leading-relaxed text-gray-700">
+        <InlineIcon name="lightbulb" />「話題になっている技術がいまどの段階か」を見て、<b className="text-gray-900">導入の時期を判断する</b>のに使います。
       </p>
     </Panel>
   );

@@ -23,7 +23,7 @@ export function WeightBoxes({ bits, sum = false }: { /** 左（上位）から�
           <li key={i} className="flex flex-col items-stretch text-center" data-bit={b}>
             <span className="whitespace-nowrap pb-1 font-mono text-lg font-bold tabular-nums text-gray-800">
               {ws[i]}
-              <span className="font-sans text-[11px] text-gray-400">
+              <span className="font-sans text-[11px] text-gray-500">
                 (<Pow n={d.length - 1 - i} />)
               </span>
             </span>
@@ -67,7 +67,7 @@ export function BitGroups({ bits, size, values }: { bits: string; size: 3 | 4; v
                 <span key={i} className={`flex flex-col items-center ${size === 4 ? "w-8" : "w-9"}`}>
                   <span className="whitespace-nowrap font-mono text-sm font-bold text-gray-800">
                     {ws[i]}
-                    <span className="font-sans text-[10px] text-gray-400">
+                    <span className="font-sans text-[10px] text-gray-500">
                       (<Pow n={size - 1 - i} />)
                     </span>
                   </span>

@@ -127,7 +127,7 @@ export function UnitStage() {
         {b >= 2 && (
           <div className={`mt-3 rounded-xl bg-white px-3 py-3 ring-1 ring-gray-200 ${styles.reveal}`} data-testid="tr-split">
             <div className="mx-auto w-fit rounded-md bg-amber-400 px-3 py-1 text-xs font-bold text-amber-950">1 Byte</div>
-            <div className="mt-1 text-center text-xs text-gray-400">↓ 分けると</div>
+            <div className="mt-1 text-center text-xs text-gray-500">↓ 分けると</div>
             <div className="mt-1 grid grid-cols-8 gap-1">
               {Array.from({ length: 8 }, (_, i) => (
                 <span

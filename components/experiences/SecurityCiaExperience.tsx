@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { emphasize } from "./diagram/DiagramParts";
 import { Panel, SectionTitle } from "./ui";
 import Icon from "@/components/ui/Icon";
 import { InlineIcon } from "@/components/ui/Pictogram";
@@ -18,21 +19,21 @@ const ELEMS = [
   {
     id: "c", icon: "lock", name: "機密性", en: "Confidentiality", short: "見せない",
     mean: "許可された人だけが見られる", bad: "情報漏えい・のぞき見", incident: "顧客名簿が外部に漏れた！",
-    detail: "見てよい人だけが情報を見られる状態のこと。関係ない人に見られたら、機密性が損なわれています。",
+    detail: "**見てよい人だけ**が情報を見られる状態のこと。関係ない人に見られたら、機密性が損なわれています。",
     example: "自分の成績は本人と先生だけが見られる",
     guard: "パスワード・アクセス権の設定・暗号化",
   },
   {
     id: "i", icon: "circle-check", name: "完全性", en: "Integrity", short: "正しく保つ",
     mean: "内容が正しく保たれ、勝手に書きかえられない", bad: "改ざん・書きかえ", incident: "Webサイトが書きかえられた！",
-    detail: "情報が正しいまま、勝手に書きかえられていない状態のこと。中身が変えられたら、完全性が損なわれています。",
+    detail: "情報が正しいまま、**勝手に書きかえられていない**状態のこと。中身が変えられたら、完全性が損なわれています。",
     example: "銀行の残高が勝手に増えたり減ったりしない",
     guard: "変更履歴の記録・デジタル署名・ハッシュ値で照合",
   },
   {
     id: "a", icon: "zap", name: "可用性", en: "Availability", short: "止めない",
     mean: "使いたいときにきちんと使える（止まらない）", bad: "システム停止・サービス不能", incident: "サーバが落ちて使えない！",
-    detail: "使いたいときに、きちんと使える状態のこと。システムが止まって使えなければ、可用性が損なわれています。",
+    detail: "**使いたいときに、きちんと使える**状態のこと。システムが止まって使えなければ、可用性が損なわれています。",
     example: "ATMや予約サイトがいつでも使える",
     guard: "バックアップ・予備の機器（二重化）・停電対策",
   },
@@ -61,8 +62,8 @@ function ElementBasics() {
                 {e.short}
               </span>
             </div>
-            <p className="mt-1.5 text-sm leading-relaxed text-gray-700">{e.detail}</p>
-            <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-xs leading-relaxed text-gray-600">
+            <p className="mt-1.5 text-sm leading-relaxed text-gray-700 [&_b]:font-bold [&_b]:text-gray-900">{emphasize(e.detail)}</p>
+            <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[13px] leading-relaxed text-gray-600">
               <dt className="font-bold text-gray-500">例</dt>
               <dd>{e.example}</dd>
               <dt className="font-bold text-gray-500">守り方</dt>
@@ -229,22 +230,6 @@ export default function SecurityCiaExperience() {
       <ElementBasics />
       <PillarDemo />
       <Classifier />
-
-      <Panel>
-        <SectionTitle step={4}>おさらい</SectionTitle>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          {ELEMS.map((e) => (
-            <div key={e.id} className="rounded-xl bg-brand-50 p-2.5 text-center ring-1 ring-brand-100">
-              <Icon name={e.icon} className="h-5 w-5 text-gray-700" />
-              <div className="mt-0.5 text-xs font-bold text-brand-800">{e.name}</div>
-              <div className="mt-0.5 text-[10px] leading-tight text-gray-600">{e.mean}</div>
-            </div>
-          ))}
-        </div>
-        <p className="mt-3 text-xs leading-relaxed text-gray-500">
-          ※ 3つの頭文字 C（Confidentiality）・I（Integrity）・A（Availability）をとって「情報セキュリティのCIA」と呼びます。
-        </p>
-      </Panel>
     </div>
   );
 }

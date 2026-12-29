@@ -371,7 +371,7 @@ export function RatioStage() {
           </div>
           <div className="relative h-5 rounded bg-gray-100">
             <div className={`h-full rounded bg-brand-500 ${styles.width}`} style={{ width: `${rate}%` }} />
-            <span className="absolute inset-y-0 right-1 grid place-items-center text-[10px] font-bold text-gray-400">減った分 {cut}MB（{100 - rate}%）</span>
+            <span className="absolute inset-y-0 right-1 grid place-items-center text-[10px] font-bold text-gray-500">減った分 {cut}MB（{100 - rate}%）</span>
           </div>
         </div>
       </div>

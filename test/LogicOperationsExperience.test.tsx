@@ -61,4 +61,11 @@ describe("LogicOperationsExperience", () => {
     expect(table).toHaveTextContent("NOT の出力");
     expect(table.querySelector('[aria-current="true"]')).toBeNull();
   });
+
+  it("compares the four operations as Venn diagrams on slide 3", () => {
+    renderDeck();
+    click("解説3");
+    expect(screen.getByRole("img", { name: "ORのベン図：重なりも含めて全部" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "XORのベン図：重なりを除いた部分" })).toBeInTheDocument();
+  });
 });

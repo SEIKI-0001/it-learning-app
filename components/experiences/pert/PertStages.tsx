@@ -53,10 +53,10 @@ function Timeline({ bars, finish, testId }: { bars: Bar[]; finish?: number; test
   return (
     <div data-testid={testId} className="rounded-xl bg-gray-50 px-2 pb-2 pt-1 ring-1 ring-gray-200">
       <div className="grid grid-cols-[2.6rem_1fr] items-end gap-x-1.5">
-        <span className="text-[9px] font-bold text-gray-400">作業</span>
+        <span className="text-[9px] font-bold text-gray-500">作業</span>
         <div className="relative h-4" aria-hidden>
           {Array.from({ length: MAX_DAY + 1 }, (_, d) => (
-            <span key={d} className="absolute -translate-x-1/2 text-[9px] tabular-nums text-gray-400" style={{ left: pct(d) }}>
+            <span key={d} className="absolute -translate-x-1/2 text-[9px] tabular-nums text-gray-500" style={{ left: pct(d) }}>
               {d}
             </span>
           ))}

@@ -100,4 +100,13 @@ describe("LaborLawsExperience office scene", () => {
     expect(arrow("cmd")).toHaveAttribute("data-state", "on");
     expect(screen.queryByTestId("instruction-capsule")).toBeNull();
   });
+
+  it("compares 派遣・請負・準委任 and shows what 取適法 changed", () => {
+    reduceMotion();
+    renderDeck();
+    const rows = [...screen.getByTestId("labor-contracts").querySelectorAll("tbody tr")].map((r) => r.textContent);
+    expect(rows).toEqual(["派遣労働力の提供できる―", "請負仕事の完成できない負う", "準委任業務の遂行できない負わない"]);
+    expect(screen.getByTestId("labor-toriteki")).toHaveTextContent("手形払は禁止");
+    expect(screen.getByTestId("labor-toriteki")).toHaveTextContent("委託事業者・中小受託事業者");
+  });
 });

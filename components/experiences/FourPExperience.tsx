@@ -257,7 +257,7 @@ function Quiz() {
           );
         })}
       </ul>
-      <p className="mt-3 text-center text-[11px] text-gray-400">
+      <p className="mt-3 text-center text-[11px] text-gray-500">
         ボタンの絵：パッケージ＝製品 / 円＝価格 / 地図のピン＝流通 / メガホン＝販売促進
       </p>
     </Panel>

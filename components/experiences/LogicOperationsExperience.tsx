@@ -183,7 +183,7 @@ function Playground({ state, set }: { state: State; set: (s: Partial<State>) => 
           {usesB ? (
             <Switch value={b} onToggle={() => set({ b: b ? 0 : 1 })} label="B" />
           ) : (
-            <div className="w-[52px] text-center text-[10px] leading-tight text-gray-400">
+            <div className="w-[52px] text-center text-[10px] leading-tight text-gray-500">
               Bは
               <br />
               使わない
@@ -230,6 +230,55 @@ function TruthTable({ state, set }: { state: State; set: (s: Partial<State>) => 
   );
 }
 
+const VENN: { op: Op; name: string; d: string; a: boolean; ab: boolean; b: boolean; out: boolean }[] = [
+  { op: "AND", name: "論理積", d: "重なりだけ", a: false, ab: true, b: false, out: false },
+  { op: "OR", name: "論理和", d: "重なりも含めて全部", a: true, ab: true, b: true, out: false },
+  { op: "XOR", name: "排他的論理和", d: "重なりを除いた部分", a: true, ab: false, b: true, out: false },
+  { op: "NOT", name: "否定（NOT A）", d: "Aの外側すべて", a: false, ab: false, b: true, out: true },
+];
+
+function Venn({ v }: { v: (typeof VENN)[number] }) {
+  const on = "var(--color-brand-300)";
+  const off = "var(--color-white)";
+  const line = "var(--color-gray-700)";
+  // 左の円 → 右の円 → 重なり（レンズ形）の順に塗り、最後に輪郭を引く
+  const lens = "M50 14.7 A22 22 0 0 1 50 49.3 A22 22 0 0 1 50 14.7 Z";
+  return (
+    <svg viewBox="0 0 100 64" className="w-full" role="img" aria-label={`${v.op}のベン図：${v.d}`}>
+      <rect x="1" y="1" width="98" height="62" rx="4" fill={v.out ? on : off} stroke={line} strokeWidth="1" />
+      <circle cx="36.4" cy="32" r="22" fill={v.a ? on : off} />
+      <circle cx="63.6" cy="32" r="22" fill={v.b ? on : off} />
+      <path d={lens} fill={v.ab ? on : off} />
+      <circle cx="36.4" cy="32" r="22" fill="none" stroke={line} strokeWidth="1.2" />
+      <circle cx="63.6" cy="32" r="22" fill="none" stroke={line} strokeWidth="1.2" />
+      <text x="24" y="35.5" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--color-gray-900)">A</text>
+      <text x="76" y="35.5" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--color-gray-900)">B</text>
+    </svg>
+  );
+}
+
+function VennPanel() {
+  return (
+    <Panel>
+      <SectionTitle step={3}>ベン図で見ると、違いは「重なり」</SectionTitle>
+      <p className="mt-2 text-sm leading-relaxed text-gray-600">
+        青い部分が、出力が1になるところです。<b className="text-gray-900">重なり（両方1）を塗るか</b>に注目してください。
+      </p>
+      <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4" data-testid="logic-venn">
+        {VENN.map((v) => (
+          <figure key={v.op}>
+            <Venn v={v} />
+            <figcaption className="mt-1 text-center text-[13px] leading-snug text-gray-700">
+              <b className="text-gray-900">{v.op}</b>（{v.name.replace("（NOT A）", "")}）
+              <span className="block">{v.d}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
 export default function LogicOperationsExperience() {
   // ①の回路と②の真理値表は同じ入力・演算を共有する
   const [state, setState] = useState<State>({ op: "AND", a: 1, b: 0 });
@@ -243,6 +292,7 @@ export default function LogicOperationsExperience() {
 
       <Playground state={state} set={set} />
       <TruthTable state={state} set={set} />
+      <VennPanel />
     </div>
   );
 }

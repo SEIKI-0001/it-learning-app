@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 export function Takeaway({ children }: { children: ReactNode }) {
   return (
-    <div className="mt-3 rounded-xl bg-brand-50 px-4 py-2.5 text-sm font-bold leading-relaxed text-brand-900 ring-1 ring-brand-200">
+    <div className="mt-3 rounded-xl bg-brand-50 px-4 py-2.5 text-sm leading-relaxed text-brand-900 ring-1 [&_b]:font-bold ring-brand-200">
       {children}
     </div>
   );

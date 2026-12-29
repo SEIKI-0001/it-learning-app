@@ -416,7 +416,7 @@ export function RaidFormulaStage() {
         <div className="mt-0.5 text-sm font-bold text-gray-800">RAID5：容量 ×（台数 − 1）</div>
         <div className="text-sm font-bold text-gray-800">RAID6：容量 ×（台数 − 2）</div>
       </div>
-      <p className="mt-2 text-[11px] leading-relaxed text-gray-500">
+      <p className="mt-2 text-xs leading-relaxed text-gray-500">
         ※ RAIDは「故障しても止まらない」ための仕組み。<b>誤って消したデータは全ディスクから消える</b>ので、バックアップの代わりにはなりません。
       </p>
     </Panel>

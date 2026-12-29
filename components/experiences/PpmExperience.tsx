@@ -10,7 +10,7 @@ import { InlineIcon } from "@/components/ui/Pictogram";
 //   ① 資金めぐり体験 … まず「お金を生む事業」を探し、稼いだお金をどこに
 //      投資するかで結末が変わる（金のなる木→問題児/花形へ、負け犬は空振り）
 //   ② 「この事業はどのタイプ？」仕分けクイズ
-//   ③ まとめ
+//   （まとめは data/topics/takeaways.ts の「試験ではここを見分ける」）
 // ============================================================================
 
 type CellKey = "star" | "question" | "cow" | "dog";
@@ -367,16 +367,6 @@ export default function PpmExperience() {
       <AxesPanel />
       <MoneyCycle />
       <Quiz />
-
-      <Panel>
-        <SectionTitle step={4}>まとめ</SectionTitle>
-        <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-gray-700">
-          <li>・<b>花形</b>：高成長・高シェア → 投資して伸ばす。</li>
-          <li>・<b>金のなる木</b>：低成長・高シェア → 安定して稼ぎ、資金源になる。</li>
-          <li>・<b>問題児</b>：高成長・低シェア → 育てるか撤退かを判断。</li>
-          <li>・<b>負け犬</b>：低成長・低シェア → 撤退・縮小を検討。</li>
-        </ul>
-      </Panel>
     </div>
   );
 }

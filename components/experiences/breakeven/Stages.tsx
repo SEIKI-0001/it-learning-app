@@ -137,7 +137,7 @@ export function RecoverStage() {
                 <Icon name="cart" className="h-5 w-5 text-brand-600" />
               </span>
             ))}
-            {sold === 0 && <span className="text-xs text-gray-400">まだ売れていない</span>}
+            {sold === 0 && <span className="text-xs text-gray-500">まだ売れていない</span>}
           </div>
         </div>
 

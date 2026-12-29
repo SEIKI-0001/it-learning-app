@@ -23,7 +23,7 @@ const next = () => fireEvent.click(screen.getByRole("button", { name: "1ステ�
 const capsuleState = () => scene().querySelector('[role="img"][data-capsule-state]')?.getAttribute("data-capsule-state");
 
 describe("HttpsExperience", () => {
-  it("keeps the three slides: eavesdrop → comparison table → caution", () => {
+  it("keeps the three slides: eavesdrop → comparison table → certificates and caution", () => {
     renderDeck();
     expect(screen.getByText("1 / 3")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "解説2" }));
@@ -31,7 +31,8 @@ describe("HttpsExperience", () => {
       expect(screen.getByRole("cell", { name: row })).toBeInTheDocument();
     }
     fireEvent.click(screen.getByRole("button", { name: "解説3" }));
-    expect(screen.getByText(/サイト自体が詐欺でない保証ではない/)).toBeInTheDocument();
+    expect(screen.getByTestId("cert-types")).toHaveTextContent(/DV証明書.*確認しない.*OV証明書.*確認する/);
+    expect(screen.getByText("詐欺サイトがHTTPSを使っている")).toBeInTheDocument();
   });
 
   it("renders user, web server and eavesdropper on the same floor", () => {

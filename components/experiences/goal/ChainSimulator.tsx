@@ -165,7 +165,7 @@ export function ChainSimulator() {
               <span className="font-mono text-lg font-bold text-gray-800" data-testid="goal-kpi-value">
                 {Math.round(kpi)}%
               </span>
-              <span className="text-[10px] font-bold text-gray-400">目標 {KPI_GOAL}%</span>
+              <span className="text-[10px] font-bold text-gray-500">目標 {KPI_GOAL}%</span>
             </div>
             <Bar value={kpi} goal={KPI_GOAL} max={40} tone="bg-gray-700" />
           </Box>
@@ -205,7 +205,7 @@ export function ChainSimulator() {
               {Math.round(kgi)}
               {kgi >= KGI_GOAL && " 達成"}
             </span>
-            <span className="text-[10px] font-bold text-gray-400">目標 {KGI_GOAL}</span>
+            <span className="text-[10px] font-bold text-gray-500">目標 {KGI_GOAL}</span>
           </div>
           <Bar value={kgi} goal={KGI_GOAL} max={170} tone="bg-brand-600" />
         </Box>
