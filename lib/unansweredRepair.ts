@@ -97,16 +97,6 @@ function baseScore(stats: TopicMasteryStats, evidence: LearningEvidence[], estim
   return best.base;
 }
 
-/** 端末と DB で時刻の書式が違い、同じ回答が2件並ぶことがあるため、重ねて数えない。 */
-function answersBefore(answers: UserAnswer[], topicId: string, before: number): UserAnswer[] {
-  const seen = new Map<string, UserAnswer>();
-  for (const answer of answers) {
-    const at = Date.parse(answer.answeredAt);
-    if (answer.topicId === topicId && at < before) seen.set(`${answer.questionId}@${at}`, answer);
-  }
-  return [...seen.values()];
-}
-
 function groupBySession(evidence: LearningEvidence[]): LearningEvidence[][] {
   const groups: LearningEvidence[][] = [];
   for (const item of evidence) {
@@ -146,7 +136,9 @@ export function repairUnansweredMisses<T extends { progress: UserProgress; answe
     const all = stats.recentEvidence.map((item) => toEvidence(topicId, item));
     const kept = stats.recentEvidence.filter((item) => !isBad(item))
       .map((item) => toEvidence(topicId, item));
-    const earlier = answersBefore(state.answers, topicId, Date.parse(all[0].answeredAt));
+    const firstAt = Date.parse(all[0].answeredAt);
+    const earlier = state.answers.filter((answer) =>
+      answer.topicId === topicId && Date.parse(answer.answeredAt) < firstAt);
     const lastEarlierAt = earlier.length > 0
       ? new Date(Math.max(...earlier.map((answer) => Date.parse(answer.answeredAt))))
       : null;

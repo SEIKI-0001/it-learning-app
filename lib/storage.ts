@@ -2,6 +2,7 @@ import type { AppState, UserProfile } from "@/types";
 import { INITIAL_CHECKPOINT_PROGRESS } from "@/types/checkpoint";
 import { migrateCheckpointProgress } from "@/lib/checkpoints";
 import { calculateLevel } from "@/lib/game";
+import { dedupeAnswers } from "@/lib/answerHistory";
 import { repairUnansweredMisses } from "@/lib/unansweredRepair";
 
 // localStorage 操作をこのファイルに隠蔽する。
@@ -39,6 +40,8 @@ export function normalizeAppState(state: AppState): AppState {
   const p = state.progress ?? ({} as AppState["progress"]);
   const normalized: AppState = {
     ...state,
+    // 時刻の書き方の違いで2件になっていた回答をまとめる（無ければ何もしない）。
+    answers: dedupeAnswers(state.answers ?? []),
     progress: {
       level: calculateLevel(p.exp ?? 0),
       exp: p.exp ?? 0,

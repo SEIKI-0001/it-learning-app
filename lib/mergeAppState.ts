@@ -31,6 +31,7 @@ import type {
   UnderstandingCheckRecord,
   UnderstandingSignal,
 } from "@/types/chapterReview";
+import { dedupeAnswers, sortAnswers } from "@/lib/answerHistory";
 import { repairUnansweredMisses } from "@/lib/unansweredRepair";
 import { dropResolvedWeakTags } from "@/lib/weakTags";
 
@@ -503,13 +504,9 @@ export function mergeProgress(a: UserProgress, b: UserProgress): UserProgress {
   };
 }
 
-/** 回答履歴の和集合（questionId + answeredAt で重複排除、回答日時順）。 */
+/** 回答履歴の和集合（同じ問題・同じ時刻は1件、回答日時順）。重なったら a を残す。 */
 export function mergeAnswers(a: UserAnswer[], b: UserAnswer[]): UserAnswer[] {
-  const seen = new Map<string, UserAnswer>();
-  for (const ans of [...a, ...b]) {
-    seen.set(`${ans.questionId}@${ans.answeredAt}`, ans);
-  }
-  return [...seen.values()].sort((x, y) => x.answeredAt.localeCompare(y.answeredAt));
+  return sortAnswers(dedupeAnswers([...a, ...b]));
 }
 
 /**

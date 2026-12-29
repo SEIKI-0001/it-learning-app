@@ -6,6 +6,7 @@ import {
   type ProfileRow,
   type ProgressRow,
 } from "@/lib/dbMappers";
+import { normalizeAnsweredAt } from "@/lib/answerHistory";
 import type { AppState, UserAnswer } from "@/types";
 
 /** DB の回答履歴（古い順）。 */
@@ -19,7 +20,7 @@ export async function loadUserAnswers(supabase: SupabaseClient, userId: string) 
     questionId: a.question_id as string,
     selectedChoice: (a.selected_choice ?? "A") as UserAnswer["selectedChoice"],
     isCorrect: Boolean(a.is_correct),
-    answeredAt: (a.answered_at as string) ?? new Date().toISOString(),
+    answeredAt: normalizeAnsweredAt((a.answered_at as string) ?? new Date().toISOString()),
     tag: (a.tag as string) ?? "",
     topicId: (a.topic_id as string | null) ?? undefined,
   }));
