@@ -169,6 +169,11 @@ describe("the pace line", () => {
     expect(screen.getByRole("link", { name: "試験日を決める" }).getAttribute("href")).toBe("/settings");
   });
 
+  it("does not ask for an exam date that is already set (exam day or later)", () => {
+    renderPicker(null, null, false, "2026-09-15");
+    expect(screen.queryByRole("link", { name: "試験日を決める" })).toBeNull();
+  });
+
   it("says the declared time is enough when on pace", () => {
     renderPicker(null, pace({ status: "on_pace", minutes: 20 }));
     expect(text()).toContain("試験まであと28日。このペースで間に合います。");

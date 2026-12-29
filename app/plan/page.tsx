@@ -9,12 +9,14 @@ import { getAllTopics } from "@/lib/content";
 import { getLessonHref } from "@/lib/learningCatalog";
 import { generateLearningPlan, resolveWeeklyPlan } from "@/lib/studyPlanner";
 import { saveAppState } from "@/lib/storage";
+import { isExamDatePassed } from "@/lib/examPassed";
 import {
   fetchLatestPlanAdjustment,
   generatePlanAdjustment,
   getUserId,
   saveProgressToDb,
   saveProfileToDb,
+  todayLocalDate,
 } from "@/lib/userSession";
 import { referenceBookProgress } from "@/lib/referenceBook";
 import { useReferenceBook } from "@/lib/useReferenceBook";
@@ -135,6 +137,8 @@ export default function PlanPage() {
   const weeklyDone = plan.weeklyItems.filter((i) => i.checked).length;
   // 予定（時間軸）と現在地（CP進行）の比較。試験日・開始日が未設定なら null。
   const comparison = buildCheckpointComparison(state);
+  // 残り日数は過去日も 0 になるので、「あと0日」と出さないよう日付で見る。
+  const examPassed = isExamDatePassed(state.profile?.examDate, todayLocalDate());
 
   return (
     <main className="min-h-screen pb-24">
@@ -143,7 +147,7 @@ export default function PlanPage() {
         mochit={{
           face: "cheering",
           say:
-            plan.daysUntilExam === null
+            plan.daysUntilExam === null || examPassed
               ? "試験日を決めると、毎日やる量をぼくが逆算するよ。"
               : "試験日から逆算して並べておいたよ。遅れても、立て直せるから大丈夫。",
         }}
@@ -161,6 +165,8 @@ export default function PlanPage() {
           <p className="mt-1 text-2xl font-semibold tabular-nums text-gray-900">
             {plan.daysUntilExam === null ? (
               <span className="text-base font-normal text-gray-500">未設定</span>
+            ) : examPassed ? (
+              <span className="text-base font-normal text-gray-500">試験日を過ぎました</span>
             ) : (
               <>
                 あと{plan.daysUntilExam}

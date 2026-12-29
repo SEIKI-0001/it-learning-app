@@ -86,12 +86,15 @@ export default function TodayHero({
             </>
           )}
         </p>
-        <PaceLine
-          pace={pace}
-          provisionalExam={provisionalExam}
-          chosenMinutes={selectedMinutes}
-          newScheme={newScheme}
-        />
+        {/* 試験日はあるのにペースが無いのは、当日か過ぎた後。過ぎた人への案内は ExamPassedCard が出す。 */}
+        {(pace || !examDate) && (
+          <PaceLine
+            pace={pace}
+            provisionalExam={provisionalExam}
+            chosenMinutes={selectedMinutes}
+            newScheme={newScheme}
+          />
+        )}
         {newScheme && (
           <p className={s.subline}>
             4月以降の試験は新制度の出題になる予定です。教材は現行試験の範囲です。

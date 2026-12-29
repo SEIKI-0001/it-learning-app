@@ -47,6 +47,7 @@ import {
   type PaceView,
 } from "@/components/progress/ProgressCompact";
 import { badgeActionHref } from "@/components/badges/BadgeList";
+import { isExamDatePassed } from "@/lib/examPassed";
 import { nextMilestone, progressTrend, weeklyAnswerBuckets, weekToDate } from "@/lib/progressGrowth";
 import c from "@/components/progress/progressCompact.module.css";
 import t from "@/components/today/todayView.module.css";
@@ -138,7 +139,7 @@ export default function ProgressPage() {
   const examDays = daysUntilExam(profile);
   const computedPace = computeStudyPace({ profile, progress, topics });
   // 残り日数は当日も過去日も 0 になるので、過ぎたかどうかは日付で見る。
-  const examPassed = !!profile?.examDate && profile.examDate < todayLocalDate();
+  const examPassed = isExamDatePassed(profile?.examDate, todayLocalDate());
   const pace: PaceView = examPassed
     ? { label: "試験日を過ぎました", note: "新しい試験日を決めると、毎日の量を逆算します", tone: "neutral" }
     : examDays === 0

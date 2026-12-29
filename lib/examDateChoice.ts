@@ -47,7 +47,7 @@ export function provisionalExamDate(today: Date = new Date()): { date: string; c
 /**
  * 選び方をプロフィールの試験日へ変換する。日付が空なら試験日なし（従来どおり）。
  * current が既に仮の試験日なら、「未定」のまま保存し直しても日付を動かさない
- * （設定を保存するたびに仮の試験日が先へずれるのを防ぐ）。
+ * （設定を保存するたびに仮の試験日が先へずれるのを防ぐ）。過ぎた仮の試験日は決め直す。
  */
 export function resolveExamDateChoice(
   choice: ExamDateChoice | null,
@@ -59,7 +59,8 @@ export function resolveExamDateChoice(
     case "months":
       return { examDate: monthsLater(today, choice.months), examPlan: "decided" };
     case "undecided":
-      if (current?.examPlan === "provisional" && current.examDate) {
+      // 仮の試験日を過ぎていたら引き継がない（未定のまま保存しても、過ぎた日付が残り続けるため）。
+      if (current?.examPlan === "provisional" && current.examDate && current.examDate >= toIso(today)) {
         return { examDate: current.examDate, examPlan: "provisional" };
       }
       return { examDate: provisionalExamDate(today).date, examPlan: "provisional" };

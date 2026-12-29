@@ -53,6 +53,14 @@ describe("resolveExamDateChoice", () => {
     expect(resolveExamDateChoice({ kind: "months", months: 3 }, new Date(2027, 0, 5)).examDate).toBe("2027-04-05");
   });
 
+  it("replaces a provisional date that has already passed", () => {
+    const past = { examDate: "2026-10-11", examPlan: "provisional" };
+    expect(resolveExamDateChoice({ kind: "undecided" }, TODAY, past).examDate).toBe("2027-01-12");
+    // 当日はまだ過ぎていない。
+    const today = { examDate: "2026-10-12", examPlan: "provisional" };
+    expect(resolveExamDateChoice({ kind: "undecided" }, TODAY, today)).toEqual(today);
+  });
+
   it("does not push a saved provisional date forward on every save", () => {
     const current = { examDate: "2026-12-01", examPlan: "provisional" };
     expect(resolveExamDateChoice({ kind: "undecided" }, TODAY, current)).toEqual(current);

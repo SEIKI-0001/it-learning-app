@@ -13,6 +13,7 @@ import { buildTodaysLearningQueue } from "@/lib/learningLoop";
 import { buildTodayPrimaryAction } from "@/lib/todayPrimary";
 import { evaluateGrowthCheckGate } from "@/lib/growthCheck";
 import { buildComebackMission } from "@/lib/comebackMission";
+import { examPassedNotice, recordExamPass } from "@/lib/examPassed";
 import {
   clearStudyAmount,
   defaultDailyMinutes,
@@ -62,6 +63,7 @@ import BottomNav from "@/components/BottomNav";
 import FirstRunGuide from "@/components/guide/FirstRunGuide";
 import LoadingScreen from "@/components/LoadingScreen";
 import ComebackMissionCard from "@/components/today/ComebackMissionCard";
+import ExamPassedCard from "@/components/today/ExamPassedCard";
 import GrowthCheckCard from "@/components/today/GrowthCheckCard";
 import ReadingCheck from "@/components/today/ReadingCheck";
 import TodayBookScope from "@/components/today/TodayBookScope";
@@ -430,6 +432,8 @@ export default function TodayPage() {
   const now = new Date();
   const dateLabel = `${now.getMonth() + 1}月${now.getDate()}日（${"日月火水木金土"[now.getDay()]}）`;
   const date = todayLocalDate();
+  // 試験日を過ぎた人には、結果と次の試験日をたずねる。対象外なら null。
+  const examPassed = examPassedNotice(state, date);
 
   return (
     <main className={s.view}>
@@ -448,6 +452,14 @@ export default function TodayPage() {
 
       <div className={`${s.inner} ${s.body}`}>
         <div className={s.main}>
+          {examPassed && (
+            <div className={s.comeback}>
+              <ExamPassedCard
+                notice={examPassed}
+                onPassed={() => persistState(recordExamPass(state, date))}
+              />
+            </div>
+          )}
           {/* 久しぶりの人へ、重いルートより先に短い再開点を出す */}
           {comeback && (
             <div className={s.comeback}>

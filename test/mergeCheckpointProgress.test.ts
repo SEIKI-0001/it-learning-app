@@ -85,6 +85,7 @@ function fullCheckpointProgress(): CheckpointProgress {
         daysRemaining: 31,
         computedAt: "2026-08-20T00:00:00.000Z",
       },
+      examResult: { examDate: "2026-08-10", result: "passed", date: "2026-08-20" },
     },
     chapterReview: {
       themeExams: {
@@ -341,6 +342,19 @@ describe("gameful state merge", () => {
     const b = { ...base, gameful: { growthCheck: { shownCheckpointIds: ["cp2" as const] } } };
 
     expect(merge(a, b).gameful?.growthCheck?.shownCheckpointIds.sort()).toEqual(["cp1", "cp2"]);
+  });
+
+  it("keeps the exam result for the later exam date", () => {
+    const result = (examDate: string, date: string) => ({
+      ...base,
+      gameful: { examResult: { examDate, result: "passed" as const, date } },
+    });
+    const older = result("2026-10-17", "2026-12-01");
+    const newer = result("2026-11-20", "2026-11-21");
+
+    expect(merge(older, newer).gameful?.examResult?.examDate).toBe("2026-11-20");
+    expect(merge(newer, older).gameful?.examResult?.examDate).toBe("2026-11-20");
+    expect(merge({ ...base, gameful: {} }, older).gameful?.examResult).toEqual(older.gameful.examResult);
   });
 
   it("is idempotent: merging the same state twice adds nothing", () => {

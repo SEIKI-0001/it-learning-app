@@ -17,6 +17,7 @@ import type {
   FinalExamAttempt,
   GamefulState,
   MochitName,
+  ExamResult,
   PaceBudget,
   Pledge,
   QuestReroll,
@@ -113,6 +114,7 @@ function mergeGamefulState(
   const mochitName = mergeMochitName(a.mochitName, b.mochitName);
   const studyAmount = mergeStudyAmount(a.studyAmount, b.studyAmount);
   const paceBudget = mergePaceBudget(a.paceBudget, b.paceBudget);
+  const examResult = mergeExamResult(a.examResult, b.examResult);
 
   return {
     ...(shownCheckpointIds.length > 0 ? { growthCheck: { shownCheckpointIds } } : {}),
@@ -122,7 +124,19 @@ function mergeGamefulState(
     ...(mochitName ? { mochitName } : {}),
     ...(studyAmount ? { studyAmount } : {}),
     ...(paceBudget ? { paceBudget } : {}),
+    ...(examResult ? { examResult } : {}),
   };
+}
+
+/** 試験結果のマージ。新しい試験日への回答を残し、同じ試験日なら先に答えた方を採る。 */
+function mergeExamResult(
+  a: ExamResult | undefined,
+  b: ExamResult | undefined,
+): ExamResult | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  if (a.examDate !== b.examDate) return a.examDate > b.examDate ? a : b;
+  return a.date <= b.date ? a : b;
 }
 
 /**

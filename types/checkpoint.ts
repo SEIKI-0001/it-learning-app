@@ -203,6 +203,20 @@ export type GamefulState = {
   studyAmount?: StudyAmountChoice;
   /** 試験日から逆算した「おまかせ」の量。その日最初に計算した値を当日中は使う。 */
   paceBudget?: PaceBudget;
+  /** 過ぎた試験の結果（本人の申告）。学習内容や評価には影響しない。 */
+  examResult?: ExamResult;
+};
+
+/**
+ * 試験日を過ぎた後に「合格した」と答えた記録（lib/examPassed.ts）。
+ * examDate がいまの試験日と違えば使わない（次の試験日を決めたら、また新しくたずねる）。
+ */
+export type ExamResult = {
+  /** どの試験日への回答か（"YYYY-MM-DD"）。 */
+  examDate: string;
+  result: "passed";
+  /** 答えたローカル日付 "YYYY-MM-DD"。 */
+  date: string;
 };
 
 /**
