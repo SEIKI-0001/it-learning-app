@@ -30,7 +30,8 @@ describe("OsExperience", () => {
     expect(screen.getByText("1 / 3")).toBeInTheDocument();
     expect(screen.getByText("仲介役")).toBeInTheDocument();
     click("解説3");
-    expect(screen.getByText("分類のおさらい")).toBeInTheDocument();
+    expect(screen.getByText("ソフトウェアの分類とOSS")).toBeInTheDocument();
+    expect(screen.getByTestId("os-copyleft")).toHaveTextContent("ソースコードを公開");
   });
 
   it("'play sound' flows App → OS → CPU/Speaker → back to the user", () => {

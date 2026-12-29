@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, onTestFinished } from "vitest";
 import KaisetsuTopicPage from "@/app/kaisetsu/[id]/page";
 import PublicTopicQuiz from "@/components/learn/PublicTopicQuiz";
 import TopicContent from "@/components/learn/TopicContent";
@@ -72,8 +72,13 @@ describe("public kaisetsu page uses the app lesson", () => {
   });
 
   it("体験教材が無いテーマでは、文章のおさらいで「イメージをつかむ」を重ねない", async () => {
+    // 今は全テーマに体験教材があるので、登録を外した状態を作って確かめる
     const id = "mgmt-project-communication";
-    expect(TOPIC_EXPERIENCES[id]).toBeUndefined();
+    const registered = TOPIC_EXPERIENCES[id];
+    delete TOPIC_EXPERIENCES[id];
+    onTestFinished(() => {
+      TOPIC_EXPERIENCES[id] = registered;
+    });
     const topic = getTopic(id)!;
     const { container } = await renderPage(id);
     const recap = container.querySelector(".k-recap")!;

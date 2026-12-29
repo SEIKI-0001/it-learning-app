@@ -58,7 +58,7 @@ function Cycle() {
           );
         })}
       </div>
-      <p className="mt-1 text-center text-[11px] text-gray-400">時計回りに P → D → C → A、そしてまた P へ</p>
+      <p className="mt-1 text-center text-[11px] text-gray-500">時計回りに P → D → C → A、そしてまた P へ</p>
 
       <div className="mt-3 rounded-xl bg-sky-50 px-4 py-3 ring-1 ring-sky-200">
         <div className="text-sm font-bold text-gray-800">
@@ -68,7 +68,7 @@ function Cycle() {
       </div>
 
       <div className="mt-3 flex items-center justify-between">
-        <span className="text-xs text-gray-400">{laps > 0 ? `${laps}周まわった` : "1周目"}</span>
+        <span className="text-xs text-gray-500">{laps > 0 ? `${laps}周まわった` : "1周目"}</span>
         <div className="flex gap-2">
           <button
             onClick={() => setStep(0)}
@@ -97,14 +97,14 @@ function KeyPoint() {
         <div className="rounded-xl bg-gray-50 p-3 text-center ring-1 ring-gray-200">
           <Icon name="ban" className="mx-auto h-6 w-6" />
           <div className="mt-1 text-xs font-bold text-gray-600">やりがちなミス</div>
-          <p className="mt-1 text-[11px] leading-relaxed text-gray-500">
+          <p className="mt-1 text-xs leading-relaxed text-gray-500">
             Check（評価）で「確認した」だけで終わり、次に活かさない。
           </p>
         </div>
         <div className="rounded-xl bg-emerald-50 p-3 text-center ring-1 ring-emerald-200">
           <Icon name="rotate" className="mx-auto h-6 w-6" />
           <div className="mt-1 text-xs font-bold text-emerald-700">正しい使い方</div>
-          <p className="mt-1 text-[11px] leading-relaxed text-gray-600">
+          <p className="mt-1 text-xs leading-relaxed text-gray-600">
             Act（改善）で直し、それを<b>次のPlan</b>に反映してまた回す。
           </p>
         </div>

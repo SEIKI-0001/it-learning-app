@@ -39,7 +39,7 @@ export function TermMap({ step }: { step: number }) {
           </NestBox>
         </NestBox>
       </div>
-      <Takeaway>AI ⊃ 機械学習 ⊃ ディープラーニング。いまの生成AIの多くはディープラーニングで作られている。ルールどおりに動くだけのAIは機械学習の外</Takeaway>
+      <Takeaway><b>AI ⊃ 機械学習 ⊃ ディープラーニング</b>。いまの生成AIの多くはディープラーニングで作られている。ルールどおりに動くだけのAIは機械学習の外</Takeaway>
     </Panel>
   );
 }
@@ -83,7 +83,7 @@ export function Phrases({ step }: { step: number }) {
           ))}
         </tbody>
       </table>
-      <Takeaway>「特徴を自動で抽出」→ ディープラーニング。「もっともらしいが事実と違う」→ ハルシネーション</Takeaway>
+      <Takeaway>「<b>特徴を自動で抽出</b>」→ ディープラーニング。「<b>もっともらしいが事実と違う</b>」→ ハルシネーション</Takeaway>
     </Panel>
   );
 }

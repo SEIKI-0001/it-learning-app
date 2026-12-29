@@ -192,7 +192,7 @@ export function RequirementsStage({
         {vague && phase === 0 && <Waiting />}
         {vague && phase === 1 && <LostWords />}
         {vague && phase === 2 && (
-          <p className="text-center text-[11px] font-bold leading-relaxed text-gray-700">
+          <p className="text-center text-xs font-bold leading-relaxed text-gray-700">
             「使いやすい＝大きな画面かな」「予約だから日時は選べるはず」
             <br />
             <span className="text-gray-500">言葉にされなかった部分は、開発者の想像で埋まる。</span>
@@ -217,7 +217,7 @@ export function RequirementsStage({
 
 function Waiting({ clear }: { clear?: boolean }) {
   return (
-    <p className="pt-6 text-center text-[11px] font-bold leading-relaxed text-gray-500">
+    <p className="pt-6 text-center text-xs font-bold leading-relaxed text-gray-500">
       頭の中の完成イメージは、まだ開発者には見えていない。
       <br />
       {clear ? "→ 条件を1つずつ「要件」として書き出して渡す" : "→ 言葉で伝えてみる"}
@@ -289,7 +289,7 @@ function Stacks({ given, done }: { given: readonly (typeof REQS)[number][]; done
               <div className="text-[10px] font-bold text-emerald-700">完成物</div>
             </div>
           ) : (
-            <div className="text-center text-[10px] text-gray-400">
+            <div className="text-center text-[10px] text-gray-500">
               <Icon name="smartphone" className="mx-auto h-6 w-6 opacity-40" />
               製作前
             </div>

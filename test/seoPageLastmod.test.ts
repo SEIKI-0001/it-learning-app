@@ -9,11 +9,12 @@
 // - 過去問: 問題・選択肢・正解・解説・図表・論点タグ・選択肢ごとの解説・詳しい解説・解説スライドの静止画
 // - 英略語: 用語データ1件
 // - 解説: トピックのデータと、そのトピック専用の解説コンポーネント（components/experiences 配下で、
-//   他の解説から使われていないファイルだけ）のソース
+//   他の解説から使われていないファイルだけ）のソース・最後の「試験ではここを見分ける」（data/topics/takeaways.ts）
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { topicTakeaways } from "@/data/topics/takeaways";
 import { getTopic } from "@/lib/content";
 import { getAllKakomonQuestions } from "@/lib/publicPages/kakomon";
 import {
@@ -136,7 +137,11 @@ function currentFingerprints(): Map<string, string> {
   for (const w of getAllWords()) fp.set(wordPath(w.id), sha(JSON.stringify(w)));
   const sources = experienceSourcesByTopic();
   for (const t of getKaisetsuTopics()) {
-    fp.set(kaisetsuPath(t.id), sha(JSON.stringify(getTopic(t.id)) + "\n" + (sources.get(t.id) ?? "")));
+    const takeaway = topicTakeaways[t.id];
+    fp.set(
+      kaisetsuPath(t.id),
+      sha(JSON.stringify(getTopic(t.id)) + "\n" + (sources.get(t.id) ?? "") + (takeaway ? `\n${JSON.stringify(takeaway)}` : "")),
+    );
   }
   return fp;
 }

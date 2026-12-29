@@ -86,9 +86,9 @@ function WhyStandardize() {
 }
 
 const KINDS = [
-  { icon: "landmark" as IconName, name: "JIS", d: "日本の国家規格（日本産業規格）。国内で正式に定められたもの。" },
-  { icon: "globe" as IconName, name: "ISO", d: "国際規格。ISO（国際標準化機構）が世界共通として定めたもの。" },
-  { icon: "trend-up" as IconName, name: "デファクトスタンダード", d: "公的に決めたわけではないが、広く使われて“事実上の標準”になったもの。" },
+  { icon: "landmark" as IconName, name: "JIS", d: <><b>日本の国家規格</b>（日本産業規格）。国内で正式に定められたもの。</> },
+  { icon: "globe" as IconName, name: "ISO", d: <><b>国際規格</b>。ISO（国際標準化機構）が世界共通として定めたもの。</> },
+  { icon: "trend-up" as IconName, name: "デファクトスタンダード", d: <>公的に決めたわけではないが、<b>広く使われて事実上の標準</b>になったもの。標準化機関が定めるほうは、デジュレスタンダード。</> },
 ];
 
 function Kinds() {
@@ -102,13 +102,13 @@ function Kinds() {
               <Icon name={k.icon} className="h-5 w-5 text-brand-600" />
               <span className="text-sm font-bold text-gray-800">{k.name}</span>
             </div>
-            <p className="mt-1 text-[12px] leading-relaxed text-gray-600">{k.d}</p>
+            <p className="mt-1 text-sm leading-relaxed text-gray-700 [&_b]:font-bold [&_b]:text-gray-900">{k.d}</p>
           </div>
         ))}
       </div>
-      <div className="mt-3 rounded-xl bg-sky-50 px-4 py-2.5 text-xs leading-relaxed text-sky-800 ring-1 ring-sky-200">
+      <div className="mt-3 rounded-xl bg-sky-50 px-4 py-2.5 text-sm leading-relaxed text-sky-900 ring-1 ring-sky-200">
         <InlineIcon name="flag" />商品管理では <b>バーコード（JANコード）</b>＝横線で数字を表す／
-        <b>QRコード</b>＝四角の二次元コードで多くの情報を持てる、もよく出ます。
+        <b>QRコード</b>＝縦と横に情報をもつ2次元コードで、多くの情報を持てる、もよく出ます。
       </div>
     </Panel>
   );

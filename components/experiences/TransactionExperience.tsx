@@ -5,6 +5,7 @@ import type { NodeState } from "./network/NetworkSceneBase";
 import { useReducedMotion } from "./scene/useReducedMotion";
 import { TransactionDioramaScene } from "./transaction/TransactionDioramaScene";
 import type { TransactionSceneProps } from "./transaction/transactionTypes";
+import { Seg } from "./diagram/DiagramParts";
 import { Panel, SectionTitle } from "./ui";
 import { InlineIcon } from "@/components/ui/Pictogram";
 
@@ -15,7 +16,8 @@ import { InlineIcon } from "@/components/ui/Pictogram";
 //      片方だけ成功の状態を、コミットで確定／ロールバックで巻き戻すのを体感。
 //      2.5D の銀行模型（口座A → Transaction Engine → 口座B）で500円が移動し、
 //      途中の「障害発生」で自動ロールバック＝原子性を体験する。
-//   ② 排他制御（ロック）＋ ACID のひとこと
+//   ② 排他制御：ロックなしで起きる更新の消失 → ロックで順番待ち → デッドロック
+//   ③ ACID のひとこと
 // ============================================================================
 
 const START_A = 1000;
@@ -217,6 +219,87 @@ function TransferDemo() {
   );
 }
 
+type LockMode = "none" | "lock";
+const LOCK_ROWS: Record<LockMode, { a: string; b: string; stock: string; bad?: boolean }[]> = {
+  none: [
+    { a: "在庫10を読む", b: "", stock: "10" },
+    { a: "", b: "在庫10を読む", stock: "10" },
+    { a: "1個売れ、9と書く", b: "", stock: "9" },
+    { a: "", b: "2個売れ、8と書く", stock: "8", bad: true },
+  ],
+  lock: [
+    { a: "ロック → 在庫10を読む", b: "", stock: "10" },
+    { a: "", b: "読みたい → 待つ", stock: "10" },
+    { a: "9と書く → ロック解除", b: "", stock: "9" },
+    { a: "", b: "ロック → 9を読み、7と書く", stock: "7" },
+  ],
+};
+
+function LockPanel() {
+  const [mode, setMode] = useState<LockMode>("none");
+  const rows = LOCK_ROWS[mode];
+  return (
+    <Panel>
+      <SectionTitle step={2}>排他制御 ― 同時に更新させない</SectionTitle>
+      <p className="mt-2 text-sm leading-relaxed text-gray-600">
+        在庫10個の商品が、店舗Aで1個、店舗Bで2個、ほぼ同時に売れました。残りは<b className="text-gray-900">7個</b>のはずです。
+      </p>
+      <div className="mt-3">
+        <Seg
+          options={[
+            { value: "none", label: "ロックなし" },
+            { value: "lock", label: "ロックあり" },
+          ]}
+          value={mode}
+          onChange={setMode}
+          testId="lock-mode"
+        />
+      </div>
+      <div className="mt-3 overflow-hidden rounded-xl ring-1 ring-gray-300" data-testid="lock-table">
+        <table className="w-full table-fixed text-[13px] leading-snug [word-break:auto-phrase]">
+          <thead>
+            <tr className="bg-gray-100 text-gray-700">
+              <th className="px-2 py-2 text-left font-bold">店舗Aの処理</th>
+              <th className="px-2 py-2 text-left font-bold">店舗Bの処理</th>
+              <th className="w-14 px-1 py-2 text-center font-bold">在庫</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i} className="border-t border-gray-200 bg-white">
+                <td className="px-2 py-2 text-gray-800">{r.a}</td>
+                <td className="px-2 py-2 text-gray-800">{r.b}</td>
+                <td className={`px-1 py-2 text-center font-bold ${r.bad ? "text-rose-700" : "text-gray-900"}`}>{r.stock}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className={`mt-2 text-sm font-bold ${mode === "none" ? "text-rose-700" : "text-emerald-800"}`} aria-live="polite">
+        {mode === "none" ? "Aの更新がBに上書きされて消え、在庫が1個合わない" : "Aが終わるまでBが待つので、正しく7個になる"}
+      </p>
+
+      <h4 className="mt-5 text-base font-bold text-gray-900">デッドロック</h4>
+      <p className="mt-1 text-sm leading-relaxed text-gray-700">
+        2つの処理が<b className="text-gray-900">互いに、相手がロックしているデータを待ち続け</b>、どちらも進めなくなることです。
+      </p>
+      <div className="mt-2 grid grid-cols-2 gap-2 text-[13px] leading-snug" data-testid="deadlock">
+        <div className="rounded-xl bg-gray-50 px-3 py-2.5 ring-1 ring-gray-200">
+          <p className="font-bold text-gray-900">処理1</p>
+          <p className="mt-1 text-gray-700">「在庫」をロック中</p>
+          <p className="text-rose-700">「売上」が空くのを待つ</p>
+        </div>
+        <div className="rounded-xl bg-gray-50 px-3 py-2.5 ring-1 ring-gray-200">
+          <p className="font-bold text-gray-900">処理2</p>
+          <p className="mt-1 text-gray-700">「売上」をロック中</p>
+          <p className="text-rose-700">「在庫」が空くのを待つ</p>
+        </div>
+      </div>
+      <p className="mt-2 text-sm leading-relaxed text-gray-600">防ぐには、どの処理も<b className="text-gray-900">同じ順番で</b>ロックするようにします。</p>
+    </Panel>
+  );
+}
+
 function Acid() {
   const items = [
     { k: "A", t: "原子性", d: "全部成功か全部なし（中途半端にしない）" },
@@ -226,7 +309,7 @@ function Acid() {
   ];
   return (
     <Panel>
-      <SectionTitle step={2}>信頼できる処理＝ACID特性</SectionTitle>
+      <SectionTitle step={3}>信頼できる処理＝ACID特性</SectionTitle>
       <div className="mt-3 grid grid-cols-2 gap-2.5">
         {items.map((it) => (
           <div key={it.k} className="rounded-xl bg-gray-50 p-3 ring-1 ring-gray-200">
@@ -236,7 +319,7 @@ function Acid() {
               </span>
               <span className="text-sm font-bold text-gray-800">{it.t}</span>
             </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-gray-500">{it.d}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-gray-600">{it.d}</p>
           </div>
         ))}
       </div>
@@ -256,6 +339,7 @@ export default function TransactionExperience() {
       </div>
 
       <TransferDemo />
+      <LockPanel />
       <Acid />
     </div>
   );

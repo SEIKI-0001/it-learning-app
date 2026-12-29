@@ -179,11 +179,11 @@ function MemberSite() {
         />
       </div>
       {step.phase === "leak" && (
-        <p className="mt-2 text-[11px] leading-relaxed text-gray-600">
+        <p className="mt-2 text-xs leading-relaxed text-gray-600">
           ※ 弱いパスワード（spring123 など）は、候補を片っ端からハッシュして探す総当たりで当てられる恐れがあります。
         </p>
       )}
-      <p className="mt-2 text-[11px] leading-relaxed text-gray-500">
+      <p className="mt-2 text-xs leading-relaxed text-gray-500">
         ※ 学習用の簡易変換です（本物の暗号・ハッシュではありません）。実際のハッシュ値は SHA-256 なら64桁など、もっと長くなります。
       </p>
     </Panel>
@@ -370,8 +370,8 @@ export default function EncryptionHashExperience() {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs leading-relaxed text-gray-500">
-          ※ よくある勘違い：「ハッシュ化も復号できる」は誤り。戻せないのがハッシュ化です。また暗号化と圧縮（容量を小さくする）も別物。
+        <p className="mt-3 text-sm leading-relaxed text-gray-700">
+          見分ける決め手は<b className="text-gray-900">鍵で元に戻せるか</b>。圧縮（容量を小さくする）も元に戻せますが、鍵を使わず中身も隠さないので、暗号化とは別物です。
         </p>
       </Panel>
     </div>

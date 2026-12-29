@@ -55,7 +55,7 @@ function FpCounter() {
           >
             <Icon name={f.icon} className="h-5 w-5 text-gray-700" />
             <span className="text-sm font-bold text-gray-800">{f.name}</span>
-            <span className="text-[10px] font-bold text-gray-400">×{f.w}点</span>
+            <span className="text-[10px] font-bold text-gray-500">×{f.w}点</span>
             <div className="ml-auto flex items-center gap-2">
               <button
                 onClick={() => set(f.key, -1)}

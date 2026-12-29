@@ -10,7 +10,9 @@ import AddToReviewButton from "@/components/learn/AddToReviewButton";
 import VisualLearningSection from "@/components/visual-learning/VisualLearningSection";
 import ProcessDemoSection from "@/components/learn/ProcessDemoSection";
 import { getTopicExperience } from "@/components/experiences/registry";
+import { PointsPanel } from "@/components/experiences/diagram/DiagramParts";
 import { ExperienceSlideDeck } from "@/components/experiences/ui";
+import { topicTakeaways } from "@/data/topics/takeaways";
 import Icon, { type IconName } from "@/components/ui/Icon";
 
 export function buildExplanationSlides(topic: Topic): ExplanationSlide[] {
@@ -20,6 +22,7 @@ export function buildExplanationSlides(topic: Topic): ExplanationSlide[] {
   // レジストリから取り出した既存コンポーネントなので createElement で描画する
   // （render 中に新規コンポーネントを定義しているわけではない）。
   const experience = getTopicExperience(topic.id);
+  const takeaway = topicTakeaways[topic.id];
   const explanationKeyPoints = topic.explanation.keyPoints ?? [];
   const explanationSlides: ExplanationSlide[] = [];
 
@@ -27,7 +30,13 @@ export function buildExplanationSlides(topic: Topic): ExplanationSlide[] {
     explanationSlides.push({
       id: "experience",
       label: "体験して理解",
-      content: <ExperienceSlideDeck>{createElement(experience)}</ExperienceSlideDeck>,
+      content: (
+        <ExperienceSlideDeck>
+          {createElement(experience)}
+          {/* 教材の最後に、試験で見分けるポイントをまとめた1枚を足す */}
+          {takeaway && <PointsPanel points={takeaway.points} traps={takeaway.traps} />}
+        </ExperienceSlideDeck>
+      ),
     });
     return explanationSlides;
   } else if (processDemo) {

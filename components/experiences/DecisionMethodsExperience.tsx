@@ -39,9 +39,9 @@ export default function DecisionMethodsExperience() {
           <>専門家の匿名回答を繰り返して<b>予測をまとめる</b>＝デルファイ法</>,
         ]}
         traps={[
-          ["パレート図で原因の構造を調べる", "パレート図は多い順に並べて重点を決める図。原因の構造は特性要因図"],
-          ["ブレーンストーミングで出た案をその場で批判する", "批判せず、とにかく量を出す"],
-          ["デルファイ法はアイデアを広げる手法", "専門家の意見を繰り返し集めて収束させる手法"],
+          ["パレート図で原因の構造を調べる", "パレート図は多い順に並べて**重点を決める**図。原因の構造は**特性要因図**"],
+          ["ブレーンストーミングで出た案をその場で批判する", "**批判せず**、とにかく量を出す"],
+          ["デルファイ法はアイデアを広げる手法", "専門家の意見を繰り返し集めて**収束**させる手法"],
         ]}
       />
     </div>
@@ -531,7 +531,7 @@ function DelphiPanel() {
             </div>
           );
         })}
-        <div className="flex justify-between pl-12 pr-[5.1rem] text-[11px] text-gray-400" aria-hidden>
+        <div className="flex justify-between pl-12 pr-[5.1rem] text-[11px] text-gray-500" aria-hidden>
           <span>{Y0}</span>
           <span>{Y1}</span>
         </div>

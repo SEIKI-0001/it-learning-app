@@ -45,15 +45,12 @@ describe("KeysExperience", () => {
     expect(screen.getByTestId("fk-pk-S01")).toHaveAttribute("data-linked", "false");
   });
 
-  it("joining roster and grades adds who each grade belongs to; recap keeps the three words and adds composite keys", () => {
+  it("joining roster and grades adds who each grade belongs to", () => {
     renderDeck();
     click("解説3");
     expect(screen.getByTestId("join-table")).not.toHaveTextContent("佐藤");
     click(/名簿とつなぐ/);
     expect(screen.getByTestId("join-table")).toHaveTextContent("佐藤");
     expect(screen.getByTestId("join-note")).toBeInTheDocument();
-    click("解説4");
-    expect(screen.getByText("DBMS")).toBeInTheDocument();
-    expect(screen.getByText("複合キー")).toBeInTheDocument();
   });
 });

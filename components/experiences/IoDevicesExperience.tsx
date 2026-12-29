@@ -171,8 +171,8 @@ export default function IoDevicesExperience() {
           <>スマホのタッチパネルは<b>静電容量方式</b>、読出し専用のDVDは<b>DVD-ROM</b></>,
         ]}
         traps={[
-          ["スキャナは紙を扱うから出力装置", "紙の内容をコンピュータへ取り込むので入力装置"],
-          ["BluetoothとNFCは同じくらいの距離", "Bluetoothは数m〜10m程度、NFCは数cmでかざして使う"],
+          ["スキャナは紙を扱うから出力装置", "紙の内容をコンピュータ**へ取り込む**ので入力装置"],
+          ["BluetoothとNFCは同じくらいの距離", "Bluetoothは**数m〜10m程度**、NFCは**数cm**でかざして使う"],
         ]}
       />
     </div>

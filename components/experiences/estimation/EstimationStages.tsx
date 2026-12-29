@@ -51,7 +51,7 @@ export function PersonMonthStage() {
           <div className="rounded-xl bg-gray-50 p-2 ring-1 ring-gray-200">
             <div className="text-[11px] font-bold text-gray-500">掛け算：3人で4か月</div>
             <div className="mt-1.5 flex gap-1">
-              <div className="flex flex-col justify-around text-[10px] font-bold text-gray-400">
+              <div className="flex flex-col justify-around text-[10px] font-bold text-gray-500">
                 {[1, 2, 3].map((p) => (
                   <span key={p} className="flex h-6 items-center">
                     <Icon name="user" className="h-4 w-4 text-gray-400" />
@@ -64,7 +64,7 @@ export function PersonMonthStage() {
                 ))}
               </div>
             </div>
-            <div className="mt-1 pl-5 text-[10px] font-bold text-gray-400">← 4か月 →</div>
+            <div className="mt-1 pl-5 text-[10px] font-bold text-gray-500">← 4か月 →</div>
             {b >= 4 && (
               <p className={`mt-1.5 text-center text-sm font-bold text-gray-800 ${styles.reveal}`} data-testid="est-pm-mul">
                 3 × 4 ＝ <span className="text-brand-600">12人月</span>
@@ -75,7 +75,7 @@ export function PersonMonthStage() {
           <div className={`rounded-xl p-2 ring-1 ${reverse ? "bg-gray-50 ring-gray-200" : "bg-gray-50/40 ring-gray-100"}`}>
             <div className="text-[11px] font-bold text-gray-500">逆算：10人月を2人で</div>
             <div className="mt-1.5 flex gap-1">
-              <div className="flex flex-col justify-around text-[10px] font-bold text-gray-400">
+              <div className="flex flex-col justify-around text-[10px] font-bold text-gray-500">
                 {[1, 2].map((p) => (
                   <span key={p} className="flex h-6 items-center">
                     <Icon name="user" className="h-4 w-4 text-gray-400" />
@@ -89,7 +89,7 @@ export function PersonMonthStage() {
                 ))}
               </div>
             </div>
-            <div className="mt-1 pl-5 text-[10px] font-bold text-gray-400" data-testid="est-pm-months">
+            <div className="mt-1 pl-5 text-[10px] font-bold text-gray-500" data-testid="est-pm-months">
               {reverse ? `${cols}か月目` : "← ?か月 →"}
             </div>
             {b >= 10 && (
@@ -302,7 +302,7 @@ export function StaffChangeStage() {
                 }),
               )}
             </div>
-            <div className="mt-1 grid text-center text-[9px] font-bold text-gray-400" style={{ gridTemplateColumns: `${EARLY}fr ${DAYS - EARLY}fr` }}>
+            <div className="mt-1 grid text-center text-[9px] font-bold text-gray-500" style={{ gridTemplateColumns: `${EARLY}fr ${DAYS - EARLY}fr` }}>
               <span>1〜5日目</span>
               <span>6〜10日目</span>
             </div>
@@ -416,7 +416,7 @@ export function MethodStage() {
       <ul className="mt-3 space-y-2.5" data-testid="est-method" data-answered={answered.size}>
         {METHOD_SCENES.map((s, i) => (
           <li key={i} className="rounded-xl bg-gray-50 p-3 ring-1 ring-gray-200">
-            <p className="text-sm font-bold leading-relaxed text-gray-800">
+            <p className="text-sm font-medium leading-relaxed text-gray-800">
               <InlineIcon name={s.icon} className="text-gray-500" />
               {s.text}
             </p>
@@ -443,7 +443,7 @@ export function MethodStage() {
               </li>
             ))}
           </ol>
-          <p className="mt-2 text-[11px] leading-relaxed text-gray-500">
+          <p className="mt-2 text-xs leading-relaxed text-gray-500">
             ※ 積上げ法＝<b>ボトムアップ見積法</b>、LOC法＝<b>プログラムステップ法</b>とも呼ばれます。
           </p>
         </div>

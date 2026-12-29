@@ -63,11 +63,11 @@ function Loop() {
   );
 }
 
-const USES: { icon: IconName; t: string; d: string }[] = [
-  { icon: "factory", t: "工場", d: "機械にセンサーを付け、稼働状況や故障の予兆を遠隔で把握。" },
-  { icon: "home", t: "家", d: "スマート家電を外出先からスマホで操作・確認。" },
-  { icon: "sprout", t: "農業", d: "畑の温度・湿度を測り、自動で水やり。" },
-  { icon: "heart-pulse", t: "健康", d: "腕時計が心拍を測り、データを記録・通知。" },
+const USES: { icon: IconName; t: string; d: ReactNode }[] = [
+  { icon: "factory", t: "工場", d: <>機械にセンサーを付け、稼働状況や<b>故障の予兆</b>を遠隔で把握。</> },
+  { icon: "home", t: "家", d: <>スマート家電を外出先から<b>遠隔で操作</b>・確認。</> },
+  { icon: "sprout", t: "農業", d: <>畑の温度・湿度を測り、<b>自動で水やり</b>。</> },
+  { icon: "heart-pulse", t: "健康", d: <>腕時計が心拍を測り、<b>異変を通知</b>。</> },
 ];
 
 function Uses({ step }: { step: number }) {
@@ -81,7 +81,7 @@ function Uses({ step }: { step: number }) {
               <Icon name={u.icon} className="h-5 w-5 text-brand-600" />
               <span className="text-sm font-bold text-gray-800">{u.t}</span>
             </div>
-            <p className="mt-1 text-xs leading-relaxed text-gray-600">{u.d}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-gray-700 [&_b]:font-bold [&_b]:text-gray-900">{u.d}</p>
           </div>
         ))}
       </div>

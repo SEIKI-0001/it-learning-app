@@ -65,7 +65,7 @@ export function SensorActuatorPanel({ step }: { step: number }) {
               <span className="min-w-0 flex-1 text-[12px] leading-snug text-gray-700">{p.what}</span>
             </div>
             {i < PARTS.length - 1 && (
-              <p className="text-center text-[11px] leading-4 text-gray-400" aria-hidden>
+              <p className="text-center text-[11px] leading-4 text-gray-500" aria-hidden>
                 ↓
               </p>
             )}
@@ -207,7 +207,7 @@ export function IotNetworkPowerPanel({ step }: { step: number }) {
             >
               {n}
             </span>
-            {i < arr.length - 1 && <span className="text-[11px] text-gray-400">))</span>}
+            {i < arr.length - 1 && <span className="text-[11px] text-gray-500">))</span>}
           </div>
         ))}
       </div>

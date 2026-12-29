@@ -86,6 +86,7 @@ import SystemPlanningRfpExperience from "./SystemPlanningRfpExperience";
 import SystemDesignExperience from "./SystemDesignExperience";
 import PmbokExperience from "./PmbokExperience";
 import RaciExperience from "./RaciExperience";
+import ProjectCommunicationExperience from "./ProjectCommunicationExperience";
 import ProcessingArchitectureExperience from "./ProcessingArchitectureExperience";
 import BackupExperience from "./BackupExperience";
 import FileSystemExperience from "./FileSystemExperience";
@@ -194,6 +195,7 @@ export const TOPIC_EXPERIENCES: Record<string, ComponentType> = {
   "mgmt-system-design": SystemDesignExperience,
   "mgmt-pmbok-basics": PmbokExperience,
   "mgmt-project-resource": RaciExperience,
+  "mgmt-project-communication": ProjectCommunicationExperience,
   "tech-system-processing-architecture": ProcessingArchitectureExperience,
   "tech-file-system": FileSystemExperience,
   "tech-backup": BackupExperience,

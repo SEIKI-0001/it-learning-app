@@ -101,11 +101,11 @@ function RiskLedger({ state }: { state: StoryState }) {
     <div className="mt-3 rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200" data-testid="isms-ledger">
       <div className="text-[11px] font-bold text-gray-500">リスク台帳</div>
       {rows.length === 0 ? (
-        <p className="mt-1 text-[12px] text-gray-400">まだ何も書かれていません</p>
+        <p className="mt-1 text-[12px] text-gray-500">まだ何も書かれていません</p>
       ) : (
         <table className="mt-1 w-full text-left text-[12px]">
           <thead>
-            <tr className="text-[10px] text-gray-400">
+            <tr className="text-[10px] text-gray-500">
               <th className="py-0.5 font-bold">リスク</th>
               <th className="w-[3.6rem] py-0.5 text-center font-bold">レベル</th>
               <th className="w-[3.2rem] py-0.5 text-center font-bold">対応</th>
@@ -251,7 +251,7 @@ function RecapPanel() {
             </span>
             <div className="min-w-0 text-[12.5px] leading-snug">
               <b className="text-gray-900">{p.name}</b>
-              <span className="ml-1.5 text-[11px] font-bold text-gray-400">{p.months}</span>
+              <span className="ml-1.5 text-[11px] font-bold text-gray-500">{p.months}</span>
               <p className="text-gray-700">{p.what}</p>
             </div>
           </li>

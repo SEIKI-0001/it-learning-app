@@ -45,7 +45,7 @@ export function SwitchPlay() {
           <li key={w} className="flex flex-col items-stretch text-center">
             <span className="whitespace-nowrap pb-1 font-mono text-lg font-bold tabular-nums text-gray-800">
               {w}
-              <span className="font-sans text-[11px] text-gray-400">
+              <span className="font-sans text-[11px] text-gray-500">
                 (<Pow n={WEIGHTS.length - 1 - i} />)
               </span>
             </span>

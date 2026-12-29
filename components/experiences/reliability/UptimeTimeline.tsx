@@ -160,7 +160,7 @@ export function UptimeTimeline({ mtbf, mttr, focus, reducedMotion }: { mtbf: num
         </span>
       </div>
 
-      <div className="mt-1 flex justify-between text-[10px] font-bold text-gray-400">
+      <div className="mt-1 flex justify-between text-[10px] font-bold text-gray-500">
         <span>0h</span>
         <span>
           {segs.length / 2}サイクル＝{end}h（目盛りは600hで固定）
