@@ -38,7 +38,7 @@ export default function PastExamQuestionCard({
   const isCorrect = selected !== null && selected === question.correctChoice;
 
   return (
-    <article className="rounded-xl border border-gray-200 bg-white">
+    <article data-quiz-card tabIndex={-1} className="rounded-xl border border-gray-200 bg-white">
       <div className="border-b border-gray-100 px-4 py-3">
         <p className="text-xs font-semibold text-brand-600">
           問{question.questionNumber} / {total}
@@ -74,7 +74,7 @@ export default function PastExamQuestionCard({
         </fieldset>
 
         {revealAnswer && (
-          <div className="mt-4 space-y-3">
+          <div data-quiz-feedback className="mt-4 space-y-3">
             <p
               className={`text-sm font-semibold ${
                 isCorrect ? "text-brand-700" : "text-accent-700"

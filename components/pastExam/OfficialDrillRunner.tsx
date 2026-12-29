@@ -28,6 +28,13 @@ import { getLessonHref } from "@/lib/learningCatalog";
 import { getTopic } from "@/lib/content";
 import PastExamQuestionCard from "@/components/pastExam/PastExamQuestionCard";
 import Button, { buttonClass } from "@/components/ui/Button";
+import {
+  PagingBar,
+  ignoreHeldEnter,
+  useEnterToAdvance,
+  useRevealAboveBar,
+  useScrollToTopOnPageChange,
+} from "@/components/learn/slidePaging";
 
 type Props = {
   stage: DrillSelectionStage;
@@ -53,6 +60,12 @@ export default function OfficialDrillRunner({ stage, title, questions, todayTask
   );
   const enteredAtRef = useRef<number>(0);
   const finishedRef = useRef(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const answeredCount = Object.keys(answers).length;
+  useScrollToTopOnPageChange(index, rootRef);
+  useRevealAboveBar(answeredCount, rootRef);
+  useEnterToAdvance(answeredCount, index, rootRef, nextRef);
   // 1問ごとの所要時間の基準。問題を切り替えたら測り直す。
   useEffect(() => {
     enteredAtRef.current = Date.now();
@@ -150,12 +163,12 @@ export default function OfficialDrillRunner({ stage, title, questions, todayTask
   };
 
   return (
-    <div className="space-y-4">
+    <div ref={rootRef} className="space-y-4">
       <div className="flex items-center gap-3">
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-gray-200">
           <div
             className="h-full rounded-full bg-brand-500 transition-all"
-            style={{ width: `${(Object.keys(answers).length / drillQuestions.length) * 100}%` }}
+            style={{ width: `${(answeredCount / drillQuestions.length) * 100}%` }}
           />
         </div>
         <span className="shrink-0 text-xs tabular-nums text-gray-500">
@@ -175,18 +188,22 @@ export default function OfficialDrillRunner({ stage, title, questions, todayTask
       />
 
       {selected !== null && (
-        <Button
-          className="w-full"
-          onClick={() => {
-            if (isLast) {
-              finish();
-              return;
-            }
-            setIndex((i) => i + 1);
-          }}
-        >
-          {isLast ? "結果を見る" : "次の問題へ"}
-        </Button>
+        <PagingBar>
+          <Button
+            ref={nextRef}
+            className="w-full"
+            onKeyDown={ignoreHeldEnter}
+            onClick={() => {
+              if (isLast) {
+                finish();
+                return;
+              }
+              setIndex((i) => i + 1);
+            }}
+          >
+            {isLast ? "結果を見る" : "次の問題へ"}
+          </Button>
+        </PagingBar>
       )}
     </div>
   );

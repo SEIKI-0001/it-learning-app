@@ -57,7 +57,12 @@ export default function TrialFlow({
 
   return (
     <>
-      <div onPointerDownCapture={start} onKeyDownCapture={start}>
+      {/* 登録の固定バーが出ている間は、解説の「前へ・次へ」をその上に付ける */}
+      <div
+        onPointerDownCapture={start}
+        onKeyDownCapture={start}
+        className={completed && !dismissed && !cardVisible ? "max-sm:[--app-nav-height:73px]" : undefined}
+      >
         <ExperienceSlideDeck onActiveChange={onActiveChange}>
           <NetworkAddressExperience />
         </ExperienceSlideDeck>

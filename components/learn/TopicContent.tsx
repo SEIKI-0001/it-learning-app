@@ -15,7 +15,7 @@ import { ExperienceSlideDeck } from "@/components/experiences/ui";
 import { topicTakeaways } from "@/data/topics/takeaways";
 import Icon, { type IconName } from "@/components/ui/Icon";
 
-export function buildExplanationSlides(topic: Topic): ExplanationSlide[] {
+export function buildExplanationSlides(topic: Topic, quizHref?: string): ExplanationSlide[] {
   const processDemo = topic.processDemo;
   // テーマ専用に作り込んだ「体験コンポーネント」があれば、汎用カード図解の
   // 代わりにそれを描画する（テーマごとに見せ方を最適化するための仕組み）。
@@ -31,7 +31,7 @@ export function buildExplanationSlides(topic: Topic): ExplanationSlide[] {
       id: "experience",
       label: "体験して理解",
       content: (
-        <ExperienceSlideDeck>
+        <ExperienceSlideDeck quizHref={quizHref}>
           {createElement(experience)}
           {/* 教材の最後に、試験で見分けるポイントをまとめた1枚を足す */}
           {takeaway && <PointsPanel points={takeaway.points} traps={takeaway.traps} />}
@@ -121,11 +121,14 @@ export function buildExplanationSlides(topic: Topic): ExplanationSlide[] {
 export default function TopicContent({
   topic,
   showCheckQuestions = true,
+  quizHref,
 }: {
   topic: Topic;
   showCheckQuestions?: boolean;
+  /** 解説の最後から進む確認問題（例: "#lesson-quiz"）。 */
+  quizHref?: string;
 }) {
-  const explanationSlides = buildExplanationSlides(topic);
+  const explanationSlides = buildExplanationSlides(topic, quizHref);
 
   return (
     <div className="space-y-8">
@@ -162,7 +165,7 @@ export default function TopicContent({
       )}
 
       {/* 解説: 内容を1枚ずつ横に進める */}
-      <ExplanationSlides title="解説" slides={explanationSlides} />
+      <ExplanationSlides title="解説" slides={explanationSlides} quizHref={quizHref} />
 
       {/* ③ 確認問題（today では完了クイズを別に出すため非表示にできる） */}
       {showCheckQuestions && (

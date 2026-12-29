@@ -50,7 +50,12 @@ function answer(index: number, correct: boolean) {
   const q = mocks.built[index];
   const key = correct ? q.correctKey : KEYS.find((k) => k !== q.correctKey)!;
   fireEvent.click(choice(key));
-  fireEvent.click(screen.getByRole("button", { name: /次の問題|結果を見る/ }));
+  const next = screen.getByRole("button", { name: /次の問題|結果を見る/ });
+  // 回答後はそのまま Enter で進める。押しっぱなしの連続入力では進めない。
+  expect(next).toHaveFocus();
+  expect(next.closest(".paging-bar")).not.toBeNull();
+  expect(fireEvent.keyDown(next, { key: "Enter", repeat: true })).toBe(false);
+  fireEvent.click(next);
   return q;
 }
 
