@@ -150,7 +150,7 @@ function Tradeoff() {
                 <span className="text-sm font-bold text-gray-800">
                   <Icon name={g.icon} className="mr-1 inline-block h-3.5 w-3.5 align-middle" />{g.name}
                 </span>
-                <div className="text-[10px] text-gray-400">{g.sub}</div>
+                <div className="text-[10px] text-gray-500">{g.sub}</div>
               </div>
               <div className="h-5 flex-1 overflow-hidden rounded-full bg-gray-100 ring-1 ring-gray-200">
                 <div

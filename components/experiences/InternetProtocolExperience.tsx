@@ -102,7 +102,7 @@ function ProtocolTable() {
                 <td className="whitespace-nowrap px-3 py-2.5 align-top font-mono text-sm font-bold text-brand-700">
                   {r.k}
                 </td>
-                <td className="px-3 py-2.5 text-sm text-gray-700">{r.d}</td>
+                <td className="py-2.5 pr-3 text-sm text-gray-700 [overflow-wrap:anywhere]">{r.d}</td>
               </tr>
             ))}
           </tbody>

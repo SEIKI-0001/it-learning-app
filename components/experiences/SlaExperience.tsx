@@ -30,7 +30,7 @@ function WhatIs() {
         <div className="flex flex-col items-center">
           <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">約束（SLA）</span>
           <span className="text-lg text-gray-300">⇄</span>
-          <span className="text-[10px] text-gray-400">サービス提供</span>
+          <span className="text-[10px] text-gray-500">サービス提供</span>
         </div>
         <div className="rounded-xl bg-gray-50 px-3 py-3 text-center ring-1 ring-gray-200">
           <Icon name="user" className="mx-auto h-7 w-7 text-gray-700" />
@@ -109,7 +109,7 @@ function Availability() {
         例：月〜土の8時〜20時に提供し、稼働率99%で合意したなら、1週間は 6日 × 12時間 ＝ 72時間。
         止まってよいのは 72時間 × 1% ＝ <b>0.72時間（約43分）</b>です。
       </div>
-      <p className="mt-3 text-center text-xs text-gray-400">高い稼働率ほど安心だが、設備や費用も増える</p>
+      <p className="mt-3 text-center text-xs text-gray-500">高い稼働率ほど安心だが、設備や費用も増える</p>
     </Panel>
   );
 }
@@ -142,7 +142,7 @@ function CalcStep({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[12px] font-bold leading-tight text-gray-700">{label}</span>
-        {note && <span className="block truncate text-[11px] leading-tight text-gray-400">{note}</span>}
+        {note && <span className="block truncate text-[11px] leading-tight text-gray-500">{note}</span>}
       </span>
       <span className={`flex-none text-right text-[16px] font-bold tabular-nums ${highlight ? "text-brand-700" : "text-gray-900"}`}>
         {value}

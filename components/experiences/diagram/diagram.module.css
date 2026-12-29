@@ -54,3 +54,17 @@
     animation: none;
   }
 }
+
+/* 「試験ではここを見分ける」の決め手の語句。太字だけだと本文の太字と区別できないので、下線マーカーを引く。
+   色は brand の濃淡から取り、各テーマの色ランプにそのまま従う。 */
+.points b,
+.traps b {
+  font-weight: 700;
+  color: var(--color-gray-900);
+  background-image: linear-gradient(transparent 62%, var(--key-marker, var(--color-brand-100)) 62%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.traps b {
+  --key-marker: var(--color-emerald-100);
+}

@@ -32,7 +32,7 @@ function FlatWithReason({ reason, children }: { reason: string; children: ReactN
     <div data-scene-fallback={reason}>
       {children}
       {/* 理由は data 属性とコンソールにだけ残し、画面には一言だけ出す */}
-      <p className="mt-1 text-center text-[10px] text-gray-400" data-testid="scene3d-fallback">
+      <p className="mt-1 text-center text-[10px] text-gray-500" data-testid="scene3d-fallback">
         この端末では簡易表示になっています
       </p>
     </div>

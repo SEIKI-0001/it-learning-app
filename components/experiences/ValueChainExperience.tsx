@@ -204,7 +204,7 @@ function Support() {
                 <Icon name={picked ? "ban" : s.icon} className={`h-5 w-5 ${picked ? "text-rose-600" : "text-gray-600"}`} />
                 <span className={`text-sm font-bold ${picked ? "text-rose-700" : "text-gray-800"}`}>{s.name}</span>
               </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-gray-500">{picked ? "タップで元に戻す" : `${s.d}（止めてみる）`}</p>
+              <p className="mt-1 text-xs leading-relaxed text-gray-500">{picked ? "タップで元に戻す" : `${s.d}（止めてみる）`}</p>
             </button>
           );
         })}

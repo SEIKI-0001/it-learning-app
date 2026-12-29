@@ -29,13 +29,13 @@ function WhatIsRisk() {
         <div className="text-center">
           <Icon name="storm" className="mx-auto h-7 w-7 text-gray-700" />
           <div className="mt-1 text-[11px] font-bold text-gray-600">雨が降るかも</div>
-          <div className="text-[10px] text-gray-400">＝リスク</div>
+          <div className="text-[10px] text-gray-500">＝リスク</div>
         </div>
         <span className="text-xl text-gray-300">→</span>
         <div className="text-center">
           <Icon name="shield" className="mx-auto h-7 w-7 text-gray-700" />
           <div className="mt-1 text-[11px] font-bold text-gray-600">傘を用意</div>
-          <div className="text-[10px] text-gray-400">＝備え</div>
+          <div className="text-[10px] text-gray-500">＝備え</div>
         </div>
       </div>
       <div className="mt-3 rounded-xl bg-gray-50 px-4 py-3 text-sm leading-relaxed text-gray-800 ring-1 ring-gray-200">

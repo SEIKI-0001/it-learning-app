@@ -543,7 +543,7 @@ export default function ComputerCoreExperience() {
                   </span>
                 </div>
                 <p className="mt-0.5 text-sm leading-relaxed text-gray-600">{p.d}</p>
-                <p className="mt-1 text-xs text-gray-400">たとえ：{p.ex}</p>
+                <p className="mt-1 text-xs text-gray-500">たとえ：{p.ex}</p>
               </div>
             </li>
           ))}

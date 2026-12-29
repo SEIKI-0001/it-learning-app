@@ -117,7 +117,7 @@ function DivisionLadder() {
           </span>
           <span className="whitespace-nowrap text-sm font-bold text-gray-700" data-testid="binary-remainder-box">
             → <span className="font-mono text-lg text-gray-900">{2 ** i}</span>
-            <span className="text-[11px] text-gray-400">
+            <span className="text-[11px] text-gray-500">
               (<Pow n={i} />)
             </span>
             の箱

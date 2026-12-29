@@ -80,14 +80,14 @@ function Sorter() {
       >
         <div className="text-[11px] font-bold text-gray-700">
           {c.short}
-          <span className="ml-1 font-mono text-[10px] text-gray-400">{q}</span>
+          <span className="ml-1 font-mono text-[10px] text-gray-500">{q}</span>
         </div>
         {item ? (
           <div className="mt-1 rounded-lg bg-white/80 px-1.5 py-1 text-[10px] font-bold leading-tight text-gray-700">
             {item.t}
           </div>
         ) : (
-          <div className="mt-1 text-center text-[10px] text-gray-300">（まだ空き）</div>
+          <div className="mt-1 text-center text-[10px] text-gray-500">（まだ空き）</div>
         )}
       </div>
     );
@@ -128,7 +128,7 @@ function Sorter() {
       {/* 出来事カード＋2つの質問 */}
       {!done && ev && (
         <div className="mt-4 rounded-xl bg-gray-50 p-3 ring-1 ring-gray-200">
-          <div className="text-[11px] font-bold text-gray-400">
+          <div className="text-[11px] font-bold text-gray-500">
             出来事 {idx + 1} / {EVENTS.length}
           </div>
           <p className="mt-1 text-sm font-bold text-gray-800">

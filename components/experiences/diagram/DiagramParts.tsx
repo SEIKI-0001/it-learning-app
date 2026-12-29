@@ -1,7 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Icon from "@/components/ui/Icon";
 import { Panel, SectionTitle } from "../ui";
+import d from "./diagram.module.css";
 
 // 図解中心の解説（組織形態・PMBOK・RACI など）で共通の小さな部品。
 //   Lead      : 冒頭の導入（1〜2文）
@@ -115,12 +117,21 @@ export function Caption({ children, className = "" }: { children: ReactNode; cla
   return <div className={`text-[11px] font-bold text-gray-500 ${className}`}>{children}</div>;
 }
 
+/** 文字列の **…** を <b> にする（データに書いた要点で、覚える語句だけを強調するため）。 */
+export function emphasize(node: ReactNode): ReactNode {
+  if (typeof node !== "string" || !node.includes("**")) return node;
+  return node.split("**").map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part));
+}
+
+// 解説の最後に置く「試験ではここを見分ける」。
+// <b>（データでは **…**）は下線マーカーで目立たせる。答えの決め手になる語句だけに付け、1行全部には付けない。
 export function PointsPanel({
   step,
   points,
   traps,
 }: {
-  step: number;
+  /** 省略すると番号の代わりに的のアイコンを出す（教材側のスライド番号に依存しない共通の締め） */
+  step?: number;
   /** 覚える要点（1行ずつ） */
   points: ReactNode[];
   /** よくある取り違え：[誤解, 正しくは] */
@@ -128,34 +139,38 @@ export function PointsPanel({
 }) {
   return (
     <Panel>
-      <SectionTitle step={step}>試験ではここを見分ける</SectionTitle>
-      <ul className="mt-3 space-y-1.5" data-testid="points">
+      <SectionTitle step={step} icon="target">試験ではここを見分ける</SectionTitle>
+      <ul className={`mt-3 divide-y divide-gray-200 border-y border-gray-200 ${d.points}`} data-testid="points">
         {points.map((p, i) => (
-          <li key={i} className="flex gap-2 text-sm leading-relaxed text-gray-700">
-            <span aria-hidden className="text-brand-500">
-              ✓
-            </span>
-            <span>{p}</span>
+          <li key={i} className="flex items-start gap-2.5 py-2.5 text-[15px] leading-relaxed text-gray-700 [word-break:auto-phrase]">
+            <Icon name="check" className="mt-1 h-4 w-4 flex-none text-brand-600" />
+            <span className="min-w-0">{emphasize(p)}</span>
           </li>
         ))}
       </ul>
       {traps.length > 0 && (
-        <div className="mt-4 space-y-2">
-          <Caption>よくある取り違え</Caption>
-          {traps.map(([wrong, right], i) => (
-            <div key={i} className="rounded-xl bg-gray-50 px-3 py-2 text-[13px] leading-relaxed ring-1 ring-gray-200">
-              <p className="text-rose-700">
-                <span aria-hidden>✕ </span>
-                <span className="sr-only">誤り：</span>
-                {wrong}
-              </p>
-              <p className="mt-0.5 font-bold text-emerald-800">
-                <span aria-hidden>○ </span>
-                <span className="sr-only">正しくは：</span>
-                {right}
-              </p>
-            </div>
-          ))}
+        <div className="mt-5">
+          <h4 className="text-sm font-bold text-gray-900">よくある取り違え</h4>
+          <ul className={`mt-2 space-y-2 ${d.traps}`} data-testid="traps">
+            {traps.map(([wrong, right], i) => (
+              <li key={i} className="rounded-xl bg-gray-50 px-3 py-2.5 leading-relaxed ring-1 ring-gray-200 [word-break:auto-phrase]">
+                <p className="flex items-start gap-2 text-[13px] text-gray-600">
+                  <Icon name="x" className="mt-[3px] h-4 w-4 flex-none text-rose-600" />
+                  <span className="min-w-0">
+                    <span className="sr-only">誤り：</span>
+                    {emphasize(wrong)}
+                  </span>
+                </p>
+                <p className="mt-1 flex items-start gap-2 text-sm text-gray-800">
+                  <Icon name="check" className="mt-[3px] h-4 w-4 flex-none text-emerald-600" />
+                  <span className="min-w-0">
+                    <span className="sr-only">正しくは：</span>
+                    {emphasize(right)}
+                  </span>
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </Panel>

@@ -158,7 +158,7 @@ function CeoSimulator() {
           </div>
         </div>
       ) : (
-        <p className="mt-3 text-center text-xs text-gray-400">↑ 4つの手をタップして、結果を見比べよう</p>
+        <p className="mt-3 text-center text-xs text-gray-500">↑ 4つの手をタップして、結果を見比べよう</p>
       )}
 
       {allTried && (

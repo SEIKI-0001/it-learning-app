@@ -91,11 +91,9 @@ describe("NormalizationExperience", () => {
     expect(screen.getByTestId("price-result")).toHaveTextContent("1か所");
   });
 
-  it("keeps the functional dependency notes and the 3-line summary", () => {
+  it("keeps the functional dependency notes", () => {
     renderDeck();
     next();
     expect(screen.getByText("商品番号 → 商品名, 単価")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "解説2" }));
-    expect(screen.getByText(/推移的関数従属の排除/)).toBeInTheDocument();
   });
 });

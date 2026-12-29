@@ -81,7 +81,7 @@ function PastTerm({ name }: { name: string }) {
 }
 
 function Time({ children }: { children: ReactNode }) {
-  return <div className="mb-1 font-mono text-[11px] font-bold text-gray-400">{children}</div>;
+  return <div className="mb-1 font-mono text-[11px] font-bold text-gray-500">{children}</div>;
 }
 
 function Speech({ who, mood, children }: { who: NonNullable<Beat["who"]>; mood?: Beat["mood"]; children: ReactNode }) {
@@ -269,7 +269,7 @@ export function StoryDay({
             </button>
           </>
         ) : (
-          <div className="mt-3 flex items-center justify-between gap-2 text-[12px] font-bold text-gray-400">
+          <div className="mt-3 flex items-center justify-between gap-2 text-[12px] font-bold text-gray-500">
             <span aria-live="polite">{waiting ? "選ぶと続きが始まります" : `${shown} / ${beats.length}`}</span>
             {!waiting && (
               <button

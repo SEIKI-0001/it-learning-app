@@ -81,7 +81,7 @@ function CopyDemo() {
         <tbody>
           {rows.map((r) => (
             <tr key={r.row} className="border-t border-gray-100">
-              <td className="py-2 font-mono text-xs text-gray-400">C{r.row}</td>
+              <td className="py-2 font-mono text-xs text-gray-500">C{r.row}</td>
               <td className="py-2 font-mono">{r.price}</td>
               <td className={`py-2 font-mono text-xs ${r.broken ? "text-rose-600" : "text-gray-700"}`}>
                 {r.filled ? r.formula : "—"}

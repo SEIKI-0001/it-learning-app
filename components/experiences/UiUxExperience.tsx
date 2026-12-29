@@ -350,11 +350,11 @@ export default function UiUxExperience() {
         points={[
           <>情報デザインは<b>誰が・何のために・どこで使うか</b>から考え、近接・対比などで視線を導く</>,
           <>LATCH＝<b>L</b>ocation 場所・<b>A</b>lphabet 名前・<b>T</b>ime 時間・<b>C</b>ategory 種類・<b>H</b>ierarchy 階層</>,
-          <>UI＝操作する接点、UX＝利用前後を含む体験全体</>,
+          <>UI＝操作する<b>接点</b>、UX＝利用前後を含む<b>体験全体</b></>,
         ]}
         traps={[
-          ["Hierarchy は日時順のこと", "日時順は Time。Hierarchy は順位や上下関係"],
-          ["UX は画面デザインのこと", "画面は UI。UX は知る・使う・問い合わせるまでの体験全体"],
+          ["Hierarchy は日時順のこと", "日時順は **Time**。Hierarchy は**順位や上下関係**"],
+          ["UX は画面デザインのこと", "画面は **UI**。UX は知る・使う・問い合わせるまでの**体験全体**"],
         ]}
       />
     </div>

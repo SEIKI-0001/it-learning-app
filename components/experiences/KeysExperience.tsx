@@ -446,28 +446,6 @@ export default function KeysExperience() {
       <PrimaryKeyPanel />
       <LinkExperience />
       <JoinPanel />
-
-      <Panel>
-        <SectionTitle step={4}>言葉をおさらい</SectionTitle>
-        <ul className="mt-3 space-y-2 text-sm">
-          <li className="rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200">
-            <b>DBMS</b>：データベースを管理するソフトウェア（名簿を管理する先生）。
-          </li>
-          <li className="rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200">
-            <b className="text-rose-700">主キー</b>：表の1行を重複なく見分ける項目（学生番号）。<b>重複も空っぽもダメ</b>。
-          </li>
-          <li className="rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200">
-            <b className="text-brand-700">外部キー</b>：別の表の主キーを参照してつなぐ項目（成績表の学生番号）。
-          </li>
-          <li className="rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200">
-            <b>参照整合性</b>：外部キーの値は、参照先の主キーに必ず存在しなければならない決まり（S09の成績は登録できない）。
-          </li>
-          <li className="rounded-xl bg-gray-50 px-3 py-2 ring-1 ring-gray-200">
-            <b>複合キー</b>：1列では見分けられないとき、複数の列を組み合わせた主キー。成績表は S01 が2行あるので、
-            <b>学生番号＋科目</b>の組で1行が決まる。
-          </li>
-        </ul>
-      </Panel>
     </div>
   );
 }

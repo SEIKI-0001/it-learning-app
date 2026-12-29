@@ -224,7 +224,7 @@ function Stack() {
         <br />
         {MODEL_FOOD[model]}
       </div>
-      <p className="mt-2 text-center text-xs text-gray-400">
+      <p className="mt-2 text-center text-xs text-gray-500">
         大事なのはサービス名より「どこまで相手に任せるか」。上に行くほど完成品に近い
       </p>
     </Panel>

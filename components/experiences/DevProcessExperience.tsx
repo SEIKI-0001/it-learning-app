@@ -123,10 +123,10 @@ function Compare() {
     <Panel>
       <SectionTitle step={3}>ウォーターフォールとアジャイルをくらべる</SectionTitle>
       <div className="mt-3 overflow-hidden rounded-xl ring-1 ring-gray-300">
-        <table className="w-full text-sm">
+        <table className="w-full table-fixed text-[13px] [overflow-wrap:anywhere]">
           <thead>
             <tr className="bg-gray-100 text-gray-700">
-              <th className="px-2 py-2 text-left font-bold"> </th>
+              <th className="w-[24%] px-2 py-2 text-left font-bold"> </th>
               <th className="px-2 py-2 text-center font-bold text-gray-900">ウォーターフォール</th>
               <th className="px-2 py-2 text-center font-bold text-gray-900">アジャイル</th>
             </tr>
@@ -134,7 +134,7 @@ function Compare() {
           <tbody>
             {rows.map((r, i) => (
               <tr key={r.k} className={i % 2 ? "bg-gray-50" : "bg-white"}>
-                <td className="whitespace-nowrap px-2 py-2 font-bold text-gray-700">{r.k}</td>
+                <td className="px-2 py-2 font-bold text-gray-700">{r.k}</td>
                 <td className="px-2 py-2 text-center text-sm text-gray-700">{r.wf}</td>
                 <td className="px-2 py-2 text-center text-sm text-gray-700">{r.agile}</td>
               </tr>

@@ -211,11 +211,22 @@ function CsrSummary() {
     <Panel>
       <SectionTitle step={3}>利益と社会的責任を両立する</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
-        会社は利益を出すだけでなく、社会の一員としての責任（<b className="text-gray-800">CSR</b>）も果たします。
+        会社は利益を出すだけでなく、<b className="text-gray-900">社会の一員としての責任</b>も果たします。これを<b className="text-gray-900">CSR</b>（Corporate Social Responsibility、企業の社会的責任）といいます。
       </p>
-      <div className="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-sm leading-relaxed text-sky-900 ring-1 ring-sky-200">
-        <InlineIcon name="flag" />ステークホルダには株主だけでなく、顧客・従業員・取引先・地域社会なども含まれます。
-        信頼を得て活動を続けるために、利益とCSRの両方を大切にします。
+      <dl className="mt-3 divide-y divide-gray-200 border-y border-gray-200 text-sm">
+        {[
+          ["環境", "省エネやリサイクルで、環境への負担を減らす"],
+          ["人", "人権を守り、だれもが働きやすい職場にする"],
+          ["社会", "法令を守り、情報を正直に公開し、地域に協力する"],
+        ].map(([k, v]) => (
+          <div key={k} className="grid grid-cols-[3.5rem_1fr] gap-2 py-2.5">
+            <dt className="font-bold text-gray-900">{k}</dt>
+            <dd className="text-gray-700">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-3 rounded-xl bg-sky-50 px-4 py-3 text-sm leading-relaxed text-sky-900 ring-1 ring-sky-200">
+        <InlineIcon name="flag" />ステークホルダの信頼があるから、会社は続けられます。利益とCSRは<b>どちらか一方ではなく、両立させる</b>ものです。
       </div>
     </Panel>
   );
@@ -223,7 +234,7 @@ function CsrSummary() {
 
 export default function EnterpriseActivitiesExperience() {
   return (
-    <div>
+    <div className="space-y-5">
       <div className="border-l-[3px] border-gray-900 py-0.5 pl-4 text-[15px] leading-[1.8] text-gray-700 [&_b]:font-bold [&_b]:text-gray-900">
         会社は商品やサービスで価値を生み、利益を得ながら社会に役立ちます。会社に関わる人・組織が
         <b>ステークホルダ（利害関係者）</b>。株主だけでなく、顧客・従業員・地域なども含みます。

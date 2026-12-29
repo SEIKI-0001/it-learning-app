@@ -16,7 +16,7 @@ import { InlineIcon } from "@/components/ui/Pictogram";
 //      フリーWi-Fi のカフェの 3D 模型（あなたの席 →（電波）→ フリーWi-Fi → インターネット → Webサーバ、
 //      隣の席に盗聴者）でデータを送り、盗聴者に何が見えるかを比べる
 //   ② 比較表
-//   ③ おさらい（S=Secure / HTTPSでも詐欺はありうる）
+//   ③ サーバ証明書（接続先は本物か／DV・OV・EV で確認する範囲／HTTPSでも詐欺はありうる）
 // ============================================================================
 
 function Eavesdrop() {
@@ -176,32 +176,62 @@ function CompareTable() {
   );
 }
 
+const CERTS = [
+  { k: "DV", name: "ドメイン認証", org: "確認しない" },
+  { k: "OV", name: "企業認証", org: "確認する" },
+  { k: "EV", name: "EV認証", org: "より厳格に確認" },
+];
+
+function CertificatePanel() {
+  return (
+    <Panel>
+      <SectionTitle step={3}>サーバ証明書 ― つないだ相手は本物か</SectionTitle>
+      <p className="mt-2 text-sm leading-relaxed text-gray-600">
+        暗号化しても、相手が偽物なら意味がありません。そこでHTTPSでは、<b className="text-gray-900">認証局（CA）</b>が発行した
+        <b className="text-gray-900">サーバ証明書</b>で、接続先のドメインと公開鍵が正しい組かを確かめます。
+      </p>
+      <p className="mt-4 text-sm font-bold text-gray-900">認証局が、発行の前に確認すること</p>
+      <div className="mt-2 overflow-hidden rounded-xl ring-1 ring-gray-300" data-testid="cert-types">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="bg-gray-100 text-gray-700">
+              <th className="px-3 py-2 text-left font-bold">種類</th>
+              <th className="px-2 py-2 text-center font-bold">ドメインの管理権限</th>
+              <th className="px-2 py-2 text-center font-bold">組織の実在</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CERTS.map((c) => (
+              <tr key={c.k} className="border-t border-gray-200 bg-white">
+                <td className="px-3 py-2">
+                  <span className="whitespace-nowrap font-bold text-gray-900">{c.k}証明書</span>
+                  <span className="block whitespace-nowrap text-xs text-gray-500">{c.name}</span>
+                </td>
+                <td className="px-2 py-2 text-center text-gray-700">確認する</td>
+                <td className={`px-2 py-2 text-center ${c.k === "DV" ? "font-bold text-rose-700" : "text-gray-700"}`}>{c.org}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900 ring-1 ring-amber-200">
+        <InlineIcon name="alert" />HTTPSが守るのは<b>通信の中身</b>。サイトの内容や取引の安全までは保証しないので、<b>詐欺サイトがHTTPSを使っている</b>こともあります。
+      </div>
+    </Panel>
+  );
+}
+
 export default function HttpsExperience() {
   return (
     <div className="space-y-5">
       <div className="border-l-[3px] border-gray-900 py-0.5 pl-4 text-[15px] leading-[1.8] text-gray-700 [&_b]:font-bold [&_b]:text-gray-900">
         たとえると——<b>HTTP＝ハガキ</b>（運ぶ人に中身が見える）、
-        <b>HTTPS＝封筒に入れた手紙</b>（中身が見えない＝暗号化）。鍵マークが付いていれば HTTPS です。
+        <b>HTTPS＝封筒に入れた手紙</b>（中身が見えない＝暗号化）。URLが <b>https://</b> で始まっていれば HTTPS です。
       </div>
 
       <Eavesdrop />
       <CompareTable />
-
-      <Panel>
-        <SectionTitle step={3}>おさらい・注意</SectionTitle>
-        <ul className="mt-3 space-y-2 text-sm">
-          <li className="rounded-xl bg-gray-50 px-3 py-2.5 ring-1 ring-gray-200">
-            <b>HTTPS ＝ HTTP ＋ 暗号化（SSL/TLS）</b>。S は <b>Secure（安全）</b> の S（速度のSではない）。
-          </li>
-          <li className="rounded-xl bg-gray-50 px-3 py-2.5 ring-1 ring-gray-200">
-            ログイン・買い物・個人情報の入力では、URLが <b className="text-emerald-700">https://</b> かを確認。
-          </li>
-          <li className="rounded-xl bg-amber-50 px-3 py-2.5 ring-1 ring-amber-200 text-amber-900">
-            <InlineIcon name="alert" />ただし「HTTPSだから絶対に安全なサイト」とは限りません。HTTPSが守るのは<b>通信の中身</b>で、
-            <b>サイト自体が詐欺でない保証ではない</b>点に注意。
-          </li>
-        </ul>
-      </Panel>
+      <CertificatePanel />
     </div>
   );
 }

@@ -240,7 +240,7 @@ export default function CommonKeyExperience() {
           </div>
           <div className="text-center">
             <div className="flex items-center justify-center gap-0.5 text-gray-700"><Icon name="key" className="h-5 w-5" /><span className="text-lg">→</span><Icon name="lock" className="h-5 w-5" /></div>
-            <div className="text-[10px] text-gray-400">共通鍵で暗号化</div>
+            <div className="text-[10px] text-gray-500">共通鍵で暗号化</div>
           </div>
           <div className="rounded-xl bg-brand-50 px-3 py-2.5 ring-1 ring-brand-200">
             <div className="text-sm font-bold text-brand-700">暗号文</div>
@@ -248,7 +248,7 @@ export default function CommonKeyExperience() {
           </div>
           <div className="text-center">
             <div className="flex items-center justify-center gap-0.5 text-gray-700"><Icon name="key" className="h-5 w-5" /><span className="text-lg">→</span><Icon name="unlock" className="h-5 w-5" /></div>
-            <div className="text-[10px] text-gray-400">同じ鍵で復号</div>
+            <div className="text-[10px] text-gray-500">同じ鍵で復号</div>
           </div>
           <div className="rounded-xl bg-emerald-50 px-3 py-2.5 ring-1 ring-emerald-200">
             <div className="text-sm font-bold text-emerald-700">平文</div>
