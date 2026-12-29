@@ -90,7 +90,11 @@ export default async function KaisetsuTopicPage({ params }: Props) {
       {/* 教材本体（導入・体験教材・図解・スライド）はアプリのレッスンと同じ TopicContent。
           アプリ側の教材を直すと、ここにもそのまま反映される。 */}
       <section className="k-lesson" aria-label="教材">
-        <TopicContent topic={t} showCheckQuestions={false} />
+        <TopicContent
+          topic={t}
+          showCheckQuestions={false}
+          quizHref={t.checkQuestions.length > 0 ? "#ks-quiz" : undefined}
+        />
       </section>
 
       {/* 試験対策と文章でのおさらい（公開ページだけ）。

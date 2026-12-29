@@ -6,6 +6,13 @@ import type { CheckQuestion } from "@/types/content";
 import ChoiceButton from "@/components/ChoiceButton";
 import Icon from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
+import {
+  PagingBar,
+  ignoreHeldEnter,
+  useEnterToAdvance,
+  useRevealAboveBar,
+  useScrollToTopOnPageChange,
+} from "@/components/learn/slidePaging";
 import { emitMochitEvent } from "@/components/mochit/mochitEventBus";
 import OfficialQuestionSource from "@/components/questions/OfficialQuestionSource";
 import QuestionFigures from "@/components/questions/QuestionFigures";
@@ -146,6 +153,11 @@ export default function TopicQuiz({
   const failedSubmissionRef = useRef(false);
   const pendingAnswersRef = useRef<UserAnswer[] | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0); // 1問ずつ表示する(下スクロールさせない)
+  const quizRef = useRef<HTMLDivElement>(null);
+  useScrollToTopOnPageChange(currentIndex, quizRef);
+  useRevealAboveBar(order.length, quizRef);
+  const advanceRef = useRef<HTMLButtonElement>(null);
+  useEnterToAdvance(order.length, currentIndex, quizRef, advanceRef);
   const timeLimited = typeof timeLimitSeconds === "number" && timeLimitSeconds > 0;
   const [timeLeft, setTimeLeft] = useState<number | null>(
     timeLimited ? timeLimitSeconds : null,
@@ -292,7 +304,7 @@ export default function TopicQuiz({
   useEffect(() => () => publishMochitQuestion(mochitOwner, null), [mochitOwner]);
 
   return (
-    <div className="space-y-4">
+    <div ref={quizRef} className="space-y-4">
       {/* 進捗表示: 下スクロールではなく「1/4」のように現在位置を示す */}
       <div className="rounded-xl bg-white px-4 py-3 ring-1 ring-gray-100">
         <div className="flex items-center justify-between">
@@ -389,6 +401,8 @@ export default function TopicQuiz({
           <div
             key={q.id}
             data-funnel-question
+            data-quiz-card
+            tabIndex={-1}
             className={`rounded-xl border border-gray-200 bg-white ${dense ? "p-3" : "p-4"}${
               revealed && isCorrect && streak >= 5 ? " animate-glow-ring" : ""
             }`}
@@ -425,6 +439,7 @@ export default function TopicQuiz({
             </div>
             {revealed && (
               <div
+                data-quiz-feedback
                 className={`mt-4 animate-pop-in rounded-xl p-4 ${
                   isCorrect
                     ? "bg-emerald-50 ring-1 ring-emerald-200"
@@ -516,8 +531,10 @@ export default function TopicQuiz({
         </p>
       )}
 
-      {/* 解答すると下に「次へ」「前へ」が現れる。次へで次の問題を表示する */}
+      {/* 解答すると下に「次へ」「前へ」が現れる。次へで次の問題を表示する。
+          解説が長くても押せるよう、画面下に留める */}
       {showNav && (
+        <PagingBar>
         <div className="flex gap-3">
           {!isFirst && (
             <button
@@ -533,6 +550,8 @@ export default function TopicQuiz({
           {isLast ? (
             <button
               type="button"
+              ref={advanceRef}
+              onKeyDown={ignoreHeldEnter}
               onClick={() => void finish(true)}
               disabled={(!allAnswered && !timeLimitReached) || done || submitting}
               className={buttonClass("primary", "lg", "flex-1 disabled:bg-gray-300")}
@@ -548,6 +567,8 @@ export default function TopicQuiz({
           ) : (
             <button
               type="button"
+              ref={advanceRef}
+              onKeyDown={ignoreHeldEnter}
               onClick={goNext}
               className={buttonClass("primary", "lg", "flex-1")}
             >
@@ -556,6 +577,7 @@ export default function TopicQuiz({
             </button>
           )}
         </div>
+        </PagingBar>
       )}
     </div>
   );

@@ -22,6 +22,13 @@ import ChoiceButton from "@/components/ChoiceButton";
 import Icon from "@/components/ui/Icon";
 import { completeWordStudySession } from "@/lib/wordStudySession";
 import { buttonClass } from "@/components/ui/Button";
+import {
+  PagingBar,
+  ignoreHeldEnter,
+  useEnterToAdvance,
+  useRevealAboveBar,
+  useScrollToTopOnPageChange,
+} from "@/components/learn/slidePaging";
 
 // 英略語の4択確認モード。
 // 略語→意味 / 意味→略語 / 英単語パーツ / 混同語比較 の4形式を wordlist から生成する。
@@ -91,6 +98,13 @@ export default function QuizDeck({
   const [selected, setSelected] = useState<ChoiceKey | null>(null);
   // id -> 正誤（このセッションでの結果）。
   const [results, setResults] = useState<Record<string, boolean>>({});
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const answeredCount = index + (selected === null ? 0 : 1);
+  useScrollToTopOnPageChange(index, rootRef);
+  useRevealAboveBar(answeredCount, rootRef);
+  useEnterToAdvance(answeredCount, index, rootRef, nextRef);
 
   function buildQuestions(): QuizQuestion[] {
     if (mode === "task") return buildTaskQuestions(ids);
@@ -276,7 +290,7 @@ export default function QuizDeck({
   }
 
   return (
-    <div>
+    <div ref={rootRef}>
       {/* 進捗バー */}
       <div className="mb-2 flex items-center gap-3">
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-gray-200">
@@ -290,7 +304,7 @@ export default function QuizDeck({
         </span>
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white p-3">
+      <div data-quiz-card tabIndex={-1} className="rounded-xl border border-gray-200 bg-white p-3">
         <span className="inline-block rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700">
           {TYPE_LABEL[q.type]}
         </span>
@@ -316,6 +330,7 @@ export default function QuizDeck({
 
         {revealed && (
           <div
+            data-quiz-feedback
             className={`animate-pop-in mt-3 rounded-lg border p-3 ${
               isCorrect
                 ? "border-emerald-200 bg-emerald-50"
@@ -336,16 +351,23 @@ export default function QuizDeck({
             <p className="text-sm leading-relaxed text-gray-700">
               {q.explanation}
             </p>
-            <button
-              type="button"
-              onClick={next}
-              className={buttonClass("primary", "md", "mt-3 w-full")}
-            >
-              {index + 1 >= total ? "結果を見る" : "次の問題"}
-            </button>
           </div>
         )}
       </div>
+
+      {revealed && (
+        <PagingBar>
+          <button
+            ref={nextRef}
+            type="button"
+            onKeyDown={ignoreHeldEnter}
+            onClick={next}
+            className={buttonClass("primary", "md", "w-full")}
+          >
+            {index + 1 >= total ? "結果を見る" : "次の問題"}
+          </button>
+        </PagingBar>
+      )}
     </div>
   );
 }

@@ -14,6 +14,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import Button from "@/components/ui/Button";
 import PastExamQuestionCard from "@/components/pastExam/PastExamQuestionCard";
+import {
+  PagingBar,
+  ignoreHeldEnter,
+  useEnterToAdvance,
+  useRevealAboveBar,
+  useScrollToTopOnPageChange,
+} from "@/components/learn/slidePaging";
 import PastExamResultView from "@/components/pastExam/PastExamResultView";
 import type { PastExamQuestionView } from "@/lib/pastExam/questionView";
 import {
@@ -1127,6 +1134,12 @@ function QuestionStage({
     (a) => a.selected !== null,
   ).length;
 
+  const stageRef = useRef<HTMLDivElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  useScrollToTopOnPageChange(index, stageRef);
+  useRevealAboveBar(answeredCount, stageRef);
+  useEnterToAdvance(answeredCount, index, stageRef, nextRef);
+
   const handleSelect = async (key: ChoiceKey) => {
     // UI 側でも選択肢を disabled にしているが、表示に依らずここでも弾く。
     if ((!isExam && savedQuestionsRef.current.has(saveKey)) || (isExam && answerLocked)) return;
@@ -1223,6 +1236,7 @@ function QuestionStage({
         onTimeUp={() => onFinish(session)}
       />
 
+      <div ref={stageRef}>
       <PastExamQuestionCard
         question={question}
         index={index}
@@ -1233,9 +1247,11 @@ function QuestionStage({
         disabled={(answerLocked && savedQuestionKeys.has(saveKey)) || classifying || submitting || completionFrozen}
       />
 
+      <PagingBar>
       <nav className="flex items-center justify-between gap-2" aria-label="問題の移動">
         <Button
           variant="secondary"
+          className="min-h-11"
           onClick={() => goTo(index - 1)}
           disabled={index === 0}
         >
@@ -1245,13 +1261,18 @@ function QuestionStage({
           {index + 1} / {questions.length}
         </span>
         <Button
-          variant="secondary"
+          ref={nextRef}
+          variant={selected !== null ? "primary" : "secondary"}
+          className="min-h-11"
+          onKeyDown={ignoreHeldEnter}
           onClick={() => goTo(index + 1)}
           disabled={index === questions.length - 1}
         >
           次の問題
         </Button>
       </nav>
+      </PagingBar>
+      </div>
 
       <QuestionJumpGrid
         questions={questions}

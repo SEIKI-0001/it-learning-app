@@ -157,7 +157,7 @@ export default async function LessonPage({
           <LessonReferenceGuide
             topic={{ id: topic.id, title: topic.title, referenceHints: topic.referenceHints }}
           />
-          <TopicContent topic={topic} showCheckQuestions={false} />
+          <TopicContent topic={topic} showCheckQuestions={false} quizHref="#lesson-quiz" />
         </section>
 
         <section id="lesson-quiz" className="scroll-mt-24" aria-label="確認問題">

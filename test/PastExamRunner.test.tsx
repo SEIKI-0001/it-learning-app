@@ -530,6 +530,23 @@ describe("練習モード", () => {
     expect(screen.getByText("問1の問題文")).toBeInTheDocument();
   });
 
+  it.each(["練習モード", "本番モード"] as const)("%s: 回答後はそのまま Enter で次の問題へ進める", async (mode) => {
+    renderRunner();
+    await startMode(mode);
+    const next = screen.getByRole("button", { name: "次の問題" });
+    expect(next.closest(".paging-bar")).not.toBeNull();
+    expect(next).not.toHaveFocus();
+
+    fireEvent.click(screen.getByText("選択肢アの本文"));
+    expect(next).toHaveFocus();
+    // 選択肢を選んだ Enter の押しっぱなしでは進めない。
+    expect(fireEvent.keyDown(next, { key: "Enter", repeat: true })).toBe(false);
+
+    // 進んだら問題へフォーカスが移り、続けて Enter を押しても未回答の問題を飛ばさない。
+    fireEvent.click(next);
+    expect(screen.getByText("問2の問題文").closest("article")).toHaveFocus();
+  });
+
   it("残り時間を表示しない", async () => {
     renderRunner();
     await startMode("練習モード");

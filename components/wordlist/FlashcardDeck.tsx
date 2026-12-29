@@ -16,6 +16,7 @@ import {
 import { CATEGORY_BADGE } from "@/components/wordlist/ui";
 import Icon from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
+import { PagingBar, useScrollToTopOnPageChange } from "@/components/learn/slidePaging";
 
 // 英略語のカード学習モード。
 // 表＝略語を大きく表示＋「答えを見る」。裏＝正式名称/日本語/英単語分解/一言意味/
@@ -66,6 +67,20 @@ export default function FlashcardDeck({ mode }: { mode: StudyMode }) {
   const [flipped, setFlipped] = useState(false);
   // このセッションでの自己評価（id -> rating）。
   const [results, setResults] = useState<Record<string, SelfRating>>({});
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const showAnswerRef = useRef<HTMLButtonElement>(null);
+  const ratingRef = useRef<HTMLDivElement>(null);
+  useScrollToTopOnPageChange(index, rootRef);
+  // キーボードだけで続けられるようにする: 裏返したら自己評価へ、評価したら次の「答えを見る」へ。
+  // 自己評価は記録に残るので、Enter だけで決まらないよう個々のボタンは選ばない。
+  const previousFace = useRef({ index, flipped });
+  useEffect(() => {
+    const before = previousFace.current;
+    if (before.index === index && before.flipped === flipped) return;
+    previousFace.current = { index, flipped };
+    (flipped ? ratingRef : showAnswerRef).current?.focus({ preventScroll: true });
+  }, [flipped, index]);
 
   // マウント後に進捗を読んでプール・出題を作る（SSR一致のため）。
   // 先に Supabase 同期を試み、today/weak 判定に DB の進捗を反映する。
@@ -225,7 +240,7 @@ export default function FlashcardDeck({ mode }: { mode: StudyMode }) {
   }
 
   return (
-    <div>
+    <div ref={rootRef}>
       {/* 進捗バー */}
       <div className="mb-3 flex items-center gap-3">
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-gray-200">
@@ -251,6 +266,7 @@ export default function FlashcardDeck({ mode }: { mode: StudyMode }) {
             {current.acronym}
           </p>
           <button
+            ref={showAnswerRef}
             type="button"
             onClick={() => setFlipped(true)}
             className={buttonClass("primary", "lg", "mt-2")}
@@ -331,7 +347,8 @@ export default function FlashcardDeck({ mode }: { mode: StudyMode }) {
 
       {/* 自己評価（裏面表示後のみ） */}
       {flipped ? (
-        <div className="mt-4 grid grid-cols-3 gap-2">
+        <PagingBar>
+        <div ref={ratingRef} role="group" aria-label="自己評価" tabIndex={-1} className="grid grid-cols-3 gap-2">
           <button
             type="button"
             onClick={() => rate("forgot")}
@@ -354,6 +371,7 @@ export default function FlashcardDeck({ mode }: { mode: StudyMode }) {
             覚えた
           </button>
         </div>
+        </PagingBar>
       ) : (
         <p className="mt-4 text-center text-xs text-gray-500">
           答えを思い出してから「答えを見る」を押そう
