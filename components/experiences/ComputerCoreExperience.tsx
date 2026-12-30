@@ -322,13 +322,14 @@ function ActionCard({ action, onDone }: { action: "open" | "type"; onDone: () =>
 function DataFlow() {
   const reducedMotion = useReducedMotion();
   const [power, setPower] = useState<Power>("on");
+  const [inspecting, setInspecting] = useState(false);
   const [showDetail, setShowDetail] = useState(false);
   /** 「停止」を押して止めている（「再開」で続きから） */
   const [stopped, setStopped] = useState(false);
   const [tried, setTried] = useState<{ lost: boolean; safe: boolean }>({ lost: false, safe: false });
   const player = usePhasePlayer(
     STEPS.map((s) => s.phases.length),
-    stopped || showDetail || power !== "on",
+    inspecting || stopped || showDetail || power !== "on",
     undefined,
     (st, ph) => !!STEPS[st].phases[ph].action,
   );
@@ -413,7 +414,7 @@ function DataFlow() {
       </div>
 
       <div className="-mx-2 mt-2 sm:mx-0">
-        <ComputerScene {...scene} />
+        <ComputerScene {...scene} paused={inspecting || scene.paused} onInspect={setInspecting} />
       </div>
 
       {power === "on" && phase.action && <ActionCard key={`${idx}-${player.run}`} action={phase.action} onDone={player.advance} />}

@@ -43,6 +43,7 @@ export type ComputerSceneProps = {
   epoch?: number;
   /** 一時停止中（模型の動きもその場で止める） */
   paused?: boolean;
+  onInspect?: (active: boolean) => void;
 };
 
 /** 配線の両端の部品（load/save＝ストレージ⇄メモリ、bus＝メモリ⇄CPU） */
