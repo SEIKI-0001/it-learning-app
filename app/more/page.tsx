@@ -14,55 +14,6 @@ const GROUPS: readonly {
   links: readonly { href: string; icon: IconName; title: string; description: string }[];
 }[] = [
   {
-    title: "計画・実力確認",
-    links: [
-      { href: "/plan", icon: "map", title: "学習計画", description: "ロードマップと今週の目標" },
-      { href: "/badges", icon: "circle-check", title: "CP達成条件", description: "突破試験に必要な学習" },
-      { href: "/mock-exam", icon: "flask", title: "100問模試", description: "本番形式で実力を確認" },
-      {
-        href: "/past-exams",
-        icon: "file-text",
-        title: "公式過去問",
-        description: "IPA公開問題を年度別に演習",
-      },
-      {
-        href: "/theme-exam",
-        icon: "check-double",
-        title: "総まとめ試験",
-        description: "章ごとに横断的な高難易度問題を解く",
-      },
-      { href: "/journal", icon: "book-open", title: "学習の記録", description: "日次・週次・CHECKPOINTの歩み" },
-      { href: "/report", icon: "calendar", title: "週間レポート", description: "今週の振り返り" },
-    ],
-  },
-  {
-    title: "学習ツール",
-    links: [
-      { href: "/glossary", icon: "layers", title: "単語帳", description: "頻出用語を覚える" },
-      { href: "/ai-grading", icon: "pen", title: "AI採点", description: "説明できる理解を試す" },
-      { href: "/syllabus", icon: "list", title: "シラバス対応表", description: "学習範囲を確認" },
-      {
-        href: "/explain",
-        icon: "layers",
-        title: "3D模型で解説（β）",
-        description: "知りたい仕組みを入力すると模型で見せる",
-      },
-      {
-        href: "/netlab",
-        icon: "server",
-        title: "ネットワーク構築ラボ（β）",
-        description: "オフィスに機器を置いてつなぎ、通信を確かめる",
-      },
-    ],
-  },
-  {
-    title: "成長・設定",
-    links: [
-      { href: "/avatar", icon: "sprout", title: "モチットのプロフィール", description: "Lv・ランク・称号・バッジコレクション" },
-      { href: "/settings", icon: "settings", title: "設定", description: "試験日・学習時間・画面の見た目など" },
-    ],
-  },
-  {
     title: "使い方",
     links: [
       { href: "/tutorial", icon: "play", title: "使い方動画", description: "このアプリでの勉強の進め方（約1分）" },
@@ -87,8 +38,19 @@ const GROUPS: readonly {
       {
         href: pageGuideHref("more"),
         icon: "ellipsis",
-        title: "「その他」の見方",
-        description: "このページにある機能の使い分け",
+        title: "このページの見方",
+        description: "使い方・意見箱・プランの場所",
+      },
+    ],
+  },
+  {
+    title: "お試し機能",
+    links: [
+      {
+        href: "/netlab",
+        icon: "server",
+        title: "ネットワーク構築ラボ（β）",
+        description: "オフィスに機器を置いてつなぎ、通信を確かめる",
       },
     ],
   },
@@ -98,8 +60,8 @@ export default function MorePage() {
   return (
     <main>
       <PageHeader
-        title="その他"
-        description="計画の見直しや実力確認など、学習を支える機能をまとめています。"
+        title="使い方・プラン"
+        description="使い方の案内と、ご意見、プランの確認はこちらです。"
         mochit={{ say: "困っていることを教えて。ぴったりの場所へ案内するよ。" }}
       />
 

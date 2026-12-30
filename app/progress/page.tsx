@@ -202,12 +202,6 @@ export default function ProgressPage() {
       <PageHeader
         title="進捗"
         description="合格までの距離と、いま直したいところをまとめています。"
-        actions={
-          <Link href="/plan" className={buttonClass("secondary", "sm")}>
-            <Icon name="map" className="h-4 w-4" />
-            計画を見る
-          </Link>
-        }
         mochit={{
           face: readiness ? "happy" : "thinking",
           say: readiness

@@ -34,7 +34,7 @@ function sectionBadge(section: ShellSection, notifications: ShellNotifications):
 
 function linkBadge(link: ShellLink, notifications: ShellNotifications): Badge | null {
   if (link.href === "/today") return notifications.today;
-  if (link.href === "/report") return notifications.report;
+  if (link.href === "/journal") return notifications.report;
   return null;
 }
 
@@ -84,9 +84,9 @@ function SectionLinks({
       {section.links.map((link) => (
         <li key={link.href}>
           <Link
-            href={link.href === "/report" ? notifications.reportHref : link.href}
+            href={link.href}
             className={s.columnLink}
-            aria-current={link.href === location.link?.href ? "page" : undefined}
+            aria-current={link.href === location.link.href ? "page" : undefined}
             onClick={onNavigate}
           >
             <Icon name={link.icon} className={s.menuIcon} />
@@ -108,6 +108,12 @@ export default function AppShell({ location, pathname }: { location: ShellLocati
   useEffect(() => {
     if (drawerRef.current?.open) drawerRef.current.close();
   }, [pathname]);
+
+  // スマホのタブ（PageTabs の SectionTabs）にも新着の印を出す（globals.css の .page-tab）
+  const hasReport = notifications.report !== null;
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-unread-report", hasReport);
+  }, [hasReport]);
 
   return (
     <div data-app-shell className={s.shell}>

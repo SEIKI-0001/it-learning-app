@@ -28,8 +28,6 @@ export type ShellNotifications = {
   items: ShellNotification[];
   today: ShellBadge | null;
   report: ShellBadge | null;
-  /** 週間レポートのリンク先。未読があれば、そのレポートを直接開く */
-  reportHref: string;
 };
 
 /**
@@ -62,14 +60,13 @@ export function buildShellNotifications(input: {
 }): ShellNotifications {
   const { weekly, todo } = input;
   const items: ShellNotification[] = [];
-  const reportHref = weekly ? `/journal/${weekly.id}` : "/report";
 
   if (weekly) {
     items.push({
       id: "weekly-report",
       title: "新しい週間レポートが届いています",
       body: `${monthDay(weekly.periodStart)}〜${monthDay(weekly.periodEnd)}のふりかえり`,
-      href: reportHref,
+      href: `/journal/${weekly.id}`,
     });
   }
   if (todo?.status === "remaining") {
@@ -97,6 +94,5 @@ export function buildShellNotifications(input: {
           ? { kind: "dot", label: "今日のやることは未確認" }
           : null,
     report: weekly ? { kind: "dot", label: "未読の週間レポート" } : null,
-    reportHref,
   };
 }

@@ -3,6 +3,7 @@ import {useEffect,useState,useCallback} from 'react';
 import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 import {PageTabs,type PageTab} from '@/components/ui/PageTabs';
+import { buttonClass } from '@/components/ui/Button';
 import Icon from '@/components/ui/Icon';
 import JournalTimeline from '@/components/journal/JournalTimeline';
 import {requestShellRefresh} from '@/lib/shell/refresh';
@@ -35,7 +36,7 @@ export default function JournalPage(){
     <PageHeader
       title="学習の記録"
       description="積み重ねた学びを、あとから何度でも振り返れます。"
-      actions={<label className={styles.month}><span className="sr-only">表示する月</span><select value={month} onChange={e=>changeMonth(e.target.value)}>{(listing?.months??(month?[month]:[])).map(m=><option key={m} value={m}>{Number(m.slice(0,4))}年{Number(m.slice(5))}月</option>)}</select></label>}
+      actions={<><Link href="/report" className={buttonClass("secondary","sm")}>直近7日のレポート</Link><label className={styles.month}><span className="sr-only">表示する月</span><select value={month} onChange={e=>changeMonth(e.target.value)}>{(listing?.months??(month?[month]:[])).map(m=><option key={m} value={m}>{Number(m.slice(0,4))}年{Number(m.slice(5))}月</option>)}</select></label></>}
       tabs={<PageTabs label="記録の種類" tabs={filters} current={type} onSelect={value=>{if(type!==value){setType(value);setLoading(true);}}}/>}
     />
     <div className={styles.page}><div className={styles.frame}>
