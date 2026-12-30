@@ -292,7 +292,7 @@ export default function TodayPage() {
     const reasons = new Map(learningQueue.flatMap((item) =>
       item.topicId ? [[item.topicId, item.reason] as const] : []));
 
-    // activities を渡したメニューは sequence（トピックと関連用語・公式過去問を優先度順に並べたもの）を持つ。
+    // activities を渡したメニューは sequence（トピックと関連用語・公式過去問を、復習・新規・過去問が交互になる順に並べたもの）を持つ。
     const sequence = menu.sequence ?? menu.items.map((item) => ({ type: "topic" as const, item }));
     for (const entry of sequence) {
       if (entry.type === "activity") {

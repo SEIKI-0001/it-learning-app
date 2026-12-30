@@ -19,7 +19,7 @@ import {
 } from "@/lib/content";
 import { buildTodaysLearningQueue } from "@/lib/learningLoop";
 import type { BookQueueOptions } from "@/lib/bookStudyPlan";
-import { allocateToday, spentToday } from "@/lib/todayAllocation";
+import { allocateToday, orderToday, spentToday } from "@/lib/todayAllocation";
 import { daysUntilExamDate } from "@/lib/planningInputs";
 import { declaredDailyMinutes } from "@/lib/dailyMinutes";
 
@@ -232,15 +232,14 @@ function menuItemFor(candidate: TodaysLearningQueueItem): TodayMenuItem | null {
   };
 }
 
-/** 配分（lib/todayAllocation）で選んだ候補を、キューの順のまま並べる。 */
+/** 配分（lib/todayAllocation）で選んだ候補を、復習・新規・過去問が交互になる順に並べる。 */
 function assembleMenu(
   ranked: TodaysLearningQueueItem[],
   { chosen, used }: { chosen: Set<string>; used: number },
 ): MenuFill {
   const items: TodayMenuItem[] = [];
   const sequence: TodayMenuEntry[] = [];
-  for (const candidate of ranked) {
-    if (!chosen.has(candidate.id)) continue;
+  for (const candidate of orderToday(ranked.filter((c) => chosen.has(c.id)))) {
     if (candidate.activity) {
       sequence.push({ type: "activity", activity: candidate.activity });
       continue;

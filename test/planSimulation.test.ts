@@ -55,9 +55,11 @@ type Options = {
   book?: boolean;
   /** 自動で増やした量を使わず、申告した時間だけ学ぶ。 */
   declaredOnly?: boolean;
+  /** 計画の量は増えたまま、申告した時間になったら並び順の途中で切り上げる。 */
+  stopsEarly?: boolean;
 };
 
-export function simulate({ days, weekday, holiday, seed = 1, book, declaredOnly }: Options) {
+export function simulate({ days, weekday, holiday, seed = 1, book, declaredOnly, stopsEarly }: Options) {
   const next = random(seed);
   const exam = new Date(START.getFullYear(), START.getMonth(), START.getDate() + days);
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -83,6 +85,8 @@ export function simulate({ days, weekday, holiday, seed = 1, book, declaredOnly 
   const chance = (id: string, day: number) => GUESS + (BEST - GUESS) * recall(id, day);
   let pastQuestions = 0;
   let maxOverrun = 0;
+  let declaredTotal = 0;
+  let studied = 0;
   let planned = 0;
   let budgetTotal = 0;
 
@@ -101,7 +105,11 @@ export function simulate({ days, weekday, holiday, seed = 1, book, declaredOnly 
     planned += todayMenu.totalMinutes;
     budgetTotal += budget;
     maxOverrun = Math.max(maxOverrun, todayMenu.totalMinutes - budget);
+    declaredTotal += isWeekend ? holiday : weekday;
     for (const entry of todayMenu.sequence!) {
+      // 長い教材で超えた分は、次の日に差し引く。
+      if (stopsEarly && studied >= declaredTotal) break;
+      studied += entry.type === "activity" ? entry.activity.estimatedMinutes : entry.item.estimatedMinutes;
       if (entry.type === "activity") {
         const { spec } = entry.activity;
         if (spec.kind === "vocab") continue;
@@ -189,5 +197,13 @@ describe("plan followed to the exam", () => {
     // 1日の超過は、教材1件＋復習・過去問が枠より長い日の分まで。
     expect(result.maxOverrun).toBeLessThanOrEqual(longestTopic + 5 + 5 * MINUTES_PER_QUESTION);
     expect(result.usage).toBeLessThanOrEqual(1.25);
+  }, 30_000);
+
+  it("keeps new topics and past exams moving for someone who stops partway every day", () => {
+    // 復習を先に固めて並べると、90日で22テーマ・想定48%で止まる。
+    const result = simulate({ days: 90, weekday: 20, holiday: 30, stopsEarly: true });
+    expect(result.learned).toBeGreaterThanOrEqual(90);
+    expect(result.pastQuestions).toBeGreaterThanOrEqual(250);
+    expect(result.score).toBeGreaterThanOrEqual(70);
   }, 30_000);
 });
