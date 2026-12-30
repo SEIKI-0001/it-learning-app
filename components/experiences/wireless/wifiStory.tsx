@@ -11,6 +11,8 @@ export type WifiPhase = "connect" | "send" | "arrive";
 export type WifiFocus = "you" | "ap" | "eve";
 
 export type WifiSceneProps = {
+  onInspect?: (active: boolean) => void;
+  paused?: boolean;
   mode: WifiMode;
   phase: WifiPhase;
   /** 前へ進んだ直後か（戻る・飛ばすときは小包を瞬間移動させる） */

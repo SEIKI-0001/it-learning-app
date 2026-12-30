@@ -2,6 +2,9 @@
 
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useRoomFinishes, applyFinish } from "../scene3d/roomFinishes";
+import { RoomBackdrop } from "../scene3d/RoomBackdrop";
+import { NetworkInspector, installDevice, devices } from "../scene3d/NetworkInspector";
 import { useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { damp, lift, pointOn, type V3 } from "../scene3d/math";
@@ -30,11 +33,9 @@ import styles from "./netdev3d.module.css";
 // 座標は glTF（Y上・手前が +Z、単位 m）。Blender の (x, y, z) は (x, z, -y) になる。
 
 const MODEL_URL = "/models/netdev-office.glb";
-/** Blender で焼き込んだ色×陰影（AO）。焼き込み用のUV（TEXCOORD_0）で貼る */
-const BAKED_URL = "/models/netdev-office.webp";
 /** 部屋のパノラマ（金属・ガラスの映り込み用。PC模型と共用） */
 const ENV_URL = "/models/desk-pc-env.webp";
-const BAKED_NODES = ["Static", "Part_Hub", "Part_Switch", "Part_Router", "Part_AP", "Part_GW", "Part_Rep"];
+const DEVICE_NODES = ["Part_Hub", "Part_Router", "Part_AP", "Part_GW", "Part_Rep"];
 
 /** 機器ごとの部品・ランプ（GLB のノード名） */
 const DEVICE_PART: Partial<Record<NetNodeId, string>> = { router: "Part_Router", ap: "Part_AP", gateway: "Part_GW", repeater: "Part_Rep" };
@@ -256,38 +257,33 @@ function setVisible(objs: THREE.Object3D[], on: boolean) {
 
 function Office({ mode, active, screens, reducedMotion }: { mode: NetDevMode | null; active: Set<NetNodeId>; screens: Record<ScreenOwner, NetScreen>; reducedMotion: boolean }) {
   const { scene } = useGLTF(MODEL_URL);
-  const baked = useTexture(BAKED_URL, (t) => {
-    t.flipY = false;
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
-  });
+  const { scene: furnishings } = useGLTF("/models/office-props.glb");
+  const finishes = useRoomFinishes();
+  const { scene: device } = useGLTF(devices.switch.url);
 
   const model = useMemo<ModelParts>(() => {
     const root = scene.clone(true);
+    root.add(furnishings.clone(true));
     const byName: Record<string, THREE.Object3D> = {};
     root.traverse((o) => {
       byName[o.name] = byName[o.name] ?? o;
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
       mesh.castShadow = true;
+      applyFinish(mesh, finishes);
       mesh.receiveShadow = true;
     });
     const eachMesh = (name: string, fn: (m: THREE.Mesh) => void) =>
       byName[name]?.traverse((o) => {
         if ((o as THREE.Mesh).isMesh) fn(o as THREE.Mesh);
       });
-    const partKey: Record<string, NetNodeId | "hubDev" | "switchDev"> = { Part_Hub: "hubDev", Part_Switch: "switchDev" };
+    const partKey: Record<string, NetNodeId | "hubDev" | "switchDev"> = { Part_Hub: "hubDev" };
     for (const [id, n] of Object.entries(DEVICE_PART)) partKey[n] = id as NetNodeId;
     const deviceMats: ModelParts["deviceMats"] = {};
-    for (const name of BAKED_NODES) {
+    for (const name of DEVICE_NODES) {
       eachMesh(name, (mesh) => {
         const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map((m) => {
           const c = (m as THREE.MeshStandardMaterial).clone();
-          // 金属は焼き込みの「拡散色」が黒になるので貼らない
-          if (c.metalness <= 0.5) {
-            c.map = baked;
-            c.color.set("#ffffff");
-          }
           const key = partKey[name];
           if (key) (deviceMats[key] ??= []).push(c);
           return c;
@@ -295,6 +291,7 @@ function Office({ mode, active, screens, reducedMotion }: { mode: NetDevMode | n
         mesh.material = Array.isArray(mesh.material) ? mats : mats[0];
       });
     }
+    deviceMats.switchDev = installDevice(device, byName, "Switch");
     const ledMats: ModelParts["ledMats"] = {};
     const led = (key: NetNodeId | "hubDev" | "switchDev", node: string) => {
       const m = new THREE.MeshBasicMaterial({ color: "#22c55e", toneMapped: false });
@@ -320,7 +317,7 @@ function Office({ mode, active, screens, reducedMotion }: { mode: NetDevMode | n
     const screens = Object.fromEntries(Object.entries(SCREEN_NODE).map(([k, n]) => [k, scr(n)])) as ModelParts["screens"];
     const objs = (...names: string[]) => names.map((n) => byName[n]).filter(Boolean);
     return { root, deviceMats, ledMats, globeMats, hubObjs: objs("Part_Hub", "LED_Hub"), switchObjs: objs("Part_Switch", "LED_Switch"), screens };
-  }, [scene, baked]);
+  }, [scene, device, finishes, furnishings]);
 
   // ハブを選んだときだけハブ、それ以外はスイッチ（同じ台・同じ配線のまま差し替え）
   const isHub = mode === "hub";
@@ -619,7 +616,7 @@ function TokenMover({ tok, epoch, reducedMotion, objRef, movingRef }: { tok: Net
   );
 }
 
-export default function NetDevScene3D({ mode, phase, firstPhase = false, epoch = 0, paused = false, reducedMotion }: NetDevSceneProps) {
+export default function NetDevScene3D({ onInspect, mode, phase, firstPhase = false, epoch = 0, paused = false, reducedMotion }: NetDevSceneProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const visible = useInView(wrap);
   const registry = useLabelRegistry();
@@ -646,38 +643,40 @@ export default function NetDevScene3D({ mode, phase, firstPhase = false, epoch =
       data-testid="netdev-scene"
       data-scene="3d"
       data-mode={mode ?? "none"}
-      role="img"
+      role="group"
       aria-label="小さな会社のフロアのジオラマ（3D）。4台のPCが真ん中のスイッチ（またはハブ）に1本ずつつながり、奥の壁の棚にルータ（外の地球儀＝インターネットへの出口）、左の壁にAP（ノートPCの無線の入口）、右奥にゲートウェイと工場の機械、右手前に長いケーブルの途中のリピータと別棟の倉庫"
     >
       <Canvas
-        shadows
-        dpr={[1, 1.75]}
+        shadows="percentage"
+        dpr={1.75}
         frameloop={visible && !paused ? "always" : "never"}
         camera={{ fov: 43, near: 0.05, far: 20, position: SHOT_WIDE.pos }}
-        gl={{ antialias: true, powerPreference: "high-performance" }}
+        gl={{ alpha: false, antialias: true, powerPreference: "high-performance" }}
         onCreated={({ gl, scene }) => {
           gl.toneMapping = THREE.NeutralToneMapping;
-          gl.toneMappingExposure = 1.0;
+          gl.toneMappingExposure = 0.928;
           scene.environmentRotation.set(0, -Math.PI / 2, 0);
-          scene.environmentIntensity = 0.9;
+          scene.environmentIntensity = 0.638;
         }}
       >
-        <color attach="background" args={["#d9dde3"]} />
-        <hemisphereLight args={["#f3f6ff", "#6b5a48", 0.75]} />
+        <RoomBackdrop />
+        <hemisphereLight args={["#c4e3ff", "#925b44", 0.7]} />
         <directionalLight
-          position={[-0.5, 2.6, 0.7]}
-          intensity={2.0}
-          color="#fff6ea"
+          position={[-1.45, 2.7, 1.05]}
+          intensity={2.48}
+          color="#ffe1bf"
           castShadow
           shadow-mapSize={[2048, 2048]}
           shadow-camera-left={-1}
           shadow-camera-right={1}
           shadow-camera-top={0.8}
           shadow-camera-bottom={-0.8}
-          shadow-bias={-0.0004}
-          shadow-normalBias={0.01}
+          shadow-radius={5.5}
+          shadow-bias={-0.000004}
+          shadow-normalBias={0.00042}
         />
-        <directionalLight position={[1.4, 1.2, 1.4]} intensity={0.45} color="#dfe8ff" />
+        <directionalLight position={[1.4, 1.2, -1.4]} intensity={1.22} color="#bddfff" />
+        <pointLight position={[-0.39, 0.32, 0.22]} intensity={0.123} distance={0.56} color="#ffe3c8" />
         <RoomEnvironment />
         <FitView reducedMotion={reducedMotion} />
 
@@ -716,7 +715,7 @@ export default function NetDevScene3D({ mode, phase, firstPhase = false, epoch =
           ))}
         {/* MACアドレス表は右下の隅に固定（スイッチの場面では使わない倉庫の上。届く先の PC-C を隠さない） */}
         {phase?.macTable && (
-          <div className={`absolute bottom-2 right-2 ${styles.macTable}`} data-testid="netdev-mac-table">
+          <div className={`absolute bottom-14 right-2 ${styles.macTable}`} data-testid="netdev-mac-table">
             <b>スイッチのMACアドレス表</b>
             <span className={styles.macRows}>
               {["A", "B", "C", "D"].map((pc, i) => (
@@ -742,10 +741,11 @@ export default function NetDevScene3D({ mode, phase, firstPhase = false, epoch =
         {/* 吹き出しは札より手前に出す */}
         <CaptionBubble caption={phase?.bubble ?? null} root={captionRoot} testId="netdev-bubble" />
       </div>
+      {mode !== "hub" && <NetworkInspector kind="switch" onInspect={onInspect} />}
     </div>
   );
 }
 
 useGLTF.preload(MODEL_URL);
-useTexture.preload([BAKED_URL, ENV_URL]);
+useTexture.preload(ENV_URL);
 

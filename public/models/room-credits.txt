@@ -1,0 +1,23 @@
+Network office / Wireless cafe
+Head and hand geometry derived from MakeHuman base.obj. Iris texture and cropped face and hand textures adapted from MakeHuman CC0 system assets. Hair cards, strand maps, lashes, brows, clothing and shoes generated locally.
+Data Collection AB, Joel Palmius, Jonas Hauquier and MakeHuman contributors.
+https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj
+https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Rendering technique references (no Epic character assets included)
+https://dev.epicgames.com/documentation/en-us/unreal-engine/digital-humans?application_version=4.27
+https://dev.epicgames.com/documentation/en-us/unreal-engine/photorealistic-character?application_version=4.27
+# Poly Haven · CC0 1.0
+https://polyhaven.com/license
+
+- [desk_lamp_arm_01](https://polyhaven.com/a/desk_lamp_arm_01) — Yann Kervran, Kuutti Siitonen
+- [office_notepads](https://polyhaven.com/a/office_notepads) — Ulan Cabanilla
+- [binder_notebook](https://polyhaven.com/a/binder_notebook) — DaDrood
+- [croissant](https://polyhaven.com/a/croissant) — Greg Zaal, Dario Barresi
+- [potted_plant_01](https://polyhaven.com/a/potted_plant_01) — Rico Cilliers
+- [dining_chair_02](https://polyhaven.com/a/dining_chair_02) — James Ray Cock
+- [strawberry_chocolate_cake](https://polyhaven.com/a/strawberry_chocolate_cake) — Kuutti Siitonen
+- [wooden_bowl_01](https://polyhaven.com/a/wooden_bowl_01) — Oliver Harries
+- [metal_office_desk](https://polyhaven.com/a/metal_office_desk) — Ulan Cabanilla
+- [bar_chair_round_01](https://polyhaven.com/a/bar_chair_round_01) — Dairon Sanchez

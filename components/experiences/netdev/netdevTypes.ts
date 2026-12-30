@@ -77,6 +77,7 @@ export type NetPhase = {
 };
 
 export type NetDevSceneProps = {
+  onInspect?: (active: boolean) => void;
   mode: NetDevMode | null;
   phase: NetPhase | null;
   /** 最初の場面か（運ぶ物の札を、止まっていても出す） */
