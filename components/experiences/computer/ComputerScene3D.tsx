@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { DOC_TEXT, shownPartLabels, type BusId, type CaptionTarget, type ComputerSceneProps, type PartId, type PartState } from "./computerTypes";
 import { damp, lift, pointOn, type V3 } from "../scene3d/math";
 import { CameraRig, CaptionBubble, CaptionProjector, Label, LabelProjector, Mover, useGlowTexture, useInView, useLabelRegistry, type CaptionPlace, type Shot } from "../scene3d/parts";
+import { cloneSsd, RoomEnvironment, ENV_URL, SSD_URL, SsdInspector } from "./SsdInspector";
 import styles from "./computer3d.module.css";
 
 // CPU・メモリ・ストレージの図解の「動く3D」版。Blender で作った机上のオープンフレームPC（public/models/desk-pc.glb）を
@@ -18,9 +19,7 @@ const MODEL_URL = "/models/desk-pc.glb";
 // Blender で焼き込んだ色（木目・基板の模様）×陰影（AO）。焼き込み用のUV（TEXCOORD_0）で貼る
 const BAKED_PC_URL = "/models/desk-pc-pc.webp";
 const BAKED_ROOM_URL = "/models/desk-pc-room.webp";
-/** 部屋を PC の位置から写したパノラマ（金属の映り込み用） */
-const ENV_URL = "/models/desk-pc-env.webp";
-const BAKED_PC_NODES = ["Static_PC", "Part_Storage", "Part_Memory", "Part_CPU"];
+const BAKED_PC_NODES = ["Static_PC", "Part_Memory", "Part_CPU"];
 const NO_BAKE = /^(Sleeve|CableBlack)/;
 
 /** 基板の上面の高さ（配線・光の床をここに置く） */
@@ -129,6 +128,7 @@ function chipLabelTexture() {
 
 function DeskPC({ power, cpuState, nodes, doc, reducedMotion }: { power: "on" | "off"; cpuState: PartState; nodes: ComputerSceneProps["nodes"]; doc: ComputerSceneProps["doc"]; reducedMotion: boolean }) {
   const { scene } = useGLTF(MODEL_URL);
+  const { scene: ssd } = useGLTF(SSD_URL);
   const baked = useTexture({ pc: BAKED_PC_URL, room: BAKED_ROOM_URL }, (t) => {
     for (const tex of Object.values(t)) {
       tex.flipY = false;
@@ -167,6 +167,13 @@ function DeskPC({ power, cpuState, nodes, doc, reducedMotion }: { power: "on" | 
       });
     for (const n of BAKED_PC_NODES) bake(n, baked.pc);
     bake("Static_Room", baked.room);
+    // 元のラベル付きSSDを同じ取り付け位置の詳細模型に置き換える。
+    const storage = cloneSsd(ssd);
+    storage.position.set(...PART_AT.storage);
+    storage.position.y += 0.0034;
+    byName.Part_Storage.removeFromParent();
+    root.add(storage);
+    byName.Part_Storage = storage;
     const parts: [PartId, string][] = [
       ["storage", "Part_Storage"],
       ["memory", "Part_Memory"],
@@ -217,7 +224,7 @@ function DeskPC({ power, cpuState, nodes, doc, reducedMotion }: { power: "on" | 
       if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = ledMat;
     });
     return { root, partMats, coolerMats, screenMat, ledMat, screen: byName.Mon_Screen ?? null };
-  }, [scene, baked]);
+  }, [scene, baked, ssd]);
 
   // モニターの画面：同じ文書（レポート）を映す。電源OFFは真っ暗
   const screenMat = useRef<THREE.MeshBasicMaterial>(null);
@@ -469,15 +476,6 @@ function ParcelMesh() {
   );
 }
 
-/** 部屋のパノラマを映り込み（scene.environment）に使う */
-function RoomEnvironment() {
-  const env = useTexture(ENV_URL, (t) => {
-    t.mapping = THREE.EquirectangularReflectionMapping;
-    t.colorSpace = THREE.SRGBColorSpace;
-  });
-  return <primitive object={env} attach="environment" />;
-}
-
 /** モニター・キーボードを説明するときの、うっすらした光（部品の足元の光と同じ質感） */
 const HALO: Record<"monitor" | "keyboard", { pos: V3; size: [number, number]; rot: V3; color: string }> = {
   monitor: { pos: [0, 1.076, -0.789], size: [0.66, 0.42], rot: [0, 0, 0], color: "#60a5fa" },
@@ -505,7 +503,7 @@ const CAPTION_PLACE: Record<CaptionTarget, CaptionPlace> = { storage: "band", me
 
 // ---------------------------------------------------------------------------
 
-export default function ComputerScene3D({ nodes, lanes, stored, storedFlash, doc, packet, power, reducedMotion, caption = null, epoch = 0, paused = false }: ComputerSceneProps & { forward?: boolean }) {
+export default function ComputerScene3D({ onInspect, nodes, lanes, stored, storedFlash, doc, packet, power, reducedMotion, caption = null, epoch = 0, paused = false }: ComputerSceneProps & { forward?: boolean }) {
   const on = power === "on";
   const vanished = doc?.status === "vanished";
   const safeOff = vanished && !!doc && stored === doc.version;
@@ -541,7 +539,7 @@ export default function ComputerScene3D({ nodes, lanes, stored, storedFlash, doc
       data-testid="computer-scene"
       data-power={power}
       data-scene="3d"
-      role="img"
+      role="group"
       aria-label="机の上のオープンフレームPC（3D）。マザーボードの上に、左からストレージ（M.2 SSD＝引き出し）、メモリ（作業机）、CPU（クーラーの下＝頭脳）が並び、金色の配線でつながっている。奥のモニターに同じ文書が映る"
     >
       <Canvas
@@ -694,6 +692,7 @@ export default function ComputerScene3D({ nodes, lanes, stored, storedFlash, doc
         {/* 吹き出しは札より手前に出す */}
         <CaptionBubble caption={caption} root={captionRoot} testId="cc-caption" />
       </div>
+      <SsdInspector onInspect={onInspect} />
     </div>
   );
 }
