@@ -9,6 +9,8 @@ import ExamDateNotice from "@/components/settings/ExamDateNotice";
 import {
   EXAM_MONTH_PRESETS,
   PROVISIONAL_EXAM_MONTHS,
+  earliestExamDate,
+  examDateIssue,
   provisionalExamDate,
   resolveExamDateChoice,
   type ExamDateChoice,
@@ -26,6 +28,7 @@ export default function ExamDateField({
 }) {
   const today = new Date();
   const resolved = resolveExamDateChoice(choice, today, current);
+  const issue = examDateIssue(choice, today, current);
   const provisionalLabel = provisionalExamDate(today).capped
     ? "現行試験を受けられる2027年3月末"
     : `${PROVISIONAL_EXAM_MONTHS}か月後`;
@@ -63,6 +66,8 @@ export default function ExamDateField({
         <span className="mb-1.5 block text-sm text-gray-600">日付で指定する</span>
         <input
           type="date"
+          min={earliestExamDate(today)}
+          aria-invalid={issue === "past" || undefined}
           value={resolved.examDate ?? ""}
           onChange={(e) => onChange(e.target.value ? { kind: "date", date: e.target.value } : null)}
           className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-base text-gray-800 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
@@ -74,6 +79,23 @@ export default function ExamDateField({
           : "試験日から逆算して、毎日の量を決めます。あとから変えられます。"}
       </p>
       <div aria-live="polite">
+        {issue === "past" && (
+          <p className="mt-2 rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-700">
+            過ぎた日付です。これから受ける試験日を選んでください。
+          </p>
+        )}
+        {issue === "confirm-today" && resolved.examDate && (
+          <div className="mt-2 rounded-lg bg-brand-50 px-3 py-2.5 text-sm text-gray-800">
+            <p>今日の日付になっています。試験は今日ですか？違うときは、日付を選び直してください。</p>
+            <button
+              type="button"
+              onClick={() => onChange({ kind: "date", date: earliestExamDate(today), confirmedToday: true })}
+              className="mt-2 min-h-11 rounded-lg border border-brand-600 bg-white px-4 text-sm font-semibold text-brand-800 transition hover:bg-brand-50 active:scale-[0.98]"
+            >
+              はい、今日が試験日です
+            </button>
+          </div>
+        )}
         <ExamDateNotice examDate={resolved.examDate} className="mt-2" />
       </div>
     </div>

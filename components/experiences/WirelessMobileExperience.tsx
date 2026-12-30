@@ -46,10 +46,10 @@ function WifiFlow() {
 
   return (
     <Panel>
-      <SectionTitle step={1}>無線LANは「名前」と「暗号化」</SectionTitle>
+      <SectionTitle step={1}>無線LANは、SSIDで接続先を選び、暗号化で中身を守る</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
-        Wi-Fiの電波は空中を飛ぶので、誰でも受信できてしまいます。つなぐ相手を選ぶ名前が
-        <b className="text-gray-800">SSID</b>、中身を守るのが<b className="text-gray-800">暗号化（WPA2/WPA3）</b>です。
+        Wi-Fiの電波は空中を飛ぶので、誰でも受信できてしまいます。<b className="text-gray-800">SSID</b>は電波に付いた名前、
+        暗号化の方式は<b className="text-gray-800">WPA2/WPA3</b>です。
       </p>
 
       <div className="mt-3 grid grid-cols-3 gap-1.5">
@@ -111,9 +111,9 @@ function MobileTerms() {
   const [mode, setMode] = useState<MobileMode>("5g");
   return (
     <Panel>
-      <SectionTitle step={4}>モバイル通信を街の模型で見る</SectionTitle>
+      <SectionTitle step={4}>モバイル通信は、基地局を通してスマホをネットにつなぐ仕組み</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
-        スマホの電波は、街のビルの屋上にある<b className="text-gray-800">基地局</b>へ飛びます。ボタンを切り替えて、データの通り道を比べよう。
+        <b className="text-gray-800">基地局</b>は、街のビルの屋上にあります。ボタンを切り替えて、データの通り道を比べよう。
       </p>
       <div className="mt-3 grid grid-cols-3 gap-1.5">
         {MOBILE_MODES.map((o) => (

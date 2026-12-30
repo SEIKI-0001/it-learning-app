@@ -168,7 +168,7 @@ function InstructionOffice() {
 
   return (
     <Panel>
-      <SectionTitle step={2}>オフィスで確かめる：指示の通り道</SectionTitle>
+      <SectionTitle step={2}>作業者に指示を出すのは、派遣なら派遣先、請負なら請負会社</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         同じオフィスで、<b className="text-gray-800">指示の矢印がどこを通るか</b>を見比べよう。
         <span className="text-[11px] text-gray-500">（シャツの色＝雇っている会社）</span>

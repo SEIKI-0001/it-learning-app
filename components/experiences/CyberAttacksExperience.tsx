@@ -444,7 +444,7 @@ function AttackLab() {
 
   return (
     <Panel>
-      <SectionTitle step={1}>攻撃ラボ ― 撃ってみると違いが分かる</SectionTitle>
+      <SectionTitle step={1}>サイバー攻撃には、機械を狙う手口と人をだます手口がある</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         机の上の会社に、5つの手口を撃ち込んでみよう。<b className="text-gray-800">どこを通って・どこに被害が出るか</b>が手口ごとに違います。
       </p>

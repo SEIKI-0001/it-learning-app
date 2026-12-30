@@ -188,7 +188,7 @@ function ChainPanel() {
   );
   return (
     <Panel>
-      <SectionTitle step={3}>どこで処理する？ 役割をどう分ける？</SectionTitle>
+      <SectionTitle step={3}>システムの構成は、「処理する場所」と「役割の分け方」で決まる</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         コンビニチェーンの本部と4つの店です。方式を選ぶと、<b className="text-gray-800">どのコンピュータが処理し、データがどう動くか</b>が見えます。
       </p>

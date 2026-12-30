@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   examDateChoiceFromProfile,
+  examDateIssue,
   monthsLater,
   resolveExamDateChoice,
 } from "@/lib/examDateChoice";
@@ -78,7 +79,51 @@ describe("resolveExamDateChoice", () => {
   });
 });
 
+describe("examDateIssue", () => {
+  const typed = (date: string, confirmedToday?: boolean) => ({ kind: "date" as const, date, confirmedToday });
+
+  it("rejects a past date and asks about today", () => {
+    expect(examDateIssue(typed("2026-10-11"), TODAY)).toBe("past");
+    expect(examDateIssue(typed("2026-10-12"), TODAY)).toBe("confirm-today");
+    expect(examDateIssue(typed("2026-10-12", true), TODAY)).toBeNull();
+    expect(examDateIssue(typed("2026-10-13"), TODAY)).toBeNull();
+    // 確認した翌日まで画面を開いたままなら、もう過ぎた日付。
+    expect(examDateIssue(typed("2026-10-12", true), new Date(2026, 9, 13))).toBe("past");
+  });
+
+  it("does not question rough periods or no date", () => {
+    expect(examDateIssue({ kind: "months", months: 1 }, TODAY)).toBeNull();
+    expect(examDateIssue({ kind: "undecided" }, TODAY)).toBeNull();
+    expect(examDateIssue(null, TODAY)).toBeNull();
+  });
+
+  it("lets someone past their saved exam date save other settings", () => {
+    expect(examDateIssue(typed("2026-10-01"), TODAY, { examDate: "2026-10-01" })).toBeNull();
+    expect(examDateIssue(typed("2026-10-02"), TODAY, { examDate: "2026-10-01" })).toBe("past");
+  });
+});
+
 describe("ExamDateField", () => {
+  it("explains a past date and only offers dates from today", () => {
+    vi.useFakeTimers({ now: TODAY, toFake: ["Date"] });
+    onTestFinished(() => void vi.useRealTimers());
+    render(<ExamDateField choice={{ kind: "date", date: "2026-10-01" }} onChange={vi.fn()} />);
+    expect(screen.getByText(/過ぎた日付です/)).toBeTruthy();
+    expect(screen.getByLabelText("日付で指定する").getAttribute("min")).toBe("2026-10-12");
+  });
+
+  it("asks once whether the exam is really today", () => {
+    vi.useFakeTimers({ now: TODAY, toFake: ["Date"] });
+    onTestFinished(() => void vi.useRealTimers());
+    const onChange = vi.fn();
+    const { rerender } = render(<ExamDateField choice={{ kind: "date", date: "2026-10-12" }} onChange={onChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "はい、今日が試験日です" }));
+    const confirmed = { kind: "date", date: "2026-10-12", confirmedToday: true } as const;
+    expect(onChange).toHaveBeenCalledWith(confirmed);
+    rerender(<ExamDateField choice={confirmed} onChange={onChange} />);
+    expect(screen.queryByText(/試験は今日ですか/)).toBeNull();
+  });
+
   it("explains the capped provisional date", () => {
     vi.useFakeTimers({ now: new Date(2027, 0, 5, 9), toFake: ["Date"] });
     try {

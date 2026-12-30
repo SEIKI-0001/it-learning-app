@@ -32,7 +32,7 @@ function Eavesdrop() {
 
   return (
     <Panel>
-      <SectionTitle step={1}>盗み見くらべ：HTTP と HTTPS</SectionTitle>
+      <SectionTitle step={1}>HTTPSは、通信を暗号化して盗み見から守る仕組み</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         同じ内容を送っても、<b className="text-gray-800">途中で盗み見する人に見える内容</b>がまるで違います。
         再生して送り、途中で方式を切り替えてみよう。

@@ -229,7 +229,7 @@ function Lab() {
 
   return (
     <Panel>
-      <SectionTitle step={1}>備えてから、地震を起こしてみる</SectionTitle>
+      <SectionTitle step={1}>BCPは、災害時も事業を続け、早く立て直すための計画</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         あなたはお店の店長。<b className="text-gray-800">平常時にどこまで備えるか</b>を選んでから、
         大地震を起こして結末を見てみよう。

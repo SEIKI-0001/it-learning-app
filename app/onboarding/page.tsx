@@ -31,7 +31,7 @@ import {
 import { loadReferenceBook, switchReferenceBook } from "@/lib/referenceBook";
 import { persistReferenceBook } from "@/lib/referenceBookSync";
 import { FIRST_RUN_GUIDE_HREF } from "@/lib/firstRunGuide";
-import { provisionalExamDate, resolveExamDateChoice, type ExamDateChoice } from "@/lib/examDateChoice";
+import { examDateIssue, provisionalExamDate, resolveExamDateChoice, type ExamDateChoice, type ExamDateIssue } from "@/lib/examDateChoice";
 import ThemePicker from "@/components/theme/ThemePicker";
 import { THEME_OPTIONS } from "@/lib/theme";
 import { useThemePreference } from "@/lib/useTheme";
@@ -111,6 +111,8 @@ export default function OnboardingPage() {
     };
   }
 
+  const examIssue = examDateIssue(examChoice);
+
   // 選んでいる最中の見通し（試験日までに使える時間と合格の目安）。
   const draftExam = resolveExamDateChoice(examChoice);
   const projection = projectStudyTime({
@@ -163,7 +165,8 @@ export default function OnboardingPage() {
     router.push(FIRST_RUN_GUIDE_HREF);
   }
 
-  // 1画面1問で進める。どの問いも既定値が入っているので「次へ」は常に押せる。
+  // 1画面1問で進める。どの問いも既定値が入っているので「次へ」は押せる。
+  // 例外は、過ぎた日付や未確認の今日を試験日に入れたとき（直すか確かめるまで進まない）。
   const [step, setStep] = useState(0);
   const last = ONBOARDING_STEPS.length - 1;
   const current = ONBOARDING_STEPS[step];
@@ -225,6 +228,7 @@ export default function OnboardingPage() {
           question={current.title}
           reaction={reactionFor(current.id, {
             projection,
+            examIssue,
             examUndecided: examChoice?.kind === "undecided",
             confidence,
             weakFields,
@@ -351,16 +355,18 @@ export default function OnboardingPage() {
         <div className="mx-auto w-full max-w-xl px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
           <button
             type="button"
+            disabled={examIssue !== null}
             onClick={() => (step === last ? handleStart() : go(step + 1))}
-            className="w-full rounded-lg bg-cta px-6 py-4 text-base font-semibold text-white transition hover:bg-cta-hover active:scale-[0.99]"
+            className="w-full rounded-lg bg-cta px-6 py-4 text-base font-semibold text-white transition hover:bg-cta-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {step === last ? "この内容でプランを作る" : "次へ"}
           </button>
           {step < last && (
             <button
               type="button"
+              disabled={examIssue !== null}
               onClick={handleStart}
-              className="mt-1 w-full py-2 text-center text-sm text-gray-500 underline-offset-4 hover:text-gray-800 hover:underline"
+              className="mt-1 w-full py-2 text-center text-sm text-gray-500 underline-offset-4 hover:text-gray-800 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
             >
               残りはおまかせで始める
             </button>
@@ -401,6 +407,7 @@ function reactionFor(
   id: StepId,
   ctx: {
     projection: StudyTimeProjection;
+    examIssue: ExamDateIssue | null;
     examUndecided: boolean;
     confidence: number;
     weakFields: TopicField[];
@@ -420,6 +427,9 @@ function reactionFor(
           : "未定でも大丈夫。3か月後を仮の試験日にして組んでおくね。";
       }
       if (projection.days === null) return "決まっていなくても大丈夫だよ。";
+      if (ctx.examIssue === "past") return "過ぎた日付になっているよ。選び直してね。";
+      if (ctx.examIssue === "confirm-today") return "試験は今日かな？日付を確かめてね。";
+      if (projection.days === 0) return "いよいよ今日だね。落ち着いていこう！";
       if (projection.days <= 45) return `あと${projection.days}日。短期集中でいこう！`;
       if (projection.days <= 75) return `あと${projection.days}日。ちょうどいい期間だね。`;
       return `あと${projection.days}日。じっくり進められるよ。`;

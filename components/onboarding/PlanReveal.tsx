@@ -107,7 +107,7 @@ export default function PlanReveal({
             {summary.examDate && projection.days !== null ? (
               <>
                 <p className="mt-0.5 text-lg font-bold tabular-nums text-gray-900">
-                  あと{projection.days}日
+                  {projection.days === 0 ? "今日" : `あと${projection.days}日`}
                 </p>
                 <p className="text-xs tabular-nums text-gray-500">{formatDate(summary.examDate)}</p>
               </>
