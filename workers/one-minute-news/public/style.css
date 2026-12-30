@@ -88,3 +88,4 @@ footer a{color:var(--ink);display:inline-flex;min-height:44px;align-items:center
 .need .chips{margin-top:12px}.need>p{max-width:44em}
 .doc{max-width:760px;padding-block:28px 40px}.doc h1{font-size:clamp(28px,4vw,40px)}.doc h2{font-size:21px;margin:34px 0 8px}.doc ul{margin:10px 0;padding-left:1.3em}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.g2>div>h2{font-size:19px;margin-top:28px}
