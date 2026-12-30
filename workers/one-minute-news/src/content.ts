@@ -59,8 +59,8 @@ export type Article = {
   figure: string;
   caption: string;
   title: string;
-  /** 絵（public/img/<id>.svg）に描いたものの説明。 */
-  picture: string;
+  /** 写真か図（public/img/<id>.webp と、小さな枠用の <id>-s.webp）の説明、提供元、元のページ。 */
+  picture: { about: string; credit: string; url?: string };
   /** 海外の話題なら国名。国内なら書かない。 */
   place?: string;
   /** 記事に出てくる会社の業種と規模。近い読者に優先して出す。 */
@@ -84,7 +84,11 @@ export const ARTICLES: readonly Article[] = [
     figure: "2027年3月",
     caption: "★の登録申請が始まる",
     title: "取引先に「セキュリティの★はいくつ？」と聞かれる日が近い",
-    picture: "シャッターに掛かった、星が3つ付いた錠前",
+    picture: {
+      about: "工場向けセキュリティの実験設備で、配線を確かめる技術者（資料写真）",
+      credit: "写真：F. Webber/NIST",
+      url: "https://www.nist.gov/image/cybersecurity-manufacturing",
+    },
     fact:
       "国がつくった「SCS評価制度」の登録申請が、2027年3月に始まる予定です。会社の守りを★の数で示すしくみで、★3は26項目を自己評価して専門家が確認し、★4は43項目を第三者の機関が評価します。有効期間は★3が1年、★4が3年です。",
     why:
@@ -144,7 +148,10 @@ export const ARTICLES: readonly Article[] = [
     figure: "約200体",
     caption: "NECのAI社員の数",
     title: "「AI社員」が200体に増えたNEC、管理センターを新設",
-    picture: "AI社員の並ぶ画面を見守る管理者の後ろ姿",
+    picture: {
+      about: "NECのAI社員の数。8月の17体から、12月は約200体に増えた",
+      credit: "図：NECの発表をもとに作成",
+    },
     fact:
       "NECは12月、社内で働くAI社員約200体を人が管理するセンターを動かし始めました。8月の部門設立時は17体でした。全員にIDをつけ、見てよいデータとできる操作を業務ごとに決めています。問題が起きたら、人が緊急停止できます。",
     why:
@@ -203,7 +210,11 @@ export const ARTICLES: readonly Article[] = [
     figure: "約7割減",
     caption: "1店1日の補充時間",
     title: "ファミマ、飲料の補充をロボットに。1月から全国で順次",
-    picture: "冷蔵棚に飲み物を並べるロボットの腕",
+    picture: {
+      about: "飲み物を棚へ並べる、ファミリーマートの飲料補充ロボット",
+      credit: "提供：ファミリーマート",
+      url: "https://prtimes.jp/main/html/rd/p/000002660.000046210.html",
+    },
     fact:
       "ファミリーマートは2027年1月から、飲料を補充するロボットを全国の店に順次入れます。先行した店では、補充にかかる時間が1店1日あたり約7割減りました。導入する店の数と費用は、発表には書かれていません。",
     why:
@@ -262,7 +273,11 @@ export const ARTICLES: readonly Article[] = [
     figure: "改築なし",
     caption: "今ある工場のまま",
     title: "工場を建て替えずにロボットを入れる。岩手で実証へ",
-    picture: "昔ながらの工場で荷物を運ぶ台車型のロボット",
+    picture: {
+      about: "提携の式典で握手する、ロボットバンクとパンチ工業の代表（12月8日）",
+      credit: "提供：パンチ工業",
+      url: "https://prtimes.jp/main/html/rd/p/000000088.000068373.html",
+    },
     fact:
       "精密加工を手がけるパンチ工業とロボットバンクが12月2日、提携を発表しました。岩手県の宮古工場に、自動で物を運ぶロボットなどを入れます。大がかりな専用ラインをつくらず、今ある工場のまま人手を減らす形を目指します。",
     why:
@@ -321,7 +336,11 @@ export const ARTICLES: readonly Article[] = [
     figure: "300件",
     caption: "AIが踏まえる会話の上限",
     title: "LINEの会話にAIが参加。家族の相談に、その場で答える",
-    picture: "食卓に置いたスマートフォン。会話にAIが加わっている",
+    picture: {
+      about: "LINEの会話の中で、AIに旅行の計画を頼む画面（イメージ）",
+      credit: "提供：LINEヤフー",
+      url: "https://prtimes.jp/main/html/rd/p/000001871.000129774.html",
+    },
     fact:
       "LINEヤフーは12月7日、LINEのトークにAIを呼べる「お願い」機能を始めました。直近で最大300件のやりとりを踏まえ、調べものや旅行プランの提案をします。答えは参加者全員に見えます。企業の公式アカウントとのトークは対象外です。",
     why:
@@ -380,7 +399,11 @@ export const ARTICLES: readonly Article[] = [
     figure: "40%増",
     caption: "導入後の処理量",
     title: "22人の町工場、借りて試したロボット1台で処理量が4割増",
-    picture: "工作機械に材料を入れるロボットの腕",
+    picture: {
+      about: "米国の研究所にある、人のそばで働く型のロボット（資料写真。記事の会社とは別です）",
+      credit: "写真：R. Wilson/NIST",
+      url: "https://www.nist.gov/image/3d-perception-system",
+    },
     place: "米国",
     peer: { industry: "mfg", sizes: ["1", "20"] },
     fact:
@@ -441,7 +464,10 @@ export const ARTICLES: readonly Article[] = [
     figure: "7%",
     caption: "AIを使う会社のうち、業務に完全に組み込めた割合",
     title: "米国の中小企業、46%がAIを利用。使いこなす会社はまだ少数",
-    picture: "夕方の店でノートパソコンを使う店主",
+    picture: {
+      about: "AIを使う米国の中小企業のうち、試している段階が約半数、一部の業務に組み込んだのが44%、完全に組み込んだのが7%",
+      credit: "図：米国 連邦準備銀行の調査をもとに作成",
+    },
     place: "米国",
     fact:
       "米国の連邦準備銀行が2026年3月、従業員500人未満の会社の調査を公表しました。AIを仕事に使う会社は46%。使いみちは文章や宣伝が83%で最多です。使う会社のうち、業務に完全に組み込めたのは7%でした。調査は前年の秋です。",

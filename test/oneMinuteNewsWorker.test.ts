@@ -142,10 +142,15 @@ describe("公開ページ", () => {
     expect(await asks("i=mfg&s=20&w=cost")).toEqual([]);
   });
 
-  it("どの記事にも絵と、その説明がある", () => {
+  it("どの記事にも写真か図と、その説明・提供元がある", async () => {
     for (const a of ARTICLES) {
-      expect(existsSync(`workers/one-minute-news/public/img/${a.id}.svg`), a.id).toBe(true);
-      expect(a.picture).not.toBe("");
+      for (const file of [`${a.id}.webp`, `${a.id}-s.webp`])
+        expect(existsSync(`workers/one-minute-news/public/img/${file}`), file).toBe(true);
+      expect(a.picture.about).not.toBe("");
+      expect(a.picture.credit).toMatch(/^(写真|提供|図)：./);
+      // 図は自分で作ったもの。借りた写真には、元のページを必ず残す。
+      if (!a.picture.credit.startsWith("図：")) expect(a.picture.url, a.id).toMatch(/^https:/);
+      expect(await (await get(`/news/${a.id}`)).text()).toContain(a.picture.credit);
     }
   });
 

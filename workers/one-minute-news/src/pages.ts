@@ -139,9 +139,11 @@ const VERDICT_NOTES: Record<Verdict, string> = {
   wait: "知っておけば十分な話",
 };
 
-/** 記事の絵。先頭の絵だけは、後回しにせず読み込む。 */
-const picture = (a: Article, first = false) =>
-  html`<img src="/img/${a.id}.svg" alt="${a.picture}" width="900" height="600"${first ? null : raw(' loading="lazy"')}>`;
+/** 記事の写真か図。一覧の小さな枠には、縮めても読める別の切り出しを使う。 */
+const picture = (a: Article, look: "first" | "wide" | "small") =>
+  look === "small"
+    ? html`<img src="/img/${a.id}-s.webp" alt="${a.picture.about}" width="400" height="267" loading="lazy">`
+    : html`<img src="/img/${a.id}.webp" alt="${a.picture.about}" width="1200" height="800"${look === "first" ? null : raw(' loading="lazy"')}>`;
 
 const buttons = (group: string, options: Record<string, string>) =>
   html`<div class="chips">${Object.entries(options).map(
@@ -160,13 +162,13 @@ export function homePage(ctx: PageContext): string {
     const verdict = a.use[industry][0];
     return html`<p class="k"><b class="${verdict}">${VERDICTS[verdict]}</b>${[explain && VERDICT_NOTES[verdict], a.place && `海外・${a.place}`].filter(Boolean).join("　")}</p>`;
   };
-  /** 先頭と2番手は絵を大きく、続く記事は見出しと助言だけ、右の一覧は小さな絵を添える。 */
+  /** 先頭と2番手は写真を大きく、続く記事は小さな写真と助言、右の一覧は小さな写真だけを添える。 */
   const story = (a: Article, look: "lead" | "big" | "text" | "side") => {
     const notes = [
       worry && fitsWorry(a, profile) && `「${WORRIES[worry]}」に関係`,
       isPeer(a, profile) && "業種も規模も近い会社の例",
     ].filter(Boolean);
-    return html`<li class="${look}"><a href="${withProfile(`/news/${a.id}`, profile)}">${look === "text" ? null : picture(a, look === "lead")}<div>${kicker(a, look === "lead")}<h2>${a.title}</h2>${look === "side" ? null : html`<p class="use">${a.use[industry][1]}</p>`}<p class="note">${a.figure}　${a.caption}</p>${notes.length ? html`<p class="note">${notes.join("、")}</p>` : null}${look === "lead" ? html`<p class="tip"><small>明日の会議で使える一言</small>「${a.question}」</p>` : null}</div></a></li>`;
+    return html`<li class="${look}"><a href="${withProfile(`/news/${a.id}`, profile)}">${picture(a, look === "lead" ? "first" : look === "big" ? "wide" : "small")}<div>${look === "lead" || look === "big" ? html`<p class="credit">${a.picture.about}　${a.picture.credit}</p>` : null}${kicker(a, look === "lead")}<h2>${a.title}</h2>${look === "side" ? null : html`<p class="use">${a.use[industry][1]}</p>`}<p class="note">${a.figure}　${a.caption}</p>${notes.length ? html`<p class="note">${notes.join("、")}</p>` : null}${look === "lead" ? html`<p class="tip"><small>明日の会議で使える一言</small>「${a.question}」</p>` : null}</div></a></li>`;
   };
   const [lead, second, ...others] = articles;
   const more = others.slice(5);
@@ -207,7 +209,7 @@ export function articlePage(ctx: PageContext, article: Article): string {
       publisher: { "@type": "Organization", name: SITE_NAME, url: origin },
     },
     body: html`<article class="story" data-article="${article.id}">${profileData(profile)}<div class="in top"><p class="v ${verdict}">${industry === "all" ? null : `${INDUSTRIES[industry]}なら`}${VERDICTS[verdict]}</p>${article.place ? html`<p class="place">海外・${article.place}</p>` : null}<h1>${article.title}</h1><p class="fig"><b>${article.figure}</b><small>${article.caption}</small></p></div>
-<div class="in art"><div><figure>${picture(article, true)}<figcaption>イラスト：${SITE_NAME}</figcaption></figure><section class="sec"><h2>何が起きたか</h2>${sentences(article.fact)}</section>
+<div class="in art"><div><figure>${picture(article, "first")}<figcaption>${article.picture.about}　${article.picture.url ? html`<a href="${article.picture.url}" rel="noopener">${article.picture.credit}</a>` : article.picture.credit}</figcaption></figure><section class="sec"><h2>何が起きたか</h2>${sentences(article.fact)}</section>
 <section class="sec"><h2>なぜ大事か</h2>${sentences(article.why)}</section>
 <section class="sec you"><h2>御社ならどうする？</h2>${isBlank(profile) ? null : html`<p class="for">${describe(profile)}の会社へ</p>`}<dl>${lines.map((line) => html`<div><dt>${line.label}</dt><dd>${line.text}</dd></div>`)}</dl>
 ${profilePicker(path, profile)}</section>
