@@ -5,11 +5,11 @@
   "name": "one-minute-news",
   "main": "src/index.ts",
   "compatibility_date": "2026-09-06",
-  // 独自ドメインを割り当てるまでは、どのURLからも開けない。
+  // 開けるのは下の独自ドメインだけにする。
   "workers_dev": false,
   "preview_urls": false,
-  // ドメインを取得したら、次の行のコメントを外して書き換える。
-  // "routes": [{ "pattern": "example.com", "custom_domain": true }],
+  // Cloudflare でこのドメインを取得してからでないと、デプロイは失敗する。
+  "routes": [{ "pattern": "keiei-1min.com", "custom_domain": true }],
   "assets": { "directory": "./public" },
   "d1_databases": [
     {
@@ -30,7 +30,7 @@
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "vars": {
     // 3つすべてが埋まるまでは「準備中」と表示し、検索エンジンにも載せない（src/config.ts）。
-    "SITE_URL": "",
+    "SITE_URL": "https://keiei-1min.com",
     "OPERATOR_NAME": "",
     "CONTACT_URL": ""
   }

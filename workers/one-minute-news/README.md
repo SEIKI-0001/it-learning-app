@@ -8,9 +8,9 @@
 
 `wrangler` で Cloudflare にログイン済みの端末で、リポジトリの直下から実行する。
 
-1. **ドメインを買う**: Cloudflare ダッシュボードの Domain Registration で取得する。
+1. **ドメインを買う**: Cloudflare ダッシュボードの Domain Registration で `keiei-1min.com` を取得する。
 2. **DBを作る**: `npm run news:db:create`。表示された `database_id` を `wrangler.jsonc` に書く。
-3. **`wrangler.jsonc` を埋める**: `routes` のコメントを外してドメインを書き、`SITE_URL`（末尾の `/` なし）・`OPERATOR_NAME`・`CONTACT_URL`（`https://` か `mailto:`）を入れる。
+3. **`wrangler.jsonc` を埋める**: `OPERATOR_NAME`（サイトに載る運営者名）と `CONTACT_URL`（`https://` か `mailto:`）を入れる。ドメインを変えるときは `routes` と `SITE_URL`（末尾の `/` なし）の両方を直す。
 4. **公開する**: `npm run news:deploy`（DBの更新と配信）。
 5. **集計画面のパスワードを決める**: `npm run news:password`。推測されにくい長いものにする。
 
