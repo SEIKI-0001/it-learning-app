@@ -21,7 +21,7 @@ import { hasAnswered, LIST_MAX, MIN_READERS, percent, RETENTION_DAYS, summarize,
 
 export const SITE_NAME = "気になるニュースを1分解説";
 const LEAD =
-  "従業員20〜300人の会社の経営者へ。最新技術のニュースを1分でほどき、御社なら「今動く」「備える」「様子見」のどれか、明日できることまで示します。";
+  "従業員20〜300人の会社の経営者へ。最新技術のニュースの要点と、御社なら「今動く・備える・様子見」のどれかが、1分でわかります。";
 
 export type PageContext = { env: Env; origin: string; profile: Profile };
 
@@ -62,7 +62,7 @@ ${!live || o.noindex ? html`<meta name="robots" content="noindex">` : html`<link
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&amp;family=Zen+Kaku+Gothic+New:wght@500;700;900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&amp;display=swap">
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
 ${o.jsonLd ? html`<script type="application/ld+json">${raw(JSON.stringify(o.jsonLd).replace(/</g, "\\u003c"))}</script>` : null}
@@ -76,28 +76,59 @@ ${live ? null : html`<p class="draft">準備中のページです。検索エン
 </body></html>`.value;
 }
 
-/** 会社のタイプを選ぶ3問。リンクなので JavaScript が無くても動く。選択中のものを押すと外れる。 */
+/**
+ * 会社のタイプを選ぶ3問。まだ答えていない質問を1つだけ出し、答えたものは外せる札にする。
+ * すべてリンクなので JavaScript が無くても動く。
+ */
 const profilePicker = (path: string, p: Profile) => {
-  const group = (label: string, key: keyof Profile, options: Record<string, string>) =>
-    html`<div role="group" aria-label="${label}"><p class="q">${label}</p><div class="chips">${Object.entries(options).map(([value, name]) => {
-      const on = p[key] === value;
-      const next = { ...p, [key]: on ? (key === "industry" ? "all" : "") : value } as Profile;
-      // すべて外したときも i=all を付け、端末に残った前の選択より優先させる。
-      const href = isBlank(next) ? `${path}?i=all` : withProfile(path, next);
-      return html`<a class="chip" rel="nofollow" href="${href}#pick"${on ? raw(' aria-current="true"') : null}>${name}</a>`;
-    })}</div></div>`;
-  const industries = Object.fromEntries(
-    Object.entries(INDUSTRIES).filter(([key]) => key !== "all"),
-  );
-  return html`<div class="groups">${group("業種", "industry", industries)}${group("従業員数", "size", SIZES)}${group("いま一番の悩み", "worry", WORRIES)}</div>
-<p class="hint">選ばなくても読めます。選んだ内容は、匿名で集計に使います。<a href="/privacy">送られる内容</a>　${isBlank(p) ? null : html`<a rel="nofollow" href="${path}?i=all#pick">選択をすべて外す</a>`}</p>`;
+  const questions = [
+    { key: "industry", ask: "御社の業種は？", options: INDUSTRIES, blank: "all" },
+    { key: "size", ask: "従業員数は？", options: SIZES, blank: "" },
+    { key: "worry", ask: "いま一番の悩みは？", options: WORRIES, blank: "" },
+  ] as const;
+  const choose = (key: keyof Profile, value: string) => {
+    const next = { ...p, [key]: value } as Profile;
+    // すべて外したときも i=all を付け、端末に残った前の選択より優先させる。
+    return `${isBlank(next) ? `${path}?i=all` : withProfile(path, next)}#pick`;
+  };
+  const answered = questions.filter((q) => p[q.key] !== q.blank);
+  const open = questions.find((q) => p[q.key] === q.blank);
+  const label = (options: Record<string, string>, key: string) => options[key];
+  return html`<div class="picker" id="pick">${
+    answered.length
+      ? html`<p class="chips">${answered.map((q) => {
+          const name = label(q.options, p[q.key]);
+          return html`<a class="chip on" rel="nofollow" href="${choose(q.key, q.blank)}" aria-label="${name}を外して選び直す">${name}<span aria-hidden="true">×</span></a>`;
+        })}</p>`
+      : null
+  }${
+    open
+      ? html`<p class="q">${open.ask}<small>${answered.length + 1}／${questions.length}問目</small></p><div class="chips" role="group" aria-label="${open.ask}">${Object.entries(
+          open.options,
+        )
+          .filter(([value]) => value !== open.blank)
+          .map(
+            ([value, name]) =>
+              html`<a class="chip" rel="nofollow" href="${choose(open.key, value)}">${name}</a>`,
+          )}</div><p class="hint">答えなくても読めます。選んだ内容は、匿名で集計に使います。<a href="/privacy">送られる内容</a></p>`
+      : null
+  }</div>`;
 };
 
 /** 端末側の JavaScript に、サーバーが読み取った選択を伝える。 */
 const profileData = (p: Profile) =>
   html`<div hidden data-profile data-i="${p.industry}" data-s="${p.size}" data-w="${p.worry}"></div>`;
 
-const placeTag = (a: Article) => (a.place ? html`<span class="tag">海外・${a.place}</span>` : null);
+/** 長い段落にせず、1文ずつ区切って見せる。 */
+const sentences = (text: string) =>
+  html`<ul class="lines">${text.split(/(?<=。)(?!」)/).map((line) => html`<li>${line}</li>`)}</ul>`;
+
+/** 見立ての意味。一覧の見出しに添える。 */
+const VERDICT_NOTES: Record<Verdict, string> = {
+  now: "今月のうちに手をつけたい話",
+  prep: "まだ買わず、調べる・測る話",
+  wait: "知っておけば十分な話",
+};
 
 const buttons = (group: string, options: Record<string, string>) =>
   html`<div class="chips">${Object.entries(options).map(
@@ -133,27 +164,33 @@ const miniDial = (index: number) =>
 
 export function homePage(ctx: PageContext): string {
   const { profile, env } = ctx;
-  const { industry } = profile;
+  const { industry, worry } = profile;
   const articles = rank(visibleArticles(env), profile);
-  const count = (v: Verdict) => articles.filter((a) => a.use[industry][0] === v).length;
+  const row = (a: Article) => {
+    const notes = [
+      worry && fitsWorry(a, profile) && `「${WORRIES[worry]}」に関係`,
+      isPeer(a, profile) && "業種も規模も近い会社の例",
+      a.place && `海外・${a.place}`,
+    ].filter(Boolean);
+    return html`<li><a class="row" href="${withProfile(`/news/${a.id}`, profile)}"><p class="fig"><b>${a.figure}</b><small>${a.caption}</small></p><div><h3>${a.title}</h3><p>${a.use[industry][1]}</p>${notes.length ? html`<p class="notes">${notes.map((note) => html`<span>${note}</span>`)}</p>` : null}</div></a></li>`;
+  };
   return layout(ctx, {
     title: SITE_NAME,
     description: LEAD,
     path: "/",
     body: html`<section class="hero"><div class="in"><div><h1>${SITE_NAME}</h1><p class="lead">${LEAD}</p>
-</div>${dial()}</div></section>
-${profileData(profile)}<section class="pick" id="pick"><div class="in"><h2>3つ選ぶと、御社向けの答えに変わります</h2>${profilePicker("/", profile)}</div></section>
-<section class="sum"><div class="in"><h2>${isBlank(profile) ? "どの会社にも共通する見立て" : `御社（${describe(profile)}）なら`}</h2><p>${(Object.keys(VERDICTS) as Verdict[]).map((v) => html`<span>${VERDICTS[v]}<b class="num">${count(v)}</b>本</span>`)}</p></div></section>
-<section class="in" aria-label="記事一覧">${articles.map((a) => {
-      const [verdict, use] = a.use[industry];
-      const tags = html`${profile.worry && fitsWorry(a, profile) ? html`<span class="tag hit">「${WORRIES[profile.worry]}」に関係</span>` : null}${isPeer(a, profile) ? html`<span class="tag hit">業種も規模も近い会社の例</span>` : null}${placeTag(a)}`;
-      return html`<a class="row" href="${withProfile(`/news/${a.id}`, profile)}"><span class="v ${verdict}">${VERDICTS[verdict]}</span><span class="num">${a.figure}<small>${a.caption}</small></span><span class="t">${tags}<h3>${a.title}</h3><p>${use}</p></span><i aria-hidden="true">→</i></a>`;
-    })}</section>
-<section class="black" id="you" data-form><div class="in"><div class="full"><h2>次に何を解説するか、決めるのはあなたの声です</h2></div>
-<div><p class="q">このサイトに期待することは？（いくつでも）</p>${buttons("reason", REASONS)}
-<div class="two">${select("role", "立場", ROLES)}</div></div>
-<div><label class="q" for="concern">悩みを一言で書くと？（任意）</label><textarea id="concern" maxlength="500" placeholder="例：採用しても現場に人が残らない"></textarea>
-<p class="hint">会社名や氏名は書かないでください。<a href="/privacy">送られる内容</a></p><p class="st" data-status role="status"></p></div></div></section>`,
+${profileData(profile)}${profilePicker("/", profile)}</div>${dial()}</div></section>
+<div class="in list"><p class="whose">${isBlank(profile) ? "どの会社にも共通する見立て" : `${describe(profile)}の会社への見立て`}</p>
+${(Object.keys(VERDICTS) as Verdict[]).map((verdict) => {
+  const group = articles.filter((a) => a.use[industry][0] === verdict);
+  return group.length
+    ? html`<section><h2><span class="v ${verdict}">${VERDICTS[verdict]}</span><small>${VERDICT_NOTES[verdict]}</small></h2><ul>${group.map(row)}</ul></section>`
+    : null;
+})}</div>
+<section class="voice" id="you" data-form><div class="in"><h2>次に何を解説するか、教えてください</h2>
+<div class="cols"><div><p class="q">このサイトに期待することは？<small>いくつでも</small></p>${buttons("reason", REASONS)}</div>
+<div><label class="q" for="concern">悩みを一言で書くと？<small>任意</small></label><textarea id="concern" maxlength="500" placeholder="例：採用しても現場に人が残らない"></textarea>
+<p class="hint">会社名や氏名は書かないでください。<a href="/privacy">送られる内容</a></p>${select("role", "御社での立場", ROLES)}<p class="st" data-status role="status"></p></div></div></div></section>`,
   });
 }
 
@@ -177,17 +214,17 @@ export function articlePage(ctx: PageContext, article: Article): string {
       mainEntityOfPage: origin + path,
       publisher: { "@type": "Organization", name: SITE_NAME, url: origin },
     },
-    body: html`<article data-article="${article.id}">${profileData(profile)}<div class="top ${verdict}"><div class="in"><div>${placeTag(article)}<b>${industry === "all" ? null : `${INDUSTRIES[industry]}なら`}${VERDICTS[verdict]}</b><h1>${article.title}</h1></div><span class="num">${article.figure}<small>${article.caption}</small></span></div></div>
-<div class="in art"><div><section class="sec">${miniDial(0)}<div><h2>何が起きたか</h2><p>${article.fact}</p></div></section>
-<section class="sec">${miniDial(1)}<div><h2>なぜ大事か</h2><p>${article.why}</p></div></section>
-<section class="sec">${miniDial(2)}<div><h2>御社ならどうする？</h2>${isBlank(profile) ? null : html`<p class="for">${describe(profile)}の会社へ</p>`}${lines.map((line) => html`<p>${line}</p>`)}
-<details id="pick"><summary>${isBlank(profile) ? "3つ選んで、御社向けの答えにする" : "会社のタイプを変える"}</summary>${profilePicker(path, profile)}</details></div></section>
-<div class="say"><b>明日の会議で使える一言</b><p class="line">「<span id="line">${article.question}</span>」</p><button class="btn" type="button" id="copy">コピーする</button></div>
+    body: html`<article data-article="${article.id}">${profileData(profile)}<div class="top"><div class="in"><p class="v ${verdict}">${industry === "all" ? null : `${INDUSTRIES[industry]}なら`}${VERDICTS[verdict]}</p>${article.place ? html`<span class="place">海外・${article.place}</span>` : null}<h1>${article.title}</h1><p class="fig"><b>${article.figure}</b><small>${article.caption}</small></p></div></div>
+<div class="in art"><div><section class="sec"><h2>${miniDial(0)}何が起きたか</h2>${sentences(article.fact)}</section>
+<section class="sec"><h2>${miniDial(1)}なぜ大事か</h2>${sentences(article.why)}</section>
+<section class="sec you"><h2>${miniDial(2)}御社ならどうする？</h2>${isBlank(profile) ? null : html`<p class="for">${describe(profile)}の会社へ</p>`}<dl>${lines.map((line) => html`<div><dt>${line.label}</dt><dd>${line.text}</dd></div>`)}</dl>
+${profilePicker(path, profile)}</section>
+<div class="say"><p>明日の会議で使える一言</p><p class="line">「<span id="line">${article.question}</span>」</p><button class="btn" type="button" id="copy">コピーする</button></div>
 <div class="src"><p>${dateText(article.published)}公開${article.checked ? `・${dateText(article.checked)}に出典と照合` : "・出典と照合していません"}</p><p>出典</p><ul>${article.sources.map((s) => html`<li><a href="${s.url}" rel="noopener">${s.label}</a></li>`)}</ul></div></div>
-<aside class="ask" data-form><h2>読み終えたら、ひと押しだけ</h2><div><p class="q">自社で動けそうですか？</p>${buttons("fit", FITS)}</div>
-<div><p class="q">動くために足りないものは？（いくつでも）</p>${buttons("want", WANTS)}</div>
-<div><label class="q" for="note">もっと知りたいこと（任意）</label><textarea id="note" maxlength="500"></textarea><p class="hint">会社名や氏名は書かないでください。<a href="/privacy">送られる内容</a></p><p class="st" data-status role="status"></p></div></aside></div>
-${next !== article ? html`<div class="in"><a class="next" href="${withProfile(`/news/${next.id}`, profile)}">次の1分：${next.title} →</a></div>` : null}</article>`,
+<aside class="ask" data-form><h2>読み終えたら、教えてください</h2><div><p class="q">自社で動けそうですか？</p>${buttons("fit", FITS)}</div>
+<div><p class="q">動くために足りないものは？<small>いくつでも</small></p>${buttons("want", WANTS)}</div>
+<div><label class="q" for="note">もっと知りたいこと<small>任意</small></label><textarea id="note" maxlength="500"></textarea><p class="hint">会社名や氏名は書かないでください。<a href="/privacy">送られる内容</a></p><p class="st" data-status role="status"></p></div></aside></div>
+${next !== article ? html`<div class="in"><a class="next" href="${withProfile(`/news/${next.id}`, profile)}"><small>次の1分</small>${next.title}</a></div>` : null}</article>`,
   });
 }
 
@@ -247,15 +284,15 @@ export function adminPage(
 <div class="tools"><button class="btn" type="button" id="handover">次の方に渡す（この端末の選択と回答を白紙に戻す）</button><a class="btn" href="/admin/responses.csv">CSVで保存</a></div><p class="st" data-status role="status"></p>
 <div class="chips"><a class="chip" href="/admin"${filter ? null : raw(' aria-current="true"')}>すべて</a>${(Object.keys(INDUSTRIES) as Industry[]).map((key) => html`<a class="chip" href="/admin?i=${key}"${key === filter ? raw(' aria-current="true"') : null}>${INDUSTRIES[key]}</a>`)}</div>
 ${all.length >= LIST_MAX ? html`<p>新しい${LIST_MAX}人分だけを集計しています。</p>` : null}
-<div class="kp"><p><span class="num">${s.chose}</span>会社のタイプを選んだ人</p><p><span class="num">${s.people}</span>質問に答えた人</p><p><span class="num">${s.rated}</span>記事への評価</p><p><span class="num">${s.go}%</span>「動けそう」の割合</p></div>
+<div class="kp"><p><span class="fig">${s.chose}</span>会社のタイプを選んだ人</p><p><span class="fig">${s.people}</span>質問に答えた人</p><p><span class="fig">${s.rated}</span>記事への評価</p><p><span class="fig">${s.go}%</span>「動けそう」の割合</p></div>
 ${
   list.length === 0
-    ? html`<h2>まだ記録がありません</h2><p>経営者の方に会社のタイプを選んでもらい、記事を1本読み終えたら「ひと押し」をお願いしてください。</p>`
+    ? html`<h2>まだ記録がありません</h2><p>経営者の方に会社のタイプを選んでもらい、記事を1本読み終えたら、質問への回答をお願いしてください。</p>`
     : html`<h2>どんな会社が、何に悩んでいるか</h2><p>会社のタイプを選んだ人の集計です。上の業種を押すと、その業種の悩みだけを見られます。</p>
 <div class="g2"><div><h2>いま一番の悩み</h2>${s.worries.map((w) => bar(w.label, `${w.count}人`, [["", percent(w.count, s.chose)]]))}</div><div><h2>従業員数</h2>${s.sizes.map((w) => bar(w.label, `${w.count}人`, [["", percent(w.count, s.chose)]]))}</div>
 ${filter ? null : html`<div><h2>業種</h2>${s.industries.map((w) => bar(w.label, `${w.count}人`, [["", percent(w.count, s.chose)]]))}</div>`}</div>
 <h2>仮説の答え合わせ</h2><p>基準は運営側で置いた目安です。質問に答えた人が${MIN_READERS}人そろうまでは判定しません（いま${s.people}人）。</p>
-${s.hypotheses.map((h) => html`<div class="hy"><div><h3>${h.title}</h3><p>${h.rule}</p></div><div class="s"><span class="num">${h.value}%</span><br>${h.verdict}</div></div>`)}
+${s.hypotheses.map((h) => html`<div class="hy"><div><h3>${h.title}</h3><p>${h.rule}</p></div><div class="s"><span class="fig">${h.value}%</span><br>${h.verdict}</div></div>`)}
 <h2>どの話題なら動くか</h2><p>朱色は動けそう、濃い色は気にはなる、薄い色は関係ない</p>
 ${s.topics.map((t) => bar(t.title, `${t.go}・${t.mind}・${t.no}`, [["", percent(t.go, t.total)], ["m", percent(t.mind, t.total)], ["n", percent(t.no, t.total)]]))}
 <h2>国内と海外、どちらなら動くか</h2><p>海外の記事を増やすかどうかの目安です。評価がそれぞれ${MIN_READERS}件そろうまでは参考値です。</p>

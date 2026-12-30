@@ -73,7 +73,7 @@ describe("記事", () => {
       for (const size of ["20", "100"] as const) {
         for (const worry of Object.keys(WORRIES) as (keyof typeof WORRIES)[]) {
           const { lines } = advise(a, { industry, size, worry });
-          expect((a.fact + a.why + lines.join("")).length).toBeLessThanOrEqual(400);
+          expect((a.fact + a.why + lines.map((line) => line.text).join("")).length).toBeLessThanOrEqual(400);
         }
       }
     }
@@ -126,8 +126,30 @@ describe("公開ページ", () => {
 
   it("選択を1つずつ外せて、外した後は前の選択に戻らない", async () => {
     const page = await (await get("/?i=mfg")).text();
-    expect(page).toMatch(/href="\/\?i=all#pick" aria-current="true">製造業/);
+    expect(page).toMatch(/href="\/\?i=all#pick" aria-label="製造業を外して選び直す"/);
     expect(page).toContain('href="/?i=mfg&amp;s=20#pick"');
+  });
+
+  it("まだ答えていない質問を1つだけ出し、答え終わったら消す", async () => {
+    const asks = async (query: string) =>
+      [...(await (await get(`/?${query}`)).text()).matchAll(/<p class="q">([^<]+？)<small>\d/g)].map(
+        (m) => m[1],
+      );
+    expect(await asks("i=all")).toEqual(["御社の業種は？"]);
+    expect(await asks("i=mfg")).toEqual(["従業員数は？"]);
+    expect(await asks("i=mfg&w=cost")).toEqual(["従業員数は？"]);
+    expect(await asks("i=mfg&s=20")).toEqual(["いま一番の悩みは？"]);
+    expect(await asks("i=mfg&s=20&w=cost")).toEqual([]);
+  });
+
+  it("一覧は「今動く・備える・様子見」の順にまとまる", () => {
+    for (const query of ["i=all", "i=mfg&s=20&w=people", "i=food&w=ai"]) {
+      const profile = parseProfile(new URLSearchParams(query));
+      const order = rank(ARTICLES, profile).map((a) =>
+        ["now", "prep", "wait"].indexOf(a.use[profile.industry][0]),
+      );
+      expect(order).toEqual([...order].sort());
+    }
   });
 
   it("知らない選択・存在しない記事を安全に扱う", async () => {
@@ -188,8 +210,8 @@ describe("回答の受け取り", () => {
     expect(await stored()).toHaveLength(1);
     await send("POST", answer({ rid: RID.replace("3f2b", "aaaa") }));
     const page = await (await get("/admin", basic(PASSWORD))).text();
-    expect(page).toContain('<span class="num">2</span>会社のタイプを選んだ人');
-    expect(page).toContain('<span class="num">1</span>質問に答えた人');
+    expect(page).toContain('<span class="fig">2</span>会社のタイプを選んだ人');
+    expect(page).toContain('<span class="fig">1</span>質問に答えた人');
     expect(page).toContain("（いま1人）");
     const care = await (await get("/admin?i=care", basic(PASSWORD))).text();
     expect(care).toContain("<span>人手不足</span><span>1人</span>");

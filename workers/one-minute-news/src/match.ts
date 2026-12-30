@@ -55,20 +55,22 @@ export const isPeer = (a: Article, p: Profile) =>
 export const fitsWorry = (a: Article, p: Profile) =>
   p.worry !== "" && a.byWorry[p.worry] !== undefined && a.use[p.industry][0] !== "wait";
 
-export function advise(a: Article, p: Profile): { verdict: Verdict; lines: string[] } {
+export function advise(a: Article, p: Profile): { verdict: Verdict; lines: { label: string; text: string }[] } {
   const [verdict, use] = a.use[p.industry];
-  const lines = [use];
+  const lines = [{ label: verdict === "wait" ? "今は" : "まずは", text: use }];
   // 「様子見」と言いながら進め方を示すと矛盾するため、見立てだけを出す。
   if (verdict === "wait") return { verdict, lines };
-  if (p.size) lines.push(isSmall(p.size) ? a.bySize.small : a.bySize.large);
+  if (p.size) {
+    lines.push({ label: "進め方", text: isSmall(p.size) ? a.bySize.small : a.bySize.large });
+  }
   const worry = p.worry && a.byWorry[p.worry];
-  if (worry) lines.push(worry);
+  if (p.worry && worry) lines.push({ label: `${WORRIES[p.worry]}には`, text: worry });
   return { verdict, lines };
 }
 
-const VERDICT_POINTS: Record<Verdict, number> = { now: 4, prep: 2, wait: 0 };
+const VERDICT_POINTS: Record<Verdict, number> = { now: 20, prep: 10, wait: 0 };
 
-/** 見立ての強さ、悩みとの一致、似た会社の例かどうかの順に重く見る。同点なら掲載順。 */
+/** 一覧は見立てごとにまとめるため、見立ての強さを必ず優先する。その中では、悩みとの一致、似た会社の例の順。同点なら掲載順。 */
 export function rank(articles: readonly Article[], p: Profile): Article[] {
   const score = (a: Article) =>
     VERDICT_POINTS[a.use[p.industry][0]] +
