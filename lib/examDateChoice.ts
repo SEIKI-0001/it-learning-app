@@ -5,7 +5,7 @@
 //   - N か月後: その日付を試験日にする（examPlan="decided"）。日付は下の欄で直せる。
 //   - 未定: 3か月後を仮の試験日にする（examPlan="provisional"）。Today に仮であることを出す。
 //     3か月後が新制度（2027年4月以降）にかかるときは、教材の範囲に合う現行試験の期間の終わり（3月末）にする。
-//   - 日付を直接入れた: examPlan="decided"。
+//   - 日付を直接入れた: examPlan="decided"。過ぎた日付は使えず、今日は本人に確かめる（examDateIssue）。
 
 import type { UserProfile } from "@/types";
 import { EXAM_REFORM } from "@/lib/examReform";
@@ -18,7 +18,8 @@ const MIN_CAPPED_MONTHS = 1;
 export type ExamDateChoice =
   | { kind: "months"; months: number }
   | { kind: "undecided" }
-  | { kind: "date"; date: string };
+  /** confirmedToday は「今日が試験日」と本人が確かめたか。 */
+  | { kind: "date"; date: string; confirmedToday?: boolean };
 
 function toIso(d: Date): string {
   const y = d.getFullYear();
@@ -69,6 +70,33 @@ export function resolveExamDateChoice(
         ? { examDate: choice.date, examPlan: "decided" }
         : { examDate: undefined, examPlan: "undecided" };
   }
+}
+
+/** 直接入れた試験日のうち、そのまま計画に使えないもの。 */
+export type ExamDateIssue =
+  /** 過ぎた日付 */
+  | "past"
+  /** 今日。日付欄を開いただけで今日が入る端末があるので、本人に確かめる。 */
+  | "confirm-today";
+
+/**
+ * 選んだ試験日をそのまま使ってよいか。問題がなければ null。
+ * 保存済みの試験日から変えていないときは問わない（試験日を過ぎた人が、ほかの設定を保存できるように）。
+ */
+export function examDateIssue(
+  choice: ExamDateChoice | null,
+  today: Date = new Date(),
+  current?: Pick<UserProfile, "examDate">,
+): ExamDateIssue | null {
+  if (choice?.kind !== "date" || !choice.date || choice.date === current?.examDate) return null;
+  const todayIso = toIso(today);
+  if (choice.date < todayIso) return "past";
+  return choice.date === todayIso && !choice.confirmedToday ? "confirm-today" : null;
+}
+
+/** 日付欄で選べる最初の日（今日）。 */
+export function earliestExamDate(today: Date = new Date()): string {
+  return toIso(today);
 }
 
 /** 保存済みのプロフィールから、画面で選ばれている状態を復元する。 */
