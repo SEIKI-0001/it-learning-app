@@ -21,6 +21,11 @@ function renderDeck() {
 }
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+/**
+ * 繰り返し押す「次のSTEPへ」は aria-label で探す（getByRole は全ボタンの名前と表示状態を毎回計算するので約3倍かかる）。
+ * ボタンとして見えて押せることは、getByRole を使う click / next 側のテストで確かめている。
+ */
+const nextButton = () => screen.getByLabelText<HTMLButtonElement>("次のSTEPへ", { selector: "button" });
 /** 今の STEP の場面を最後まで流す */
 const playPhases = () =>
   act(() => {
@@ -34,7 +39,7 @@ const next = () => {
 const toEnd = () => {
   for (let i = 0; i < 4; i++) {
     playPhases();
-    const btn = screen.getByRole("button", { name: "次のSTEPへ" }) as HTMLButtonElement;
+    const btn = nextButton();
     if (btn.disabled) break;
     fireEvent.click(btn);
   }
@@ -88,20 +93,37 @@ describe("CyberAttacksExperience", () => {
     expect(screen.getByTestId("cyber-play")).toHaveAttribute("data-state", "done");
   });
 
-  it("keeps every bubble short (35 characters or less)", () => {
+  // 全攻撃を1件で通すと高負荷時に5秒を超えるので、攻撃ごとに分ける。scenes は攻撃の全場面の数
+  it.each([
+    { attack: "DDoS", name: /DDoS/, scenes: 6 },
+    { attack: "SQLインジェクション", name: /SQLインジェクション/, scenes: 6 },
+    { attack: "XSS", name: /クロスサイト/, scenes: 6 },
+    { attack: "標的型攻撃", name: /標的型攻撃/, scenes: 5 },
+    { attack: "ソーシャルエンジニアリング", name: /ソーシャルエンジニアリング/, scenes: 4 },
+  ])("keeps every bubble short (35 characters or less): $attack", ({ name, scenes }) => {
     renderDeck();
-    for (const name of [/DDoS/, /SQLインジェクション/, /クロスサイト/, /標的型攻撃/, /ソーシャルエンジニアリング/]) {
-      click(name);
-      for (let i = 0; i < 4; i++) {
-        expect(bubble().textContent!.length).toBeLessThanOrEqual(35);
+    click(name);
+    const seen = new Set<string>();
+    const checkBubble = () => {
+      const text = bubble().textContent!;
+      expect(text.length).toBeLessThanOrEqual(35);
+      seen.add(text);
+    };
+    checkBubble();
+    // 被害の結果が出る（＝最後の STEP の最後の場面）まで、1場面ずつ送る
+    for (let i = 1; i < scenes; i++) {
+      const btn = nextButton();
+      if (btn.disabled) {
         act(() => {
           vi.advanceTimersByTime(PHASE_MS);
         });
-        expect(bubble().textContent!.length).toBeLessThanOrEqual(35);
-        const btn = screen.getByRole("button", { name: "次のSTEPへ" }) as HTMLButtonElement;
-        if (!btn.disabled) fireEvent.click(btn);
+      } else {
+        fireEvent.click(btn);
       }
+      checkBubble();
     }
+    expect(seen.size).toBe(scenes);
+    expect(screen.getByTestId("cyber-result")).toBeInTheDocument();
   });
 
   it("pauses the scenes while the detail is open", () => {

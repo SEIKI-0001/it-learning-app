@@ -2,6 +2,9 @@
 
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useRoomFinishes, applyFinish } from "../scene3d/roomFinishes";
+import { RoomBackdrop } from "../scene3d/RoomBackdrop";
+import { NetworkInspector, installDevice, devices } from "../scene3d/NetworkInspector";
 import { useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { NameChip } from "../scene/DioramaStage";
@@ -20,11 +23,8 @@ import styles from "./wifi3d.module.css";
 // 座標は glTF（Y上・手前が +Z、単位 m）。Blender の (x, y, z) は (x, z, -y) になる（~/Blender/wifi/scene.py）。
 
 const MODEL_URL = "/models/wifi-cafe.glb";
-/** Blender で焼き込んだ色×陰影（AO）。焼き込み用のUV（TEXCOORD_0）で貼る */
-const BAKED_URL = "/models/wifi-cafe.webp";
 /** 部屋のパノラマ（金属・ガラスの映り込み用。PC模型と共用） */
 const ENV_URL = "/models/desk-pc-env.webp";
-const BAKED_NODES = ["Static", "Part_AP"];
 
 /** あなたのノートPCの画面・アクセスポイント・盗聴者のノートPCの画面 */
 const LAPTOP: V3 = [-0.3, 0.13, 0.117];
@@ -63,9 +63,9 @@ const PACKET_COLOR: Record<WifiMode, string> = { open: "#e11d48", wpa: "#059669"
 const BUBBLE_AT: Record<WifiFocus, V3> = { you: [-0.3, 0.2, 0.2], ap: [-0.12, 0.2, -0.43], eve: [0.42, 0.21, 0.1] };
 
 /** カメラ。① はあなたの席に寄って Wi-Fi の一覧を、②③ は店の外まで入れた全景 */
-const SHOT_WIDE: Shot = { pos: [0.02, 1.02, 1.12], look: [0.02, 0.0, -0.01] };
+const SHOT_WIDE: Shot = { pos: [-0.05, 1.14, 1.26], look: [-0.05, 0.0, -0.01] };
 const SHOT_SEAT: Shot = { pos: [-0.14, 0.6, 0.78], look: [-0.2, 0.08, -0.06] };
-const SHOT_WIDE_SQ: Shot = { pos: [0.02, 1.5, 0.98], look: [0.02, -0.02, -0.22] };
+const SHOT_WIDE_SQ: Shot = { pos: [-0.05, 1.67, 1.10], look: [-0.05, -0.02, -0.22] };
 const SHOT_SEAT_SQ: Shot = { pos: [-0.1, 0.78, 0.76], look: [-0.16, 0.06, -0.06] };
 
 // ---------------------------------------------------------------------------
@@ -216,20 +216,20 @@ type CafeState = { mode: WifiMode; phase: WifiPhase; arrived: boolean };
 
 function Cafe({ s, reducedMotion }: { s: CafeState; reducedMotion: boolean }) {
   const { scene } = useGLTF(MODEL_URL);
-  const baked = useTexture(BAKED_URL, (t) => {
-    t.flipY = false;
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
-  });
+  const { scene: furnishings } = useGLTF("/models/cafe-props.glb");
+  const finishes = useRoomFinishes();
+  const { scene: device } = useGLTF(devices.ap.url);
 
   const model = useMemo<ModelParts>(() => {
     const root = scene.clone(true);
+    root.add(furnishings.clone(true));
     const byName: Record<string, THREE.Object3D> = {};
     root.traverse((o) => {
       byName[o.name] = byName[o.name] ?? o;
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
       mesh.castShadow = true;
+      applyFinish(mesh, finishes);
       mesh.receiveShadow = true;
     });
     const eachMesh = (name: string, fn: (m: THREE.Mesh) => void) =>
@@ -237,27 +237,13 @@ function Cafe({ s, reducedMotion }: { s: CafeState; reducedMotion: boolean }) {
         if ((o as THREE.Mesh).isMesh) fn(o as THREE.Mesh);
       });
     const apMats: THREE.MeshStandardMaterial[] = [];
-    for (const name of BAKED_NODES) {
-      eachMesh(name, (mesh) => {
-        const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map((m) => {
-          const c = (m as THREE.MeshStandardMaterial).clone();
-          // 金属は焼き込みの「拡散色」が黒になるので貼らない
-          if (c.metalness <= 0.5) {
-            c.map = baked;
-            c.color.set("#ffffff");
-          }
-          if (name === "Part_AP") apMats.push(c);
-          return c;
-        });
-        mesh.material = Array.isArray(mesh.material) ? mats : mats[0];
-      });
-    }
     // 正面のガラス：うっすら青い透明。影は落とさない（電波の輪が越えていくのが見えるように）
     const glass = new THREE.MeshPhysicalMaterial({ color: "#cfe3f2", roughness: 0.05, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false });
     eachMesh("Glass", (mesh) => {
       mesh.material = glass;
       mesh.castShadow = false;
     });
+    apMats.push(...installDevice(device, byName, "AP"));
     const led = (node: string, color: string) => {
       const m = new THREE.MeshBasicMaterial({ color, toneMapped: false });
       eachMesh(node, (mesh) => (mesh.material = m));
@@ -268,7 +254,7 @@ function Cafe({ s, reducedMotion }: { s: CafeState; reducedMotion: boolean }) {
     eachMesh("Scr_Me", (m) => (mine = m));
     eachMesh("Scr_Eve", (m) => (eve = m));
     return { root, apMats, ledAp: led("LED_AP", "#22c55e"), ledEve: led("LED_Eve", "#475569"), lan: byName["Part_Lan"] ?? null, mine, eve };
-  }, [scene, baked]);
+  }, [scene, device, finishes, furnishings]);
 
   const live = useRef<ModelParts | null>(null);
   useEffect(() => {
@@ -424,7 +410,7 @@ function setFov(cam: THREE.PerspectiveCamera, fov: number) {
   cam.updateProjectionMatrix();
 }
 
-/** 縦長・正方形に近い枠（スマホ）では真上寄りから見る。横幅 1.4m のジオラマが左右で切れないように */
+/** 縦長・正方形に近い枠（スマホ）では真上寄りから見る。横幅 約1.55m のジオラマが左右で切れないように */
 function FitView({ seat, reducedMotion }: { seat: boolean; reducedMotion: boolean }) {
   const { camera, size } = useThree();
   const square = size.width / size.height < 1.4;
@@ -437,7 +423,7 @@ function FitView({ seat, reducedMotion }: { seat: boolean; reducedMotion: boolea
 
 // ---------------------------------------------------------------------------
 
-export default function WifiScene3D({ mode, phase, forward, reducedMotion }: WifiSceneProps) {
+export default function WifiScene3D({ onInspect, paused = false, mode, phase, forward, reducedMotion }: WifiSceneProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const visible = useInView(wrap);
   const registry = useLabelRegistry();
@@ -466,7 +452,7 @@ export default function WifiScene3D({ mode, phase, forward, reducedMotion }: Wif
       data-mode={mode}
       data-phase={phase}
       data-reduced-motion={reducedMotion ? "true" : "false"}
-      role="img"
+      role="group"
       aria-label={
         wireless
           ? "駅前カフェの模型（3D）。手前の席のノートPCから出た電波が、奥の壁のアクセスポイントだけでなく、ガラスを越えて店の外のテーブルにいる盗聴者のノートPCまで届く"
@@ -474,34 +460,37 @@ export default function WifiScene3D({ mode, phase, forward, reducedMotion }: Wif
       }
     >
       <Canvas
-        shadows
-        dpr={[1, 1.75]}
-        frameloop={visible ? "always" : "never"}
+        shadows="percentage"
+        dpr={1.75}
+        frameloop={visible && !paused ? "always" : "never"}
         camera={{ fov: 43, near: 0.05, far: 20, position: SHOT_WIDE.pos }}
-        gl={{ antialias: true, powerPreference: "high-performance" }}
+        gl={{ alpha: false, antialias: true, powerPreference: "high-performance" }}
         onCreated={({ gl, scene }) => {
           gl.toneMapping = THREE.NeutralToneMapping;
-          gl.toneMappingExposure = 1.0;
+          gl.toneMappingExposure = 0.928;
           scene.environmentRotation.set(0, -Math.PI / 2, 0);
-          scene.environmentIntensity = 0.9;
+          scene.environmentIntensity = 0.638;
         }}
       >
-        <color attach="background" args={["#d9dde3"]} />
-        <hemisphereLight args={["#f3f6ff", "#6b5a48", 0.75]} />
+        <RoomBackdrop />
+        <hemisphereLight args={["#c4e3ff", "#925b44", 0.7]} />
         <directionalLight
-          position={[-0.5, 2.6, 0.7]}
-          intensity={2.0}
-          color="#fff6ea"
+          position={[-1.45, 2.7, 1.05]}
+          intensity={2.48}
+          color="#ffe1bf"
           castShadow
           shadow-mapSize={[2048, 2048]}
           shadow-camera-left={-0.9}
           shadow-camera-right={0.9}
           shadow-camera-top={0.7}
           shadow-camera-bottom={-0.7}
-          shadow-bias={-0.0004}
-          shadow-normalBias={0.01}
+          shadow-radius={5.5}
+          shadow-bias={-0.000004}
+          shadow-normalBias={0.00042}
         />
-        <directionalLight position={[1.4, 1.2, 1.4]} intensity={0.45} color="#dfe8ff" />
+        <directionalLight position={[1.4, 1.2, -1.4]} intensity={1.22} color="#bddfff" />
+        <pointLight position={[-0.51, 0.295, -0.09]} intensity={0.056} distance={0.48} color="#ffcb91" />
+        <pointLight position={[-0.31, 0.26, -0.01]} intensity={0.094} distance={0.52} color="#ffd3a1" />
         <RoomEnvironment />
         <FitView seat={phase === "connect"} reducedMotion={reducedMotion} />
 
@@ -562,10 +551,11 @@ export default function WifiScene3D({ mode, phase, forward, reducedMotion }: Wif
           testId="wifi-scene-caption"
         />
       </div>
+      <NetworkInspector kind="ap" onInspect={onInspect} />
     </div>
   );
 }
 
 useGLTF.preload(MODEL_URL);
-useTexture.preload([BAKED_URL, ENV_URL]);
+useTexture.preload(ENV_URL);
 
