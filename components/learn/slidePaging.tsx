@@ -160,7 +160,7 @@ export function SlidePager({
   const isLast = index === slides.length - 1;
   return (
     <PagingBar>
-      <div className="flex items-center justify-between gap-2 lg:justify-center lg:gap-8">
+      <div className="flex items-center justify-between gap-2 lg:justify-end lg:gap-3">
         <button
           type="button"
           onClick={() => onMove(index - 1)}
@@ -171,7 +171,7 @@ export function SlidePager({
           <Icon name="chevron-left" className="h-4 w-4" />
           前へ
         </button>
-        <div className="flex min-w-0 flex-col items-center gap-1" aria-label="解説の進み具合">
+        <div className="flex min-w-0 flex-col items-center gap-1 lg:order-first lg:mr-auto lg:items-start" aria-label="解説の進み具合">
           <span aria-live="polite" className="whitespace-nowrap text-xs font-bold text-gray-600">
             {index + 1} / {slides.length}
           </span>

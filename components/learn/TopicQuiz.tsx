@@ -535,13 +535,13 @@ export default function TopicQuiz({
           解説が長くても押せるよう、画面下に留める */}
       {showNav && (
         <PagingBar>
-        <div className="flex gap-3">
+        <div className="flex gap-3 lg:justify-end">
           {!isFirst && (
             <button
               type="button"
               onClick={goPrev}
               disabled={done}
-              className={buttonClass("soft", "lg", "flex-1")}
+              className={buttonClass("soft", "lg", "flex-1 lg:flex-none lg:min-w-32")}
             >
               <Icon name="chevron-left" className="h-4 w-4" />
               前へ
@@ -554,7 +554,7 @@ export default function TopicQuiz({
               onKeyDown={ignoreHeldEnter}
               onClick={() => void finish(true)}
               disabled={(!allAnswered && !timeLimitReached) || done || submitting}
-              className={buttonClass("primary", "lg", "flex-1 disabled:bg-gray-300")}
+              className={buttonClass("primary", "lg", "flex-1 lg:flex-none lg:min-w-32 disabled:bg-gray-300")}
             >
               {done
                 ? "保存しました"
@@ -570,7 +570,7 @@ export default function TopicQuiz({
               ref={advanceRef}
               onKeyDown={ignoreHeldEnter}
               onClick={goNext}
-              className={buttonClass("primary", "lg", "flex-1")}
+              className={buttonClass("primary", "lg", "flex-1 lg:flex-none lg:min-w-32")}
             >
               次へ
               <Icon name="chevron-right" className="h-4 w-4" />

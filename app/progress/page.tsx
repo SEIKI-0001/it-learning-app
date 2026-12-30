@@ -185,6 +185,9 @@ export default function ProgressPage() {
         },
       });
 
+  // スマホの右下に収まらない長さのときだけ、ボタンの言葉を短くする。
+  const shortenAction = (nextAction?.label.length ?? 0) > 8;
+
   // ── 成長 ──
   const history = bootstrap?.progressHistory ?? [];
   const trend = progressTrend(history, now, {
@@ -252,13 +255,28 @@ export default function ProgressPage() {
           />
         </div>
 
-        <PageActions note={nextAction?.sub}>
+        <PageActions
+          note={
+            nextAction && (
+              <>
+                {/* 狭い画面ではボタンを短くするので、何をするのかは左の説明に出す */}
+                <span className="sm:hidden">{shortenAction ? nextAction.label : nextAction.sub}</span>
+                <span className="hidden sm:inline">{nextAction.sub}</span>
+              </>
+            )
+          }
+        >
           <Link href="/mock-exam" className={buttonClass("secondary", "lg")}>
             100問模試
           </Link>
           {nextAction && (
             <Link href={nextAction.href} className={buttonClass("primary", "lg", "min-w-0")}>
-              <span className="truncate">{nextAction.label}</span>
+              {shortenAction && (
+                <span className="sm:hidden">
+                  次の学習へ<span className="sr-only">：{nextAction.label}</span>
+                </span>
+              )}
+              <span className={`truncate ${shortenAction ? "hidden sm:inline" : ""}`}>{nextAction.label}</span>
               <Icon name="arrow-right" className="h-5 w-5 shrink-0" />
             </Link>
           )}

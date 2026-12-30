@@ -199,8 +199,8 @@ html[data-theme="calm"] [data-reading] .bg-gray-900.text-white .text-gray-300 {
 }
 
 @media (max-width: 767px) {
-  /* 常駐のモチットは見出しと一緒に流し、読んでいる文章に重ねない。集中タイマーの表示中は残す */
-  html:is([data-theme="calm"], [data-theme="dark"]) body:has([data-reading]) .mochit-companion:not(:has([data-focus-chip])) {
+  /* 常駐のモチットは見出しと一緒に流し、読んでいる文章に重ねない。集中タイマーの表示中と、右端に寄せて文章に重ならないときは残す */
+  html:is([data-theme="calm"], [data-theme="dark"]) body:has([data-reading]) .mochit-companion:not(:has([data-focus-chip])):not([data-at-edge]) {
     position: absolute;
   }
 }

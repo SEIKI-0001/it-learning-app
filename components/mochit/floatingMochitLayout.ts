@@ -13,6 +13,11 @@ export const FLOATING_MOCHIT_SHELL_HEADER_HEIGHT = 56;
 export const FLOATING_MOCHIT_ACTION_BAR_HEIGHT = 72;
 export const FLOATING_MOCHIT_MOBILE_BREAKPOINT = 768;
 export const FLOATING_MOCHIT_SHELL_NAV_BREAKPOINT = 1024;
+/** 枠のある狭い画面での大きさと、右端で画面の外へ出す幅（見えている分がカードの余白に収まる） */
+export const FLOATING_MOCHIT_COMPACT_SIZE = 72;
+export const FLOATING_MOCHIT_EDGE_PEEK = 32;
+/** 左ナビ2列目（globals.css の --shell-rail と --shell-column）の中央。本文に重ならない定位置 */
+const FLOATING_MOCHIT_SHELL_DOCK_X = 72 + (200 - FLOATING_MOCHIT_HIT_SIZE) / 2;
 
 export type FloatingViewportMetrics = {
   width: number;
@@ -21,6 +26,12 @@ export type FloatingViewportMetrics = {
   bottomClearance: number;
   /** 上部に固定されたアプリのヘッダーの高さ */
   topClearance?: number;
+  /** モチットの一辺。省略時は FLOATING_MOCHIT_HIT_SIZE */
+  petSize?: number;
+  /** 右端に寄せたとき、画面の外へ出す幅 */
+  edgePeek?: number;
+  /** 初期位置の左端。省略時は右端 */
+  dockX?: number;
 };
 
 export type FloatingOverlayAnchor = {
@@ -148,35 +159,63 @@ export function getFloatingMochitViewportMetrics(
       ? FLOATING_MOCHIT_BOTTOM_NAV_HEIGHT + actionBar + readSafeAreaBottom(win)
       : actionBar,
     topClearance: shell ? FLOATING_MOCHIT_SHELL_HEADER_HEIGHT : 0,
+    ...(shell && mobile
+      ? { petSize: FLOATING_MOCHIT_COMPACT_SIZE, edgePeek: FLOATING_MOCHIT_EDGE_PEEK }
+      : shell
+        ? { dockX: FLOATING_MOCHIT_SHELL_DOCK_X }
+        : {}),
   };
+}
+
+/** 画面に置くモチットの一辺。枠のある狭い画面では小さくする。 */
+export function getFloatingMochitSize(metrics: FloatingViewportMetrics): number {
+  return metrics.petSize ?? FLOATING_MOCHIT_HIT_SIZE;
 }
 
 export function clampFloatingMochitPoint(
   point: FloatingMochitPoint,
   metrics: FloatingViewportMetrics,
 ): FloatingMochitPoint {
-  return clampFloatingMochitPosition(
+  const size = getFloatingMochitSize(metrics);
+  const clamped = clampFloatingMochitPosition(
     point,
     metrics.width,
     metrics.height,
-    FLOATING_MOCHIT_HIT_SIZE,
-    FLOATING_MOCHIT_HIT_SIZE,
+    size,
+    size,
     metrics.margin,
     metrics.bottomClearance,
     metrics.topClearance,
   );
+  const edgeX = getEdgeX(metrics);
+  // 右端へ寄せたときは、本文に重ならないよう体の一部を画面の外へ出しておく。
+  return edgeX !== null && point.x > clamped.x ? { ...clamped, x: Math.min(point.x, edgeX) } : clamped;
+}
+
+function getEdgeX(metrics: FloatingViewportMetrics): number | null {
+  return metrics.edgePeek ? metrics.width - getFloatingMochitSize(metrics) + metrics.edgePeek : null;
+}
+
+/** 右端から顔だけのぞかせている状態か。 */
+export function isFloatingMochitAtEdge(
+  point: FloatingMochitPoint,
+  metrics: FloatingViewportMetrics,
+): boolean {
+  return Boolean(metrics.edgePeek) && point.x + getFloatingMochitSize(metrics) > metrics.width;
 }
 
 export function getDefaultFloatingMochitPoint(
   metrics: FloatingViewportMetrics,
 ): FloatingMochitPoint {
-  return getDefaultFloatingMochitPosition(
+  const size = getFloatingMochitSize(metrics);
+  const point = getDefaultFloatingMochitPosition(
     metrics.width,
     metrics.height,
-    FLOATING_MOCHIT_HIT_SIZE,
-    FLOATING_MOCHIT_HIT_SIZE,
+    size,
+    size,
     metrics.margin,
     metrics.bottomClearance,
     metrics.topClearance,
   );
+  return { ...point, x: metrics.dockX ?? getEdgeX(metrics) ?? point.x };
 }

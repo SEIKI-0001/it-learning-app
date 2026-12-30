@@ -206,7 +206,7 @@ describe("FloatingMochit touch response", () => {
       left: "266px",
       top: "16px",
     });
-    expect(pet.parentElement).toHaveClass("h-[108px]", "w-[108px]");
+    expect(pet.parentElement).toHaveStyle({ width: "108px", height: "108px" });
     expect(pet.querySelector(".mochit > div")).toHaveClass(
       "h-[84px]",
       "w-[84px]",

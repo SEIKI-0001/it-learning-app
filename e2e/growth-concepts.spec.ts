@@ -51,7 +51,7 @@ for (const width of [390, 1280]) {
     const readiness = page.getByRole("region", { name: "合格準備度", exact: true });
     await expect(readiness).toBeVisible();
     await expect(readiness.getByText("判定前", { exact: true })).toBeVisible();
-    const nextAction = page.getByRole("link", { name: "テクノロジ系トピックを6つ完了する", exact: true });
+    const nextAction = page.getByRole("link", { name: /テクノロジ系トピックを6つ完了する$/ });
     await expect(nextAction).toBeVisible();
     await expect(nextAction).toHaveAttribute("href", "/today");
     await page.screenshot({ path: testInfo.outputPath("progress.png"), fullPage: true });

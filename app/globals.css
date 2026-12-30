@@ -235,7 +235,7 @@ main > .page-body:has(> [data-page-actions]) {
   }
 }
 
-/* 本文の幅。狭い画面では中央、枠のある広い画面では見出しと左端をそろえる */
+/* 本文の幅。読み物は読みやすい長さ（48rem）で止めて中央に置き、一覧系（-wide）は見出しと両端をそろえる */
 .page-body {
   width: 100%;
   max-width: 48rem;
@@ -248,24 +248,16 @@ main > .page-body:has(> [data-page-actions]) {
 }
 
 @media (min-width: 1024px) {
+  /* 枠はどの画面も同じ幅にし、右下のボタン欄（.page-actions）をいつも同じ位置に置く */
   .page-body {
-    max-width: 52rem;
-    margin-inline: 0;
+    max-width: 74rem;
     padding-inline: 2rem;
-  }
-
-  .page-body-wide {
-    max-width: 74rem;
-  }
-
-  /* ボタン欄は、本文の幅によらず画面の右下の同じ位置に置く */
-  .page-body:has(> [data-page-actions]) {
-    max-width: 74rem;
   }
 
   .page-body:not(.page-body-wide) > :not([data-page-actions]) {
     width: 100%;
     max-width: 48rem;
+    margin-inline: auto;
   }
 }
 
@@ -286,8 +278,15 @@ main > .page-body:has(> [data-page-actions]) {
   }
 
   .page-header > .mochit-panel {
+    width: 100%;
     max-width: 70rem;
+    margin-inline: auto;
     padding-bottom: 1.125rem;
+  }
+
+  .page-header > .page-tabs {
+    max-width: 71rem;
+    margin-inline: auto;
   }
 }
 

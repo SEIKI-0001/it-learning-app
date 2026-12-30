@@ -42,7 +42,7 @@ export default function FloatingMochitFocusChip({ session, placement, onOpenMenu
       aria-label={ariaLabel}
       data-focus-chip={kind}
       className={`absolute left-1/2 z-10 inline-flex h-6 -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/95 px-2.5 font-mono text-[11px] font-semibold leading-none tracking-wide text-gray-800 shadow-sm ring-1 ring-gray-200 hover:bg-white ${
-        placement === "below" ? "top-[92px]" : "-top-5"
+        placement === "below" ? "top-[calc(100%-1rem)]" : "-top-5"
       }`}
     >
       <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${label.dot}`} />
