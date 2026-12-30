@@ -194,6 +194,8 @@ export const TODAY_ROUTE_STORAGE_KEY = "fequest:todayRoute:v1";
 type StoredRoute = {
   date: string;
   topicIds: string[];
+  /** 先頭から何件が「今日の分」か（残りは「余裕があれば」）。分けていない日は持たない。 */
+  coreCount?: number;
   /**
    * どの学習順の前提で固定したか（lib/studyContext の studyOrderKey）。アプリ順では持たない。
    * 参考書順への切替・本の切替・計画の改訂があった日は、固定した並びを捨てて組み直す。
@@ -223,25 +225,33 @@ export function loadStoredRoute(date: string, orderKey = "app"): string[] | null
   }
 }
 
-/** 今日のルートにあるタスクのID（学習順の前提は問わない）。ナビの残り件数に使う。まだ無ければ null。 */
+/** 「今日の分」のタスクのID（学習順の前提は問わない）。ナビの残り件数に使う。まだ無ければ null。 */
 export function loadTodayRouteIds(date: string): string[] | null {
   if (!isBrowser()) return null;
   try {
     const raw = window.localStorage.getItem(TODAY_ROUTE_STORAGE_KEY);
     const parsed = raw ? (JSON.parse(raw) as StoredRoute) : null;
-    return parsed?.date === date && Array.isArray(parsed.topicIds) ? parsed.topicIds : null;
+    return parsed?.date === date && Array.isArray(parsed.topicIds)
+      ? parsed.topicIds.slice(0, parsed.coreCount)
+      : null;
   } catch {
     return null;
   }
 }
 
 /** 今日のルート順序を保存する。容量超過などの失敗は握りつぶす（表示に必須ではないため）。 */
-export function saveStoredRoute(date: string, topicIds: string[], orderKey = "app"): void {
+export function saveStoredRoute(
+  date: string,
+  topicIds: string[],
+  orderKey = "app",
+  coreCount = topicIds.length,
+): void {
   if (!isBrowser()) return;
   try {
     const payload: StoredRoute = {
       date,
       topicIds,
+      ...(coreCount < topicIds.length ? { coreCount } : {}),
       // アプリ順は従来と同じ形（鍵なし）で保存する。
       ...(orderKey !== "app" ? { orderKey } : {}),
     };
