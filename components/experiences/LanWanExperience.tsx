@@ -34,7 +34,7 @@ function PacketJourney() {
 
   return (
     <Panel>
-      <SectionTitle step={1}>宛先を選んで、データを送ってみる</SectionTitle>
+      <SectionTitle step={1}>LANは建物の中、WANは離れた場所どうしをつなぐネットワーク</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         自宅のソファにいるあなたのスマホから送信します。<b className="text-gray-800">宛先をタップ</b>すると、
         データが家の中・電柱・通信事業者の局舎…と、実際にどこを通るかが分かります。

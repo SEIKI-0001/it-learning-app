@@ -248,7 +248,7 @@ function SignatureLab() {
 
   return (
     <Panel>
-      <SectionTitle step={1}>署名検証ラボ ― ニセモノを見破れ</SectionTitle>
+      <SectionTitle step={1}>ディジタル署名は、改ざんとなりすましを見破る仕組み</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         山田さんが「支払います」という文書に<b className="text-gray-800">署名</b>して送ります。
         あなたは受信者。<b className="text-gray-800">届き方を選んで、検証まで進めて</b>みましょう。
@@ -376,7 +376,7 @@ function CaPanel() {
   const view = fake ? step.fake : step.real;
   return (
     <Panel>
-      <SectionTitle step={2}>その公開鍵、本物？＝認証局(CA)</SectionTitle>
+      <SectionTitle step={2}>認証局(CA)は、公開鍵が本人のものだと証明する機関</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         署名の検証には「送信者の公開鍵」を使います。でも、その公開鍵が
         <b className="text-gray-800">本当に本人のもの</b>か、誰が保証する？

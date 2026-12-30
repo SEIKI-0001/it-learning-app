@@ -135,7 +135,7 @@ function Flow() {
 
   return (
     <Panel>
-      <SectionTitle step={2}>送信の流れ（2段階：鍵を共有 → 暗号通信）</SectionTitle>
+      <SectionTitle step={2}>共通鍵暗号は、先に「同じ鍵」を安全に渡すことが欠かせない</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         AさんからBさんへ秘密のメッセージを送ります。<b className="text-gray-800">同じ鍵を共有してから</b>通信する流れを1歩ずつ。
         <b className="text-gray-800">鍵を盗まれたケース</b>とも比べてみよう。

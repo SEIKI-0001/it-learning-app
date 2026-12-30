@@ -37,7 +37,7 @@ describe("transfer time slides in the LAN/WAN experience (reduced motion)", () =
   it("keeps the LAN/WAN slides first", () => {
     reduceMotion();
     renderDeck();
-    expect(screen.getByText("宛先を選んで、データを送ってみる")).toBeInTheDocument();
+    expect(screen.getByText("LANは建物の中、WANは離れた場所どうしをつなぐネットワーク")).toBeInTheDocument();
     click("解説3");
     expect(screen.getByText("これはどっち？（範囲で見分ける）")).toBeInTheDocument();
   });

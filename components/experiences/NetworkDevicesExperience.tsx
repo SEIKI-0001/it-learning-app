@@ -201,7 +201,7 @@ function OfficePanel() {
 
   return (
     <Panel>
-      <SectionTitle step={2}>会社のフロアで、機器の仕事を見る</SectionTitle>
+      <SectionTitle step={2}>ネットワーク機器は、宛先の見方によってデータの届け方が変わる</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         小さな会社の1フロアです。<b className="text-gray-800">機器を選ぶ</b>と、その機器を通るデータの流れが見えます。まずはハブとスイッチを比べてみましょう。
       </p>

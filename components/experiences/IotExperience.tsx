@@ -37,9 +37,9 @@ function Loop() {
   };
   return (
     <Panel>
-      <SectionTitle step={1}>IoTの一周を見る</SectionTitle>
+      <SectionTitle step={1}>IoTは、モノをネットにつなぎ、測定から動作まで自動化する仕組み</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
-        <b className="text-gray-800">モノがネットにつながる</b>と、測る→送る→判断→動く、が自動で回ります。
+        <b className="text-gray-800">測る→送る→判断→動く</b>の一周を、1歩ずつ見てみよう。
       </p>
 
       <div className="-mx-2 mt-3 sm:mx-auto sm:max-w-xl">

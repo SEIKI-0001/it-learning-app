@@ -309,7 +309,7 @@ function Flow() {
 
   return (
     <Panel>
-      <SectionTitle step={2}>送信の流れ（2段階：鍵を配る → 暗号通信）</SectionTitle>
+      <SectionTitle step={2}>公開鍵暗号は、公開鍵で暗号化し、秘密鍵だけで復号する方式</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         AさんからBさんへ秘密のメッセージを送ります。<b className="text-gray-800">先に公開鍵を渡してから</b>通信する流れを、
         再生または矢印で1歩ずつ追いましょう。

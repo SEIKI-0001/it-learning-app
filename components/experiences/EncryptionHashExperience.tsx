@@ -98,7 +98,7 @@ function MemberSite() {
 
   return (
     <Panel>
-      <SectionTitle step={1}>通販サイトは、住所とパスワードをどう守る？</SectionTitle>
+      <SectionTitle step={1}>元に戻して使う情報は暗号化、照合だけの情報はハッシュ化で守る</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         同じ登録フォームから来た情報でも、<b className="text-gray-800">後で中身を使うものは暗号化</b>、
         <b className="text-gray-800">照合できれば十分なものはハッシュ化</b>。実際のサイトの裏側で確かめます。

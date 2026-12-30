@@ -56,7 +56,7 @@ describe("NetworkAddressExperience", () => {
     fireEvent.click(screen.getByRole("button", { name: "解説2" }));
 
     expect(
-      screen.getByRole("heading", { name: "2URL入力から表示までを「再生」して追う" }),
+      screen.getByRole("heading", { name: "2DNSは、ドメイン名をIPアドレスに変換する仕組み" }),
     ).toBeInTheDocument();
     expect(screen.getByText("2 / 3")).toBeInTheDocument();
   });
