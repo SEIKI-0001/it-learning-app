@@ -194,3 +194,9 @@ LINE・Stripe・AIの鍵は本番WorkerのSecretで管理し、Gitに入れま�
 Cron Workerは別デプロイで、アプリ側と同じ `CRON_SECRET` を設定します。
 配信後は `PILOT_BASE_URL=https://shikaku-mochit.com PILOT_EXPECT_AUTH_GATE=1 npm run verify:cloudflare`
 で公開経路を確認します。
+
+## ライセンス
+
+`public/models` 直下の3Dモデル（`*.glb`）と、そのテクスチャ画像（`*.webp`）は [MIT License](public/models/LICENSE) で公開しています。利用するときは、ライセンス文と著作権表示（SEIKI-0001）を残してください。
+
+それ以外のコード・教材・画像などは、このライセンスの対象外です。
