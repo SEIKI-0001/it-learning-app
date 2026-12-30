@@ -7,6 +7,8 @@ import Icon from '@/components/ui/Icon';
 import JournalTimeline from '@/components/journal/JournalTimeline';
 import {requestShellRefresh} from '@/lib/shell/refresh';
 import type {JournalRecord,JournalType} from '@/lib/journal/model';
+import c from '@/components/progress/progressCompact.module.css';
+import t from '@/components/today/todayView.module.css';
 import styles from '@/components/journal/journal.module.css';
 type Listing={records:JournalRecord[];months:string[]};
 const filters:PageTab<JournalType|'all'>[]=[{id:'all',label:'すべて'},{id:'daily',label:'日次の記録'},{id:'weekly',label:'週間レポート'},{id:'checkpoint',label:'節目'}];
@@ -31,16 +33,22 @@ export default function JournalPage(){
     return()=>controller.abort();
   },[month,type,revision]);
   const changeMonth=(value:string)=>{setMonth(value);setLoading(true);};
-  return <main className={styles.main}>
+  return <main className={`${t.view} ${c.theme}`}>
     <PageHeader
       title="学習の記録"
       description="積み重ねた学びを、あとから何度でも振り返れます。"
-      actions={<label className={styles.month}><span className="sr-only">表示する月</span><select value={month} onChange={e=>changeMonth(e.target.value)}>{(listing?.months??(month?[month]:[])).map(m=><option key={m} value={m}>{Number(m.slice(0,4))}年{Number(m.slice(5))}月</option>)}</select></label>}
+      actions={<label><span className="sr-only">表示する月</span><select value={month} onChange={e=>changeMonth(e.target.value)} className="min-h-10 cursor-pointer rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800">{(listing?.months??(month?[month]:[])).map(m=><option key={m} value={m}>{Number(m.slice(0,4))}年{Number(m.slice(5))}月</option>)}</select></label>}
       tabs={<PageTabs label="記録の種類" tabs={filters} current={type} onSelect={value=>{if(type!==value){setType(value);setLoading(true);}}}/>}
     />
-    <div className={styles.page}><div className={styles.frame}>
-    {syncError&&<p className={styles.notice} role="status">{syncError} <button className={styles.textLink} onClick={()=>void sync()}>更新する</button></p>}
-    {error?<p role="alert" className={styles.notice}>{error} <button className={styles.textLink} onClick={()=>setRevision(n=>n+1)}>再試行</button> <Link href="/login" className={styles.textLink}>ログイン</Link></p>:loading?<p className={styles.empty} role="status">記録をひらいています…</p>:listing?.records.length?<JournalTimeline records={listing.records}/>:<div className={styles.empty}><Icon name="book-open"/><p>{type==='all'?'この月には、まだ記録がありません。':'この月に、選択した種類の記録はありません。'}</p><p>学んだ日々の歩みを、ここに残していきます。</p><Link href="/today" className={styles.textLink}>今日の学習へ</Link></div>}
-    <p className={styles.bottomNote}>一日、一問。その積み重ねが、あなたの学習史に。</p><p className="mt-5 text-center text-xs"><Link className={styles.textLink} href="/progress">現在の進捗を見る →</Link></p>
-  </div></div></main>;
+    <div className="page-body">
+      <div className={`${styles.stack} pt-4 lg:pt-8`}>
+        {syncError&&<p className={`${c.card} text-sm`} role="status">{syncError} <button type="button" className={`${styles.textButton} ${c.inlineLink}`} onClick={()=>void sync()}>更新する</button></p>}
+        {error?<p role="alert" className={`${c.card} text-sm`}>{error} <button type="button" className={`${styles.textButton} ${c.inlineLink}`} onClick={()=>setRevision(n=>n+1)}>再試行</button> <Link href="/login" className={c.inlineLink}>ログイン</Link></p>
+          :loading?<p className={`${c.card} ${styles.empty} text-sm`} role="status">記録をひらいています…</p>
+          :listing?.records.length?<JournalTimeline records={listing.records}/>
+          :<div className={`${c.card} ${styles.empty}`}><Icon name="book-open"/><p className="text-sm font-semibold">{type==='all'?'この月には、まだ記録がありません。':'この月に、選択した種類の記録はありません。'}</p><p className={c.note}>学んだ日々の歩みを、ここに残していきます。</p><p className="mt-3"><Link href="/today" className={c.inlineLink}>今日の学習へ</Link></p></div>}
+        <p className={`${c.footnote} text-center`}>一日、一問。その積み重ねが、あなたの学習史に。<br/><Link href="/progress" className={`${c.inlineLink} mt-2 inline-block`}>現在の進捗を見る</Link></p>
+      </div>
+    </div>
+  </main>;
 }

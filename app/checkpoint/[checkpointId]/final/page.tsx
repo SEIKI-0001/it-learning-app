@@ -63,6 +63,7 @@ import LoadingScreen from "@/components/LoadingScreen";
 import PageActions from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
 import { buttonClass } from "@/components/ui/Button";
+import Icon from "@/components/ui/Icon";
 
 const VALID_IDS = new Set(CHECKPOINTS.map((c) => c.id));
 
@@ -640,7 +641,7 @@ export default function FinalExamPage() {
         {result ? (
           result.passed ? (
             <section className="animate-pop-in overflow-hidden rounded-xl bg-emerald-50 p-6 text-center ring-1 ring-emerald-200">
-              <p className="text-4xl">🏆</p>
+              <Icon name="award" className="mx-auto h-10 w-10 text-emerald-600" />
               <p className="mt-2 text-lg font-bold text-emerald-700">
                 CP{checkpoint.order} を突破しました！
               </p>
@@ -800,8 +801,9 @@ export default function FinalExamPage() {
         ) : (
           /* --- ロック中 --- */
           <section className="rounded-xl bg-white p-5 border border-gray-200">
-            <p className="text-sm font-bold text-gray-700">
-              🔒 まだ解放されていません
+            <p className="flex items-center gap-1.5 text-sm font-bold text-gray-700">
+              <Icon name="lock" className="h-4 w-4 shrink-0" />
+              まだ解放されていません
             </p>
             <p className="mt-1 text-xs text-gray-500">
               下の学習条件を満たすと突破試験に挑戦できます。各条件の詳細を確認できます。

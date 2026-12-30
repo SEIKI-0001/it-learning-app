@@ -1,10 +1,16 @@
 "use client";
 
-import type { CheckpointDef, CheckpointGate } from "@/types/checkpoint";
+import type { CheckpointDef, CheckpointGate, FinalExamState } from "@/types/checkpoint";
 import { FINAL_EXAM_STATE_SHORT } from "@/types/checkpoint";
 import { finalExamState } from "@/lib/checkpoints";
-import Icon from "@/components/ui/Icon";
+import Icon, { type IconName } from "@/components/ui/Icon";
 import { checkpointIcon } from "@/lib/badgeIcons";
+
+const STATE_ICONS: Record<FinalExamState, IconName> = {
+  locked: "lock",
+  unlocked: "target",
+  passed: "award",
+};
 
 // 最終問題ページのヘッダ要約。タイトル・対象CP・解放条件・問題数・合格ライン・
 // 出題範囲・解放状態を1枚で見せる（開始操作はページ側が担う）。
@@ -49,6 +55,10 @@ export default function FinalExamCard({
                   : "bg-white text-gray-500 ring-1 ring-gray-300"
             }`}
           >
+            <Icon
+              name={STATE_ICONS[finalExamState(gate)]}
+              className="mr-1 inline-block h-3 w-3 align-[-1px]"
+            />
             {FINAL_EXAM_STATE_SHORT[finalExamState(gate)]}
           </span>
         </div>
