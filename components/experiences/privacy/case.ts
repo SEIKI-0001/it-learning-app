@@ -1,3 +1,4 @@
+import type { IconName } from "@/components/ui/Icon";
 import type { Choice } from "../calc/CalcParts";
 import type { Beat } from "../story/cast";
 
@@ -250,14 +251,14 @@ export const GDPR: Beat[] = [
 ];
 
 // 事件解決：判定のポイントの早見表と最終推理
-export const MAP: { name: string; what: string }[] = [
-  { name: "個人情報", what: "生きている人で、特定の個人を見分けられる（顔画像も）" },
-  { name: "要配慮個人情報", what: "人種・信条・社会的身分・病歴・犯罪歴など（学歴・国籍・資産額は含まない）" },
-  { name: "マイナンバー", what: "社会保障・税・災害対策だけ。社員番号には使えず、番号は自由に変えられない" },
-  { name: "第三者提供", what: "原則は本人の同意。例外＝法令に基づく・生命や財産を守るため など" },
-  { name: "オプトアウト", what: "本人が求めたら提供を止める（オプトイン＝先に同意）" },
-  { name: "匿名加工情報", what: "個人を識別できず元に戻せない。同意なく活用できる" },
-  { name: "GDPR", what: "EUの中の人に提供すれば、EUに拠点がなくても適用" },
+export const MAP: { name: string; icon: IconName; what: string }[] = [
+  { name: "個人情報", icon: "user", what: "生きている人で、特定の個人を見分けられる（顔画像も）" },
+  { name: "要配慮個人情報", icon: "heart-pulse", what: "人種・信条・社会的身分・病歴・犯罪歴など（学歴・国籍・資産額は含まない）" },
+  { name: "マイナンバー", icon: "fingerprint", what: "社会保障・税・災害対策だけ。社員番号には使えず、番号は自由に変えられない" },
+  { name: "第三者提供", icon: "upload", what: "原則は本人の同意。例外＝法令に基づく・生命や財産を守るため など" },
+  { name: "オプトアウト", icon: "ban", what: "本人が求めたら提供を止める（オプトイン＝先に同意）" },
+  { name: "匿名加工情報", icon: "eye-off", what: "個人を識別できず元に戻せない。同意なく活用できる" },
+  { name: "GDPR", icon: "globe", what: "EUの中の人に提供すれば、EUに拠点がなくても適用" },
 ];
 
 export const SORT: { t: string; choices: Choice[] }[] = [

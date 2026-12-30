@@ -1,3 +1,4 @@
+import type { IconName } from "@/components/ui/Icon";
 import type { Choice } from "../calc/CalcParts";
 import type { Beat } from "../story/cast";
 
@@ -310,16 +311,16 @@ export const GOV: Beat[] = [
 ];
 
 // 法律の早見表
-export const MAP: { law: string; what: string; ex: string }[] = [
-  { law: "景品表示法", what: "うそ・大げさな表示、行き過ぎた景品", ex: "ステマ・原産国のタグ" },
-  { law: "特定電子メール法", what: "宣伝メールは事前の同意（オプトイン）", ex: "配信停止だけでは不可" },
-  { law: "資金決済法", what: "前払式支払手段・暗号資産など", ex: "使用期限のない回数券" },
-  { law: "犯罪収益移転防止法（AML）", what: "マネーロンダリング対策", ex: "口座開設時の本人確認" },
-  { law: "NDA（契約）", what: "秘密情報を特定し、管理を約束", ex: "運送会社との共同開発" },
-  { law: "ソーシャルメディアポリシー", what: "社員が公私を問わずSNSを使うルール", ex: "試作品の写真を投稿" },
-  { law: "AIの利活用（倫理）", what: "危害・差別・プライバシーの侵害に注意", ex: "顔認証で開くふた" },
-  { law: "官民データ活用推進基本法", what: "国・自治体・事業者のデータの活用", ex: "市・大学・電力会社と" },
-  { law: "情報公開法", what: "行政機関の行政文書をだれでも請求", ex: "国が調べた置き配の資料" },
+export const MAP: { law: string; icon: IconName; what: string; ex: string }[] = [
+  { law: "景品表示法", icon: "tag", what: "うそ・大げさな表示、行き過ぎた景品", ex: "ステマ・原産国のタグ" },
+  { law: "特定電子メール法", icon: "mail", what: "宣伝メールは事前の同意（オプトイン）", ex: "配信停止だけでは不可" },
+  { law: "資金決済法", icon: "yen", what: "前払式支払手段・暗号資産など", ex: "使用期限のない回数券" },
+  { law: "犯罪収益移転防止法（AML）", icon: "landmark", what: "マネーロンダリング対策", ex: "口座開設時の本人確認" },
+  { law: "NDA（契約）", icon: "lock", what: "秘密情報を特定し、管理を約束", ex: "運送会社との共同開発" },
+  { law: "ソーシャルメディアポリシー", icon: "message", what: "社員が公私を問わずSNSを使うルール", ex: "試作品の写真を投稿" },
+  { law: "AIの利活用（倫理）", icon: "bot", what: "危害・差別・プライバシーの侵害に注意", ex: "顔認証で開くふた" },
+  { law: "官民データ活用推進基本法", icon: "database", what: "国・自治体・事業者のデータの活用", ex: "市・大学・電力会社と" },
+  { law: "情報公開法", icon: "file-text", what: "行政機関の行政文書をだれでも請求", ex: "国が調べた置き配の資料" },
 ];
 
 export const SORT: { t: string; choices: Choice[] }[] = [

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Panel, SectionTitle } from "../ui";
+import type { IconName } from "@/components/ui/Icon";
+import { Pictogram } from "@/components/ui/Pictogram";
 import { Choices, placeAnswer, ThinkFirst, type Choice } from "../calc/CalcParts";
 import { StoryDay, StoryTimeline } from "../story/StoryDay";
 import { Face } from "../story/Faces";
@@ -224,16 +226,16 @@ function ReductionPanel() {
 }
 
 // 1週間のふりかえり：出来事 → 管理の名前
-const RECAP: { day: string; what: string; name: string }[] = [
-  { day: "月", what: "稼働後の問い合わせを1つの窓口で受ける", name: "サービスデスク" },
-  { day: "火", what: "使っていないファイルを移して、まず保存できるように戻す", name: "インシデント管理" },
-  { day: "火", what: "なぜ満杯になったのか、根本原因を突き止める", name: "問題管理" },
-  { day: "火", what: "使用量の兆しを早く知らせる仕組みにする", name: "サービスマネジメントシステムの改善" },
-  { day: "水", what: "影響を確かめて、変更を承認する", name: "変更管理" },
-  { day: "水", what: "承認された変更を本番に入れる", name: "リリース及び展開管理" },
-  { day: "水", what: "台帳を直し、IT資産の情報を最新にする", name: "構成管理" },
-  { day: "木", what: "動いている時間／容量／不正アクセスの約束", name: "可用性・容量・能力・情報セキュリティ管理" },
-  { day: "金", what: "FAQ・チャットボット・待ち時間などのKPI", name: "サービスデスクの改善" },
+const RECAP: { day: string; icon: IconName; what: string; name: string }[] = [
+  { day: "月", icon: "headphones", what: "稼働後の問い合わせを1つの窓口で受ける", name: "サービスデスク" },
+  { day: "火", icon: "life-buoy", what: "使っていないファイルを移して、まず保存できるように戻す", name: "インシデント管理" },
+  { day: "火", icon: "search", what: "なぜ満杯になったのか、根本原因を突き止める", name: "問題管理" },
+  { day: "火", icon: "bell", what: "使用量の兆しを早く知らせる仕組みにする", name: "サービスマネジメントシステムの改善" },
+  { day: "水", icon: "clipboard", what: "影響を確かめて、変更を承認する", name: "変更管理" },
+  { day: "水", icon: "upload", what: "承認された変更を本番に入れる", name: "リリース及び展開管理" },
+  { day: "水", icon: "list", what: "台帳を直し、IT資産の情報を最新にする", name: "構成管理" },
+  { day: "木", icon: "shield", what: "動いている時間／容量／不正アクセスの約束", name: "可用性・容量・能力・情報セキュリティ管理" },
+  { day: "金", icon: "chart", what: "FAQ・チャットボット・待ち時間などのKPI", name: "サービスデスクの改善" },
 ];
 
 const SORT: { t: string; choices: Choice[] }[] = [
@@ -299,12 +301,15 @@ function RecapPanel() {
       <SectionTitle step={9}>1週間のふりかえり：出来事と管理の名前</SectionTitle>
       <ul className="mt-3 divide-y divide-gray-100 text-[12px]" data-testid="itil-recap">
         {RECAP.map((r) => (
-          <li key={r.what} className="flex items-start gap-2 py-1.5">
+          <li key={r.what} className="flex items-center gap-2.5 py-2">
             <span className="grid h-5 w-5 flex-none place-items-center rounded bg-gray-100 text-[11px] font-bold text-gray-600">
               {r.day}
             </span>
-            <span className="min-w-0 flex-1 text-gray-600">{r.what}</span>
-            <b className="w-[42%] flex-none text-right text-gray-900">{r.name}</b>
+            <Pictogram name={r.icon} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[12.5px] leading-snug text-gray-600">{r.what}</span>
+              <b className="block text-[13.5px] leading-snug text-gray-900">→ {r.name}</b>
+            </span>
           </li>
         ))}
       </ul>

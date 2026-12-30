@@ -159,11 +159,14 @@ function Solved() {
         </div>
         <ul className="mt-3 space-y-1.5" data-testid="compliance-map">
           {MAP.map((m) => (
-            <li key={m.law} className="rounded-md bg-[#f3ead6] px-3 py-2 text-[12px] leading-snug text-stone-700 shadow-md shadow-black/30" data-law={m.law}>
-              <b className="text-[13px] text-stone-950">{m.law}</b>
-              <div>
-                {m.what}
-                <span className="text-stone-500">（とどくん：{m.ex}）</span>
+            <li key={m.law} className="flex items-center gap-3 rounded-md bg-[#f3ead6] px-3 py-2 text-[12px] leading-snug text-stone-700 shadow-md shadow-black/30" data-law={m.law}>
+              <Icon name={m.icon} className="h-7 w-7 flex-none text-stone-600" />
+              <div className="min-w-0">
+                <b className="text-[13px] text-stone-950">{m.law}</b>
+                <div>
+                  {m.what}
+                  <span className="text-stone-500">（とどくん：{m.ex}）</span>
+                </div>
               </div>
             </li>
           ))}

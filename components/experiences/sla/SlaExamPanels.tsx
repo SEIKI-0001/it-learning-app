@@ -2,6 +2,8 @@
 
 import { useState, type ReactNode } from "react";
 import { Panel, SectionTitle } from "../ui";
+import { TermList, type TermItem } from "../diagram/TermList";
+import Icon, { type IconName } from "@/components/ui/Icon";
 
 // サービスマネジメントとSLAの解説で、過去問の出題に合わせて足した3枚。①〜③（稼働率の計算は#217）はそのまま。
 //   ④ SLAとSLM：誰と誰の合意か、SLMの活動、紛らわしい文書（NDA・BCP・SCM）
@@ -13,26 +15,13 @@ function Lead({ children }: { children: ReactNode }) {
   return <p className="mt-2 text-sm leading-relaxed text-gray-600 [&_b]:font-bold [&_b]:text-gray-800">{children}</p>;
 }
 
-function TermList({ items, testId, col }: { items: { t: string; d: ReactNode }[]; testId: string; col: string }) {
-  return (
-    <dl className="mt-2 space-y-1.5" data-testid={testId}>
-      {items.map((x) => (
-        <div key={x.t} className="grid items-baseline gap-2 text-[12.5px] leading-snug" style={{ gridTemplateColumns: `${col} 1fr` }} data-term={x.t}>
-          <dt className="font-bold text-gray-900">{x.t}</dt>
-          <dd className="text-gray-700">{x.d}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 // ④ SLAとSLM -----------------------------------------------------------------------------
 const SLM_STEPS = ["計画立案", "交渉", "草案作成", "合意", "導入", "測定・改善"];
 
-const OTHER_DOCS = [
-  { t: "NDA", d: "秘密保持契約。知った秘密を外に漏らさない約束" },
-  { t: "BCP", d: "事業継続計画。災害などでも重要な業務を続ける計画" },
-  { t: "SCM", d: "サプライチェーン管理。調達から販売までのモノの流れを最適化" },
+const OTHER_DOCS: TermItem[] = [
+  { t: "NDA", icon: "lock", d: "秘密保持契約。知った秘密を外に漏らさない約束" },
+  { t: "BCP", icon: "life-buoy", d: "事業継続計画。災害などでも重要な業務を続ける計画" },
+  { t: "SCM", icon: "truck", d: "サプライチェーン管理。調達から販売までのモノの流れを最適化" },
 ];
 
 export function SlmPanel({ step }: { step: number }) {
@@ -41,11 +30,13 @@ export function SlmPanel({ step }: { step: number }) {
       <SectionTitle step={step}>SLAとSLM</SectionTitle>
       <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 text-center" data-testid="sla-parties">
         <div className="rounded-xl bg-gray-50 px-2 py-2 ring-1 ring-gray-200">
+          <Icon name="user" className="mx-auto mb-1 h-6 w-6 text-gray-600" />
           <p className="text-[13px] font-bold text-gray-900">顧客</p>
           <p className="mt-0.5 text-[11.5px] leading-snug text-gray-600">期待する目標値を数値で示す</p>
         </div>
         <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700">SLA</span>
         <div className="rounded-xl bg-brand-50 px-2 py-2 ring-1 ring-brand-200">
+          <Icon name="server" className="mx-auto mb-1 h-6 w-6 text-brand-600" />
           <p className="text-[13px] font-bold text-brand-900">サービスの供給者</p>
           <p className="mt-0.5 text-[11.5px] leading-snug text-gray-600">測定・評価して品質を改善</p>
         </div>
@@ -72,23 +63,23 @@ export function SlmPanel({ step }: { step: number }) {
       <p className="mt-2 text-[12px] leading-snug text-gray-600">SLA＝合意した<b className="text-gray-800">文書</b>、SLM＝それを回す<b className="text-gray-800">管理活動</b>。</p>
 
       <p className="mt-3 text-[13px] font-bold text-gray-800">選択肢に並ぶ別の文書・活動</p>
-      <TermList testId="other-docs" col="3rem" items={OTHER_DOCS} />
+      <TermList testId="other-docs" items={OTHER_DOCS} />
     </Panel>
   );
 }
 
 // ⑤ サービスの価値と可用性 -----------------------------------------------------------------
-const VALUE = [
-  { t: "価格", ex: "月額300円で使える" },
-  { t: "機能", ex: "写真を自動で整理できる" },
-  { t: "保証", ex: "24時間365日使える" },
+const VALUE: { t: string; icon: IconName; ex: string }[] = [
+  { t: "価格", icon: "yen", ex: "月額300円で使える" },
+  { t: "機能", icon: "sparkle", ex: "写真を自動で整理できる" },
+  { t: "保証", icon: "shield", ex: "24時間365日使える" },
 ];
 
-const QUALITY = [
-  { t: "可用性", d: "合意したサービス提供時間帯のうち、実際に利用できた時間の割合" },
-  { t: "機能性", d: "必要な機能がそろっているか" },
-  { t: "効率性", d: "少ない資源や時間で処理できるか" },
-  { t: "使用性", d: "利用者にとって分かりやすく使いやすいか" },
+const QUALITY: TermItem[] = [
+  { t: "可用性", icon: "clock", d: "合意したサービス提供時間帯のうち、実際に利用できた時間の割合" },
+  { t: "機能性", icon: "list", d: "必要な機能がそろっているか" },
+  { t: "効率性", icon: "zap", d: "少ない資源や時間で処理できるか" },
+  { t: "使用性", icon: "smile", d: "利用者にとって分かりやすく使いやすいか" },
 ];
 
 export function ServiceValuePanel({ step }: { step: number }) {
@@ -105,6 +96,7 @@ export function ServiceValuePanel({ step }: { step: number }) {
             data-term={v.t}
             className={`rounded-xl px-1.5 py-2 ring-1 ${v.t === "保証" ? "bg-brand-50 ring-brand-300" : "bg-gray-50 ring-gray-200"}`}
           >
+            <Icon name={v.icon} className={`mx-auto mb-1 h-6 w-6 ${v.t === "保証" ? "text-brand-600" : "text-gray-500"}`} />
             <p className={`text-[13px] font-bold ${v.t === "保証" ? "text-brand-900" : "text-gray-900"}`}>{v.t}</p>
             <p className="mt-0.5 text-[11.5px] leading-snug text-gray-700">{v.ex}</p>
           </div>
@@ -115,7 +107,7 @@ export function ServiceValuePanel({ step }: { step: number }) {
       </p>
 
       <p className="mt-3 text-[13px] font-bold text-gray-800">「割合」で問われるのは可用性</p>
-      <TermList testId="quality-terms" col="3.5rem" items={QUALITY} />
+      <TermList testId="quality-terms" items={QUALITY} />
 
       <div className="mt-3 rounded-xl px-3 py-2.5 ring-1 ring-gray-200" data-testid="mtbsi">
         <p className="text-[13.5px] font-bold text-gray-900">MTBSI（サービスインシデント間の平均時間）</p>

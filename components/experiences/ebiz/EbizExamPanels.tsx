@@ -2,6 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { Panel, SectionTitle } from "../ui";
+import { TermList, type TermItem } from "../diagram/TermList";
+import Icon, { type IconName } from "@/components/ui/Icon";
+import { Pictogram } from "@/components/ui/Pictogram";
 
 // e-ビジネスの解説で、過去問の出題に合わせて足した4枚。①取引マップ（Blender製の街）と②仕分けクイズはそのまま残す。
 //   ③ お金の集め方と安全な払い方：クラウドファンディング4類型、エスクロー
@@ -20,25 +23,12 @@ function Takeaway({ children }: { children: ReactNode }) {
   );
 }
 
-function TermList({ items, testId, col }: { items: { t: string; d: ReactNode }[]; testId: string; col: string }) {
-  return (
-    <dl className="mt-2 space-y-1.5" data-testid={testId}>
-      {items.map((x) => (
-        <div key={x.t} className="grid items-baseline gap-2 text-[12.5px] leading-snug" style={{ gridTemplateColumns: `${col} 1fr` }} data-term={x.t}>
-          <dt className="font-bold text-gray-900">{x.t}</dt>
-          <dd className="text-gray-700">{x.d}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 // ③ お金の集め方と安全な払い方 ------------------------------------------------------------
-const CROWD: { t: string; back: string; ex: string }[] = [
-  { t: "寄付型", back: "見返りなし", ex: "災害で壊れた商店街の修繕に寄付する" },
-  { t: "購入型", back: "商品・サービス", ex: "新しい保温ボトルの開発を応援し、完成品を受け取る" },
-  { t: "貸付型", back: "元本＋利息", ex: "お金を貸し、期日に利息を付けて返してもらう" },
-  { t: "投資型", back: "配当・株式", ex: "匿名組合契約や株式で出資し、利益の一部を配当で受け取る" },
+const CROWD: { t: string; icon: IconName; back: string; ex: string }[] = [
+  { t: "寄付型", icon: "heart", back: "見返りなし", ex: "災害で壊れた商店街の修繕に寄付する" },
+  { t: "購入型", icon: "package", back: "商品・サービス", ex: "新しい保温ボトルの開発を応援し、完成品を受け取る" },
+  { t: "貸付型", icon: "landmark", back: "元本＋利息", ex: "お金を貸し、期日に利息を付けて返してもらう" },
+  { t: "投資型", icon: "trend-up", back: "配当・株式", ex: "匿名組合契約や株式で出資し、利益の一部を配当で受け取る" },
 ];
 
 export function FundingEscrowPanel({ step }: { step: number }) {
@@ -51,15 +41,20 @@ export function FundingEscrowPanel({ step }: { step: number }) {
       <table className="mt-2.5 w-full table-fixed border-separate border-spacing-y-1 text-[12px] leading-snug" data-testid="crowdfunding-types">
         <thead>
           <tr className="text-left text-[11px] text-gray-500">
-            <th className="w-[4.25rem] font-medium">種類</th>
-            <th className="w-[5.5rem] font-medium">受け取るもの</th>
+            <th className="w-[5.25rem] font-medium">種類</th>
+            <th className="w-[5rem] font-medium">受け取るもの</th>
             <th className="font-medium">例</th>
           </tr>
         </thead>
         <tbody>
           {CROWD.map((c) => (
             <tr key={c.t} data-term={c.t}>
-              <td className="rounded-l-lg bg-brand-50 py-1.5 pl-2 font-bold text-brand-900">{c.t}</td>
+              <td className="rounded-l-lg bg-brand-50 py-1.5 pl-2 font-bold text-brand-900">
+                <span className="flex items-center gap-1.5">
+                  <Icon name={c.icon} className="h-5 w-5 flex-none text-brand-600" />
+                  {c.t}
+                </span>
+              </td>
               <td className="bg-brand-50 py-1.5 pr-1 font-bold text-gray-800">{c.back}</td>
               <td className="rounded-r-lg bg-brand-50 py-1.5 pr-2 text-gray-700">{c.ex}</td>
             </tr>
@@ -72,10 +67,19 @@ export function FundingEscrowPanel({ step }: { step: number }) {
         <p className="mt-0.5 text-[12.5px] leading-snug text-gray-700">
           ネットの売買で、<b className="text-gray-900">仲介者が代金をいったん預かり</b>、買い手に商品が届いたことを確かめてから売り手に支払うしくみ。
         </p>
-        <div className="mt-2 grid grid-cols-3 items-center gap-1 text-center text-[11.5px] font-bold">
-          <span className="rounded-lg bg-slate-50 px-1 py-1.5 text-gray-700 ring-1 ring-slate-200">① 買い手が仲介者に支払う</span>
-          <span className="rounded-lg bg-amber-50 px-1 py-1.5 text-amber-900 ring-1 ring-amber-200">② 届いたことを確認</span>
-          <span className="rounded-lg bg-slate-50 px-1 py-1.5 text-gray-700 ring-1 ring-slate-200">③ 仲介者が売り手に支払う</span>
+        <div className="mt-2 grid grid-cols-3 gap-1 text-center text-[11.5px] font-bold">
+          <span className="rounded-lg bg-slate-50 px-1 py-1.5 text-gray-700 ring-1 ring-slate-200">
+            <Icon name="yen" className="mx-auto mb-0.5 h-6 w-6" />
+            ① 買い手が仲介者に支払う
+          </span>
+          <span className="rounded-lg bg-amber-50 px-1 py-1.5 text-amber-900 ring-1 ring-amber-200">
+            <Icon name="package" className="mx-auto mb-0.5 h-6 w-6" />
+            ② 届いたことを確認
+          </span>
+          <span className="rounded-lg bg-slate-50 px-1 py-1.5 text-gray-700 ring-1 ring-slate-200">
+            <Icon name="store" className="mx-auto mb-0.5 h-6 w-6" />
+            ③ 仲介者が売り手に支払う
+          </span>
         </div>
         <p className="mt-2 text-[12.5px] leading-snug text-gray-700">
           減らせるのは<b className="text-gray-900">「代金を払ったのに商品が届かない」</b>リスク。入力ミスの取消し、パスワード漏えい、自己都合の解約には効きません。
@@ -86,16 +90,16 @@ export function FundingEscrowPanel({ step }: { step: number }) {
 }
 
 // ④ 料金のしくみとネット広告 ---------------------------------------------------------------
-const FREE_WORDS = [
-  { t: "フリーウェア", d: "無料で使えるソフトウェア（改変は許されないこともある）" },
-  { t: "フリーライド", d: "費用を負担せずに利益だけ得る、ただ乗り" },
-  { t: "フリーランス", d: "組織に属さず、仕事ごとに契約して働く人" },
+const FREE_WORDS: TermItem[] = [
+  { t: "フリーウェア", icon: "download", d: "無料で使えるソフトウェア（改変は許されないこともある）" },
+  { t: "フリーライド", icon: "train", d: "費用を負担せずに利益だけ得る、ただ乗り" },
+  { t: "フリーランス", icon: "briefcase", d: "組織に属さず、仕事ごとに契約して働く人" },
 ];
 
-const ADS = [
-  { t: "リスティング広告", d: "検索ボックスに入力したキーワードに連動して、検索結果に表示する" },
-  { t: "行動ターゲティング広告", d: "閲覧履歴や購買履歴などの行動履歴を基に表示する" },
-  { t: "オプトインメール広告", d: "事前に受信を許諾した人にだけ広告メールを送る" },
+const ADS: TermItem[] = [
+  { t: "リスティング広告", icon: "search", d: "検索ボックスに入力したキーワードに連動して、検索結果に表示する" },
+  { t: "行動ターゲティング広告", icon: "eye", d: "閲覧履歴や購買履歴などの行動履歴を基に表示する" },
+  { t: "オプトインメール広告", icon: "mail", d: "事前に受信を許諾した人にだけ広告メールを送る" },
 ];
 
 export function PricingAdsPanel({ step }: { step: number }) {
@@ -104,6 +108,7 @@ export function PricingAdsPanel({ step }: { step: number }) {
       <SectionTitle step={step}>料金のしくみとネット広告</SectionTitle>
       <div className="mt-3 grid grid-cols-2 gap-2" data-testid="pricing-models">
         <div className="rounded-xl bg-brand-50 px-2.5 py-2 ring-1 ring-brand-200" data-term="フリーミアム">
+          <Icon name="gift" className="mb-1 h-7 w-7 text-brand-600" />
           <p className="text-[13.5px] font-bold text-brand-900">フリーミアム</p>
           <p className="mt-0.5 text-[12px] leading-snug text-gray-700">
             <b className="text-gray-900">基本は無料</b>、<b className="text-gray-900">追加の機能やサービスを有料</b>にして利益を上げる
@@ -111,6 +116,7 @@ export function PricingAdsPanel({ step }: { step: number }) {
           <p className="mt-1 text-[11.5px] leading-snug text-gray-500">例：写真の保存は5GBまで無料、容量を増やすと有料</p>
         </div>
         <div className="rounded-xl bg-brand-50 px-2.5 py-2 ring-1 ring-brand-200" data-term="サブスクリプション">
+          <Icon name="calendar" className="mb-1 h-7 w-7 text-brand-600" />
           <p className="text-[13.5px] font-bold text-brand-900">サブスク​リプション</p>
           <p className="mt-0.5 text-[12px] leading-snug text-gray-700">
             <b className="text-gray-900">定額の料金</b>で<b className="text-gray-900">一定の期間</b>利用できる
@@ -123,10 +129,10 @@ export function PricingAdsPanel({ step }: { step: number }) {
       </p>
 
       <p className="mt-3 text-[13px] font-bold text-gray-800">紛らわしい「フリー○○」</p>
-      <TermList testId="free-words" col="6.25rem" items={FREE_WORDS} />
+      <TermList testId="free-words" items={FREE_WORDS} />
 
       <p className="mt-3 text-[13px] font-bold text-gray-800">ネット広告は「何に連動して出すか」</p>
-      <TermList testId="ad-types" col="8.5rem" items={ADS} />
+      <TermList testId="ad-types" items={ADS} />
     </Panel>
   );
 }
@@ -139,16 +145,22 @@ export function FintechTechPanel({ step }: { step: number }) {
     <Panel>
       <SectionTitle step={step}>金融×ITのしくみ</SectionTitle>
       <div className="mt-3 rounded-xl px-3 py-2 ring-1 ring-gray-200" data-term="フィンテック">
-        <p className="text-[13.5px] font-bold text-gray-900">フィンテック（FinTech）</p>
-        <p className="mt-0.5 text-[12.5px] leading-snug text-gray-700">
+        <p className="flex items-center gap-2 text-[14px] font-bold text-gray-900">
+          <Pictogram name="smartphone" />
+          フィンテック（FinTech）
+        </p>
+        <p className="mt-1.5 text-[12.5px] leading-snug text-gray-700">
           堅ろうだが柔軟性に欠けた従来の金融システムに、<b className="text-gray-900">インターネット関連技術を取り込み</b>、
           <b className="text-gray-900">ベンチャー企業と組む</b>などして、革新的な金融サービスを提供する潮流。
         </p>
       </div>
 
       <div className="mt-2.5 rounded-xl px-3 py-2 ring-1 ring-gray-200" data-term="オープンAPI">
-        <p className="text-[13.5px] font-bold text-gray-900">オープンAPI</p>
-        <p className="mt-0.5 text-[12.5px] leading-snug text-gray-700">
+        <p className="flex items-center gap-2 text-[14px] font-bold text-gray-900">
+          <Pictogram name="plug" />
+          オープンAPI
+        </p>
+        <p className="mt-1.5 text-[12.5px] leading-snug text-gray-700">
           銀行などが<b className="text-gray-900">システムの接続仕様（API）を外部に公開</b>し、
           <b className="text-gray-900">契約を結んだ外部事業者のアクセスを認める</b>取組。
         </p>
@@ -156,8 +168,11 @@ export function FintechTechPanel({ step }: { step: number }) {
       </div>
 
       <div className="mt-2.5 rounded-xl px-3 py-2 ring-1 ring-gray-200" data-term="ブロックチェーン">
-        <p className="text-[13.5px] font-bold text-gray-900">ブロックチェーン</p>
-        <p className="mt-0.5 text-[12.5px] leading-snug text-gray-700">
+        <p className="flex items-center gap-2 text-[14px] font-bold text-gray-900">
+          <Pictogram name="link" />
+          ブロックチェーン
+        </p>
+        <p className="mt-1.5 text-[12.5px] leading-snug text-gray-700">
           取引の記録をまとめたブロックを<b className="text-gray-900">鎖のようにつなぎ</b>、<b className="text-gray-900">参加者全員で同じ台帳を共有</b>する。
           1か所を書き換えると後ろとつながらなくなるので、<b className="text-gray-900">改ざんや不整合を防げる</b>。
         </p>

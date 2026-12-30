@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AiPrinciplesPanel, DigitalTermsPanel, GenAiMechanismPanel, GenAiQuiz } from "./genai/GenAiExamPanels";
 import { Panel, SectionTitle } from "./ui";
-import Icon from "@/components/ui/Icon";
-import { InlineIcon } from "@/components/ui/Pictogram";
+import Icon, { type IconName } from "@/components/ui/Icon";
+import { InlineIcon, Pictogram } from "@/components/ui/Pictogram";
 
 // ============================================================================
 // 「生成AIとDX」専用の体験。
@@ -154,17 +154,17 @@ function AiLab() {
 }
 
 // ② DXとは ― 定義だけを分解して見せる（他との比較は ③ に分ける）
-const DX_PARTS: { label: string; body: string }[] = [
-  { label: "使うもの", body: "デジタル技術とデータ" },
-  { label: "変えるもの", body: "製品・サービスや稼ぎ方（ビジネスモデル）。あわせて業務・組織・企業文化も" },
-  { label: "めざすこと", body: "お客さんに新しい価値を届け、競争で優位に立つ" },
+const DX_PARTS: { label: string; icon: IconName; body: string }[] = [
+  { label: "使うもの", icon: "cpu", body: "デジタル技術とデータ" },
+  { label: "変えるもの", icon: "rotate", body: "製品・サービスや稼ぎ方（ビジネスモデル）。あわせて業務・組織・企業文化も" },
+  { label: "めざすこと", icon: "target", body: "お客さんに新しい価値を届け、競争で優位に立つ" },
 ];
 
-const DX_STORY: string[] = [
-  "店頭でパンを売るだけのパン屋が",
-  "購入データからお客さんの好みを分析し",
-  "好みに合わせて毎月届く「パン定期便」を始めた",
-  "店の稼ぎ方が「その日の来店」から「毎月の定額」に変わった",
+const DX_STORY: { t: string; icon: IconName }[] = [
+  { t: "店頭でパンを売るだけのパン屋が", icon: "store" },
+  { t: "購入データからお客さんの好みを分析し", icon: "chart" },
+  { t: "好みに合わせて毎月届く「パン定期便」を始めた", icon: "package" },
+  { t: "店の稼ぎ方が「その日の来店」から「毎月の定額」に変わった", icon: "yen" },
 ];
 
 function DxDefinition() {
@@ -179,7 +179,10 @@ function DxDefinition() {
       <dl className="mt-3 space-y-1.5" data-testid="dx-definition">
         {DX_PARTS.map((x) => (
           <div key={x.label} className="flex gap-2 rounded-lg bg-gray-50 px-3 py-2 ring-1 ring-gray-200">
-            <dt className="w-[5.5em] shrink-0 text-xs font-bold leading-6 text-gray-500">{x.label}</dt>
+            <dt className="flex w-[7.5em] shrink-0 items-start gap-1.5 text-xs font-bold leading-6 text-gray-500">
+              <Icon name={x.icon} className="mt-0.5 h-5 w-5 flex-none text-brand-600" />
+              {x.label}
+            </dt>
             <dd className="text-sm leading-6 text-gray-900">{x.body}</dd>
           </div>
         ))}
@@ -187,11 +190,9 @@ function DxDefinition() {
 
       <div className="mt-4 text-xs font-bold text-gray-500">パン屋でいうと</div>
       <ol className="mt-1.5 space-y-1">
-        {DX_STORY.map((t, i) => (
-          <li key={t} className="flex gap-2 text-sm leading-relaxed text-gray-800">
-            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gray-900 text-[11px] font-bold text-white">
-              {i + 1}
-            </span>
+        {DX_STORY.map(({ t, icon }, i) => (
+          <li key={t} className="flex items-center gap-2.5 text-sm leading-snug text-gray-800">
+            <Pictogram name={icon} />
             <span className={i === DX_STORY.length - 1 ? "font-bold text-gray-900" : ""}>{t}</span>
           </li>
         ))}
@@ -206,20 +207,22 @@ function DxDefinition() {
 }
 
 // ③ DXと似ている2つの比較 ― 用語を行に並べ、右端「売り物・稼ぎ方」で DX だけが変わる
-const COMPARE: { term: string; scope: string; ex: string; bakery: string; money: string }[] = [
-  { term: "デジタイゼーション", scope: "情報", ex: "紙の書類→PDF", bakery: "売上ノートをExcelに", money: "変わらない" },
+const COMPARE: { term: string; name: ReactNode; icon: IconName; scope: string; ex: string; bakery: string; money: string }[] = [
+  { term: "デジタイゼーション", name: <>デジタイ<wbr />ゼーション</>, icon: "file-text", scope: "情報", ex: "紙の書類→PDF", bakery: "売上ノートをExcelに", money: "変わらない" },
   {
     term: "デジタライゼーション",
+    name: <>デジタライ<wbr />ゼーション</>,
+    icon: "laptop",
     scope: "業務の流れ",
     ex: "紙の申請→Web申請",
     bakery: "注文〜支払いをアプリで完結",
     money: "変わらない",
   },
-  { term: "DX", scope: "ビジネスのあり方", ex: "店頭販売→データを使った定期便", bakery: "パン定期便を始めた", money: "変わる" },
+  { term: "DX", name: "DX", icon: "store", scope: "ビジネスのあり方", ex: "店頭販売→データを使った定期便", bakery: "パン定期便を始めた", money: "変わる" },
 ];
 
 // 窮屈にならないよう列は3つに絞る：用語（＋範囲）｜例（一般の例＋パン屋）｜売り物・稼ぎ方
-const COMPARE_GRID = "grid grid-cols-[minmax(7.5rem,10rem)_1fr_5rem] gap-x-2 sm:grid-cols-[11rem_1fr_7rem]";
+const COMPARE_GRID = "grid grid-cols-[5.75rem_1fr_4.25rem] gap-x-1.5 sm:grid-cols-[11rem_1fr_7rem]";
 
 function DxCompare() {
   return (
@@ -246,8 +249,9 @@ function DxCompare() {
                   dx ? "bg-brand-50 ring-2 ring-brand-300" : "ring-1 ring-gray-200"
                 }`}
               >
-                <div className="px-1">
-                  <div className={`text-sm font-bold leading-snug ${dx ? "text-brand-800" : "text-gray-900"}`}>{c.term}</div>
+                <div className="px-0.5">
+                  <Icon name={c.icon} className={`mb-1 h-6 w-6 ${dx ? "text-brand-600" : "text-gray-500"}`} />
+                  <div className={`text-[13px] font-bold leading-snug [word-break:keep-all] ${dx ? "text-brand-800" : "text-gray-900"}`}>{c.name}</div>
                   <div className="mt-0.5 text-xs text-gray-600">範囲：{c.scope}</div>
                 </div>
                 <div className="px-1">
@@ -255,7 +259,7 @@ function DxCompare() {
                   <div className="mt-0.5 text-xs leading-snug text-gray-600">パン屋：{c.bakery}</div>
                 </div>
                 <div
-                  className={`flex h-full items-center justify-center rounded-lg px-1 text-center text-sm font-bold ${
+                  className={`flex h-full items-center justify-center rounded-lg px-0.5 text-center text-xs font-bold ${
                     dx ? "bg-brand-600 text-white" : "bg-gray-100 text-gray-500"
                   }`}
                 >

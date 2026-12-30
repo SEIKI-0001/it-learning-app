@@ -351,10 +351,10 @@ export default function EncryptionHashExperience() {
       <Panel>
         <SectionTitle step={4}>くらべて整理</SectionTitle>
         <div className="mt-3 overflow-hidden rounded-xl ring-1 ring-gray-300">
-          <table className="w-full text-sm">
+          <table className="w-full table-fixed text-sm [overflow-wrap:anywhere] [word-break:auto-phrase]">
             <thead>
               <tr className="bg-gray-100 text-gray-700">
-                <th className="px-3 py-2 text-left font-bold"> </th>
+                <th className="w-24 px-3 py-2 text-left font-bold"> </th>
                 <th className="px-3 py-2 text-center font-bold text-brand-700">暗号化</th>
                 <th className="px-3 py-2 text-center font-bold text-emerald-700">ハッシュ化</th>
               </tr>
@@ -363,8 +363,8 @@ export default function EncryptionHashExperience() {
               {rows.map((r, i) => (
                 <tr key={r.k} className={i % 2 ? "bg-gray-50" : "bg-white"}>
                   <td className="px-3 py-2 font-bold text-gray-700">{r.k}</td>
-                  <td className="px-3 py-2 text-center text-gray-700">{r.e}</td>
-                  <td className="px-3 py-2 text-center text-gray-700">{r.h}</td>
+                  <td className="px-2 py-2 text-center text-gray-700">{r.e}</td>
+                  <td className="px-2 py-2 text-center text-gray-700">{r.h}</td>
                 </tr>
               ))}
             </tbody>

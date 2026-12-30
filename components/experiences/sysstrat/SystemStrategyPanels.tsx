@@ -1,14 +1,16 @@
 import { Panel, SectionTitle } from "../ui";
+import { TermList, type TermItem } from "../diagram/TermList";
+import Icon, { type IconName } from "@/components/ui/Icon";
 
 // システム戦略の解説で、過去問の出題に合わせて足した2枚。操作不要の静的な図。
 // 文言は公式過去問（令和4〜8年度）の問題文・正答の言い回しにそろえている。
 
 // ② EA（エンタープライズアーキテクチャ） -------------------------------------------------------
-const LAYERS = [
-  { layer: "ビジネス", asis: "紙で注文を回す", tobe: "注文〜出荷を画面で完結" },
-  { layer: "データ", asis: "顧客情報が部署ごとに別", tobe: "顧客情報を全社で1つに" },
-  { layer: "アプリケーション", asis: "部署ごとに別のソフト", tobe: "共通の受注システム" },
-  { layer: "技術", asis: "古い社内サーバ", tobe: "クラウド基盤" },
+const LAYERS: { layer: string; icon: IconName; asis: string; tobe: string }[] = [
+  { layer: "ビジネス", icon: "briefcase", asis: "紙で注文を回す", tobe: "注文〜出荷を画面で完結" },
+  { layer: "データ", icon: "database", asis: "顧客情報が部署ごとに別", tobe: "顧客情報を全社で1つに" },
+  { layer: "アプリケーション", icon: "grid", asis: "部署ごとに別のソフト", tobe: "共通の受注システム" },
+  { layer: "技術", icon: "server", asis: "古い社内サーバ", tobe: "クラウド基盤" },
 ];
 
 export function EaPanel({ step }: { step: number }) {
@@ -38,7 +40,10 @@ export function EaPanel({ step }: { step: number }) {
         <tbody>
           {LAYERS.map((l) => (
             <tr key={l.layer} className="border-t border-gray-100 align-top" data-layer={l.layer}>
-              <td className="px-1 py-1.5 font-bold text-gray-900">{l.layer}</td>
+              <td className="px-1 py-1.5 font-bold text-gray-900">
+                <Icon name={l.icon} className="mb-0.5 h-6 w-6 text-brand-600" />
+                {l.layer}
+              </td>
               <td className="px-1 py-1.5 text-gray-600">{l.asis}</td>
               <td className="py-1.5 text-center text-gray-400" aria-hidden>
                 →
@@ -69,12 +74,12 @@ const BYOD: { t: string; ok: boolean }[] = [
   { t: "会社から貸与されたスマホを業務で使う", ok: false },
   { t: "私物のスマホを業務中に私用で使う", ok: false },
 ];
-const TERMS = [
-  { t: "EA", d: "業務と情報システムの現状と理想像を描き、移行計画で全体を最適化する" },
-  { t: "BI", d: "社内のデータを集計・分析して、経営の判断に使う" },
-  { t: "SOA", d: "システムを「サービス」という部品の組合せで作る考え方" },
-  { t: "MOT", d: "技術を経営に生かすための管理（技術経営）" },
-  { t: "CIO", d: "経営戦略に基づく情報システム戦略の責任者（最高情報責任者）" },
+const TERMS: TermItem[] = [
+  { t: "EA", icon: "layers", d: "業務と情報システムの現状と理想像を描き、移行計画で全体を最適化する" },
+  { t: "BI", icon: "chart", d: "社内のデータを集計・分析して、経営の判断に使う" },
+  { t: "SOA", icon: "puzzle", d: "システムを「サービス」という部品の組合せで作る考え方" },
+  { t: "MOT", icon: "flask", d: "技術を経営に生かすための管理（技術経営）" },
+  { t: "CIO", icon: "user", d: "経営戦略に基づく情報システム戦略の責任者（最高情報責任者）" },
 ];
 
 export function LookAlikeTerms({ step }: { step: number }) {
@@ -96,14 +101,7 @@ export function LookAlikeTerms({ step }: { step: number }) {
           </li>
         ))}
       </ul>
-      <dl className="mt-4 space-y-1" data-testid="sysstrat-terms">
-        {TERMS.map((x) => (
-          <div key={x.t} className="grid grid-cols-[3.5rem_1fr] items-baseline gap-2 text-[12.5px] leading-snug" data-term={x.t}>
-            <dt className="font-bold text-gray-900">{x.t}</dt>
-            <dd className="text-gray-700">{x.d}</dd>
-          </div>
-        ))}
-      </dl>
+      <TermList testId="sysstrat-terms" className="mt-3" items={TERMS} />
       <p className="mt-3 border-t border-gray-100 pt-3 text-sm leading-relaxed text-gray-700">
         「現状・理想像・<b className="text-gray-900">移行計画</b>」が出てきたら<b className="text-gray-900">EA</b>。
         定型作業のロボット化はRPA、業務の流れの抜本的な見直しはBPRです。

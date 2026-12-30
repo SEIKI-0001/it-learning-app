@@ -159,9 +159,12 @@ function Solved() {
         </div>
         <ul className="mt-3 space-y-1.5" data-testid="privacy-map">
           {MAP.map((m) => (
-            <li key={m.name} className="rounded-md bg-[#f3ead6] px-3 py-2 text-[12px] leading-snug text-stone-700 shadow-md shadow-black/30" data-term={m.name}>
-              <b className="text-[13px] text-stone-950">{m.name}</b>
-              <div>{m.what}</div>
+            <li key={m.name} className="flex items-center gap-3 rounded-md bg-[#f3ead6] px-3 py-2 text-[12px] leading-snug text-stone-700 shadow-md shadow-black/30" data-term={m.name}>
+              <Icon name={m.icon} className="h-7 w-7 flex-none text-stone-600" />
+              <div className="min-w-0">
+                <b className="text-[13px] text-stone-950">{m.name}</b>
+                <div>{m.what}</div>
+              </div>
             </li>
           ))}
         </ul>
