@@ -601,7 +601,6 @@ html[data-theme="dark"] .bg-blue-700:not(:is([data-light-island], :is(.bg-gray-8
 html[data-theme="dark"] .bg-brand-500:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #2b6de2; }
 html[data-theme="dark"] .bg-brand-600:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #175cd3; }
 html[data-theme="dark"] .bg-brand-700:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #184ca4; }
-html[data-theme="dark"] .bg-brand-800:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #184ca4; }
 html[data-theme="dark"] .bg-brand-900:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #184ca4; }
 html[data-theme="dark"] .bg-emerald-500:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #12a07c; }
 html[data-theme="dark"] .bg-emerald-600:not(:is([data-light-island], :is(.bg-gray-800, .bg-gray-900):is(.text-white, .text-gray-100, .text-gray-400)) *) { background-color: #0c8064; }

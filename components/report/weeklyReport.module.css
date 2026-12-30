@@ -1,0 +1,156 @@
+/* 週間レポートと学習の記録（詳細）の並べ方。
+   カード・見出し・札・数字は progressCompact.module.css、色は todayView.module.css の .view を使う
+   （どちらも4テーマに対応済み）。ここには色の値を書かない。 */
+
+/* スマホは縦1列。PC は左に文章、右に来週の一手 */
+.columns {
+  display: grid;
+  gap: 12px;
+}
+
+.column {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.headline {
+  margin: 10px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.lead {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* 数字。3つずつ並べ、2段目からは上に間隔をあける */
+.stats {
+  row-gap: 14px;
+}
+
+.stats > div:nth-child(3n + 1) {
+  padding-left: 0;
+  border-left: 0;
+}
+
+/* 7日間の棒。8週ぶんの棒（.weeks）と同じ見た目で、列の数だけ変える */
+.days {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 成長・気づき・つまずきの1件ずつ */
+.items {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 0;
+}
+
+.item + .item {
+  border-top: 1px solid var(--line);
+}
+
+.item:last-child {
+  padding-bottom: 0;
+}
+
+.itemIcon {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--blue);
+}
+
+.item[data-tone="good"] .itemIcon {
+  color: var(--green);
+}
+
+.item[data-tone="weak"] .itemIcon {
+  color: var(--orange);
+}
+
+.itemTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.itemBody {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.nextTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.minutes {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.mochit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.writing {
+  margin: 10px 0 0;
+  color: var(--ink-3);
+  font-size: 13px;
+  animation: writing 1.6s ease-in-out infinite;
+}
+
+@keyframes writing {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@media (min-width: 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: 16px;
+  }
+
+  .column {
+    gap: 16px;
+  }
+
+  .headline {
+    font-size: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .writing { animation: none; }
+}

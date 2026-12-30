@@ -45,26 +45,3 @@ for (const [file, family] of [
   if (latin.length !== 1) throw new Error(`${family}: latin が${latin.length}件あります`);
   console.log(file, await save(latin[0].url, new URL(`${file}.woff2`, uiDir)));
 }
-
-// Klee One: 週間レポートの本文は人によって変わるので全文字。unicode-range で分け、使う分だけ読ませる。
-const kleeDir = new URL("app/report/klee/", ROOT);
-await mkdir(kleeDir, { recursive: true });
-const klee = await faces("Klee+One:wght@400;600");
-const count = {};
-const jobs = klee.map((f) => {
-  count[f.weight] = (count[f.weight] ?? 0) + 1;
-  return { ...f, file: `${f.weight}-${String(count[f.weight]).padStart(3, "0")}.woff2` };
-});
-let total = 0;
-for (let i = 0; i < jobs.length; i += 12) {
-  const sizes = await Promise.all(jobs.slice(i, i + 12).map((f) => save(f.url, new URL(f.file, kleeDir))));
-  total += sizes.reduce((a, b) => a + b, 0);
-}
-const css = jobs
-  .map(
-    (f) =>
-      `@font-face{font-family:"Klee One";font-style:normal;font-weight:${f.weight};font-display:swap;src:url("./${f.file}") format("woff2");unicode-range:${f.range}}`,
-  )
-  .join("\n");
-await writeFile(new URL("klee.css", kleeDir), `/* scripts/vendor-fonts.mjs が生成。手で直さない */\n${css}\n`);
-console.log("klee-one", jobs.length, total);

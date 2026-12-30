@@ -409,7 +409,7 @@ export const FINAL_EXAM_STATE_LABELS: Record<FinalExamState, string> = {
 
 /** 状態ラベル（ピル・バッジなど狭い場所向けの短縮形）。 */
 export const FINAL_EXAM_STATE_SHORT: Record<FinalExamState, string> = {
-  locked: "🔒 ロック中",
-  unlocked: "⚔️ 挑戦できます",
-  passed: "🏆 合格済み",
+  locked: "ロック中",
+  unlocked: "挑戦できます",
+  passed: "合格済み",
 };
