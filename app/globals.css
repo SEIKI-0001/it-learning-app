@@ -329,6 +329,16 @@ main > .page-body:has(> [data-page-actions]) {
   font-weight: 600;
 }
 
+/* 未読の週間レポートがあるときの印（読み上げにはナビとお知らせのバッジがある） */
+html[data-unread-report] .page-tabs-section .page-tab[href="/journal"]::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.5rem 0 0 0.25rem;
+  border-radius: 999px;
+  background: #c62828;
+}
+
 .page-tab:focus-visible {
   outline-offset: -2px;
 }

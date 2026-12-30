@@ -32,14 +32,20 @@ let entries: Entry[] | null = null;
 
 function buildEntries(): Entry[] {
   const pages: SearchResult[] = SHELL_SECTIONS.flatMap((section) =>
-    section.links.map((link) => ({
-      id: `page:${link.href}`,
-      kind: "画面" as const,
-      title: link.label,
-      sub: section.label,
-      href: link.href,
-      icon: link.icon,
-    })),
+    section.links.flatMap((link) =>
+      [link, ...(link.children ?? [])].flatMap(({ href, label }) =>
+        label
+          ? [{
+              id: `page:${href}`,
+              kind: "画面" as const,
+              title: label,
+              sub: href === link.href ? section.label : `${section.label} › ${link.label}`,
+              href,
+              icon: link.icon,
+            }]
+          : [],
+      ),
+    ),
   );
   const lessons = getAllTopics().flatMap((topic) => {
     const location = getLessonLocation(topic.id);

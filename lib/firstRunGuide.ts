@@ -147,26 +147,8 @@ const MORE_GUIDE_STEPS: readonly FirstRunGuideStep[] = [
   {
     id: "welcome",
     target: null,
-    title: "「その他」は機能の引き出しです",
-    body: "毎日の学習以外の機能を、目的ごとにまとめています。",
-  },
-  {
-    id: "plan",
-    target: '[data-guide="more-計画・実力確認"]',
-    title: "計画を見直す・実力を試す",
-    body: "学習計画の確認や、100問模試・公式過去問で本番前の腕試しができます。",
-  },
-  {
-    id: "tools",
-    target: '[data-guide="more-学習ツール"]',
-    title: "すきま時間の学習ツール",
-    body: "単語帳で用語を覚えたり、AI採点で「説明できるか」を試したりできます。",
-  },
-  {
-    id: "settings",
-    target: '[data-guide="more-成長・設定"]',
-    title: "試験日や学習時間の変更",
-    body: "試験日や1日の学習時間は「設定」から変えられます。変えた内容は学習計画にも反映されます。",
+    title: "困ったときに開くページです",
+    body: "使い方の案内と、ご意見、プランの確認をまとめています。試験日や学習時間を変えるときは、同じ「その他」の中の「設定」へ。",
   },
   {
     id: "howto",

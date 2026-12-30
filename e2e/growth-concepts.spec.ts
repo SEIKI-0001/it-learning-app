@@ -79,9 +79,13 @@ for (const width of [390, 1280]) {
     await expect(page.getByRole("main").getByText("CP達成条件", { exact: true }).last()).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("plan.png"), fullPage: true });
 
+    // CP達成条件は、学習計画から入る。
+    await page.getByRole("main").getByRole("link", { name: /CP達成条件/ }).first().click();
+    await expect(page).toHaveURL(/\/badges$/);
+    await expect(page.getByRole("main").getByRole("link", { name: "学習計画" }).first()).toBeVisible();
+
     await page.goto("/more");
-    await expect(page.getByRole("link", { name: /モチットのプロフィール/ })).toBeVisible();
-    await expect(page.getByRole("main").getByRole("link", { name: /CP達成条件/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "使い方・プラン" })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("more.png"), fullPage: true });
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
