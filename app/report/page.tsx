@@ -6,8 +6,10 @@ import { useAppState } from "@/lib/useAppState";
 import { useStudyContext } from "@/lib/useStudyContext";
 import { buildWeeklyReportFacts } from "@/lib/weeklyReportFacts";
 import PageHeader from "@/components/ui/PageHeader";
-import WeeklyReportView from "@/components/report/WeeklyReportView";
+import WeeklyReportView, { WeeklyReportActions } from "@/components/report/WeeklyReportView";
 import LoadingScreen from "@/components/LoadingScreen";
+import c from "@/components/progress/progressCompact.module.css";
+import t from "@/components/today/todayView.module.css";
 
 function formatDay(iso: string): string {
   const [, m, d] = iso.split("-");
@@ -35,17 +37,19 @@ export default function ReportPage() {
   }
 
   return (
-    <main>
+    <main className={`${t.view} ${c.theme}`}>
       <PageHeader
         back={{ href: "/journal", label: "学習の記録" }}
         title="週間レポート"
         description={`${formatDay(facts.period.start)}〜${formatDay(facts.period.end)} の1週間をふりかえります。`}
       />
 
-      <div className="page-body py-6">
-        <WeeklyReportView facts={facts} />
+      <div className="page-body page-body-wide">
+        <div className="pb-6 pt-4 lg:pt-8">
+          <WeeklyReportView facts={facts} />
+        </div>
+        <WeeklyReportActions facts={facts} />
       </div>
-
     </main>
   );
 }

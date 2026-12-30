@@ -8,7 +8,7 @@ export default function ProjectionMeter({ projection }: { projection: StudyTimeP
   const scale = requiredMinutes * 1.5;
   const width = Math.min(100, (availableMinutes / scale) * 100);
   const goal = (requiredMinutes / scale) * 100;
-  const color = level === "sprint" ? "#e0a12b" : "#1a9a66";
+  const color = level === "sprint" ? "var(--color-accent-500)" : "var(--color-emerald-500)";
   return (
     <div className="rounded-xl border border-gray-200 bg-white px-4 py-3.5">
       <div className="flex items-baseline justify-between text-sm">
