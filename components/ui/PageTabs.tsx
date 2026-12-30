@@ -51,11 +51,12 @@ export function SectionTabs() {
     row.scrollLeft = element.offsetLeft - (row.clientWidth - element.offsetWidth) / 2;
   }, []);
 
-  if (!location) return null;
+  // 1つしかないセクションでは、選ぶものが無いので出さない
+  if (!location || location.section.links.length < 2) return null;
   return (
     <nav aria-label={`${location.section.label}の画面`} className="page-tabs page-tabs-section">
       {location.section.links.map((link) => {
-        const active = link.href === location.link?.href;
+        const active = link.href === location.link.href;
         return (
           <Link
             key={link.href}

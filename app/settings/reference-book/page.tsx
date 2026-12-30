@@ -144,6 +144,7 @@ function ReferenceBookSettings({
   return (
     <main>
       <PageHeader
+        back={{ href: "/settings", label: "設定" }}
         title="使用参考書"
         description="毎日の「参考書のどこを読むか」の案内に使います。読んだ記録は今日のページで「全部」を選ぶと自動で進みます。"
       />

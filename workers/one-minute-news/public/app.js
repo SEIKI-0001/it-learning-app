@@ -60,8 +60,6 @@
     if (state.worry) params.set("w", state.worry);
     location.replace(`${location.pathname}?${params}${location.hash}`);
   }
-  // 記事の中で選び直している間は、選択肢を開いたままにする。
-  if (location.hash === "#pick") byId("pick")?.setAttribute("open", "");
 
   let timer = 0;
   let sending = false;

@@ -30,6 +30,7 @@ export default function CheckpointConditionsPage() {
   return (
     <main>
       <PageHeader
+        back={{ href: "/plan", label: "学習計画" }}
         title="CP達成条件"
         description="各チェックポイントの突破試験に向けた学習条件です。"
       />

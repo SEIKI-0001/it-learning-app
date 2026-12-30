@@ -1,5 +1,7 @@
 // アプリの枠（components/shell）のナビゲーション定義。
 //   1列目（アイコン）= SHELL_SECTIONS / 2列目・スマホのタブ = 各セクションの links
+// links に並べるのは「そのセクションの中にある場所」だけ。数をそろえるために別の用事を入れない（1つだけでもよい）。
+// ある画面の続きや内訳として開く画面は、その画面の children に置き、そこから入ってもらう。
 // ここに載っている画面だけに枠を出す。初回設定・公開ページ・管理画面・全画面の試作には出さない。
 // サーバーでも読むので React に依存させない。
 
@@ -10,8 +12,9 @@ export type ShellSectionId = "today" | "learn" | "practice" | "progress" | "word
 export type ShellLink = {
   href: string;
   label: string;
-  /** href の下にあって、このリンクの現在地として扱わない画面は別のリンクが受け持つ（長い一致を優先） */
   icon: IconName;
+  /** この画面から入る子の画面。現在地は親のまま。名前を付けたものは検索に出す（href の下にある画面は書かなくてよい） */
+  children?: readonly { href: string; label?: string }[];
 };
 
 export type ShellSection = {
@@ -21,8 +24,6 @@ export type ShellSection = {
   icon: IconName;
   href: string;
   links: readonly ShellLink[];
-  /** リンクには出さないが、このセクションに属する画面 */
-  related?: readonly string[];
 };
 
 export const SHELL_SECTIONS: readonly ShellSection[] = [
@@ -32,11 +33,8 @@ export const SHELL_SECTIONS: readonly ShellSection[] = [
     icon: "home",
     href: "/today",
     links: [
-      { href: "/today", label: "今日の学習", icon: "home" },
-      { href: "/plan", label: "学習計画", icon: "map" },
-      { href: "/badges", label: "CP達成条件", icon: "circle-check" },
+      { href: "/today", label: "今日の学習", icon: "home", children: [{ href: "/growth-check" }] },
     ],
-    related: ["/growth-check", "/checkpoint"],
   },
   {
     id: "learn",
@@ -44,12 +42,15 @@ export const SHELL_SECTIONS: readonly ShellSection[] = [
     icon: "grid",
     href: "/learn",
     links: [
-      { href: "/learn", label: "教材一覧", icon: "library" },
-      { href: "/ai-grading", label: "AI採点", icon: "pen" },
-      { href: "/explain", label: "3D模型で解説", icon: "layers" },
+      {
+        href: "/learn",
+        label: "教材一覧",
+        icon: "library",
+        children: [{ href: "/topics" }, { href: "/check-pack" }],
+      },
       { href: "/syllabus", label: "シラバス対応表", icon: "list" },
+      { href: "/explain", label: "3D模型で解説", icon: "layers" },
     ],
-    related: ["/topics", "/check-pack"],
   },
   {
     id: "practice",
@@ -58,6 +59,7 @@ export const SHELL_SECTIONS: readonly ShellSection[] = [
     href: "/review",
     links: [
       { href: "/review", label: "復習", icon: "rotate" },
+      { href: "/ai-grading", label: "AI採点", icon: "pen" },
       { href: "/past-exams", label: "公式過去問", icon: "file-text" },
       { href: "/theme-exam", label: "総まとめ試験", icon: "check-double" },
       { href: "/mock-exam", label: "100問模試", icon: "flask" },
@@ -70,8 +72,18 @@ export const SHELL_SECTIONS: readonly ShellSection[] = [
     href: "/progress",
     links: [
       { href: "/progress", label: "進捗のまとめ", icon: "chart" },
-      { href: "/report", label: "週間レポート", icon: "calendar" },
-      { href: "/journal", label: "学習の記録", icon: "book-open" },
+      {
+        href: "/plan",
+        label: "学習計画",
+        icon: "map",
+        children: [{ href: "/badges", label: "CP達成条件" }, { href: "/checkpoint" }],
+      },
+      {
+        href: "/journal",
+        label: "学習の記録",
+        icon: "book-open",
+        children: [{ href: "/report", label: "週間レポート" }],
+      },
     ],
   },
   {
@@ -81,7 +93,6 @@ export const SHELL_SECTIONS: readonly ShellSection[] = [
     href: "/glossary",
     links: [
       { href: "/glossary", label: "単語帳", icon: "bookmark" },
-      { href: "/glossary/quiz", label: "4択で確認", icon: "circle-check" },
       { href: "/glossary/list", label: "単語一覧", icon: "list" },
       { href: "/glossary/collection", label: "図鑑", icon: "layers" },
     ],
@@ -92,10 +103,14 @@ export const SHELL_SECTIONS: readonly ShellSection[] = [
     icon: "ellipsis",
     href: "/more",
     links: [
-      { href: "/more", label: "すべての機能", icon: "ellipsis" },
+      { href: "/more", label: "使い方・プラン", icon: "lightbulb" },
       { href: "/avatar", label: "プロフィール", icon: "sprout" },
-      { href: "/settings", label: "設定", icon: "settings" },
-      { href: "/settings/reference-book", label: "使用参考書", icon: "book-open" },
+      {
+        href: "/settings",
+        label: "設定",
+        icon: "settings",
+        children: [{ href: "/settings/reference-book", label: "使用参考書" }],
+      },
     ],
   },
 ];
@@ -106,8 +121,8 @@ function isWithin(pathname: string, prefix: string): boolean {
 
 export type ShellLocation = {
   section: ShellSection;
-  /** 現在地のリンク。どのリンクにも当たらない画面（突破試験など）では null */
-  link: ShellLink | null;
+  /** 現在地のリンク。子の画面では親のリンク */
+  link: ShellLink;
 };
 
 /** パスから現在地を決める。枠を出さない画面では null。 */
@@ -117,13 +132,12 @@ export function resolveShellLocation(pathname: string | null): ShellLocation | n
   let bestLength = 0;
   for (const section of SHELL_SECTIONS) {
     for (const link of section.links) {
-      if (link.href.length > bestLength && isWithin(pathname, link.href)) {
-        best = { section, link };
-        bestLength = link.href.length;
+      for (const { href } of [link, ...(link.children ?? [])]) {
+        if (href.length > bestLength && isWithin(pathname, href)) {
+          best = { section, link };
+          bestLength = href.length;
+        }
       }
-    }
-    if (section.related?.some((path) => isWithin(pathname, path)) && bestLength === 0) {
-      best = { section, link: null };
     }
   }
   return best;

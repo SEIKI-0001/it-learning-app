@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAppState } from "@/lib/useAppState";
@@ -9,7 +8,6 @@ import { buildWeeklyReportFacts } from "@/lib/weeklyReportFacts";
 import PageHeader from "@/components/ui/PageHeader";
 import WeeklyReportView, { WeeklyReportActions } from "@/components/report/WeeklyReportView";
 import LoadingScreen from "@/components/LoadingScreen";
-import { buttonClass } from "@/components/ui/Button";
 import c from "@/components/progress/progressCompact.module.css";
 import t from "@/components/today/todayView.module.css";
 
@@ -18,7 +16,7 @@ function formatDay(iso: string): string {
   return `${Number(m)}/${Number(d)}`;
 }
 
-// 直近7日の週間レポート。保存済みの未読レポートがあるときは、左ナビの「週間レポート」が /journal/<id> を直接開く。
+// 直近7日の週間レポート。「学習の記録」から開く。保存済みの週のレポートは /journal/<id>。
 // 数値はここで確定し(lib/weeklyReportFacts)、文章は AI またはテンプレートで添える。
 export default function ReportPage() {
   const router = useRouter();
@@ -41,13 +39,9 @@ export default function ReportPage() {
   return (
     <main className={`${t.view} ${c.theme}`}>
       <PageHeader
+        back={{ href: "/journal", label: "学習の記録" }}
         title="週間レポート"
         description={`${formatDay(facts.period.start)}〜${formatDay(facts.period.end)} の1週間をふりかえります。`}
-        actions={
-          <Link href="/journal" className={buttonClass("secondary", "sm")}>
-            過去の記録を見る
-          </Link>
-        }
       />
 
       <div className="page-body page-body-wide">
