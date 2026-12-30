@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { EXAM_FIELDS_2027, ipaCategories2027 } from "@/data/ipaSyllabus2027";
+import { ipaSyllabusItems } from "@/data/ipaSyllabus";
+import { EXAM_FIELDS_2027, ipaCategories2027, isAddedFor2027 } from "@/data/ipaSyllabus2027";
 import { getAllTopics } from "@/lib/content";
 import { category2027Of, examSchemeFor, isTopicInScheme } from "@/lib/examScheme";
 
@@ -59,7 +60,22 @@ describe("ipaCategories2027", () => {
   });
 });
 
+describe("新試験のために追加したものの目印", () => {
+  // 現行シラバスの対応表に載らないテーマは、新試験のために足したもの。目印の付け忘れと、付け間違いを見つける。
+  it("現行シラバスに載るテーマには付けず、載らないテーマには必ず付ける", () => {
+    const current = new Set<string>(ipaSyllabusItems.flatMap((item) => [...item.topicIds]));
+    for (const id of topicIds) {
+      expect(isAddedFor2027(id), id).toBe(!current.has(id));
+    }
+  });
+});
+
 describe("isTopicInScheme", () => {
+  it("新試験のために追加したテーマは、現行試験では外す", () => {
+    expect(isTopicInScheme("ip27-mindset", "current")).toBe(false);
+    expect(isTopicInScheme("ip27-mindset", "2027")).toBe(true);
+  });
+
   it("開発・アルゴリズムは新試験だけ対象外にする", () => {
     expect(isTopicInScheme("tech-algorithm-flowchart", "current")).toBe(true);
     expect(isTopicInScheme("tech-algorithm-flowchart", "2027")).toBe(false);

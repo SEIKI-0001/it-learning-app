@@ -1,7 +1,7 @@
 // 試験日から、現行試験と新試験（2027年4月から）のどちらに向けて学ぶかを決める（純関数）。
 // 画面と学習計画では、まだ使っていない。新試験の教材がそろってから切り替える。
 
-import { ipaCategories2027, type IpaCategory2027 } from "@/data/ipaSyllabus2027";
+import { ipaCategories2027, isAddedFor2027, type IpaCategory2027 } from "@/data/ipaSyllabus2027";
 import { EXAM_REFORM } from "@/lib/examReform";
 
 export type ExamScheme = "current" | "2027";
@@ -25,8 +25,10 @@ export function category2027Of(topicId: string): IpaCategory2027 | undefined {
 
 /**
  * そのテーマが試験の出題範囲に入るか。
- * 現行試験では常に true。新試験では、対応を決めていないテーマも外さない（黙って計画から消えないように）。
+ * 現行試験では、新試験のために追加したテーマだけを外す。
+ * 新試験では、対応を決めていないテーマも外さない（黙って計画から消えないように）。
  */
 export function isTopicInScheme(topicId: string, scheme: ExamScheme): boolean {
-  return scheme === "current" || category2027Of(topicId)?.coverage !== "out-of-scope";
+  if (scheme === "current") return !isAddedFor2027(topicId);
+  return category2027Of(topicId)?.coverage !== "out-of-scope";
 }

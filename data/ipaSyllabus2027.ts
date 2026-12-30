@@ -16,6 +16,18 @@ export const IPA_SYLLABUS_2027 = {
   checkedAt: "2026-12-30",
 } as const;
 
+/**
+ * 新試験のために追加したテーマ・問題・用語の ID の先頭に付ける目印。
+ * ID は問題のテーマ、学習履歴、DB の記録にも残るので、どこで見ても現行試験向けのものと区別できる。
+ * 使い方の決まりは docs/content/ipa-syllabus-2027-mapping.md。
+ */
+export const EXAM_2027_ID_PREFIX = "ip27-";
+
+/** 新試験のために追加したものか（テーマ・問題・用語の ID で判定する）。 */
+export function isAddedFor2027(id: string): boolean {
+  return id.startsWith(EXAM_2027_ID_PREFIX);
+}
+
 /** 新試験の3分野。今の TopicField とは別の分類なので、相互に代入しない。 */
 export type ExamField2027 = "business" | "technology" | "security-ethics";
 
