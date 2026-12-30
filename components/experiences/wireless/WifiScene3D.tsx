@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { NetworkInspector, installDevice, devices } from "../scene3d/NetworkInspector";
 import { useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { NameChip } from "../scene/DioramaStage";
@@ -24,7 +25,7 @@ const MODEL_URL = "/models/wifi-cafe.glb";
 const BAKED_URL = "/models/wifi-cafe.webp";
 /** 部屋のパノラマ（金属・ガラスの映り込み用。PC模型と共用） */
 const ENV_URL = "/models/desk-pc-env.webp";
-const BAKED_NODES = ["Static", "Part_AP"];
+const BAKED_NODES = ["Static"];
 
 /** あなたのノートPCの画面・アクセスポイント・盗聴者のノートPCの画面 */
 const LAPTOP: V3 = [-0.3, 0.13, 0.117];
@@ -216,6 +217,7 @@ type CafeState = { mode: WifiMode; phase: WifiPhase; arrived: boolean };
 
 function Cafe({ s, reducedMotion }: { s: CafeState; reducedMotion: boolean }) {
   const { scene } = useGLTF(MODEL_URL);
+  const { scene: device } = useGLTF(devices.ap.url);
   const baked = useTexture(BAKED_URL, (t) => {
     t.flipY = false;
     t.colorSpace = THREE.SRGBColorSpace;
@@ -246,7 +248,7 @@ function Cafe({ s, reducedMotion }: { s: CafeState; reducedMotion: boolean }) {
             c.map = baked;
             c.color.set("#ffffff");
           }
-          if (name === "Part_AP") apMats.push(c);
+
           return c;
         });
         mesh.material = Array.isArray(mesh.material) ? mats : mats[0];
@@ -258,6 +260,7 @@ function Cafe({ s, reducedMotion }: { s: CafeState; reducedMotion: boolean }) {
       mesh.material = glass;
       mesh.castShadow = false;
     });
+    apMats.push(...installDevice(device, byName, "AP"));
     const led = (node: string, color: string) => {
       const m = new THREE.MeshBasicMaterial({ color, toneMapped: false });
       eachMesh(node, (mesh) => (mesh.material = m));
@@ -268,7 +271,7 @@ function Cafe({ s, reducedMotion }: { s: CafeState; reducedMotion: boolean }) {
     eachMesh("Scr_Me", (m) => (mine = m));
     eachMesh("Scr_Eve", (m) => (eve = m));
     return { root, apMats, ledAp: led("LED_AP", "#22c55e"), ledEve: led("LED_Eve", "#475569"), lan: byName["Part_Lan"] ?? null, mine, eve };
-  }, [scene, baked]);
+  }, [scene, baked, device]);
 
   const live = useRef<ModelParts | null>(null);
   useEffect(() => {
@@ -437,7 +440,7 @@ function FitView({ seat, reducedMotion }: { seat: boolean; reducedMotion: boolea
 
 // ---------------------------------------------------------------------------
 
-export default function WifiScene3D({ mode, phase, forward, reducedMotion }: WifiSceneProps) {
+export default function WifiScene3D({ onInspect, paused = false, mode, phase, forward, reducedMotion }: WifiSceneProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const visible = useInView(wrap);
   const registry = useLabelRegistry();
@@ -466,7 +469,7 @@ export default function WifiScene3D({ mode, phase, forward, reducedMotion }: Wif
       data-mode={mode}
       data-phase={phase}
       data-reduced-motion={reducedMotion ? "true" : "false"}
-      role="img"
+      role="group"
       aria-label={
         wireless
           ? "駅前カフェの模型（3D）。手前の席のノートPCから出た電波が、奥の壁のアクセスポイントだけでなく、ガラスを越えて店の外のテーブルにいる盗聴者のノートPCまで届く"
@@ -476,7 +479,7 @@ export default function WifiScene3D({ mode, phase, forward, reducedMotion }: Wif
       <Canvas
         shadows
         dpr={[1, 1.75]}
-        frameloop={visible ? "always" : "never"}
+        frameloop={visible && !paused ? "always" : "never"}
         camera={{ fov: 43, near: 0.05, far: 20, position: SHOT_WIDE.pos }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onCreated={({ gl, scene }) => {
@@ -562,6 +565,7 @@ export default function WifiScene3D({ mode, phase, forward, reducedMotion }: Wif
           testId="wifi-scene-caption"
         />
       </div>
+      <NetworkInspector kind="ap" onInspect={onInspect} />
     </div>
   );
 }

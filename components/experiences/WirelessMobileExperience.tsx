@@ -36,9 +36,10 @@ const MODES: { v: WifiMode; label: string; on: string }[] = [
 ];
 
 function WifiFlow() {
+  const [inspecting, setInspecting] = useState(false);
   const reducedMotion = useReducedMotion();
   const [mode, setMode] = useState<WifiMode>("open");
-  const player = useStepPlayer(WIFI_STEPS.length, reducedMotion);
+  const player = useStepPlayer(WIFI_STEPS.length, reducedMotion || inspecting);
   const step = WIFI_STEPS[player.index];
   const last = player.index === player.lastIndex;
   const [tried, setTried] = useState<Set<WifiMode>>(new Set());
@@ -78,7 +79,7 @@ function WifiFlow() {
       </p>
 
       <div className="-mx-2 mt-3 sm:mx-auto sm:max-w-xl">
-        <WifiScene mode={mode} phase={step.phase} forward={player.forward} reducedMotion={reducedMotion} />
+        <WifiScene onInspect={setInspecting} paused={inspecting} mode={mode} phase={step.phase} forward={player.forward} reducedMotion={reducedMotion} />
       </div>
 
       <div className="mt-3">
