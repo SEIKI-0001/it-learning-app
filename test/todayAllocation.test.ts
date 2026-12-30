@@ -6,7 +6,7 @@ import { generateTodayMenu } from "@/lib/aiPlanner";
 import { buildTodaysLearningQueue, REVIEW_TOPIC_MINUTES } from "@/lib/learningLoop";
 import { buildQuestRoute, isTaskDoneToday } from "@/lib/questRoute";
 import { completeTopicStudy } from "@/lib/study";
-import { allocateToday, spentToday } from "@/lib/todayAllocation";
+import { allocateToday, orderToday, spentToday } from "@/lib/todayAllocation";
 
 const topics = getAllTopics();
 const NOW = new Date(2026, 9, 6, 20); // 新規の日
@@ -53,6 +53,30 @@ describe("allocateToday", () => {
   it("keeps a 5-minute day to one review, or one new topic without reviews", () => {
     expect(chosenOf([...reviews, ...news], 5)).toEqual(["r0"]);
     expect(chosenOf([...news], 5)).toEqual(["n0"]);
+  });
+});
+
+describe("orderToday", () => {
+  const ids = (list: TodaysLearningQueueItem[]) => orderToday(list).map((c) => c.id);
+  const vocab = (id: string, anchorTopicId?: string): TodaysLearningQueueItem => ({
+    id, kind: "flashcard", priority: 0, estimatedMinutes: 2, reason: "",
+    activity: { id, kind: "vocab", estimatedMinutes: 2, anchorTopicId } as TodayActivity,
+  });
+
+  it("takes turns: review, new topic, past exam", () => {
+    const list = [...reviews.slice(0, 4), exam, ...news.slice(0, 2)];
+    expect(ids(list)).toEqual(["r0", "n0", "e", "r1", "n1", "r2", "r3"]);
+  });
+
+  it("keeps the queue order within a kind and drops nothing", () => {
+    expect(ids(reviews)).toEqual(reviews.map((r) => r.id));
+    expect(ids([...news.slice(0, 2), exam])).toEqual(["n0", "e", "n1"]);
+    expect(ids([])).toEqual([]);
+  });
+
+  it("puts related words right after their topic, and other words last", () => {
+    const list = [vocab("v-any"), vocab("v-n0", "n0"), ...reviews.slice(0, 2), news[0], exam];
+    expect(ids(list)).toEqual(["r0", "n0", "v-n0", "e", "r1", "v-any"]);
   });
 });
 

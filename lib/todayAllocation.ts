@@ -2,7 +2,8 @@
 //
 // 1日の量を「新規 40%・公式過去問 25%・残りを復習」に分ける。優先度の高い順に詰めるだけだと、
 // 期限切れの復習だけで1日が埋まり、新規と過去問が何週間も止まるため（test/planSimulation.test.ts）。
-//   - 並び順（何から始めるか）は学習キュー（lib/learningLoop）の優先度のまま
+//   - 何を選ぶかは学習キュー（lib/learningLoop）の優先度のまま。並べるときは復習・新規・過去問を
+//     1件ずつ交互にする（orderToday）。途中で切り上げても、どれかが止まらないようにするため
 //   - アプリ順・参考書順で同じ配分を使う。新規は並びを飛ばさず、入らなければそこで止める
 //   - 今日すでに終えた分は差し引く（終えるたびに次が足されて、1日が終わらなくなるのを防ぐ）
 
@@ -158,4 +159,32 @@ export function allocateToday(input: {
     take(candidate);
   }
   return { chosen, used };
+}
+
+/**
+ * 選んだ候補を、画面に並べる順にする。復習 → 新規 → 公式過去問を1件ずつ繰り返す。
+ *
+ * 優先度の順のままだと期限切れの復習が先に固まる。1日の量は試験日から逆算して増えるので、
+ * 申告した時間で切り上げる人は毎日復習だけで終わり、新規と過去問が進まない（test/planSimulation.test.ts）。
+ * 全部終える人には、同じ日に同じ内容を学ぶので影響しない。
+ *   - 同じ種類の中はキューの順のまま（期限の古い順・アプリ順／参考書順）
+ *   - 関連用語はそのトピックの直後、ほかの単語学習は最後
+ */
+export function orderToday(chosen: TodaysLearningQueueItem[]): TodaysLearningQueueItem[] {
+  const vocab = chosen.filter((c) => c.activity?.kind === "vocab");
+  const exams = chosen.filter((c) => c.activity && c.activity.kind !== "vocab");
+  const news = chosen.filter((c) => !c.activity && c.kind === "new_topic");
+  const reviews = chosen.filter((c) => !c.activity && c.kind !== "new_topic");
+
+  const mixed: TodaysLearningQueueItem[] = [];
+  for (let i = 0; i < Math.max(reviews.length, news.length, exams.length); i += 1) {
+    for (const group of [reviews, news, exams]) if (group[i]) mixed.push(group[i]);
+  }
+  const placed = new Set<string>();
+  const ordered = mixed.flatMap((item) => {
+    const related = vocab.filter((v) => item.topicId && v.activity?.anchorTopicId === item.topicId);
+    for (const v of related) placed.add(v.id);
+    return [item, ...related];
+  });
+  return [...ordered, ...vocab.filter((v) => !placed.has(v.id))];
 }

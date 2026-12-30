@@ -111,11 +111,13 @@ it("feeds the ordered queue into the existing Today menu", () => {
     now,
   );
 
-  expect(menu.items.slice(0, 4).map((item) => [item.topicId, item.kind])).toEqual([
-    ["tech-binary-data", "review"],
-    ["tech-network-address", "review"],
-    ["tech-security-cia", "review"],
-    [expect.any(String), "learn"],
+  // 復習と新規は交互に並べる（lib/todayAllocation の orderToday）。
+  expect(menu.items.slice(0, 5).map((item) => item.kind)).toEqual([
+    "review", "learn", "review", "learn", "review",
+  ]);
+  // 復習どうしはキューの順のまま。
+  expect(menu.items.filter((item) => item.kind === "review").map((item) => item.topicId).slice(0, 3)).toEqual([
+    "tech-binary-data", "tech-network-address", "tech-security-cia",
   ]);
 });
 
