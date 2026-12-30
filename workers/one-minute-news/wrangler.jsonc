@@ -9,7 +9,7 @@
   "workers_dev": false,
   "preview_urls": false,
   // Cloudflare でこのドメインを取得してからでないと、デプロイは失敗する。
-  "routes": [{ "pattern": "keiei-1min.com", "custom_domain": true }],
+  "routes": [{ "pattern": "1min-news.com", "custom_domain": true }],
   "assets": { "directory": "./public" },
   "d1_databases": [
     {
@@ -30,7 +30,7 @@
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "vars": {
     // 3つすべてが埋まるまでは「準備中」と表示し、検索エンジンにも載せない（src/config.ts）。
-    "SITE_URL": "https://keiei-1min.com",
+    "SITE_URL": "https://1min-news.com",
     "OPERATOR_NAME": "",
     "CONTACT_URL": ""
   }
