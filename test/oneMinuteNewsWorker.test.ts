@@ -1,0 +1,213 @@
+import { readFileSync } from "node:fs";
+// @ts-expect-error -- Node 22 にはあるが、@types/node 20 に型定義が無い。
+import { DatabaseSync } from "node:sqlite";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import worker from "@/workers/one-minute-news/src/index";
+import type { D1, D1Statement, Env } from "@/workers/one-minute-news/src/config";
+import { ARTICLES, INDUSTRIES } from "@/workers/one-minute-news/src/content";
+import { MIN_READERS, summarize, type StoredResponse } from "@/workers/one-minute-news/src/responses";
+
+// 「気になるニュースを1分解説」の Worker。
+// D1 の代わりに、本物のマイグレーションを流した SQLite を使う。
+
+const SITE = "https://news.example.com";
+const PASSWORD = "テスト用password";
+const RID = "3f2b8c1e-5a4d-4c6b-9e7f-0a1b2c3d4e5f";
+
+function database(): D1 {
+  const db = new DatabaseSync(":memory:");
+  db.exec(readFileSync("workers/one-minute-news/migrations/0001_responses.sql", "utf8"));
+  const statement = (sql: string, values: string[] = []): D1Statement => ({
+    bind: (...next) => statement(sql, next as string[]),
+    run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...values).changes) } }),
+    all: async <T>() => ({ results: db.prepare(sql).all(...values) as T[] }),
+  });
+  return { prepare: (sql) => statement(sql) };
+}
+
+let env: Env;
+beforeEach(() => {
+  env = {
+    DB: database(),
+    LIMITER: { limit: vi.fn(async () => ({ success: true })) },
+    SITE_URL: SITE,
+    OPERATOR_NAME: "テスト運営",
+    CONTACT_URL: "mailto:test@example.com",
+    ADMIN_PASSWORD: PASSWORD,
+  };
+});
+
+const get = (path: string, headers: Record<string, string> = {}) =>
+  worker.fetch(new Request(SITE + path, { headers }), env);
+const send = (method: string, body: unknown, origin = SITE) =>
+  worker.fetch(
+    new Request(`${SITE}/api/responses`, {
+      method,
+      headers: { origin },
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    }),
+    env,
+  );
+const basic = (password: string) => ({
+  authorization: `Basic ${Buffer.from(`admin:${password}`).toString("base64")}`,
+});
+const answer = (extra: object = {}) => ({
+  rid: RID,
+  industry: "mfg",
+  answers: { scs: { fit: "go", wants: ["start"], note: "費用は？", copied: true, sec: 42 } },
+  ...extra,
+});
+
+describe("記事", () => {
+  it.each(ARTICLES.map((a) => [a.id, a] as const))("%s は1分で読める長さで、照合済み", (_, a) => {
+    for (const industry of Object.keys(INDUSTRIES) as (keyof typeof INDUSTRIES)[]) {
+      expect((a.fact + a.why + a.use[industry][1]).length).toBeLessThanOrEqual(300);
+    }
+    expect(a.checked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(a.sources.length).toBeGreaterThan(0);
+    for (const s of a.sources) expect(s.url).toMatch(/^https:\/\//);
+  });
+});
+
+describe("公開ページ", () => {
+  it("業種を選ぶと、同じ記事の見立てが変わる", async () => {
+    const shop = await (await get("/news/scs?i=shop")).text();
+    const mfg = await (await get("/news/scs?i=mfg")).text();
+    expect(shop).toContain("小売・飲食・サービスなら様子見");
+    expect(mfg).toContain("製造・建設なら今動く");
+    // 業種違いのURLは、検索エンジンには1ページとして伝える。
+    expect(shop).toContain(`<link rel="canonical" href="${SITE}/news/scs">`);
+  });
+
+  it("知らない業種・存在しない記事を安全に扱う", async () => {
+    expect((await get("/?i=constructor")).status).toBe(200);
+    expect((await get("/news/none")).status).toBe(404);
+  });
+
+  it("公開中は全記事をサイトマップに載せ、集計画面は載せない", async () => {
+    const xml = await (await get("/sitemap.xml")).text();
+    for (const a of ARTICLES) expect(xml).toContain(`${SITE}/news/${a.id}<`);
+    expect(xml).not.toContain("/admin");
+  });
+
+  it.each(["SITE_URL", "OPERATOR_NAME", "CONTACT_URL"] as const)(
+    "%s が空なら準備中になり、検索エンジンに載せない",
+    async (key) => {
+      env[key] = "";
+      const page = await (await get("/")).text();
+      expect(page).toContain('<meta name="robots" content="noindex">');
+      expect(page).toContain("準備中のページです");
+      expect(await (await get("/robots.txt")).text()).toContain("Disallow: /\n");
+      expect((await get("/sitemap.xml")).status).toBe(404);
+    },
+  );
+
+  it("別のホスト名で開かれたら、正式なURLへ移す", async () => {
+    const response = await worker.fetch(new Request("https://www.example.com/news/scs?i=mfg"), env);
+    expect(response.status).toBe(301);
+    expect(response.headers.get("location")).toBe(`${SITE}/news/scs?i=mfg`);
+  });
+});
+
+describe("回答の受け取り", () => {
+  const stored = async () => (await env.DB.prepare("SELECT * FROM responses").all<Record<string, string>>()).results;
+
+  it("同じ人の回答は1行にまとまり、消せる", async () => {
+    expect((await send("POST", answer())).status).toBe(200);
+    expect((await send("POST", answer({ concern: "採用" }))).status).toBe(200);
+    const rows = await stored();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ rid: RID, industry: "mfg", concern: "採用" });
+    expect(JSON.parse(rows[0].answers).scs.sec).toBe(42);
+    expect((await send("DELETE", { rid: RID })).status).toBe(200);
+    expect(await stored()).toHaveLength(0);
+  });
+
+  it("知らない項目は捨て、長すぎる文章は切る", async () => {
+    await send(
+      "POST",
+      answer({
+        industry: "x",
+        size: "<b>",
+        email: "a@example.com",
+        concern: "あ".repeat(900),
+        answers: { scs: { fit: "evil", wants: ["start", "x"], sec: -5 }, none: { fit: "go" } },
+      }),
+    );
+    const [row] = await stored();
+    expect(row).toMatchObject({ industry: "all", size: "" });
+    expect(row.concern).toHaveLength(500);
+    expect(JSON.parse(row.answers)).toEqual({
+      scs: { fit: "", wants: ["start"], note: "", copied: false, sec: 0 },
+    });
+    expect(JSON.stringify(row)).not.toContain("example.com");
+  });
+
+  it.each([
+    ["JSONでない", "{"],
+    ["番号の形が違う", answer({ rid: "1" })],
+    ["回答が空", { rid: RID, industry: "mfg", answers: {} }],
+    ["大きすぎる", answer({ pad: "x".repeat(30_000) })],
+  ])("%s ものは保存しない", async (_, body) => {
+    expect((await send("POST", body)).status).toBe(400);
+    expect(await stored()).toHaveLength(0);
+  });
+
+  it("他のサイトからの送信と、連続した送信を断る", async () => {
+    expect((await send("POST", answer(), "https://evil.example")).status).toBe(403);
+    env.LIMITER.limit = async () => ({ success: false });
+    expect((await send("POST", answer())).status).toBe(429);
+    expect(await stored()).toHaveLength(0);
+  });
+
+  it("365日を過ぎた回答だけを消す", async () => {
+    await send("POST", answer());
+    await send("POST", answer({ rid: RID.replace("3f2b", "aaaa") }));
+    await env.DB.prepare("UPDATE responses SET updated_at = ?1 WHERE rid = ?2")
+      .bind(new Date(Date.now() - 366 * 86_400_000).toISOString(), RID)
+      .run();
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    await worker.scheduled(null, env);
+    log.mockRestore();
+    expect((await stored()).map((r) => r.rid)).toEqual([RID.replace("3f2b", "aaaa")]);
+  });
+});
+
+describe("集計画面", () => {
+  it.each(["/admin", "/admin/responses.csv"])("%s はパスワードなしでは開かない", async (path) => {
+    expect((await get(path)).status).toBe(401);
+    expect((await get(path, basic("ちがう"))).status).toBe(401);
+    expect((await get(path, basic(PASSWORD))).status).toBe(200);
+    env.ADMIN_PASSWORD = undefined;
+    expect((await get(path, basic(""))).status).toBe(401);
+  });
+
+  it("読者の入力をタグや式として実行させない", async () => {
+    await send("POST", answer({ concern: "<script>alert(1)</script>" }));
+    const page = await (await get("/admin", basic(PASSWORD))).text();
+    expect(page).toContain("&lt;script&gt;alert(1)");
+    expect(page).not.toContain("<script>alert");
+    await send("POST", answer({ concern: '=HYPERLINK("x")' }));
+    const csv = await (await get("/admin/responses.csv", basic(PASSWORD))).text();
+    expect(csv).toContain(`"'=HYPERLINK(""x"")"`);
+  });
+
+  it("人数がそろうまで仮説を判定しない", () => {
+    const one = {
+      rid: RID,
+      industry: "mfg",
+      size: "",
+      role: "",
+      source: "",
+      concern: "",
+      reasons: ["judge"],
+      opened: ["scs"],
+      answers: { scs: { fit: "go", wants: ["start"], note: "", copied: false, sec: 1 } },
+      updatedAt: "2026-12-30T00:00:00.000Z",
+    } satisfies StoredResponse;
+    const verdicts = (n: number) =>
+      summarize(Array.from({ length: n }, () => one)).hypotheses.map((h) => h.verdict);
+    expect(new Set(verdicts(MIN_READERS - 1))).toEqual(new Set(["まだ判定しない"]));
+    expect(verdicts(MIN_READERS)).toEqual(["支持された", "支持された", "支持された", "見直す", "見直す"]);
+  });
+});

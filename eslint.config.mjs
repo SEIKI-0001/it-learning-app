@@ -15,7 +15,7 @@ const eslintConfig = defineConfig([
     // Generated Cloudflare/vinext output and Wrangler declarations.
     "dist/**",
     ".vinext/**",
-    ".wrangler/**",
+    "**/.wrangler/**",
     "cloudflare-env.d.ts",
     // チュートリアル動画の生成プロジェクト（Remotion・独自の package.json を持つ）。
     "video/**",

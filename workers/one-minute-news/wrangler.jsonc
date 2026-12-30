@@ -1,0 +1,38 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // 「気になるニュースを1分解説」。資格学習アプリとは別ドメインで出す、独立した Worker。
+  // 公開の手順は README.md を参照。
+  "name": "one-minute-news",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-06",
+  // 独自ドメインを割り当てるまでは、どのURLからも開けない。
+  "workers_dev": false,
+  "preview_urls": false,
+  // ドメインを取得したら、次の行のコメントを外して書き換える。
+  // "routes": [{ "pattern": "example.com", "custom_domain": true }],
+  "assets": { "directory": "./public" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      // 本番用のIDは `npm run news:db:create` で作り、表示された値に置き換える。
+      "database_name": "one-minute-news",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "20261230", "simple": { "limit": 30, "period": 60 } }
+  ],
+  // 保存期間（365日）を過ぎた回答を毎日消す。
+  "triggers": { "crons": ["17 18 * * *"] },
+  // 呼び出しログとトレースは、読者のIPアドレスを回答の時刻と一緒に残しうるので取らない。
+  // /privacy の「回答とIPアドレスを結びつけて保存しない」という説明と揃えている。
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  "vars": {
+    // 3つすべてが埋まるまでは「準備中」と表示し、検索エンジンにも載せない（src/config.ts）。
+    "SITE_URL": "",
+    "OPERATOR_NAME": "",
+    "CONTACT_URL": ""
+  }
+  // ADMIN_PASSWORD は秘密なのでここに書かず、`wrangler secret put` で設定する。
+}
