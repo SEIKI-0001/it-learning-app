@@ -1,0 +1,34 @@
+# 気になるニュースを1分解説
+
+従業員20〜300人の会社の経営者に、技術ニュースを1分で解説するサイト。業種ごとに「今動く・備える・様子見」まで示し、読者の反応から経営層のニーズを確かめる。
+
+資格学習アプリとは別ドメインで出す独立した Cloudflare Worker で、アプリのコード・DB・ドメインには依存しない。回答は専用の D1 に保存する。
+
+## 最初の公開手順
+
+`wrangler` で Cloudflare にログイン済みの端末で、リポジトリの直下から実行する。
+
+1. **ドメインを買う**: Cloudflare ダッシュボードの Domain Registration で `1min-news.com` を取得する。
+2. **DBを作る**: `npm run news:db:create`。表示された `database_id` を `wrangler.jsonc` に書く。
+3. **`wrangler.jsonc` を埋める**: `OPERATOR_NAME`（サイトに載る運営者名）と `CONTACT_URL`（`https://` か `mailto:`）を入れる。ドメインを変えるときは `routes` と `SITE_URL`（末尾の `/` なし）の両方を直す。
+4. **公開する**: `npm run news:deploy`（DBの更新と配信）。
+5. **集計画面のパスワードを決める**: `npm run news:password`。推測されにくい長いものにする。
+
+`SITE_URL`・`OPERATOR_NAME`・`CONTACT_URL` のどれかが空の間は「準備中」と表示され、検索エンジンに載らない。`ADMIN_PASSWORD` が未設定の間は集計画面を開けない。
+
+## 日々の運用
+
+- **記事を足す**: `src/content.ts` の `ARTICLES` に追加し、`npm run news:deploy`。
+  - 本文は3つ合わせて300字以内（テストで確認している）。
+  - 新聞記事の要約ではなく、企業や官公庁の発表をもとに自分の言葉で書く。
+  - 事実を出典の原文と照合したら `checked` に日付を入れる。`null` の記事は本番に出ない。
+  - 公開済みの `id` は変えない。URL と過去の回答の両方がこの値を使う。
+- **集計を見る**: `/admin`（ユーザー名は何でもよい）。CSV でも保存できる。
+- **対面で読んでもらう**: `/admin` の「次の方に渡す」を押してから端末を渡す。経路は `interview` と記録される。
+- **案内ごとに反応を分ける**: リンクに `?from=mail` のような印（英小文字・数字・ハイフン、20字まで）を付ける。
+
+## 開発
+
+- `npm run news:dev`: 手元のDBで起動する。集計画面も見るときは `workers/one-minute-news/.dev.vars` に `ADMIN_PASSWORD=...` を書く。
+- `npx vitest run test/oneMinuteNewsWorker.test.ts`: テスト。
+- 集める項目を変えたら、`src/pages.ts` の `/privacy` の説明も直す。
