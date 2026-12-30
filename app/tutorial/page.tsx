@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useAppState } from "@/lib/useAppState";
-import { FIRST_RUN_GUIDE_HREF } from "@/lib/firstRunGuide";
+import { pageGuideHref } from "@/lib/firstRunGuide";
 import { buttonClass } from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
 
@@ -43,7 +43,7 @@ export default function TutorialPage() {
         <div className="mt-4 grid gap-2">
           {returning ? (
             <>
-              <Link href={FIRST_RUN_GUIDE_HREF} className={buttonClass("primary", "lg")}>
+              <Link href={pageGuideHref("today")} className={buttonClass("primary", "lg")}>
                 画面の操作ガイドを見る
               </Link>
               <Link href="/today" className={buttonClass("secondary", "lg")}>

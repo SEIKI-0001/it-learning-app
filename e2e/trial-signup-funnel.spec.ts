@@ -125,10 +125,11 @@ test("登録後、初回設定から最初の確認問題に答えるまでの�
   await page.getByRole("button", { name: "残りはおまかせで始める" }).click();
   await page.getByRole("button", { name: "今日の学習をはじめる" }).click();
   await expect(page).toHaveURL(/\/today\?guide=1$/);
-  const guide = page.getByRole("dialog", { name: "ようこそ！ここが毎日のスタート地点です" });
-  await guide.getByRole("button", { name: "スキップ", exact: true }).click();
-
-  await page.getByRole("link", { name: "レッスンを始める" }).or(page.getByRole("button", { name: "レッスンを始める" })).first().click();
+  // 2画面の案内の最後のボタンで、そのまま1件目のレッスンが始まる。
+  await page.getByRole("dialog", { name: "ようこそ！やることは上から順番に" })
+    .getByRole("button", { name: "次へ" }).click();
+  await page.getByRole("dialog", { name: "まずは1件、始めてみましょう" })
+    .getByRole("button", { name: "学習を始める" }).click();
   await expect(page).toHaveURL(/\/learn\//);
   const question = page.locator("[data-funnel-question]").first();
   await question.scrollIntoViewIfNeeded();

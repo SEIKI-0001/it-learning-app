@@ -4,6 +4,7 @@
 
 import { getLessonLocation } from "@/lib/learningCatalog";
 import type { QuestRouteNode } from "@/lib/questRoute";
+import { coreItemCount } from "@/lib/studyPace";
 import type { TodayActivity } from "@/types";
 
 export type TodaySlotState = "done" | "now" | "next";
@@ -59,17 +60,12 @@ export type TodaySplit = {
 };
 
 /**
- * 今日の一覧を、申告した時間で「今日の分」と「余裕があれば」に分ける。並びと中身は変えない。
- * 区切りは申告した時間にいちばん近い行の切れ目（同じ差なら手前）に置き、今日の分は最低1件にする。
- * declaredMinutes が null（量を自分で選んだ日・申告した時間で足りる日）なら分けない。
+ * 今日の一覧を、申告した時間で「今日の分」と「余裕があれば」に分ける（lib/studyPace の coreItemCount）。
+ * 並びと中身は変えない。declaredMinutes が null（量を自分で選んだ日・申告した時間で足りる日）なら分けない。
  */
 export function splitTodaySlots(slots: TodaySlot[], declaredMinutes: number | null): TodaySplit {
-  if (declaredMinutes === null) return { core: slots, extra: [] };
-  const cut = slots.findIndex((slot, i) =>
-    i > 0 && slot.start + slot.minutes - declaredMinutes >= declaredMinutes - slot.start);
-  return cut === -1
-    ? { core: slots, extra: [] }
-    : { core: slots.slice(0, cut), extra: slots.slice(cut) };
+  const cut = coreItemCount(slots.map((slot) => slot.minutes), declaredMinutes);
+  return { core: slots.slice(0, cut), extra: slots.slice(cut) };
 }
 
 export function sumMinutes(slots: TodaySlot[]): number {
