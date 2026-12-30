@@ -88,7 +88,7 @@ function TownPanel() {
   const reducedMotion = useReducedMotion();
   return (
     <Panel>
-      <SectionTitle step={1}>どこで使われている？ ― 街の中のコンピュータ</SectionTitle>
+      <SectionTitle step={1}>コンピュータは、使う場所と目的に合わせて種類が分かれる</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         種類を選ぶと、そのコンピュータが<b className="text-gray-800">実際に置かれている場所</b>へ寄ります。
       </p>

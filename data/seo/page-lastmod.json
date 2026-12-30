@@ -76,12 +76,12 @@
     "hash": "297dad9100b6f5cb"
   },
   "/kaisetsu/strat-bcp": {
-    "date": "2026-12-29",
-    "hash": "c3941dba2fd6b4d3"
+    "date": "2026-12-30",
+    "hash": "679106e01fdf9f23"
   },
   "/kaisetsu/strat-business-process": {
-    "date": "2026-12-29",
-    "hash": "2f9e5185ffee997b"
+    "date": "2026-12-30",
+    "hash": "4e15592a74eebc9b"
   },
   "/kaisetsu/strat-business-systems": {
     "date": "2026-12-29",
@@ -100,12 +100,12 @@
     "hash": "3cfacc53703c5b4f"
   },
   "/kaisetsu/strat-ebusiness": {
-    "date": "2026-12-29",
-    "hash": "818ecaf7ffce33d4"
+    "date": "2026-12-30",
+    "hash": "613f53efade5e631"
   },
   "/kaisetsu/strat-embedded-systems": {
-    "date": "2026-12-29",
-    "hash": "bc235678a7a139d7"
+    "date": "2026-12-30",
+    "hash": "11041f631b58de61"
   },
   "/kaisetsu/strat-engineering-systems": {
     "date": "2026-12-29",
@@ -140,8 +140,8 @@
     "hash": "80098f6ceaac9eb1"
   },
   "/kaisetsu/strat-labor-laws": {
-    "date": "2026-12-29",
-    "hash": "10c4f67a7024025a"
+    "date": "2026-12-30",
+    "hash": "aee4db31152840e8"
   },
   "/kaisetsu/strat-legal-compliance": {
     "date": "2026-10-25",
@@ -204,8 +204,8 @@
     "hash": "ed14d6a2e8378746"
   },
   "/kaisetsu/strat-value-chain": {
-    "date": "2026-12-29",
-    "hash": "7e5ca00fcf8327d1"
+    "date": "2026-12-30",
+    "hash": "2264110c9fcc654d"
   },
   "/kaisetsu/tech-ai-ml": {
     "date": "2026-12-29",
@@ -216,8 +216,8 @@
     "hash": "d9c3c0a227782aef"
   },
   "/kaisetsu/tech-api": {
-    "date": "2026-12-29",
-    "hash": "c7a9f04ab67fe882"
+    "date": "2026-12-30",
+    "hash": "12225d6327c12853"
   },
   "/kaisetsu/tech-auth-authz-mfa": {
     "date": "2026-12-29",
@@ -236,20 +236,20 @@
     "hash": "972c2ebec31b8d1e"
   },
   "/kaisetsu/tech-common-key-crypto": {
-    "date": "2026-12-29",
-    "hash": "8dc5ee74eed0e931"
+    "date": "2026-12-30",
+    "hash": "9f96f90ba8f986ea"
   },
   "/kaisetsu/tech-computer-core": {
-    "date": "2026-12-29",
-    "hash": "1b1c1f54db5d6c52"
+    "date": "2026-12-30",
+    "hash": "ea0c34505787fe06"
   },
   "/kaisetsu/tech-computer-types": {
-    "date": "2026-12-29",
-    "hash": "67b071f77ec0b1ee"
+    "date": "2026-12-30",
+    "hash": "ad59dd642a1ed193"
   },
   "/kaisetsu/tech-cyber-attacks": {
-    "date": "2026-12-29",
-    "hash": "3f3e69fc775818e4"
+    "date": "2026-12-30",
+    "hash": "1a0ef6f0c44c475a"
   },
   "/kaisetsu/tech-data-structure": {
     "date": "2026-12-29",
@@ -268,36 +268,36 @@
     "hash": "5e01c8cb7f1364c9"
   },
   "/kaisetsu/tech-digital-signature": {
-    "date": "2026-12-29",
-    "hash": "6925aed18666f777"
+    "date": "2026-12-30",
+    "hash": "3d4bab98f1c36303"
   },
   "/kaisetsu/tech-email-protocol": {
-    "date": "2026-12-29",
-    "hash": "4a347b6df66df4e5"
+    "date": "2026-12-30",
+    "hash": "346b51ed45d45386"
   },
   "/kaisetsu/tech-encryption-hash": {
-    "date": "2026-12-29",
-    "hash": "08261099f87eed9a"
+    "date": "2026-12-30",
+    "hash": "fef0b3d60b36cffa"
   },
   "/kaisetsu/tech-file-system": {
     "date": "2026-12-29",
     "hash": "96d8d8b143f2e72a"
   },
   "/kaisetsu/tech-firewall-vpn-zero-trust": {
-    "date": "2026-12-29",
-    "hash": "b37ec296aa69d48b"
+    "date": "2026-12-30",
+    "hash": "88713bc2eb13c9b9"
   },
   "/kaisetsu/tech-http-https": {
-    "date": "2026-12-29",
-    "hash": "72ae094012a1b7f9"
+    "date": "2026-12-30",
+    "hash": "d0605af588db1689"
   },
   "/kaisetsu/tech-io-devices": {
     "date": "2026-12-29",
     "hash": "bc720feb4ba21e4a"
   },
   "/kaisetsu/tech-iot": {
-    "date": "2026-12-29",
-    "hash": "1a9a6a03ca86950d"
+    "date": "2026-12-30",
+    "hash": "5d5a709280cd9107"
   },
   "/kaisetsu/tech-isms-risk": {
     "date": "2026-12-29",
@@ -308,36 +308,36 @@
     "hash": "3edfc031456c577a"
   },
   "/kaisetsu/tech-lan-wan": {
-    "date": "2026-12-29",
-    "hash": "1d9bc8fbd000a0a5"
+    "date": "2026-12-30",
+    "hash": "116c88316e7c5d8c"
   },
   "/kaisetsu/tech-logic-operations": {
     "date": "2026-12-29",
     "hash": "27f81ca4b1c11958"
   },
   "/kaisetsu/tech-malware-phishing-ransomware": {
-    "date": "2026-12-29",
-    "hash": "ee887c9ee8dc0cd9"
+    "date": "2026-12-30",
+    "hash": "b397100fcb322ae3"
   },
   "/kaisetsu/tech-multimedia-compression": {
     "date": "2026-12-29",
     "hash": "eaf829cfb54389be"
   },
   "/kaisetsu/tech-network-address": {
-    "date": "2026-12-29",
-    "hash": "0fecbe8c1efdbaf5"
+    "date": "2026-12-30",
+    "hash": "617c51ce94eac823"
   },
   "/kaisetsu/tech-network-devices": {
-    "date": "2026-12-29",
-    "hash": "2cb54ee7edbfa664"
+    "date": "2026-12-30",
+    "hash": "a278020898827da3"
   },
   "/kaisetsu/tech-normalization": {
     "date": "2026-12-29",
     "hash": "0259efb7ee6e4940"
   },
   "/kaisetsu/tech-os-software-hardware": {
-    "date": "2026-12-29",
-    "hash": "37e3c7b2bccd63d4"
+    "date": "2026-12-30",
+    "hash": "9a17de0898bf6e52"
   },
   "/kaisetsu/tech-parallel-systems": {
     "date": "2026-12-29",
@@ -348,8 +348,8 @@
     "hash": "36df18d86e04b35e"
   },
   "/kaisetsu/tech-public-key-crypto": {
-    "date": "2026-12-29",
-    "hash": "560b14a050bb8c0e"
+    "date": "2026-12-30",
+    "hash": "3f9ab15b915e844d"
   },
   "/kaisetsu/tech-raid": {
     "date": "2026-12-29",
@@ -372,24 +372,24 @@
     "hash": "3fd0fa106bbf12ce"
   },
   "/kaisetsu/tech-system-processing-architecture": {
-    "date": "2026-12-29",
-    "hash": "f70a8d9849726eca"
+    "date": "2026-12-30",
+    "hash": "8b5d3d08b2fb2616"
   },
   "/kaisetsu/tech-transaction": {
-    "date": "2026-12-29",
-    "hash": "4df7398bca82d231"
+    "date": "2026-12-30",
+    "hash": "84c9b53401fa60f5"
   },
   "/kaisetsu/tech-ui-ux": {
     "date": "2026-12-29",
     "hash": "8945d21c66a1439b"
   },
   "/kaisetsu/tech-web-internet-basics": {
-    "date": "2026-12-29",
-    "hash": "36c9aa88938fe574"
+    "date": "2026-12-30",
+    "hash": "28563fa6edd10471"
   },
   "/kaisetsu/tech-wireless-mobile": {
-    "date": "2026-12-29",
-    "hash": "153f3270a0a96da5"
+    "date": "2026-12-30",
+    "hash": "92182f6c6a63fe8e"
   },
   "/kakomon/2022/1": {
     "date": "2026-12-26",
@@ -2352,16 +2352,16 @@
     "hash": "02db6349cdc2d2bd"
   },
   "/kakomon/2026/90": {
-    "date": "2026-10-25",
-    "hash": "379e0017f6fa0d55"
+    "date": "2026-12-30",
+    "hash": "056804e94e077b63"
   },
   "/kakomon/2026/91": {
     "date": "2026-10-25",
     "hash": "e2b7740c76574316"
   },
   "/kakomon/2026/92": {
-    "date": "2026-12-25",
-    "hash": "cf24f454db9692c7"
+    "date": "2026-12-30",
+    "hash": "3ac52762df645261"
   },
   "/kakomon/2026/93": {
     "date": "2026-10-25",

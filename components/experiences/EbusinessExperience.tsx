@@ -77,9 +77,8 @@ function TradeMap() {
 
   return (
     <Panel>
-      <SectionTitle step={1}>取引マップ（誰と誰の間の取引？）</SectionTitle>
+      <SectionTitle step={1}>電子商取引は、「誰と誰が何をやり取りするか」で呼び名が変わる</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
-        ネットの取引は<b className="text-gray-800">相手が誰か＋何が流れるか</b>で呼び名が決まります。
         用語をタップすると、<b className="text-gray-800">モノ・お金・情報</b>が①②③の順に流れます。
       </p>
 

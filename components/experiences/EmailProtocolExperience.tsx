@@ -81,7 +81,7 @@ function MailFlow() {
   const s = STEPS[player.index];
   return (
     <Panel>
-      <SectionTitle step={1}>メールを配達してみよう</SectionTitle>
+      <SectionTitle step={1}>メールは、送信にSMTP、受信にPOPかIMAPを使って届く</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         メールは<b className="text-gray-800">「送る」と「受け取る」で使う約束（プロトコル）が違います</b>。
         メールを運びながら、どの区間で何を使うか見てみよう。
@@ -212,9 +212,9 @@ function PopImap() {
 
   return (
     <Panel>
-      <SectionTitle step={2}>POP と IMAP ― スマホで読んだら、PCでは？</SectionTitle>
+      <SectionTitle step={2}>POPはメールを端末に取り込み、IMAPはサーバに置いたまま読む</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
-        どちらも「受信」のプロトコルですが、<b className="text-gray-800">メールをどこに置くか</b>が違います。
+        どちらも「受信」のプロトコルです。スマホで読んだメールは、<b className="text-gray-800">PCでも読める</b>？
         方式を選んで「スマホで受信」してから、「PCでも確認」してみよう。
       </p>
 

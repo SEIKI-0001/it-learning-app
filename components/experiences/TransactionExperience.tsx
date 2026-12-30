@@ -138,7 +138,7 @@ function TransferDemo() {
 
   return (
     <Panel>
-      <SectionTitle step={1}>振込を1歩ずつ動かす</SectionTitle>
+      <SectionTitle step={1}>トランザクションは、「全部やる」か「全部やめる」かの処理のまとまり</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         「Aから500引く→Bに500足す」を実行。<b className="text-gray-800">片方だけ成功</b>は困るので、
         最後にまとめて確定／取り消しします。途中で<b className="text-gray-800">障害</b>も起こしてみよう。

@@ -51,9 +51,9 @@ function MainFlow() {
 
   return (
     <Panel>
-      <SectionTitle step={1}>主活動 ― 工程を進めて価値を積み上げる</SectionTitle>
+      <SectionTitle step={1}>主活動は、製造や販売など、価値を直接生み出す活動</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
-        <b className="text-gray-800">主活動</b>は価値を直接生み出す流れ（図の下段）。いすを作る会社で再生して、
+        主活動は図の下段です。いすを作る会社で再生して、
         <b className="text-gray-800">材料が売り物に変わっていく</b>様子を見てみよう。
       </p>
 
@@ -169,10 +169,9 @@ function Support() {
 
   return (
     <Panel>
-      <SectionTitle step={2}>支援活動 ― 無くなるとラインが困る</SectionTitle>
+      <SectionTitle step={2}>支援活動は、人事や調達など、主活動の全工程を支える活動</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
-        <b className="text-gray-800">支援活動</b>は直接モノを作らないけれど、主活動の全工程に横串でまたがって支えます。
-        図の上段（4本の帯）を1つ止めて、<b className="text-gray-800">「もし無かったら」</b>を確かめてみよう。
+        支援活動は図の上段（4本の帯）。直接モノは作りません。帯を1つ止めて、<b className="text-gray-800">「もし無かったら」</b>を確かめてみよう。
       </p>
 
       <div className="mt-3 sm:mx-auto sm:max-w-xl">

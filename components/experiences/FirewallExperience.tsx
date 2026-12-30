@@ -214,10 +214,9 @@ function Firewall() {
 
   return (
     <Panel>
-      <SectionTitle step={1}>ファイアウォール（通信の門番）</SectionTitle>
+      <SectionTitle step={1}>ファイアウォールは、許可した通信だけを通す「門番」</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
-        社内ネットと外部の<b className="text-gray-800">境界（出入口）</b>に立ち、
-        <b className="text-gray-800">ルールで許可された通信だけ通し</b>、それ以外を遮断する門番です。
+        門番が立つのは、社内ネットと外部の<b className="text-gray-800">境界（出入口）</b>。<b className="text-gray-800">ルール</b>に無い通信は遮断します。
         その奥、アプリの直前には <b className="text-gray-800">WAF</b> がいます。3種類の通信を流して、どこで止まるか見てみよう。
       </p>
 
@@ -412,10 +411,10 @@ function Vpn() {
   }
   return (
     <Panel>
-      <SectionTitle step={3}>VPN（安全な通り道＝暗号トンネル）</SectionTitle>
+      <SectionTitle step={3}>VPNは、公衆回線の上に暗号化した専用の通り道を作る技術</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
-        VPNは、みんなが使う<b className="text-gray-800">公衆回線（インターネット）の上に、暗号化された専用トンネル</b>を作る仕組み。
-        外出先から会社へ安全につなげます。あり/なしで比べてみよう。
+        みんなが使うインターネットでも、<b className="text-gray-800">暗号トンネル</b>の中を通せば、外出先から会社へ安全につなげます。
+        あり/なしで比べてみよう。
       </p>
 
       <div className="mt-3 grid grid-cols-2 gap-2">
@@ -504,7 +503,7 @@ export default function FirewallExperience() {
       <Vpn />
 
       <Panel>
-        <SectionTitle step={4}>ゼロトラスト（何も信じず、毎回確認）</SectionTitle>
+        <SectionTitle step={4}>ゼロトラストは、社内も信用せずアクセスのたびに確認する考え方</SectionTitle>
         <p className="mt-2 text-sm leading-relaxed text-gray-600">
           昔は「社外は危険・社内は安全」と考えました（境界防御）。でもクラウドやリモートワークで
           <b className="text-gray-800">「社内＝安全」が崩れた</b>ため、新しい考え方が広まりました。

@@ -18,6 +18,7 @@ import {
 } from "@/lib/userSession";
 import {
   examDateChoiceFromProfile,
+  examDateIssue,
   resolveExamDateChoice,
   type ExamDateChoice,
 } from "@/lib/examDateChoice";
@@ -52,6 +53,7 @@ const FIELDS: TopicField[] = ["strategy", "management", "technology"];
 const STYLES: StudyStyle[] = ["balanced", "weakness", "rush"];
 const SAVE_ERROR_MESSAGE =
   "保存できませんでした。通信状況を確認して、もう一度お試しください。";
+const EXAM_DATE_ERROR_MESSAGE = "試験日を確認してから、もう一度保存してください。";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -118,6 +120,10 @@ function SettingsForm({
 
   async function handleSave() {
     if (saving || saved) return;
+    if (examDateIssue(examChoice, new Date(), profile)) {
+      setSaveError(EXAM_DATE_ERROR_MESSAGE);
+      return;
+    }
     const exam = resolveExamDateChoice(examChoice, new Date(), profile);
     const updated: UserProfile = {
       ...profile,
@@ -198,7 +204,14 @@ function SettingsForm({
             <legend className="mb-2 flex items-center gap-2 text-base font-semibold text-gray-900">
               <Icon name="calendar" className="h-4 w-4 text-gray-500" />試験予定日
             </legend>
-            <ExamDateField choice={examChoice} onChange={setExamChoice} current={profile} />
+            <ExamDateField
+              choice={examChoice}
+              onChange={(choice) => {
+                setExamChoice(choice);
+                setSaveError(null);
+              }}
+              current={profile}
+            />
           </fieldset>
 
           {/* 学習可能時間 */}

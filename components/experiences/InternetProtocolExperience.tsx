@@ -262,10 +262,10 @@ function PacketSplit() {
   for (let i = 0; i < chars.length; i += size) groups.push(chars.slice(i, i + size).join(""));
   return (
     <Panel>
-      <SectionTitle step={3}>データは「パケット」で運ぶ</SectionTitle>
+      <SectionTitle step={3}>データは「パケット」に小分けして送り、届いた側で元に戻す</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
-        大きなデータも、そのまま送らず<b className="text-gray-800">小さな箱（パケット）に分けて</b>送ります。
-        箱には<b className="text-gray-800">通し番号</b>が付き、届いた側が番号順に組み立て直します。
+        パケットは、データを分けて入れる小さな箱。<b className="text-gray-800">通し番号</b>が付いているので、
+        バラバラに届いても番号順に組み立て直せます。
       </p>
 
       <PacketFlow />

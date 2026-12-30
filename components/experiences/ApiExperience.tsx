@@ -142,7 +142,7 @@ function Flow() {
 
   return (
     <Panel>
-      <SectionTitle step={2}>API連携の流れ</SectionTitle>
+      <SectionTitle step={2}>APIは、外部サービスの機能を借りるための「窓口」</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         レストランの「客・注文口・厨房」を、システムに置き換えると <b className="text-gray-800">App → API → サービス</b>。
         天気アプリが<b className="text-gray-800">天気API</b>を使う様子を再生しよう。
