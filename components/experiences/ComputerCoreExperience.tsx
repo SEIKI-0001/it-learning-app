@@ -392,7 +392,7 @@ function DataFlow() {
 
   return (
     <Panel>
-      <SectionTitle step={2}>データの流れを追う（文書を開く→編集→保存）</SectionTitle>
+      <SectionTitle step={2}>データはメモリ上で作業し、保存するとストレージに残る</SectionTitle>
 
       <div className="mt-3 flex items-end justify-between gap-3">
         <div className="min-w-0">

@@ -380,9 +380,9 @@ function DnsJourney() {
 
   return (
     <Panel>
-      <SectionTitle step={2}>URL入力から表示までを「再生」して追う</SectionTitle>
+      <SectionTitle step={2}>DNSは、ドメイン名をIPアドレスに変換する仕組み</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
-        データの札を押すと、流れている中身を確認できます。
+        再生すると、URLを入力してからページが表示されるまでを追えます。データの札を押すと中身も確認できます。
       </p>
 
       <div className="mt-4 flex items-center justify-between gap-2">

@@ -93,7 +93,7 @@ function LoopPanel() {
   const plotted = done ? LAPS + 1 : phase === "result" ? lap + 2 : lap + 1;
   return (
     <Panel>
-      <SectionTitle step={1}>測る → 決める → 動かす → また測る</SectionTitle>
+      <SectionTitle step={1}>組込みシステムは、測定と調整を繰り返して機械を制御する</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         リビングの壁掛けエアコンを、<b className="text-gray-800">カバーを透明にして</b>のぞきます。目標は<b className="text-gray-800">25℃</b>、いまは30℃。青く光る札が、いま働いている部品です。
       </p>

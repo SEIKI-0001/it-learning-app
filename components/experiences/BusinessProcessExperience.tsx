@@ -96,7 +96,7 @@ function Flow() {
 
   return (
     <Panel>
-      <SectionTitle step={1}>仕事の流れを「見える化」する</SectionTitle>
+      <SectionTitle step={1}>仕事の流れを見える化すると、改善すべき工程が見つかる</SectionTitle>
       <div
         role="radiogroup"
         aria-label="改善前と改善後の切り替え"

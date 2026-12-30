@@ -204,10 +204,10 @@
     "caption": "ビッグデータの用語と、データの尺度"
   },
   "tech-digital-signature-2": {
-    "src": "/kakomon/slides/tech-digital-signature-2-bd5ed13f.webp",
+    "src": "/kakomon/slides/tech-digital-signature-2-17f0bcf6.webp",
     "width": 760,
-    "height": 1614,
-    "caption": "その公開鍵、本物？＝認証局(CA)"
+    "height": 1660,
+    "caption": "認証局(CA)は、公開鍵が本人のものだと証明する機関"
   },
   "tech-email-protocol-3": {
     "src": "/kakomon/slides/tech-email-protocol-3-53bf50b6.webp",
@@ -222,10 +222,10 @@
     "caption": "ハッシュ化（戻せない＝一方向）"
   },
   "tech-firewall-vpn-zero-trust-4": {
-    "src": "/kakomon/slides/tech-firewall-vpn-zero-trust-4-f8d191c7.webp",
+    "src": "/kakomon/slides/tech-firewall-vpn-zero-trust-4-e51ef9c6.webp",
     "width": 760,
-    "height": 1626,
-    "caption": "ゼロトラスト（何も信じず、毎回確認）"
+    "height": 1672,
+    "caption": "ゼロトラストは、社内も信用せずアクセスのたびに確認する考え方"
   },
   "tech-io-devices-1": {
     "src": "/kakomon/slides/tech-io-devices-1-8e1dafbb.webp",

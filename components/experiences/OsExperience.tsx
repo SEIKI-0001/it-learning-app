@@ -211,7 +211,7 @@ function Relay() {
 
   return (
     <Panel>
-      <SectionTitle step={2}>OSが間に立って「取り次ぐ」</SectionTitle>
+      <SectionTitle step={2}>OSは、アプリの要求をハードウェアに取り次ぐソフトウェア</SectionTitle>
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         アプリは機械を直接さわらず、<b className="text-gray-800">OSにお願いして</b>動かします。
         スマホの中を3枚の板に分けた模型で、お願い（要求）の流れを追ってみよう。

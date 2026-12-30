@@ -68,7 +68,7 @@ describe("PublicKeyExperience", () => {
     fireEvent.click(screen.getByRole("button", { name: "解説2" }));
     expect(screen.getByText("2 / 3")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "2送信の流れ（2段階：鍵を配る → 暗号通信）" }),
+      screen.getByRole("heading", { name: "2公開鍵暗号は、公開鍵で暗号化し、秘密鍵だけで復号する方式" }),
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "解説3" }));
