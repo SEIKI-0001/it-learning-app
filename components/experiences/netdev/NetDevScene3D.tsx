@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { NetworkInspector, installDevice, devices } from "../scene3d/NetworkInspector";
 import { useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { damp, lift, pointOn, type V3 } from "../scene3d/math";
@@ -34,7 +35,7 @@ const MODEL_URL = "/models/netdev-office.glb";
 const BAKED_URL = "/models/netdev-office.webp";
 /** 部屋のパノラマ（金属・ガラスの映り込み用。PC模型と共用） */
 const ENV_URL = "/models/desk-pc-env.webp";
-const BAKED_NODES = ["Static", "Part_Hub", "Part_Switch", "Part_Router", "Part_AP", "Part_GW", "Part_Rep"];
+const BAKED_NODES = ["Static", "Part_Hub", "Part_Router", "Part_AP", "Part_GW", "Part_Rep"];
 
 /** 機器ごとの部品・ランプ（GLB のノード名） */
 const DEVICE_PART: Partial<Record<NetNodeId, string>> = { router: "Part_Router", ap: "Part_AP", gateway: "Part_GW", repeater: "Part_Rep" };
@@ -256,6 +257,7 @@ function setVisible(objs: THREE.Object3D[], on: boolean) {
 
 function Office({ mode, active, screens, reducedMotion }: { mode: NetDevMode | null; active: Set<NetNodeId>; screens: Record<ScreenOwner, NetScreen>; reducedMotion: boolean }) {
   const { scene } = useGLTF(MODEL_URL);
+  const { scene: device } = useGLTF(devices.switch.url);
   const baked = useTexture(BAKED_URL, (t) => {
     t.flipY = false;
     t.colorSpace = THREE.SRGBColorSpace;
@@ -276,7 +278,7 @@ function Office({ mode, active, screens, reducedMotion }: { mode: NetDevMode | n
       byName[name]?.traverse((o) => {
         if ((o as THREE.Mesh).isMesh) fn(o as THREE.Mesh);
       });
-    const partKey: Record<string, NetNodeId | "hubDev" | "switchDev"> = { Part_Hub: "hubDev", Part_Switch: "switchDev" };
+    const partKey: Record<string, NetNodeId | "hubDev" | "switchDev"> = { Part_Hub: "hubDev" };
     for (const [id, n] of Object.entries(DEVICE_PART)) partKey[n] = id as NetNodeId;
     const deviceMats: ModelParts["deviceMats"] = {};
     for (const name of BAKED_NODES) {
@@ -295,6 +297,7 @@ function Office({ mode, active, screens, reducedMotion }: { mode: NetDevMode | n
         mesh.material = Array.isArray(mesh.material) ? mats : mats[0];
       });
     }
+    deviceMats.switchDev = installDevice(device, byName, "Switch");
     const ledMats: ModelParts["ledMats"] = {};
     const led = (key: NetNodeId | "hubDev" | "switchDev", node: string) => {
       const m = new THREE.MeshBasicMaterial({ color: "#22c55e", toneMapped: false });
@@ -320,7 +323,7 @@ function Office({ mode, active, screens, reducedMotion }: { mode: NetDevMode | n
     const screens = Object.fromEntries(Object.entries(SCREEN_NODE).map(([k, n]) => [k, scr(n)])) as ModelParts["screens"];
     const objs = (...names: string[]) => names.map((n) => byName[n]).filter(Boolean);
     return { root, deviceMats, ledMats, globeMats, hubObjs: objs("Part_Hub", "LED_Hub"), switchObjs: objs("Part_Switch", "LED_Switch"), screens };
-  }, [scene, baked]);
+  }, [scene, baked, device]);
 
   // ハブを選んだときだけハブ、それ以外はスイッチ（同じ台・同じ配線のまま差し替え）
   const isHub = mode === "hub";
@@ -619,7 +622,7 @@ function TokenMover({ tok, epoch, reducedMotion, objRef, movingRef }: { tok: Net
   );
 }
 
-export default function NetDevScene3D({ mode, phase, firstPhase = false, epoch = 0, paused = false, reducedMotion }: NetDevSceneProps) {
+export default function NetDevScene3D({ onInspect, mode, phase, firstPhase = false, epoch = 0, paused = false, reducedMotion }: NetDevSceneProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const visible = useInView(wrap);
   const registry = useLabelRegistry();
@@ -646,7 +649,7 @@ export default function NetDevScene3D({ mode, phase, firstPhase = false, epoch =
       data-testid="netdev-scene"
       data-scene="3d"
       data-mode={mode ?? "none"}
-      role="img"
+      role="group"
       aria-label="小さな会社のフロアのジオラマ（3D）。4台のPCが真ん中のスイッチ（またはハブ）に1本ずつつながり、奥の壁の棚にルータ（外の地球儀＝インターネットへの出口）、左の壁にAP（ノートPCの無線の入口）、右奥にゲートウェイと工場の機械、右手前に長いケーブルの途中のリピータと別棟の倉庫"
     >
       <Canvas
@@ -742,6 +745,7 @@ export default function NetDevScene3D({ mode, phase, firstPhase = false, epoch =
         {/* 吹き出しは札より手前に出す */}
         <CaptionBubble caption={phase?.bubble ?? null} root={captionRoot} testId="netdev-bubble" />
       </div>
+      {mode !== "hub" && <NetworkInspector kind="switch" onInspect={onInspect} />}
     </div>
   );
 }
