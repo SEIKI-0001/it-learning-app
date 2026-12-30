@@ -14,6 +14,7 @@ import {
   type Worry,
 } from "./content";
 import type { D1 } from "./config";
+import { isBlank } from "./match";
 
 export const RETENTION_DAYS = 365;
 const TEXT_MAX = 500;
@@ -53,7 +54,7 @@ const keysIn = <K extends string>(v: unknown, map: Record<K, unknown>): K[] =>
 
 export const isRid = (v: unknown): v is string => typeof v === "string" && RID.test(v);
 
-/** 受け取ったJSONを、知っている項目だけに絞る。回答が何も無ければ null。 */
+/** 受け取ったJSONを、知っている項目だけに絞る。会社のタイプも回答も無ければ null。 */
 export function parseResponse(input: unknown): ReaderResponse | null {
   if (!isObject(input) || !isRid(input.rid)) return null;
   const given = isObject(input.answers) ? input.answers : {};
@@ -75,8 +76,7 @@ export function parseResponse(input: unknown): ReaderResponse | null {
   }
   const reasons = keysIn(input.reasons, REASONS);
   const concern = text(input.concern);
-  if (!Object.keys(answers).length && !reasons.length && !concern) return null;
-  return {
+  const response: ReaderResponse = {
     rid: input.rid,
     industry: (oneOf(input.industry, Object.keys(INDUSTRIES)) || "all") as Industry,
     size: oneOf(input.size, Object.keys(SIZES)) as Size | "",
@@ -93,7 +93,12 @@ export function parseResponse(input: unknown): ReaderResponse | null {
     ),
     answers,
   };
+  return hasAnswered(response) || !isBlank(response) ? response : null;
 }
+
+/** 会社のタイプを選んだだけでなく、質問に1つでも答えた人か。 */
+export const hasAnswered = (r: ReaderResponse) =>
+  Object.keys(r.answers).length > 0 || r.reasons.length > 0 || r.concern !== "";
 
 export async function saveResponse(db: D1, r: ReaderResponse, now: Date): Promise<void> {
   const at = now.toISOString();
@@ -149,10 +154,12 @@ type Row = Record<
   string
 >;
 
-/** 新しい順に最大2000人分。 */
+/** 集計に使う上限。新しい順に読む。 */
+export const LIST_MAX = 5000;
+
 export async function listResponses(db: D1): Promise<StoredResponse[]> {
   const { results } = await db
-    .prepare("SELECT * FROM responses ORDER BY updated_at DESC LIMIT 2000")
+    .prepare(`SELECT * FROM responses ORDER BY updated_at DESC LIMIT ${LIST_MAX}`)
     .all<Row>();
   return results.map((row) => ({
     rid: row.rid,
@@ -172,11 +179,13 @@ export async function listResponses(db: D1): Promise<StoredResponse[]> {
 export const percent = (part: number, whole: number) =>
   whole ? Math.round((part / whole) * 100) : 0;
 
-/** この人数がそろうまで、仮説の判定はしない。 */
+/** 質問に答えた人がこの人数そろうまで、仮説の判定はしない。 */
 export const MIN_READERS = 15;
 
 /** 市場調査で立てた5つの仮説を、いまの回答で答え合わせする。 */
-export function summarize(list: readonly StoredResponse[]) {
+export function summarize(all: readonly StoredResponse[]) {
+  // 会社のタイプを選んだだけの人を分母に入れると、仮説の割合が低く出てしまう。
+  const list = all.filter(hasAnswered);
   const people = list.length;
   const answers = list.flatMap((r) =>
     Object.entries(r.answers).map(([id, answer]) => ({ id, ...answer })),
@@ -215,6 +224,9 @@ export function summarize(list: readonly StoredResponse[]) {
   ] as const;
 
   return {
+    /** 会社のタイプを1つでも選んだ人。 */
+    chose: all.filter((r) => !isBlank(r)).length,
+    /** 質問に1つでも答えた人。 */
     people,
     rated: rated.length,
     go,
@@ -233,11 +245,18 @@ export function summarize(list: readonly StoredResponse[]) {
       { title: "海外の記事", ...tally((a) => overseas.has(a.id)) },
     ],
     worries: (Object.keys(WORRIES) as Worry[])
-      .map((key) => ({ label: WORRIES[key], count: list.filter((r) => r.worry === key).length }))
+      .map((key) => ({ label: WORRIES[key], count: all.filter((r) => r.worry === key).length }))
+      .sort((a, b) => b.count - a.count),
+    industries: (Object.keys(INDUSTRIES) as Industry[])
+      .filter((key) => key !== "all")
+      .map((key) => ({
+        label: INDUSTRIES[key],
+        count: all.filter((r) => r.industry === key).length,
+      }))
       .sort((a, b) => b.count - a.count),
     sizes: (Object.keys(SIZES) as Size[]).map((key) => ({
       label: SIZES[key],
-      count: list.filter((r) => r.size === key).length,
+      count: all.filter((r) => r.size === key).length,
     })),
     wants: (Object.keys(WANTS) as (keyof typeof WANTS)[])
       .map((key) => ({ label: WANTS[key], count: list.filter(wanted(key)).length }))

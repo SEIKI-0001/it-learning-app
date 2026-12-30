@@ -182,6 +182,25 @@ describe("回答の受け取り", () => {
     expect(await stored()).toHaveLength(0);
   });
 
+  it("会社のタイプを選んだだけでも記録し、仮説の人数には数えない", async () => {
+    const picked = { rid: RID, industry: "care", size: "50", worry: "people", answers: {} };
+    expect((await send("POST", picked)).status).toBe(200);
+    expect(await stored()).toHaveLength(1);
+    await send("POST", answer({ rid: RID.replace("3f2b", "aaaa") }));
+    const page = await (await get("/admin", basic(PASSWORD))).text();
+    expect(page).toContain('<span class="num">2</span>会社のタイプを選んだ人');
+    expect(page).toContain('<span class="num">1</span>質問に答えた人');
+    expect(page).toContain("（いま1人）");
+    const care = await (await get("/admin?i=care", basic(PASSWORD))).text();
+    expect(care).toContain("<span>人手不足</span><span>1人</span>");
+  });
+
+  it("選ぶ場所のそばで、匿名で集計に使うことを知らせる", async () => {
+    for (const path of ["/", "/news/scs"]) {
+      expect(await (await get(path)).text()).toContain("選んだ内容は、匿名で集計に使います。");
+    }
+  });
+
   it("知らない項目は捨て、長すぎる文章は切る", async () => {
     await send(
       "POST",
@@ -206,7 +225,7 @@ describe("回答の受け取り", () => {
   it.each([
     ["JSONでない", "{"],
     ["番号の形が違う", answer({ rid: "1" })],
-    ["回答が空", { rid: RID, industry: "mfg", answers: {} }],
+    ["選択も回答も空", { rid: RID, industry: "all", answers: {} }],
     ["大きすぎる", answer({ pad: "x".repeat(30_000) })],
   ])("%s ものは保存しない", async (_, body) => {
     expect((await send("POST", body)).status).toBe(400);
@@ -266,7 +285,7 @@ describe("集計画面", () => {
     expect(csv).toContain('"海外"');
   });
 
-  it("人数がそろうまで仮説を判定しない", () => {
+  it("答えた人がそろうまで仮説を判定しない", () => {
     const one = {
       rid: RID,
       industry: "mfg",
@@ -282,6 +301,9 @@ describe("集計画面", () => {
     } satisfies StoredResponse;
     const verdicts = (n: number) =>
       summarize(Array.from({ length: n }, () => one)).hypotheses.map((h) => h.verdict);
+    const chooser = { ...one, reasons: [], answers: {} } satisfies StoredResponse;
+    const mixed = [...Array.from({ length: MIN_READERS - 1 }, () => one), chooser, chooser];
+    expect(summarize(mixed).hypotheses[0].verdict).toBe("まだ判定しない");
     expect(new Set(verdicts(MIN_READERS - 1))).toEqual(new Set(["まだ判定しない"]));
     expect(verdicts(MIN_READERS)).toEqual(["支持された", "支持された", "支持された", "見直す", "見直す"]);
   });

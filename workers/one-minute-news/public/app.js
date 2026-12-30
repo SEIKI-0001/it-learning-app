@@ -12,6 +12,8 @@
     reasons: [],
     opened: [],
     answers: {},
+    // 会社のタイプを自分で選んだか。人からもらったリンクで開いただけなら false のまま。
+    picked: false,
   });
   const load = () => {
     try {
@@ -76,8 +78,9 @@
       keepalive,
     });
 
-  // 押した内容をすべて取り消した場合は、届いた分も消す。
-  const current = () => (hasAnswer() ? ["POST", state] : ["DELETE", { rid: state.rid }]);
+  const hasProfile = () => state.industry !== "all" || Boolean(state.size || state.worry);
+  // 選んだ内容も答えもすべて取り消した場合は、届いた分も消す。
+  const current = () => (hasAnswer() || (state.picked && hasProfile()) ? ["POST", state] : ["DELETE", { rid: state.rid }]);
   async function send() {
     if (sending) return;
     sending = true;
@@ -130,6 +133,19 @@
   }
 
   document.addEventListener("click", async (event) => {
+    const choice = event.target.closest("#pick a[rel=nofollow]");
+    if (choice) {
+      // リンク先へ移るときに、上の pagehide がまとめて送る。
+      const next = new URL(choice.href).searchParams;
+      state.industry = next.get("i") ?? "all";
+      state.size = next.get("s") ?? "";
+      state.worry = next.get("w") ?? "";
+      state.picked = true;
+      store();
+      clearTimeout(timer);
+      changed = true;
+      return;
+    }
     const button = event.target.closest("button");
     if (!button) return;
     const { group, key } = button.dataset;
@@ -155,7 +171,7 @@
         localStorage.removeItem(KEY);
         state = fresh();
         changed = false;
-        say("回答を消しました。");
+        say("記録を消しました。");
       } catch {
         say("消せませんでした。時間をおいて、もう一度押してください。");
       }

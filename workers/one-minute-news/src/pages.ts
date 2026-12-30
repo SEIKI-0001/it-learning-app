@@ -17,7 +17,7 @@ import {
 import { isLive, type Env } from "./config";
 import { html, raw, type Html } from "./html";
 import { advise, describe, fitsWorry, isBlank, isPeer, rank, withProfile, type Profile } from "./match";
-import { MIN_READERS, percent, RETENTION_DAYS, summarize, type StoredResponse } from "./responses";
+import { hasAnswered, LIST_MAX, MIN_READERS, percent, RETENTION_DAYS, summarize, type StoredResponse } from "./responses";
 
 export const SITE_NAME = "気になるニュースを1分解説";
 const LEAD =
@@ -90,7 +90,7 @@ const profilePicker = (path: string, p: Profile) => {
     Object.entries(INDUSTRIES).filter(([key]) => key !== "all"),
   );
   return html`<div class="groups">${group("業種", "industry", industries)}${group("従業員数", "size", SIZES)}${group("いま一番の悩み", "worry", WORRIES)}</div>
-<p class="hint">選ばなくても読めます。${isBlank(p) ? null : html`<a rel="nofollow" href="${path}?i=all#pick">選択をすべて外す</a>`}</p>`;
+<p class="hint">選ばなくても読めます。選んだ内容は、匿名で集計に使います。<a href="/privacy">送られる内容</a>　${isBlank(p) ? null : html`<a rel="nofollow" href="${path}?i=all#pick">選択をすべて外す</a>`}</p>`;
 };
 
 /** 端末側の JavaScript に、サーバーが読み取った選択を伝える。 */
@@ -195,17 +195,17 @@ export function privacyPage(ctx: PageContext): string {
   const { env } = ctx;
   return layout(ctx, {
     title: `回答とプライバシーについて｜${SITE_NAME}`,
-    description: "回答ボタンを押したときに送られる内容、使いみち、保存期間、消し方の説明です。",
+    description: "会社のタイプを選んだとき、質問に答えたときに送られる内容、使いみち、保存期間、消し方の説明です。",
     path: "/privacy",
     body: html`<div class="in doc"><h1>回答とプライバシーについて</h1>
-<h2>読むだけなら、回答は送られません</h2><p>記事の下やトップページの質問に答えたときだけ、次の内容が運営者に届きます。</p>
-<ul><li>選んだ業種・従業員数・悩み・立場、サイトへの期待</li><li>記事への評価、足りないもの、自由に書いた文章、「一言」をコピーしたかどうか</li><li>開いた記事と、答えるまでの秒数</li><li>どの案内から来たか（案内のリンクに印がある場合）</li><li>同じ方の回答をまとめるための、でたらめな文字列の番号</li></ul>
+<h2>読むだけなら、内容は記録しません</h2><p>業種・従業員数・悩みを選んだときと、記事の下やトップページの質問に答えたときだけ、次の内容が運営者に届きます。</p>
+<ul><li>選んだ業種・従業員数・悩み</li><li>選んだ立場、サイトへの期待</li><li>記事への評価、足りないもの、自由に書いた文章、「一言」をコピーしたかどうか</li><li>開いた記事と、答えるまでの秒数</li><li>どの案内から来たか（案内のリンクに印がある場合）</li><li>同じ方の選択と回答をまとめるための、でたらめな文字列の番号</li></ul>
 <p>氏名、会社名、メールアドレスは尋ねません。回答とIPアドレスを結びつけて保存することもありません。</p>
-<p>業種・従業員数・悩みを選ぶと、表示を変えるためにページのURLに付きます。選んだだけでは、運営者の記録には残しません。</p>
+<p>業種・従業員数・悩みを選ぶと、表示を変えるためにページのURLにも付きます。選択をすべて外し、回答も取り消すと、届いた内容は消えます。</p>
 <h2>使いみち</h2><p>経営者の関心を知り、取り上げる話題と記事の書き方を決めるために使います。個人を特定できない集計の形で、公表することがあります。</p>
-<h2>保存期間</h2><p>最後に答えた日から${RETENTION_DAYS}日で、自動的に消します。</p>
-<h2>回答を消す</h2><p>答えたときと同じ端末・同じブラウザで、次のボタンを押してください。届いた回答と、この端末に残った控えの両方を消します。</p>
-<p><button class="btn" type="button" id="erase">自分の回答を消す</button></p><p class="st" data-status role="status"></p>
+<h2>保存期間</h2><p>最後に選んだ日、または答えた日から${RETENTION_DAYS}日で、自動的に消します。</p>
+<h2>選んだ内容と回答を消す</h2><p>選んだときや答えたときと同じ端末・同じブラウザで、次のボタンを押してください。届いた内容と、この端末に残った控えの両方を消します。</p>
+<p><button class="btn" type="button" id="erase">自分の記録を消す</button></p><p class="st" data-status role="status"></p>
 <h2>外部のサービス</h2><p>サイトの配信、回答の保存、大量アクセスの防止にCloudflareを、文字の表示にGoogle Fontsを使っています。表示に必要な範囲で、IPアドレスなどが両社に送られます。広告や、他のサイトをまたいで行動を追うしくみは使っていません。</p>
 <h2>運営者と問い合わせ先</h2><p>${env.OPERATOR_NAME || "準備中"}${env.CONTACT_URL ? html`　<a href="${env.CONTACT_URL}">問い合わせる</a>` : null}</p></div>`,
   });
@@ -244,22 +244,25 @@ export function adminPage(
     path: "/admin",
     noindex: true,
     body: html`<div class="in need"><h1>ニーズ集計</h1>
-<div class="tools"><button class="btn" type="button" id="handover">次の方に渡す（この端末の回答を白紙に戻す）</button><a class="btn" href="/admin/responses.csv">CSVで保存</a></div><p class="st" data-status role="status"></p>
+<div class="tools"><button class="btn" type="button" id="handover">次の方に渡す（この端末の選択と回答を白紙に戻す）</button><a class="btn" href="/admin/responses.csv">CSVで保存</a></div><p class="st" data-status role="status"></p>
 <div class="chips"><a class="chip" href="/admin"${filter ? null : raw(' aria-current="true"')}>すべて</a>${(Object.keys(INDUSTRIES) as Industry[]).map((key) => html`<a class="chip" href="/admin?i=${key}"${key === filter ? raw(' aria-current="true"') : null}>${INDUSTRIES[key]}</a>`)}</div>
-<div class="kp"><p><span class="num">${s.people}</span>回答した人</p><p><span class="num">${s.rated}</span>記事への評価</p><p><span class="num">${s.go}%</span>「動けそう」の割合</p></div>
+${all.length >= LIST_MAX ? html`<p>新しい${LIST_MAX}人分だけを集計しています。</p>` : null}
+<div class="kp"><p><span class="num">${s.chose}</span>会社のタイプを選んだ人</p><p><span class="num">${s.people}</span>質問に答えた人</p><p><span class="num">${s.rated}</span>記事への評価</p><p><span class="num">${s.go}%</span>「動けそう」の割合</p></div>
 ${
-  s.people === 0
-    ? html`<h2>まだ回答がありません</h2><p>経営者の方に記事を1本読んでもらい、読み終えたら「ひと押し」をお願いしてください。</p>`
-    : html`<h2>仮説の答え合わせ</h2><p>基準は運営側で置いた目安です。${MIN_READERS}人の回答がそろうまでは判定しません（いま${s.people}人）。</p>
+  list.length === 0
+    ? html`<h2>まだ記録がありません</h2><p>経営者の方に会社のタイプを選んでもらい、記事を1本読み終えたら「ひと押し」をお願いしてください。</p>`
+    : html`<h2>どんな会社が、何に悩んでいるか</h2><p>会社のタイプを選んだ人の集計です。上の業種を押すと、その業種の悩みだけを見られます。</p>
+<div class="g2"><div><h2>いま一番の悩み</h2>${s.worries.map((w) => bar(w.label, `${w.count}人`, [["", percent(w.count, s.chose)]]))}</div><div><h2>従業員数</h2>${s.sizes.map((w) => bar(w.label, `${w.count}人`, [["", percent(w.count, s.chose)]]))}</div>
+${filter ? null : html`<div><h2>業種</h2>${s.industries.map((w) => bar(w.label, `${w.count}人`, [["", percent(w.count, s.chose)]]))}</div>`}</div>
+<h2>仮説の答え合わせ</h2><p>基準は運営側で置いた目安です。質問に答えた人が${MIN_READERS}人そろうまでは判定しません（いま${s.people}人）。</p>
 ${s.hypotheses.map((h) => html`<div class="hy"><div><h3>${h.title}</h3><p>${h.rule}</p></div><div class="s"><span class="num">${h.value}%</span><br>${h.verdict}</div></div>`)}
 <h2>どの話題なら動くか</h2><p>朱色は動けそう、濃い色は気にはなる、薄い色は関係ない</p>
 ${s.topics.map((t) => bar(t.title, `${t.go}・${t.mind}・${t.no}`, [["", percent(t.go, t.total)], ["m", percent(t.mind, t.total)], ["n", percent(t.no, t.total)]]))}
 <h2>国内と海外、どちらなら動くか</h2><p>海外の記事を増やすかどうかの目安です。評価がそれぞれ${MIN_READERS}件そろうまでは参考値です。</p>
 ${s.regions.map((t) => bar(t.title, `動けそう ${percent(t.go, t.total)}%（評価${t.total}件）`, [["", percent(t.go, t.total)], ["m", percent(t.mind, t.total)], ["n", percent(t.no, t.total)]]))}
-<div class="g2"><div><h2>いま一番の悩み</h2>${s.worries.map((w) => bar(w.label, `${w.count}人`, [["", percent(w.count, s.people)]]))}</div><div><h2>従業員数</h2>${s.sizes.map((w) => bar(w.label, `${w.count}人`, [["", percent(w.count, s.people)]]))}</div></div>
 <div class="g2"><div><h2>動くために足りないもの</h2>${s.wants.map((w) => bar(w.label, `${w.count}人`, [["", percent(w.count, s.people)]]))}</div><div><h2>サイトへの期待</h2>${s.reasons.map((w) => bar(w.label, `${w.count}人`, [["", percent(w.count, s.people)]]))}</div></div>
 <h2>どこから来たか</h2><p>${sources.map(([name, count]) => `${name} ${count}人`).join("、")}</p>
-<h2>回答した人と、その言葉</h2>${list.slice(0, 200).map((r) => {
+<h2>答えた人と、その言葉</h2>${list.filter(hasAnswered).slice(0, 200).map((r) => {
         const words = [
           r.concern && `悩み：${r.concern}`,
           ...ARTICLES.map((a) => r.answers[a.id]?.note && `${a.title}：${r.answers[a.id].note}`),
