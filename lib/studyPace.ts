@@ -142,6 +142,34 @@ export function resolveTodayPace(
   };
 }
 
+/**
+ * 逆算して申告した時間より多く出す日の、「今日のぶん」の時間（申告した時間）。
+ * 申告した時間で足りる日・逆算できない日は null（分けない）。
+ */
+export function coreTodayMinutes(
+  pace: Pick<PaceBudget, "status"> | null,
+  profile: UserProfile | undefined,
+  now: Date,
+): number | null {
+  return pace && pace.status !== "on_pace" ? declaredDailyMinutes(profile, now) : null;
+}
+
+/**
+ * 今日の一覧の先頭から何件を「今日のぶん」にするか（残りは「余裕があれば」）。Web の Today と LINE で共有する。
+ * 区切りは申告した時間にいちばん近い行の切れ目（同じ差なら手前）に置く。
+ * まだ何も終えていなければ最低1件。spent は今日すでに終えて一覧に無い分（分）。
+ */
+export function coreItemCount(minutes: number[], declared: number | null, spent = 0): number {
+  if (declared === null) return minutes.length;
+  let start = spent;
+  for (let i = 0; i < minutes.length; i += 1) {
+    const end = start + minutes[i];
+    if (start > 0 && end - declared >= declared - start) return i;
+    start = end;
+  }
+  return minutes.length;
+}
+
 /** /progress の「学習ペース」の見出しと一言。Today のペースの1行と同じ判定。 */
 export function paceSummary(
   pace: { status: StudyPaceStatus; minutes: number } | null,
