@@ -33,9 +33,9 @@ type Cut = { place: Place; zoom: [number, number]; dur: number };
 type Script = { light: V3[]; dur: number; cuts: Cut[] };
 
 // 人の目で追える速さ。光は、室内でも道でも、どの建物の間でも同じ速さで進む（模型の中の m/秒）
-const SPEED = 3.9;
+const SPEED = 5;
 // 寄る・引くにかける秒数。サーバ側は、光が建物に近づいてから寄る（早いと光が画面の外に出る）
-const ZOOM: Record<Place, number> = { user: 2.4, dns: 2, web: 2 };
+const ZOOM: Record<Place, number> = { user: 2, dns: 1.6, web: 1.4 };
 const INTRO_LOOK = 1.8;
 const INTRO_ZOOM = 2.6;
 
