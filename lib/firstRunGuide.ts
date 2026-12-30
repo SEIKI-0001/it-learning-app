@@ -2,7 +2,9 @@
 // 紹介動画（/tutorial）は「使ってみたい」を担い、操作はこのガイドが実画面の上で教える。
 // 表示のきっかけは URL の ?guide=<値> だけにする（オンボーディング完了時と「その他」からの再表示）。
 // 既読フラグを持たないので、端末をまたいでも既存ユーザーに突然出ることはない。
-// 「今日」は初回ガイド（?guide=1）、ほかのページは見方ガイド（?guide=learn など）。
+// 「今日」は初回ガイド（?guide=1）と、「その他」から開く詳しい案内（?guide=today）の2つ。
+// 初回ガイドは最初の1件を始めるための2画面だけにする（登録しても始めない人が多いため、説明を増やさない）。
+// ほかのページは見方ガイド（?guide=learn など）。
 
 export const FIRST_RUN_GUIDE_PARAM = "guide";
 export const FIRST_RUN_GUIDE_HREF = `/today?${FIRST_RUN_GUIDE_PARAM}=1`;
@@ -15,23 +17,42 @@ export type FirstRunGuideStep = {
   body: string;
 };
 
-export type PageGuideId = "today" | "learn" | "progress" | "more";
+export type PageGuideId = "firstRun" | "today" | "learn" | "progress" | "more";
 
 export type PageGuide = {
-  /** ?guide= の値。「今日」は既存の入口（?guide=1）を保つ。 */
+  /** ?guide= の値。初回ガイドは既存の入口（?guide=1）を保つ。 */
   param: string;
   path: string;
   /** 最後のステップのボタン */
   doneLabel: string;
+  /** 最後のステップのボタンで、閉じると同時に押すリンク */
+  doneTarget?: string;
   steps: readonly FirstRunGuideStep[];
 };
 
+const START_BUTTON = '[data-guide="today-start"]';
+
 export const FIRST_RUN_GUIDE_STEPS: readonly FirstRunGuideStep[] = [
+  {
+    id: "cues",
+    target: '[data-guide="today-cues"]',
+    title: "ようこそ！やることは上から順番に",
+    body: "今日の学習がここに並んでいます。忙しい日は、上の「学習量」で5分だけにもできます。",
+  },
+  {
+    id: "start",
+    target: START_BUTTON,
+    title: "まずは1件、始めてみましょう",
+    body: "この青いボタンで、いまの1件がすぐ始まります。詳しい使い方は「その他」からいつでも見られます。",
+  },
+];
+
+const TODAY_GUIDE_STEPS: readonly FirstRunGuideStep[] = [
   {
     id: "welcome",
     target: null,
-    title: "ようこそ！ここが毎日のスタート地点です",
-    body: "「今日」の画面の使い方を、30秒で案内します。",
+    title: "「今日」は毎日のスタート地点です",
+    body: "画面の使い方を、30秒で案内します。",
   },
   {
     id: "cues",
@@ -147,26 +168,8 @@ const MORE_GUIDE_STEPS: readonly FirstRunGuideStep[] = [
   {
     id: "welcome",
     target: null,
-    title: "「その他」は機能の引き出しです",
-    body: "毎日の学習以外の機能を、目的ごとにまとめています。",
-  },
-  {
-    id: "plan",
-    target: '[data-guide="more-計画・実力確認"]',
-    title: "計画を見直す・実力を試す",
-    body: "学習計画の確認や、100問模試・公式過去問で本番前の腕試しができます。",
-  },
-  {
-    id: "tools",
-    target: '[data-guide="more-学習ツール"]',
-    title: "すきま時間の学習ツール",
-    body: "単語帳で用語を覚えたり、AI採点で「説明できるか」を試したりできます。",
-  },
-  {
-    id: "settings",
-    target: '[data-guide="more-成長・設定"]',
-    title: "試験日や学習時間の変更",
-    body: "試験日や1日の学習時間は「設定」から変えられます。変えた内容は学習計画にも反映されます。",
+    title: "困ったときに開くページです",
+    body: "使い方の案内と、ご意見、プランの確認をまとめています。試験日や学習時間を変えるときは、同じ「その他」の中の「設定」へ。",
   },
   {
     id: "howto",
@@ -189,7 +192,14 @@ const MORE_GUIDE_STEPS: readonly FirstRunGuideStep[] = [
 ];
 
 export const PAGE_GUIDES: Record<PageGuideId, PageGuide> = {
-  today: { param: "1", path: "/today", doneLabel: "学習を始める", steps: FIRST_RUN_GUIDE_STEPS },
+  firstRun: {
+    param: "1",
+    path: "/today",
+    doneLabel: "学習を始める",
+    doneTarget: START_BUTTON,
+    steps: FIRST_RUN_GUIDE_STEPS,
+  },
+  today: { param: "today", path: "/today", doneLabel: "閉じる", steps: TODAY_GUIDE_STEPS },
   learn: { param: "learn", path: "/learn", doneLabel: "閉じる", steps: LEARN_GUIDE_STEPS },
   progress: { param: "progress", path: "/progress", doneLabel: "閉じる", steps: PROGRESS_GUIDE_STEPS },
   more: { param: "more", path: "/more", doneLabel: "閉じる", steps: MORE_GUIDE_STEPS },

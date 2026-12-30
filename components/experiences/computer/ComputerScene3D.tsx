@@ -7,7 +7,8 @@ import * as THREE from "three";
 import { DOC_TEXT, shownPartLabels, type BusId, type CaptionTarget, type ComputerSceneProps, type PartId, type PartState } from "./computerTypes";
 import { damp, lift, pointOn, type V3 } from "../scene3d/math";
 import { CameraRig, CaptionBubble, CaptionProjector, Label, LabelProjector, Mover, useGlowTexture, useInView, useLabelRegistry, type CaptionPlace, type Shot } from "../scene3d/parts";
-import { cloneSsd, RoomEnvironment, ENV_URL, SSD_URL, SsdInspector } from "./SsdInspector";
+import { cloneDevice, RoomEnvironment, ENV_URL } from "../scene3d/DeviceInspector";
+import { SSD_URL, SsdInspector } from "./SsdInspector";
 import styles from "./computer3d.module.css";
 
 // CPU・メモリ・ストレージの図解の「動く3D」版。Blender で作った机上のオープンフレームPC（public/models/desk-pc.glb）を
@@ -168,7 +169,7 @@ function DeskPC({ power, cpuState, nodes, doc, reducedMotion }: { power: "on" | 
     for (const n of BAKED_PC_NODES) bake(n, baked.pc);
     bake("Static_Room", baked.room);
     // 元のラベル付きSSDを同じ取り付け位置の詳細模型に置き換える。
-    const storage = cloneSsd(ssd);
+    const storage = cloneDevice(ssd);
     storage.position.set(...PART_AT.storage);
     storage.position.y += 0.0034;
     byName.Part_Storage.removeFromParent();

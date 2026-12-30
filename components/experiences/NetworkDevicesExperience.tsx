@@ -177,13 +177,14 @@ const MODES: { key: NetDevMode; label: string; layer: string; result: string; de
 const navBtn = "inline-flex h-10 items-center justify-center gap-1 rounded-full px-4 text-xs font-bold transition active:scale-95";
 
 function OfficePanel() {
+  const [inspecting, setInspecting] = useState(false);
   const reducedMotion = useReducedMotion();
   const [mode, setMode] = useState<NetDevMode | null>(null);
   const [showDetail, setShowDetail] = useState(false);
   /** 「停止」を押して止めている（「再開」で続きから） */
   const [stopped, setStopped] = useState(false);
   const phases = mode ? PHASES[mode] : null;
-  const player = usePhasePlayer([phases?.length ?? 1], !mode || stopped || showDetail);
+  const player = usePhasePlayer([phases?.length ?? 1], !mode || inspecting || stopped || showDetail);
   const phase = phases ? phases[player.phase] : null;
   const m = MODES.find((x) => x.key === mode) ?? null;
 
@@ -241,7 +242,7 @@ function OfficePanel() {
       </div>
 
       <div className="-mx-2 mt-2 sm:mx-0">
-        <NetDevScene mode={mode} phase={phase} firstPhase={player.phase === 0} epoch={player.run} paused={stopped || showDetail} reducedMotion={reducedMotion} />
+        <NetDevScene mode={mode} phase={phase} firstPhase={player.phase === 0} epoch={player.run} onInspect={setInspecting} paused={inspecting || stopped || showDetail} reducedMotion={reducedMotion} />
       </div>
 
       {m && (

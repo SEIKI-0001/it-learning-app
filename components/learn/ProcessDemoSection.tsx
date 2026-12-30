@@ -30,8 +30,8 @@ const OUTCOME_STYLE: Record<
     mark: "停止",
   },
   info: {
-    box: "bg-sky-50 ring-sky-200",
-    label: "text-sky-800",
+    box: "bg-brand-50 ring-brand-200",
+    label: "text-brand-800",
     mark: "結果",
   },
 };
@@ -378,7 +378,7 @@ function StepCard({
       {(step.input || step.output) && (
         <div className="mt-2.5 space-y-1 pl-5">
           {step.input && (
-            <p className="text-xs font-semibold text-sky-700">
+            <p className="text-xs font-semibold text-brand-700">
               ← 受け取る：{step.input}
             </p>
           )}

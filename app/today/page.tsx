@@ -23,7 +23,7 @@ import {
   getSelectedMinutes,
   setStudyAmount,
 } from "@/lib/studyAmount";
-import { resolveTodayPace } from "@/lib/studyPace";
+import { coreTodayMinutes, resolveTodayPace } from "@/lib/studyPace";
 import {
   fetchRecoveryFocusTopicIds,
   getUserId,
@@ -333,8 +333,8 @@ export default function TodayPage() {
   );
   const slots = buildTodaySlots(nodes);
   // おまかせで申告した時間より多く出す日は、申告した時間までを「今日の分」、その先を「余裕があれば」に分ける。
-  const declaredMinutes = selectedMinutes === null && pace && pace.status !== "on_pace"
-    ? defaultDailyMinutes(state?.profile, new Date())
+  const declaredMinutes = selectedMinutes === null
+    ? coreTodayMinutes(pace, state?.profile, new Date())
     : null;
   const { core, extra } = splitTodaySlots(slots, declaredMinutes);
   const coreDone = isAllDone(core);
@@ -529,7 +529,12 @@ export default function TodayPage() {
           {start ? (
             <>
               <TodayFocusCta displayName={getMochitDisplayName(state)} />
-              <Link ref={startRef} href={start.href} className={buttonClass("primary", "lg")}>
+              <Link
+                ref={startRef}
+                href={start.href}
+                className={buttonClass("primary", "lg")}
+                data-guide="today-start"
+              >
                 {start.label}
                 <Icon name="arrow-right" />
               </Link>
@@ -547,6 +552,7 @@ export default function TodayPage() {
         </PageActions>
       </div>
       <FirstRunGuide />
+      <FirstRunGuide guide="today" />
     </main>
   );
 }

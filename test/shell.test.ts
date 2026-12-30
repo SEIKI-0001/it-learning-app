@@ -8,7 +8,7 @@ import type { AppState } from "@/types";
 describe("ナビの現在地", () => {
   const at = (path: string) => {
     const location = resolveShellLocation(path);
-    return location && [location.section.id, location.link?.href ?? null];
+    return location && [location.section.id, location.link.href];
   };
 
   it("いちばん長く一致するリンクを現在地にする", () => {
@@ -16,13 +16,21 @@ describe("ナビの現在地", () => {
     expect(at("/learn/information-security/x/y")).toEqual(["learn", "/learn"]);
     expect(at("/glossary/list")).toEqual(["words", "/glossary/list"]);
     expect(at("/glossary/kpi")).toEqual(["words", "/glossary"]);
-    expect(at("/settings/reference-book")).toEqual(["more", "/settings/reference-book"]);
+    expect(at("/settings/reference-book")).toEqual(["more", "/settings"]);
     expect(at("/journal/abc")).toEqual(["progress", "/journal"]);
   });
 
-  it("リンクに無い画面はセクションだけを示す", () => {
-    expect(at("/checkpoint/cp1/final")).toEqual(["today", null]);
-    expect(at("/check-pack/tech-iot")).toEqual(["learn", null]);
+  it("子の画面では、親の画面を現在地にする", () => {
+    expect(at("/badges")).toEqual(["progress", "/plan"]);
+    expect(at("/checkpoint/cp1/final")).toEqual(["progress", "/plan"]);
+    expect(at("/report")).toEqual(["progress", "/journal"]);
+    expect(at("/glossary/quiz")).toEqual(["words", "/glossary"]);
+    expect(at("/check-pack/tech-iot")).toEqual(["learn", "/learn"]);
+    expect(at("/growth-check")).toEqual(["today", "/today"]);
+  });
+
+  it("アイコンを押すと、そのセクションの先頭の画面が開く", () => {
+    for (const section of SHELL_SECTIONS) expect(section.links[0].href).toBe(section.href);
   });
 
   it("初回設定・公開ページ・管理画面には枠を出さない", () => {
@@ -72,14 +80,13 @@ describe("バッジとお知らせ", () => {
     const result = buildShellNotifications({ weekly, todo: { status: "remaining", remaining: 3, total: 4 } });
     expect(result.today).toMatchObject({ kind: "count", count: 3 });
     expect(result.report).toMatchObject({ kind: "dot" });
-    expect(result.reportHref).toBe("/journal/r1");
     expect(result.items.map((item) => item.href)).toEqual(["/journal/r1", "/today"]);
     expect(result.items[0].body).toContain("12/21〜12/27");
   });
 
   it("読み終え、やり終えたら何も出さない", () => {
     expect(buildShellNotifications({ weekly: null, todo: { status: "done" } })).toEqual({
-      items: [], today: null, report: null, reportHref: "/report",
+      items: [], today: null, report: null,
     });
   });
 });
@@ -92,7 +99,7 @@ describe("ヘッダーの検索", () => {
   });
 
   it("画面・レッスン・単語のどれも見つかり、空の入力では何も出さない", () => {
-    expect(searchApp("週間レポート")[0]).toMatchObject({ kind: "画面", href: "/report" });
+    expect(searchApp("週間レポート")[0]).toMatchObject({ kind: "画面", sub: "進捗 › 学習の記録", href: "/report" });
     expect(searchApp("サイバー攻撃")[0]).toMatchObject({ kind: "レッスン" });
     expect(searchApp("KPI")[0].href).toMatch(/^\/glossary\//);
     expect(searchApp("  ")).toEqual([]);

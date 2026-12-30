@@ -9,11 +9,14 @@ import {
   readinessResultLabel,
 } from "@/lib/examReadiness/presentation";
 import { loadAppStateForUser } from "@/lib/serverAppState";
-import type { UserAnswer, UserProfile, UserProgress } from "@/types";
+import type { TodayMenuItem, UserAnswer, UserProfile, UserProgress } from "@/types";
 import type { ExamReadinessResult } from "@/types/examReadiness";
 import { getAllTopics, getReviewItemsForUser, getTopic } from "@/lib/content";
 import { daysUntilExam, generateTodayMenu } from "@/lib/aiPlanner";
-import { resolveTodayPace } from "@/lib/studyPace";
+import { coreItemCount, coreTodayMinutes, resolveTodayPace } from "@/lib/studyPace";
+import { getSelectedMinutes } from "@/lib/studyAmount";
+import { spentToday } from "@/lib/todayAllocation";
+import { localDateKey } from "@/lib/bookStudyPlan";
 import type { PaceBudget } from "@/types/checkpoint";
 import { generateLearningPlan } from "@/lib/studyPlanner";
 import { getCheckpoint, phaseToCheckpointId } from "@/lib/checkpoints";
@@ -229,35 +232,58 @@ function todayText(
   }
   const topics = getAllTopics();
   // Web の Today と同じ「おまかせ」の量（今日すでに Web で固定していればその値）。
-  const { pace } = resolveTodayPace({ profile, progress, answers }, topics);
+  const now = new Date();
+  const state = { profile, progress, answers };
+  const { pace } = resolveTodayPace(state, topics, now);
+  const selected = getSelectedMinutes(state, localDateKey(now));
   const menu = generateTodayMenu(
     profile,
     progress,
     topics,
     answers,
-    undefined,
-    pace?.minutes,
+    now,
+    selected ?? pace?.minutes,
     undefined,
     bookQueue ? { book: bookQueue } : undefined,
   );
-  const lines = [`📖 今日のテーマ：${menu.theme}`, `⏱️ 目安 ${menu.totalMinutes}分`];
-  if (pace) lines.push(paceText(pace));
-  const learn = menu.items.filter((i) => i.kind === "learn");
+  // 申告した時間より多く出す日は、Web と同じく「今日のぶん」と「余裕があれば」に分ける。
+  const spent = spentToday(progress, answers, topics, now);
+  const coreCount = coreItemCount(
+    menu.items.map((i) => i.estimatedMinutes),
+    selected === null ? coreTodayMinutes(pace, profile, now) : null,
+    spent.learn + spent.review + spent.exam,
+  );
+  const core = menu.items.slice(0, coreCount);
+  const extra = menu.items.slice(coreCount);
+  const minutesOf = (items: TodayMenuItem[]) => items.reduce((sum, i) => sum + i.estimatedMinutes, 0);
+
+  const lines = core.length === 0 && extra.length > 0
+    ? ["👏 今日のぶんは終わりました。"]
+    : [
+        `📖 今日のテーマ：${menu.theme}`,
+        extra.length > 0 ? `⏱️ 今日のぶん ${minutesOf(core)}分` : `⏱️ 目安 ${menu.totalMinutes}分`,
+      ];
+  if (pace) lines.push(paceText(pace, extra.length > 0));
+  const learn = core.filter((i) => i.kind === "learn");
   if (learn.length > 0) {
     lines.push("やること：" + learn.map((i) => i.title).join("、"));
   }
-  if (menu.reviewItems.length > 0) {
-    lines.push(`🔁 今日の復習 ${menu.reviewItems.length}件`);
-  }
+  const reviews = core.length - learn.length;
+  if (reviews > 0) lines.push(`🔁 今日の復習 ${reviews}件`);
+  if (extra.length > 0) lines.push(`💪 余裕があれば、あと${extra.length}件・${minutesOf(extra)}分`);
   lines.push("Webで続ける👇", withToken(baseUrl, "/today", token));
   return lines.join("\n");
 }
 
 /** 逆算ペースの1行（Web の Today と同じ言い方。責めない・焦らせない）。 */
-function paceText(pace: PaceBudget): string {
+function paceText(pace: PaceBudget, hasExtra: boolean): string {
   const days = `試験まであと${pace.daysRemaining}日。`;
   if (pace.status === "on_pace") return `${days}このペースで間に合います。`;
-  if (pace.status === "raised") return `${days}間に合わせるため、今日は多めにしています。`;
+  if (pace.status === "raised") {
+    return hasExtra
+      ? `${days}間に合わせるため、「余裕があれば」の分も用意しています。`
+      : `${days}間に合わせるため、今日は多めにしています。`;
+  }
   return `${days}頻出テーマから順に進めています。`;
 }
 
