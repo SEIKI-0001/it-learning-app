@@ -14,6 +14,7 @@ import {
   visibleArticles,
   type PageContext,
 } from "./pages";
+import { parseProfile } from "./match";
 import {
   deleteExpired,
   deleteResponse,
@@ -152,8 +153,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
   if (live && url.origin !== env.SITE_URL) {
     return Response.redirect(env.SITE_URL + url.pathname + url.search, 301);
   }
-  const i = url.searchParams.get("i");
-  const ctx: PageContext = { env, origin: url.origin, industry: isIndustry(i) ? i : "all" };
+  const ctx: PageContext = { env, origin: url.origin, profile: parseProfile(url.searchParams) };
   const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
   const allowed = (scope: string) => async () =>
     (await env.LIMITER.limit({ key: `${scope}:${ip}` })).success;

@@ -4,7 +4,8 @@ import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "@/workers/one-minute-news/src/index";
 import type { D1, D1Statement, Env } from "@/workers/one-minute-news/src/config";
-import { ARTICLES, INDUSTRIES } from "@/workers/one-minute-news/src/content";
+import { ARTICLES, INDUSTRIES, WORRIES } from "@/workers/one-minute-news/src/content";
+import { advise, parseProfile, rank } from "@/workers/one-minute-news/src/match";
 import { MIN_READERS, summarize, type StoredResponse } from "@/workers/one-minute-news/src/responses";
 
 // 「気になるニュースを1分解説」の Worker。
@@ -56,6 +57,8 @@ const basic = (password: string) => ({
 const answer = (extra: object = {}) => ({
   rid: RID,
   industry: "mfg",
+  size: "20",
+  worry: "people",
   answers: { scs: { fit: "go", wants: ["start"], note: "費用は？", copied: true, sec: 42 } },
   ...extra,
 });
@@ -64,6 +67,15 @@ describe("記事", () => {
   it.each(ARTICLES.map((a) => [a.id, a] as const))("%s は1分で読める長さで、照合済み", (_, a) => {
     for (const industry of Object.keys(INDUSTRIES) as (keyof typeof INDUSTRIES)[]) {
       expect((a.fact + a.why + a.use[industry][1]).length).toBeLessThanOrEqual(300);
+    }
+    // 会社のタイプに合わせた文がすべて付いても、1分（約400字）を超えない。
+    for (const industry of Object.keys(INDUSTRIES) as (keyof typeof INDUSTRIES)[]) {
+      for (const size of ["20", "100"] as const) {
+        for (const worry of Object.keys(WORRIES) as (keyof typeof WORRIES)[]) {
+          const { lines } = advise(a, { industry, size, worry });
+          expect((a.fact + a.why + lines.join("")).length).toBeLessThanOrEqual(400);
+        }
+      }
     }
     expect(a.checked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(a.sources.length).toBeGreaterThan(0);
@@ -75,14 +87,53 @@ describe("公開ページ", () => {
   it("業種を選ぶと、同じ記事の見立てが変わる", async () => {
     const shop = await (await get("/news/scs?i=shop")).text();
     const mfg = await (await get("/news/scs?i=mfg")).text();
-    expect(shop).toContain("小売・飲食・サービスなら様子見");
-    expect(mfg).toContain("製造・建設なら今動く");
+    expect(shop).toContain("小売業なら様子見");
+    expect(mfg).toContain("製造業なら今動く");
     // 業種違いのURLは、検索エンジンには1ページとして伝える。
     expect(shop).toContain(`<link rel="canonical" href="${SITE}/news/scs">`);
   });
 
-  it("知らない業種・存在しない記事を安全に扱う", async () => {
-    expect((await get("/?i=constructor")).status).toBe(200);
+  it("業種・従業員数・悩みに合わせた答えを出し、次のページへ引き継ぐ", async () => {
+    const page = await (await get("/news/cobot?i=mfg&s=20&w=cost")).text();
+    expect(page).toContain("製造業・従業員20〜49人・悩みはコスト高の会社へ");
+    const cobot = ARTICLES.find((a) => a.id === "cobot")!;
+    for (const line of [cobot.use.mfg[1], cobot.bySize.small, cobot.byWorry.cost]) {
+      expect(page).toContain(line);
+    }
+    expect(page).not.toContain(cobot.bySize.large);
+    expect(page).toMatch(/class="next" href="\/news\/[a-z]+\?i=mfg&amp;s=20&amp;w=cost"/);
+    expect(page).toContain("海外・米国");
+  });
+
+  it("悩みに効く記事と、業種も規模も近い会社の例を先に出す", () => {
+    const first = (query: string) =>
+      rank(ARTICLES, parseProfile(new URLSearchParams(query)))[0].id;
+    expect(first("i=mfg&s=20&w=people")).toBe("cobot");
+    expect(first("i=shop&w=sales")).toBe("line");
+    expect(first("i=mfg&w=guard")).toBe("scs");
+    expect(first("i=care&w=guard")).toBe("nec");
+  });
+
+  it("様子見の記事には、進め方も「悩みに関係」の印も付けない", async () => {
+    const page = await (await get("/news/cobot?i=food&s=50&w=people")).text();
+    const cobot = ARTICLES.find((a) => a.id === "cobot")!;
+    expect(page).toContain(cobot.use.food[1]);
+    expect(page).not.toContain(cobot.bySize.large);
+    expect(page).not.toContain(cobot.byWorry.people);
+    const home = await (await get("/?i=food&s=50&w=people")).text();
+    expect(home.match(/「人手不足」に関係/g)).toHaveLength(2);
+  });
+
+  it("選択を1つずつ外せて、外した後は前の選択に戻らない", async () => {
+    const page = await (await get("/?i=mfg")).text();
+    expect(page).toMatch(/href="\/\?i=all#pick" aria-current="true">製造業/);
+    expect(page).toContain('href="/?i=mfg&amp;s=20#pick"');
+  });
+
+  it("知らない選択・存在しない記事を安全に扱う", async () => {
+    const page = await get("/?i=constructor&s=toString&w=%3Cscript%3E");
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain("どの会社にも共通する見立て");
     expect((await get("/news/none")).status).toBe(404);
   });
 
@@ -119,7 +170,13 @@ describe("回答の受け取り", () => {
     expect((await send("POST", answer({ concern: "採用" }))).status).toBe(200);
     const rows = await stored();
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ rid: RID, industry: "mfg", concern: "採用" });
+    expect(rows[0]).toMatchObject({
+      rid: RID,
+      industry: "mfg",
+      size: "20",
+      worry: "people",
+      concern: "採用",
+    });
     expect(JSON.parse(rows[0].answers).scs.sec).toBe(42);
     expect((await send("DELETE", { rid: RID })).status).toBe(200);
     expect(await stored()).toHaveLength(0);
@@ -131,13 +188,14 @@ describe("回答の受け取り", () => {
       answer({
         industry: "x",
         size: "<b>",
+        worry: "x",
         email: "a@example.com",
         concern: "あ".repeat(900),
         answers: { scs: { fit: "evil", wants: ["start", "x"], sec: -5 }, none: { fit: "go" } },
       }),
     );
     const [row] = await stored();
-    expect(row).toMatchObject({ industry: "all", size: "" });
+    expect(row).toMatchObject({ industry: "all", size: "", worry: "" });
     expect(row.concern).toHaveLength(500);
     expect(JSON.parse(row.answers)).toEqual({
       scs: { fit: "", wants: ["start"], note: "", copied: false, sec: 0 },
@@ -194,11 +252,26 @@ describe("集計画面", () => {
     expect(csv).toContain(`"'=HYPERLINK(""x"")"`);
   });
 
+  it("国内と海外の「動けそう」を分けて数える", async () => {
+    const rate = (fit: string) => ({ fit, wants: [], note: "", copied: false, sec: 1 });
+    await send(
+      "POST",
+      answer({ answers: { scs: rate("go"), cobot: rate("go"), usai: rate("no") } }),
+    );
+    const page = await (await get("/admin", basic(PASSWORD))).text();
+    expect(page).toContain("動けそう 100%（評価1件）");
+    expect(page).toContain("動けそう 50%（評価2件）");
+    const csv = await (await get("/admin/responses.csv", basic(PASSWORD))).text();
+    expect(csv).toContain('"製造業","20〜49人","人手不足"');
+    expect(csv).toContain('"海外"');
+  });
+
   it("人数がそろうまで仮説を判定しない", () => {
     const one = {
       rid: RID,
       industry: "mfg",
       size: "",
+      worry: "",
       role: "",
       source: "",
       concern: "",

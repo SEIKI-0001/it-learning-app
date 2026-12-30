@@ -3,6 +3,7 @@ CREATE TABLE responses (
   rid TEXT PRIMARY KEY,
   industry TEXT NOT NULL,
   size TEXT NOT NULL DEFAULT '',
+  worry TEXT NOT NULL DEFAULT '',
   role TEXT NOT NULL DEFAULT '',
   source TEXT NOT NULL DEFAULT '',
   concern TEXT NOT NULL DEFAULT '',

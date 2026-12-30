@@ -5,6 +5,7 @@
     rid: crypto.randomUUID(),
     industry: "all",
     size: "",
+    worry: "",
     role: "",
     source: "",
     concern: "",
@@ -38,20 +39,27 @@
   const articleId = document.querySelector("[data-article]")?.dataset.article;
   const openedAt = Date.now();
 
-  const industries = [...document.querySelectorAll("[data-industry]")].map(
-    (link) => link.dataset.industry,
-  );
-  const chosen = params.get("i");
   const from = params.get("from");
   if (from && /^[a-z0-9-]{1,20}$/.test(from) && !state.source) state.source = from;
-  if (industries.includes(chosen)) state.industry = chosen;
+  // 会社のタイプはURLを正とし、サーバーが読み取った値を控える。
+  const profile = document.querySelector("[data-profile]")?.dataset;
+  const inUrl = ["i", "s", "w"].some((key) => params.has(key));
+  if (profile && inUrl) {
+    state.industry = profile.i;
+    state.size = profile.s;
+    state.worry = profile.w;
+  }
   if (articleId && !state.opened.includes(articleId)) state.opened.push(articleId);
   store();
-  // 前に業種を選んだ人には、その業種の見立てを開く。
-  if (!chosen && state.industry !== "all" && industries.includes(state.industry)) {
+  // 前に会社のタイプを選んだ人には、その見立てを開く。
+  if (profile && !inUrl && (state.industry !== "all" || state.size || state.worry)) {
     params.set("i", state.industry);
+    if (state.size) params.set("s", state.size);
+    if (state.worry) params.set("w", state.worry);
     location.replace(`${location.pathname}?${params}${location.hash}`);
   }
+  // 記事の中で選び直している間は、選択肢を開いたままにする。
+  if (location.hash === "#pick") byId("pick")?.setAttribute("open", "");
 
   let timer = 0;
   let sending = false;
@@ -174,13 +182,12 @@
     field.value = read();
     field.addEventListener("input", () => {
       write(field.value);
-      // 従業員数と立場だけを選んだ段階では、まだ何も送らない。
+      // 立場だけを選んだ段階では、まだ何も送らない。
       if (hasAnswer() || field.tagName === "TEXTAREA") save();
       else store();
     });
   };
   bind("concern", () => state.concern, (v) => (state.concern = v));
-  bind("size", () => state.size, (v) => (state.size = v));
   bind("role", () => state.role, (v) => (state.role = v));
   bind("note", () => state.answers[articleId]?.note ?? "", (v) => (answer().note = v));
   paint();

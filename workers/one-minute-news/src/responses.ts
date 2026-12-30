@@ -8,7 +8,10 @@ import {
   ROLES,
   SIZES,
   WANTS,
+  WORRIES,
   type Industry,
+  type Size,
+  type Worry,
 } from "./content";
 import type { D1 } from "./config";
 
@@ -27,7 +30,8 @@ export type Answer = {
 export type ReaderResponse = {
   rid: string;
   industry: Industry;
-  size: string;
+  size: Size | "";
+  worry: Worry | "";
   role: string;
   source: string;
   concern: string;
@@ -75,7 +79,8 @@ export function parseResponse(input: unknown): ReaderResponse | null {
   return {
     rid: input.rid,
     industry: (oneOf(input.industry, Object.keys(INDUSTRIES)) || "all") as Industry,
-    size: oneOf(input.size, SIZES),
+    size: oneOf(input.size, Object.keys(SIZES)) as Size | "",
+    worry: oneOf(input.worry, Object.keys(WORRIES)) as Worry | "",
     role: oneOf(input.role, ROLES),
     source:
       typeof input.source === "string" && /^[a-z0-9-]{1,20}$/.test(input.source)
@@ -95,10 +100,11 @@ export async function saveResponse(db: D1, r: ReaderResponse, now: Date): Promis
   await db
     .prepare(
       `INSERT INTO responses
-         (rid, industry, size, role, source, concern, reasons, opened, answers, created_at, updated_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10)
+         (rid, industry, size, worry, role, source, concern, reasons, opened, answers, created_at, updated_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11)
        ON CONFLICT (rid) DO UPDATE SET
-         industry = excluded.industry, size = excluded.size, role = excluded.role,
+         industry = excluded.industry, size = excluded.size, worry = excluded.worry,
+         role = excluded.role,
          concern = excluded.concern, reasons = excluded.reasons, opened = excluded.opened,
          answers = excluded.answers, updated_at = excluded.updated_at`,
     )
@@ -106,6 +112,7 @@ export async function saveResponse(db: D1, r: ReaderResponse, now: Date): Promis
       r.rid,
       r.industry,
       r.size,
+      r.worry,
       r.role,
       r.source,
       r.concern,
@@ -131,6 +138,7 @@ type Row = Record<
   | "rid"
   | "industry"
   | "size"
+  | "worry"
   | "role"
   | "source"
   | "concern"
@@ -149,7 +157,8 @@ export async function listResponses(db: D1): Promise<StoredResponse[]> {
   return results.map((row) => ({
     rid: row.rid,
     industry: row.industry as Industry,
-    size: row.size,
+    size: row.size as Size | "",
+    worry: row.worry as Worry | "",
     role: row.role,
     source: row.source,
     concern: row.concern,
@@ -180,6 +189,13 @@ export function summarize(list: readonly StoredResponse[]) {
     anyAnswer(r, (a) => a.wants.includes(key));
   const go = percent(rated.filter((a) => a.fit === "go").length, rated.length);
 
+  const overseas = new Set(ARTICLES.filter((a) => a.place).map((a) => a.id));
+  const tally = (test: (a: { id: string }) => boolean) => {
+    const mine = rated.filter(test);
+    const count = (fit: Answer["fit"]) => mine.filter((a) => a.fit === fit).length;
+    return { go: count("go"), mind: count("mind"), no: count("no"), total: mine.length };
+  };
+
   const hypotheses = [
     ["自社への当てはめが一番の価値", "記事への評価のうち「動けそう」が40%以上", go, 40],
     [
@@ -208,17 +224,21 @@ export function summarize(list: readonly StoredResponse[]) {
       value,
       verdict: people < MIN_READERS ? "まだ判定しない" : value >= target ? "支持された" : "見直す",
     })),
-    topics: ARTICLES.map((article) => {
-      const mine = rated.filter((a) => a.id === article.id);
-      const count = (fit: string) => mine.filter((a) => a.fit === fit).length;
-      return {
-        title: article.title,
-        go: count("go"),
-        mind: count("mind"),
-        no: count("no"),
-        total: mine.length,
-      };
-    }),
+    topics: ARTICLES.map((article) => ({
+      title: article.title,
+      ...tally((a) => a.id === article.id),
+    })),
+    regions: [
+      { title: "国内の記事", ...tally((a) => !overseas.has(a.id)) },
+      { title: "海外の記事", ...tally((a) => overseas.has(a.id)) },
+    ],
+    worries: (Object.keys(WORRIES) as Worry[])
+      .map((key) => ({ label: WORRIES[key], count: list.filter((r) => r.worry === key).length }))
+      .sort((a, b) => b.count - a.count),
+    sizes: (Object.keys(SIZES) as Size[]).map((key) => ({
+      label: SIZES[key],
+      count: list.filter((r) => r.size === key).length,
+    })),
     wants: (Object.keys(WANTS) as (keyof typeof WANTS)[])
       .map((key) => ({ label: WANTS[key], count: list.filter(wanted(key)).length }))
       .sort((a, b) => b.count - a.count),
@@ -243,10 +263,12 @@ export function toCsv(list: readonly StoredResponse[]): string {
     "日時",
     "業種",
     "従業員数",
+    "一番の悩み",
     "立場",
     "経路",
     "期待",
-    "気になること",
+    "悩み（自由記入）",
+    "国内・海外",
     "記事",
     "評価",
     "足りないもの",
@@ -258,23 +280,28 @@ export function toCsv(list: readonly StoredResponse[]): string {
     const person = [
       r.updatedAt,
       INDUSTRIES[r.industry],
-      r.size,
+      r.size && SIZES[r.size],
+      r.worry && WORRIES[r.worry],
       r.role,
       r.source,
       r.reasons.map((key) => REASONS[key]).join("・"),
       r.concern,
     ];
     const entries = Object.entries(r.answers);
-    if (!entries.length) return [[...person, "", "", "", "", "", ""]];
-    return entries.map(([id, a]) => [
-      ...person,
-      ARTICLES.find((article) => article.id === id)?.title ?? id,
-      a.fit ? FITS[a.fit] : "",
-      a.wants.map((key) => WANTS[key]).join("・"),
-      a.note,
-      a.copied ? "はい" : "",
-      a.sec,
-    ]);
+    if (!entries.length) return [[...person, "", "", "", "", "", "", ""]];
+    return entries.map(([id, a]) => {
+      const article = ARTICLES.find((item) => item.id === id);
+      return [
+        ...person,
+        article ? (article.place ? "海外" : "国内") : "",
+        article?.title ?? id,
+        a.fit ? FITS[a.fit] : "",
+        a.wants.map((key) => WANTS[key]).join("・"),
+        a.note,
+        a.copied ? "はい" : "",
+        a.sec,
+      ];
+    });
   });
   // 先頭のBOMは、Excel が UTF-8 と判定するために要る。
   return "\uFEFF" + [head, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
