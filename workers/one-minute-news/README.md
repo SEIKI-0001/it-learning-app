@@ -6,19 +6,37 @@
 
 ## 最初の公開手順
 
-`wrangler` で Cloudflare にログイン済みの端末で、リポジトリの直下から実行する。
+1. **ドメインを買う**: [Register domains](https://dash.cloudflare.com/?to=/:account/registrar/register) で `1min-news.com` を取得する。届いた確認メールのリンクも押す（登録者のメール確認が済まないと、ドメインが止められる）。
+2. **問い合わせ用のアドレスを作る**（任意）: [Email Routing](https://dash.cloudflare.com/?to=/:account/email-service/routing) で、`contact@1min-news.com` から普段のメールへ転送する。
+3. **作業用のフォルダを作る**: 学習アプリの作業ツリーは他のセッションと共有しているので、別に作る。
 
-1. **ドメインを買う**: Cloudflare ダッシュボードの Domain Registration で `1min-news.com` を取得する。
-2. **DBを作る**: `npm run news:db:create`。表示された `database_id` を `wrangler.jsonc` に書く。
-3. **`wrangler.jsonc` を埋める**: `OPERATOR_NAME`（サイトに載る運営者名）と `CONTACT_URL`（`https://` か `mailto:`）を入れる。ドメインを変えるときは `routes` と `SITE_URL`（末尾の `/` なし）の両方を直す。
-4. **公開する**: `npm run news:deploy`（DBの更新と配信）。
-5. **集計画面のパスワードを決める**: `npm run news:password`。推測されにくい長いものにする。
+   ```sh
+   cd ~/Developer/it-learning-app
+   git fetch origin
+   git worktree add --detach ~/Developer/one-minute-news origin/main
+   cd ~/Developer/one-minute-news
+   npm ci
+   npx wrangler login
+   ```
+
+4. **DBを作る**: `npm run news:db:create`。表示された `database_id` を `wrangler.jsonc` に書く。
+5. **`wrangler.jsonc` を埋める**: `OPERATOR_NAME`（サイトに載る運営者名）と `CONTACT_URL`（`https://` か `mailto:`）を入れ、main に反映する。ドメインを変えるときは `routes` と `SITE_URL`（末尾の `/` なし）の両方を直す。
+6. **公開する**: 作業用のフォルダで実行する。
+
+   ```sh
+   git fetch origin
+   git checkout --detach origin/main
+   npm ci
+   npm run news:deploy
+   ```
+
+7. **集計画面のパスワードを決める**: `npm run news:password`。推測されにくい長いものにする。
 
 `SITE_URL`・`OPERATOR_NAME`・`CONTACT_URL` のどれかが空の間は「準備中」と表示され、検索エンジンに載らない。`ADMIN_PASSWORD` が未設定の間は集計画面を開けない。
 
 ## 日々の運用
 
-- **記事を足す**: `src/content.ts` の `ARTICLES` に追加し、`npm run news:deploy`。
+- **記事を足す**: `src/content.ts` の `ARTICLES` に追加して main に反映し、上の手順6を実行する。
   - 本文は3つ合わせて300字以内、会社のタイプ別の文を足しても400字以内（テストで確認している）。
   - `use` は業種別の見立て、`bySize` は規模別の進め方、`byWorry` は悩み別の一歩。関係の薄い悩みは書かない。
   - 海外の話題には `place`（国名）を書く。集計画面で国内と海外の反応を比べられる。

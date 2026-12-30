@@ -28,7 +28,7 @@
     "worker:dev": "npx --yes wrangler@4 dev --config workers/line-reminder-cron/wrangler.jsonc --test-scheduled",
     "worker:deploy": "npx --yes wrangler@4 deploy --config workers/line-reminder-cron/wrangler.jsonc",
     "news:dev": "wrangler d1 migrations apply one-minute-news --local --config workers/one-minute-news/wrangler.jsonc && wrangler dev --config workers/one-minute-news/wrangler.jsonc",
-    "news:db:create": "wrangler d1 create one-minute-news --location apac",
+    "news:db:create": "wrangler d1 create one-minute-news --location apac --update-config=false --config workers/one-minute-news/wrangler.jsonc",
     "news:password": "wrangler secret put ADMIN_PASSWORD --config workers/one-minute-news/wrangler.jsonc",
     "news:deploy": "wrangler d1 migrations apply one-minute-news --remote --config workers/one-minute-news/wrangler.jsonc && wrangler deploy --config workers/one-minute-news/wrangler.jsonc",
     "test:watch": "vitest",
