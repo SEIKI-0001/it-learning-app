@@ -10,7 +10,7 @@
 //
 // 学習ロジック（何をやるか・順番・完了判定）には一切関与しない。
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { subscribeMochitEvent } from "@/components/mochit/mochitEventBus";
 import {
   releaseMochitAttention,
@@ -37,11 +37,10 @@ export function viewportCenterOf(element: Element | null): MochitViewportTarget 
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }
 
-export function useTodayMochitAttention() {
+/** ctaRef: 次に押す主要ボタン（画面右下の開始ボタン）。返り値は「いま」の行の見出しに付ける ref。 */
+export function useTodayMochitAttention(ctaRef: RefObject<HTMLAnchorElement | null>) {
   /** 今日の最優先タスク（進行表で「いま」の行の見出し） */
   const primaryRef = useRef<HTMLDivElement | null>(null);
-  /** 次に押す主要ボタン（「いま」の行の開始ボタン） */
-  const ctaRef = useRef<HTMLAnchorElement | null>(null);
 
   useEffect(() => {
     const { userMs, primaryMs, nextMs } = TODAY_MOCHIT_ATTENTION_TIMING;
@@ -88,7 +87,7 @@ export function useTodayMochitAttention() {
       clearScheduled();
       releaseMochitAttention(TODAY_MOCHIT_ATTENTION_SOURCE);
     };
-  }, []);
+  }, [ctaRef]);
 
-  return { primaryRef, ctaRef };
+  return primaryRef;
 }

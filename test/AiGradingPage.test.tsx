@@ -13,7 +13,6 @@ const harness = vi.hoisted(() => ({
   requestAiGrading: vi.fn<(...args: unknown[]) => Promise<AiGradingResponse>>(),
 }));
 
-vi.mock("@/components/BottomNav", () => ({ default: () => null }));
 vi.mock("@/lib/ai/gradingClient", () => ({ requestAiGrading: harness.requestAiGrading }));
 vi.mock("@/lib/userSession", () => ({
   getUserId: () => "user-1",

@@ -27,7 +27,6 @@ import RankCard from "@/components/progress/RankCard";
 import PageHeader from "@/components/ui/PageHeader";
 import Icon from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
-import BottomNav from "@/components/BottomNav";
 import LoadingScreen from "@/components/LoadingScreen";
 
 export default function AvatarPage() {
@@ -57,14 +56,13 @@ export default function AvatarPage() {
   };
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
-        back={{ href: "/today", label: "今日の学習" }}
         title={`${displayName}のプロフィール`}
         description="学習を続けると、相棒のモチットも育ちます。"
       />
 
-      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6">
+      <div className="page-body space-y-6 py-6">
         <p className="rounded-xl border border-brand-200 bg-white p-3 text-sm text-gray-700">
           合格に向けた実力は<Link href="/progress" className="ml-1 font-semibold text-brand-700 underline">合格準備度</Link>で確認できます。ここはモチットの成長と思い出の記録です。
         </p>
@@ -146,7 +144,6 @@ export default function AvatarPage() {
 
         <FloatingMochitVisibilityControl />
       </div>
-      <BottomNav />
     </main>
   );
 }

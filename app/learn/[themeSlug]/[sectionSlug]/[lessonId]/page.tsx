@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { IMPORTANCE_LABELS, type Topic } from "@/types/content";
-import BottomNav from "@/components/BottomNav";
 import TopicContent, { TopicReviewSections } from "@/components/learn/TopicContent";
 import TopicCompletionQuiz from "@/components/learn/TopicCompletionQuiz";
 import LessonReferenceGuide from "@/components/learn/LessonReferenceGuide";
@@ -87,12 +86,11 @@ export default async function LessonPage({
   const showThemeCrumb = returnLink.href !== themeHref;
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       {/* 見出しは「現在位置(小) → タイトル → 補助情報(小)」の3行に絞り、
           開いた直後に解説本文の冒頭が見える高さに収める。 */}
-      <header data-reading className="mochit-band pt-3 md:pt-5">
-        <div className="mx-auto w-full max-w-3xl px-3 md:px-4">
-          <div className="mochit-panel rounded-[14px] bg-brand-50 px-[18px] py-3.5 md:rounded-2xl md:px-7 md:py-4">
+      <header data-reading className="page-header mochit-band">
+          <div className="mochit-panel">
             <div className="mochit-head">
             {/* 1行目: 戻る導線・現在位置・学習状態 */}
             <nav
@@ -128,7 +126,7 @@ export default async function LessonPage({
             </nav>
 
             {/* 2行目: ページ内で最も視認性を高くする見出し */}
-            <h1 className="mt-1.5 text-2xl font-medium leading-snug tracking-[-0.015em] text-gray-900 md:text-[28px]">
+            <h1 className="mt-1 text-xl font-semibold leading-snug text-gray-900 md:text-2xl">
               {topic.title}
             </h1>
 
@@ -149,10 +147,15 @@ export default async function LessonPage({
             </p>
             </div>
           </div>
-        </div>
+          <nav aria-label="このレッスンの内容" className="page-tabs">
+            <a href="#lesson-content" className="page-tab">解説</a>
+            <a href="#lesson-quiz" className="page-tab">確認問題</a>
+            {hasCheckPack(topic.id) && <a href="#lesson-check-pack" className="page-tab">本番対応チェック</a>}
+            <a href="#lesson-review" className="page-tab">復習</a>
+          </nav>
       </header>
 
-      <div data-reading className="mx-auto w-full max-w-3xl space-y-10 px-4 pb-7 pt-5">
+      <div data-reading className="page-body space-y-10 pb-7 pt-5">
         <section id="lesson-content" className="scroll-mt-24" aria-label="レッスン本文">
           <LessonReferenceGuide
             topic={{ id: topic.id, title: topic.title, referenceHints: topic.referenceHints }}
@@ -220,7 +223,6 @@ export default async function LessonPage({
           ) : null}
         </nav>
       </div>
-      <BottomNav />
     </main>
   );
 }

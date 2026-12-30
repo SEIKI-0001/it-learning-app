@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import BottomNav from "@/components/BottomNav";
 import PageHeader from "@/components/ui/PageHeader";
 import { formatJapaneseExamYear } from "@/lib/pastExam/yearLabel";
 import PastExamRunner from "@/components/pastExam/PastExamRunner";
@@ -46,14 +45,14 @@ export default async function PastExamYearPage({ params }: Props) {
   const label = yearLabel(year);
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
         back={{ href: "/past-exams", label: "公式過去問" }}
         title={`${label} 公式過去問`}
         description={`IPA公開問題${questions.length}問を、公式の並びのまま演習します。`}
       />
 
-      <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-6">
+      <div className="page-body space-y-4 py-6">
         <PastExamRunner year={year} yearLabel={label} questions={questions} />
 
         <p className="text-xs leading-relaxed text-gray-500">
@@ -62,7 +61,6 @@ export default async function PastExamYearPage({ params }: Props) {
         </p>
       </div>
 
-      <BottomNav />
     </main>
   );
 }

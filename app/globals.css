@@ -159,51 +159,6 @@ html[data-theme="ice"] {
   --emph-bar: 4px;
 }
 
-/* ナビ（スマホの下部バー / PC の左サイドバー）のダーク */
-html[data-theme="dark"] nav[data-app-nav] {
-  border-color: #2a3a4f;
-  background: rgb(15 23 34 / 0.95);
-}
-
-html[data-theme="dark"] nav[data-app-nav] > div {
-  color: #eef3fa;
-}
-
-html[data-theme="dark"] nav[data-app-nav] > div > span:first-child {
-  background: #eef3fa;
-  color: #0f1722;
-}
-
-html[data-theme="dark"] nav[data-app-nav] a {
-  color: #b8c6d8;
-}
-
-html[data-theme="dark"] nav[data-app-nav] a[aria-current="page"] {
-  color: #eef3fa;
-}
-
-html[data-theme="dark"] nav[data-app-nav] a[aria-current="page"] > span {
-  background: #22355a;
-}
-
-@media (min-width: 1024px) {
-  html[data-theme="dark"] nav[data-app-nav] {
-    background: #121c29;
-  }
-
-  html[data-theme="dark"] nav[data-app-nav] a:hover {
-    background: #1e2b3d;
-  }
-
-  html[data-theme="dark"] nav[data-app-nav] a[aria-current="page"] {
-    background: #22355a;
-  }
-
-  html[data-theme="dark"] nav[data-app-nav] a[aria-current="page"] > span {
-    background: transparent;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
@@ -228,23 +183,221 @@ p, li, dd {
   text-wrap: pretty;
 }
 
-/* デスクトップでは下部ナビが左サイドバーになるので、その幅だけ本文を右へずらす */
-@media (min-width: 1024px) {
-  body:has(nav[data-app-nav]) {
-    padding-left: 15rem;
+/* ───────── アプリの枠（components/shell）と、その中のページの配置 ───────── */
+
+:root {
+  --shell-header: 3.5rem;
+  --shell-rail: 4.5rem;
+  --shell-column: 12.5rem;
+  /* 画面の下に留まるバー（.paging-bar / .page-actions）を、スマホの下部バーの上へ逃がす高さ */
+  --app-nav-height: 0px;
+  /* 上に留まる部品（.sticky の見出しなど）の位置 */
+  --app-header-height: 0px;
+}
+
+html:has([data-app-shell]) {
+  --app-header-height: var(--shell-header);
+  scroll-padding-top: var(--shell-header);
+}
+
+body:has([data-app-shell]) {
+  padding-top: var(--shell-header);
+}
+
+body:has([data-app-shell]) main {
+  min-height: calc(100dvh - var(--shell-header));
+  padding-bottom: calc(var(--app-nav-height) + 2rem);
+}
+
+/* 右下のボタン欄がある画面では、本文が短くても画面の下端に付ける */
+body:has([data-app-shell]) main:has([data-page-actions]) {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--app-nav-height);
+}
+
+main > .page-body:has(> [data-page-actions]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+
+@media (max-width: 1023.98px) {
+  html:has([data-app-shell]) {
+    --app-nav-height: calc(61px + env(safe-area-inset-bottom, 0px));
   }
 }
 
-/* 解説・確認問題の「次へ」を画面下に留めるバー（components/learn/slidePaging.tsx）。
-   下部ナビ（BottomNav）がある画面では、その高さだけ上に付ける。 */
-:root {
-  --app-nav-height: 0px;
-}
-@media (max-width: 1023.98px) {
-  body:has(nav[data-app-nav]) {
-    --app-nav-height: calc(71px + env(safe-area-inset-bottom, 0px));
+@media (min-width: 1024px) {
+  body:has([data-app-shell]) {
+    padding-left: calc(var(--shell-rail) + var(--shell-column));
   }
 }
+
+/* 本文の幅。狭い画面では中央、枠のある広い画面では見出しと左端をそろえる */
+.page-body {
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.page-body-wide {
+  max-width: 74rem;
+}
+
+@media (min-width: 1024px) {
+  .page-body {
+    max-width: 52rem;
+    margin-inline: 0;
+    padding-inline: 2rem;
+  }
+
+  .page-body-wide {
+    max-width: 74rem;
+  }
+
+  /* ボタン欄は、本文の幅によらず画面の右下の同じ位置に置く */
+  .page-body:has(> [data-page-actions]) {
+    max-width: 74rem;
+  }
+
+  .page-body:not(.page-body-wide) > :not([data-page-actions]) {
+    width: 100%;
+    max-width: 48rem;
+  }
+}
+
+.page-header {
+  padding: 0.875rem 1rem 0;
+  border-bottom: 1px solid var(--color-gray-200);
+  background: var(--panel-bg);
+}
+
+/* タブが無いときは、見出しの下に余白を残す */
+.page-header > .mochit-panel {
+  padding-bottom: 0.875rem;
+}
+
+@media (min-width: 1024px) {
+  .page-header {
+    padding: 1.125rem 2rem 0;
+  }
+
+  .page-header > .mochit-panel {
+    max-width: 70rem;
+    padding-bottom: 1.125rem;
+  }
+}
+
+.page-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin: -0.25rem -0.5rem 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+/* セクション内のリンクは、左の2列目が出ている幅では重ねて出さない */
+@media (min-width: 1024px) {
+  .page-tabs-section {
+    display: none;
+  }
+}
+
+.page-tab {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  color: var(--color-gray-600);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.page-tab:hover {
+  color: var(--color-gray-900);
+}
+
+.page-tab:is([aria-current="page"], [aria-pressed="true"]) {
+  border-bottom-color: var(--color-brand-600);
+  color: var(--color-brand-700);
+  font-weight: 600;
+}
+
+.page-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* 主ボタンと副ボタン。右下にそろえ、本文が長いときは画面の下に留める */
+.page-actions {
+  position: sticky;
+  bottom: var(--app-nav-height);
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem 1rem;
+  margin-top: auto;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--color-gray-200);
+  background: var(--background);
+}
+
+.page-actions-note {
+  min-width: 0;
+  margin-right: auto;
+  color: var(--color-gray-600);
+  font-size: 0.8125rem;
+}
+
+.page-actions-buttons {
+  display: flex;
+  min-width: 0;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.page-actions-buttons > * {
+  white-space: nowrap;
+}
+
+@media (max-width: 639.98px) {
+  .page-actions {
+    padding-block: 0.5rem;
+  }
+
+  .page-actions-note {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .page-actions-buttons > * {
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 374.98px) {
+  .page-actions-buttons > * {
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .page-actions-buttons svg {
+    display: none;
+  }
+}
+
+/* 解説・確認問題の「次へ」を画面下に留めるバー（components/learn/slidePaging.tsx） */
 .paging-bar {
   position: sticky;
   bottom: var(--app-nav-height);

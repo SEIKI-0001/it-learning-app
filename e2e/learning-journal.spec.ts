@@ -20,6 +20,7 @@ test('journal months, filters, unread CTA, stored detail and mobile layout',asyn
  await page.route('**/api/journal**',async route=>{
   const url=new URL(route.request().url()),method=route.request().method();
   if(url.pathname.endsWith('/view')){viewed++;const r=records.find(r=>url.pathname.includes(r.id));if(r)r.first_viewed_at='2026-09-27T00:00Z';return route.fulfill({json:{ok:true}});}
+  if(url.pathname==='/api/journal/unread')return route.fulfill({json:{weekly:weekly.first_viewed_at?null:{id:weekly.id,periodStart:weekly.period_start,periodEnd:weekly.period_end}}});
   if(url.pathname==='/api/journal'&&method==='POST')return route.fulfill({json:{ok:true,pending:false}});
   if(url.pathname==='/api/journal'){const m=url.searchParams.get('month'),t=url.searchParams.get('type');return route.fulfill({json:{records:records.filter(r=>r.period_end.startsWith(m!)&&(t==='all'||r.record_type===t)),months:['2026-09','2026-08'],unread:weekly.first_viewed_at?null:{id:weekly.id,month:'2026-09'}}});}
   const r=records.find(r=>url.pathname.endsWith(r.id));return route.fulfill({json:{record:r}});
@@ -27,21 +28,23 @@ test('journal months, filters, unread CTA, stored detail and mobile layout',asyn
  // 画面は「今月」を初期表示する。フィクスチャの月（2026年9月）に時計を固定し、実行日に左右されないようにする。
  await page.clock.setFixedTime(new Date('2026-09-27T09:00:00+09:00'));
  await page.setViewportSize({width:390,height:844});await page.goto('/journal');
- await expect(page.getByText('今週の振り返りが届いています')).toBeVisible();
- await expect(page.getByRole('link',{name:'進捗',exact:true})).toBeVisible();
+ // 新しい週間レポートは、一覧の文ではなくナビのバッジとお知らせで知らせる。
+ const bell=page.getByRole('button',{name:/^お知らせ/});
+ await expect(page.getByRole('link',{name:'進捗 （未読の週間レポート）'})).toBeVisible();
+ await expect(page.getByText('NEW',{exact:true})).toHaveCount(1);
  expect(viewed).toBe(0);
  await page.getByRole('button',{name:'すべて',exact:true}).click();
- await expect(page.getByText('今週の振り返りが届いています')).toBeVisible();
  await page.screenshot({path:'/tmp/learning-journal-mobile.png',fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
  await page.getByRole('button',{name:'節目',exact:true}).click();await expect(page.getByLabel('学習の歩み').getByRole('link')).toHaveCount(1);
  await page.getByRole('button',{name:'すべて',exact:true}).click();
  await page.getByLabel('表示する月').selectOption('2026-08');await expect(page.getByLabel('学習の歩み').getByRole('link')).toHaveCount(1);
- await page.getByRole('link',{name:'レポートを見る →',exact:true}).click();
- await expect(page.getByRole('heading',{name:'週次の振り返り',exact:true})).toBeVisible();
+ await bell.click();await page.getByRole('link',{name:/新しい週間レポートが届いています/}).click();
+ await expect(page.getByRole('heading',{name:'週間レポート',exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:'分野別の取り組み'})).toBeVisible();
  await expect.poll(()=>viewed).toBe(1);
- await page.getByRole('link',{name:'← 学習の記録'}).click();await expect(page.getByText('NEW',{exact:true})).toHaveCount(0);
+ await expect(page.getByRole('link',{name:'進捗',exact:true})).toBeVisible();
+ await page.getByRole('main').getByRole('link',{name:'学習の記録'}).first().click();await expect(page.getByText('NEW',{exact:true})).toHaveCount(0);
  await page.setViewportSize({width:1280,height:900});await page.screenshot({path:'/tmp/learning-journal-desktop.png',fullPage:true});
  expect(errors).toEqual([]);
 });

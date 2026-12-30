@@ -93,10 +93,6 @@ html[data-theme="calm"] .bg-white {
   background-color: #fbfcfa;
 }
 
-html[data-theme="calm"] nav[data-app-nav] {
-  background: #fbfcfa;
-}
-
 /* 読んでいる横で動くものを止める */
 html[data-theme="calm"] .mochit-companion :is(.mochit-idle, .floating-mochit-body) {
   animation: none;

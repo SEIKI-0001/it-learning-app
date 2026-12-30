@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import CheckpointExamRunner from "@/components/checkpoint/CheckpointExamRunner";
 import PageHeader from "@/components/ui/PageHeader";
-import BottomNav from "@/components/BottomNav";
 import {
   getAllCheckpointExams,
   getCheckpointExamDefinition,
@@ -21,18 +20,16 @@ export default async function CheckpointExamPage({
   if (!checkpoint) notFound();
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
         back={{ href: "/plan", label: "学習計画へ" }}
-        tone="brand"
         eyebrow="分野まとめテスト"
         title={checkpoint.title}
         description={checkpoint.description}
       />
-      <div className="mx-auto w-full max-w-3xl px-4 py-6">
+      <div className="page-body py-6">
         <CheckpointExamRunner checkpointId={checkpoint.id} />
       </div>
-      <BottomNav />
     </main>
   );
 }

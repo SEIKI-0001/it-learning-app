@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import BottomNav from "@/components/BottomNav";
 import PageHeader from "@/components/ui/PageHeader";
 import { buttonClass } from "@/components/ui/Button";
 import { cardClass } from "@/components/ui/Card";
@@ -22,14 +21,13 @@ export default function ThemeExamListPage() {
   });
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
-        back={{ href: "/more", label: "その他" }}
         title="総まとめ試験"
         description="章の内容を横断して、本試験に近い形式で解きます。確認パックで各トピックを固めたあとの仕上げに使ってください。"
       />
 
-      <div className="mx-auto w-full max-w-3xl space-y-3 px-4 py-6">
+      <div className="page-body space-y-3 py-6">
         {exams.map(({ exam, theme }) => {
           const count = resolveThemeExamQuestions(exam).length;
           return (
@@ -52,7 +50,6 @@ export default function ThemeExamListPage() {
         })}
       </div>
 
-      <BottomNav />
     </main>
   );
 }

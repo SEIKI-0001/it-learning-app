@@ -2,7 +2,6 @@
 
 import { createElement, useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import Link from "next/link";
-import BottomNav from "@/components/BottomNav";
 import PageHeader from "@/components/ui/PageHeader";
 import { buttonClass } from "@/components/ui/Button";
 import { cardClass } from "@/components/ui/Card";
@@ -136,14 +135,13 @@ export default function ExplainClient() {
   }
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
         title="3D模型で解説（β）"
         description="知りたい仕組みを入力すると、模型を動かしながら解説します。"
-        back={{ href: "/more", label: "その他" }}
       />
 
-      <div className="mx-auto w-full max-w-3xl space-y-4 px-3 pt-4 md:px-4">
+      <div className="page-body space-y-4 pt-4">
         <form onSubmit={onSubmit} className={cardClass("p-4")}>
           <label htmlFor="explain-question" className="text-sm font-bold text-gray-900">
             どの仕組みを見たいですか？
@@ -208,7 +206,6 @@ export default function ExplainClient() {
             <GeneratedResult key={state.question} result={state.result} />
           ))}
       </div>
-      <BottomNav />
     </main>
   );
 }

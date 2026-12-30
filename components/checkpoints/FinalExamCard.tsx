@@ -52,13 +52,13 @@ export default function FinalExamCard({
             {FINAL_EXAM_STATE_SHORT[finalExamState(gate)]}
           </span>
         </div>
-        <h1 className="mt-2 text-xl font-bold">
+        <h2 className="mt-2 text-xl font-bold">
           <Icon
             name={gate.finalExamUnlocked ? "flame" : checkpointIcon(checkpoint.id)}
             className="mr-1.5 inline-block h-4 w-4 align-[-2px] text-gray-500"
           />
           {checkpoint.title}
-        </h1>
+        </h2>
         <p
           className={`mt-1 text-sm ${
             gate.finalExamUnlocked ? "text-white/90" : "text-gray-500"

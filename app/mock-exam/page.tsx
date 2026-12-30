@@ -45,10 +45,10 @@ import TopicQuiz from "@/components/learn/TopicQuiz";
 import PageHeader from "@/components/ui/PageHeader";
 import Icon from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
-import BottomNav from "@/components/BottomNav";
 import LoadingScreen from "@/components/LoadingScreen";
 import RecordingLockNotice from "@/components/billing/RecordingLockNotice";
 import { getLessonHref } from "@/lib/learningCatalog";
+import PageActions from "@/components/ui/PageActions";
 
 const FIELDS: TopicField[] = ["strategy", "management", "technology"];
 
@@ -389,9 +389,8 @@ export default function MockExamPage() {
   }
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
-        back={{ href: "/progress", label: "進捗へ戻る" }}
         title="本番形式 100問模試"
         description="現行試験（2027年3月まで）の3分野の配分で出題。結果は分野別の見直しに使えます。"
         mochit={{
@@ -400,7 +399,7 @@ export default function MockExamPage() {
         }}
       />
 
-      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6">
+      <div className="page-body space-y-6 py-6">
         {persistenceError && (
           <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
             {persistenceError}
@@ -438,15 +437,6 @@ export default function MockExamPage() {
                 </div>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={() => void startExam()}
-              disabled={starting || pendingFinalization !== null}
-              className={buttonClass("primary", "lg", "mt-4 w-full")}
-            >
-              模試を始める
-              <Icon name="arrow-right" className="h-5 w-5" />
-            </button>
           </section>
         )}
 
@@ -515,34 +505,52 @@ export default function MockExamPage() {
                 <p className="mt-1 text-sm leading-relaxed text-gray-600">{insights.message}</p>
               </div>
             )}
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <Link
-                href={
-                  insights?.primaryTopicId
-                    ? getLessonHref(insights.primaryTopicId, {
-                        from: "review",
-                        activity: "review",
-                        anchor: "lesson-quiz",
-                      })
-                    : "/review"
-                }
-                className={buttonClass("primary", "md")}
-              >
-                復習する
-              </Link>
-              <button
-                type="button"
-                onClick={() => void startExam()}
-                disabled={starting || pendingFinalization !== null}
-                className={buttonClass("soft", "md")}
-              >
-                もう一度挑戦
-              </button>
-            </div>
           </section>
         )}
+
+        {!exam && !result && (
+          <PageActions>
+            <Link href="/past-exams" className={buttonClass("secondary", "lg")}>
+              過去問で試す
+            </Link>
+            <button
+              type="button"
+              onClick={() => void startExam()}
+              disabled={starting || pendingFinalization !== null}
+              className={buttonClass("primary", "lg")}
+            >
+              模試を始める
+              <Icon name="arrow-right" />
+            </button>
+          </PageActions>
+        )}
+        {result && (
+          <PageActions>
+            <button
+              type="button"
+              onClick={() => void startExam()}
+              disabled={starting || pendingFinalization !== null}
+              className={buttonClass("secondary", "lg")}
+            >
+              もう一度挑戦
+            </button>
+            <Link
+              href={
+                insights?.primaryTopicId
+                  ? getLessonHref(insights.primaryTopicId, {
+                      from: "review",
+                      activity: "review",
+                      anchor: "lesson-quiz",
+                    })
+                  : "/review"
+              }
+              className={buttonClass("primary", "lg")}
+            >
+              復習する
+            </Link>
+          </PageActions>
+        )}
       </div>
-      <BottomNav />
     </main>
   );
 }

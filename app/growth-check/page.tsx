@@ -41,7 +41,6 @@ import {
 import TopicQuiz from "@/components/learn/TopicQuiz";
 import GrowthEvidenceList from "@/components/growth/GrowthEvidenceList";
 import GrowthComparisonResult from "@/components/growth/GrowthComparisonResult";
-import BottomNav from "@/components/BottomNav";
 import LoadingScreen from "@/components/LoadingScreen";
 import PageHeader from "@/components/ui/PageHeader";
 import { buttonClass } from "@/components/ui/Button";
@@ -146,13 +145,13 @@ export default function GrowthCheckPage() {
   // 比較材料が何も無い場合。
   if (evidence.length === 0 && challenge.length === 0) {
     return (
-      <main className="min-h-screen pb-24">
+      <main>
         <PageHeader
           back={{ href: "/today", label: "今日の学習へ" }}
           title="ここまでの成長"
           description="これまでの学習記録から、以前と現在をくらべます。"
         />
-        <div className="mx-auto w-full max-w-3xl px-4 py-6">
+        <div className="page-body py-6">
           <div className="rounded-xl border border-gray-200 bg-white p-6 text-center">
             <Icon name="clock" className="mx-auto h-7 w-7 text-gray-400" />
             <p className="mt-3 text-base font-semibold text-gray-900">
@@ -166,19 +165,18 @@ export default function GrowthCheckPage() {
             </Link>
           </div>
         </div>
-        <BottomNav />
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
         back={{ href: "/today", label: "今日の学習へ" }}
         title="ここまでの成長"
         description="これまでの学習記録から、以前と現在をくらべます。"
       />
-      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6">
+      <div className="page-body space-y-6 py-6">
         <GrowthEvidenceList evidence={evidence} />
 
         {comparison && <GrowthComparisonResult comparison={comparison} />}
@@ -238,7 +236,6 @@ export default function GrowthCheckPage() {
           チェックポイントの達成条件は、通常の学習と復習で進みます。
         </p>
       </div>
-      <BottomNav />
     </main>
   );
 }

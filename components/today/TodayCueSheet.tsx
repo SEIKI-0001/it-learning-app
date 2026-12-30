@@ -4,7 +4,7 @@
 // いまやる1件だけを開いて、その理由をモチットが話す。
 // 行の完了は実際の解答（lib/questRoute の isTaskDoneToday）で決まり、ここでは操作させない。
 
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import Link from "next/link";
 import Mochit from "@/components/mochit/Mochit";
 import { getTopic } from "@/lib/content";
@@ -40,31 +40,26 @@ function CheckMark() {
   );
 }
 
-function StartArrow() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden>
-      <path d="M7.5 4.5l5.5 5.5-5.5 5.5" />
-    </svg>
-  );
-}
-
 export default function TodayCueSheet({
   slots,
   primary,
   hrefFor,
   aiGradingHrefFor,
+  startRef,
 }: {
   slots: TodaySlot[];
   /** 今日の最優先。突破試験のときは進行表の先頭に1行足す。 */
   primary: TodayPrimaryAction | null;
   hrefFor: (slot: TodaySlot) => string;
   aiGradingHrefFor: (slot: TodaySlot) => string | null;
+  /** 画面右下の開始ボタン（app/today）。完了したあと、モチットがここを見る */
+  startRef: RefObject<HTMLAnchorElement | null>;
 }) {
   const doneCount = slots.filter((slot) => slot.state === "done").length;
   // 画面を開いた時点の完了数。これより増えたときだけモチットに完了を喜ばせる。
   const [baselineDone] = useState(doneCount);
   // 常駐モチットに「いまの1件」と「次に押すボタン」を控えめに見てもらう（表示だけ・判定は変えない）。
-  const { primaryRef, ctaRef } = useTodayMochitAttention();
+  const primaryRef = useTodayMochitAttention(startRef);
   const mochitEvent =
     doneCount > baselineDone ? { type: "taskComplete" as const, id: doneCount } : null;
 
@@ -88,7 +83,9 @@ export default function TodayCueSheet({
             <span className={s.mark} aria-hidden />
             <div className={s.cueBody}>
               <div ref={primaryRef} className={s.cueLine}>
-                <p className={s.cueTitle}>{finalExam.title}</p>
+                <Link href={finalExam.href} className={`${s.cueTitle} ${s.cueTitleLink}`}>
+                  {finalExam.title}
+                </Link>
                 {finalExam.questionCount !== null && (
                   <span className={s.cueMinutes}>
                     <span className={s.mono}>{finalExam.questionCount}</span>問
@@ -110,12 +107,6 @@ export default function TodayCueSheet({
                   />
                   <p className={s.bubble}>{finalExam.reasonLabel}。いまなら挑戦できます。</p>
                 </div>
-                <div className={s.nowActions}>
-                  <Link ref={ctaRef} href={finalExam.href} className={s.start}>
-                    突破試験に挑戦する
-                    <StartArrow />
-                  </Link>
-                </div>
               </div>
             </div>
           </li>
@@ -136,11 +127,6 @@ export default function TodayCueSheet({
                   : "今日の学習の続きです。";
           const aiGradingHref = task ? null : aiGradingHrefFor(slot);
           const href = task ? task.href : hrefFor(slot);
-          const ctaLabel = task
-            ? task.ctaLabel
-            : slot.kind === "review"
-              ? "復習を始める"
-              : "レッスンを始める";
           return (
             <li key={slot.id} className={s.cue} data-state={state} data-kind={slot.kind}>
               <span className={s.offset}>{formatOffset(slot.start)}</span>
@@ -149,13 +135,9 @@ export default function TodayCueSheet({
               </span>
               <div className={s.cueBody}>
                 <div ref={state === "now" ? primaryRef : undefined} className={s.cueLine}>
-                  {state === "now" ? (
-                    <p className={s.cueTitle}>{slot.title}</p>
-                  ) : (
-                    <Link href={href} className={`${s.cueTitle} ${s.cueTitleLink}`}>
-                      {slot.title}
-                    </Link>
-                  )}
+                  <Link href={href} className={`${s.cueTitle} ${s.cueTitleLink}`}>
+                    {slot.title}
+                  </Link>
                   <span className={s.cueMinutes}>
                     <span className={s.mono}>{slot.minutes}</span>分
                   </span>
@@ -180,10 +162,6 @@ export default function TodayCueSheet({
                       <p className={s.bubble}>{spokenReason(reason)}</p>
                     </div>
                     <div className={s.nowActions}>
-                      <Link ref={ctaRef} href={href} className={s.start} data-kind={slot.kind}>
-                        {ctaLabel}
-                        <StartArrow />
-                      </Link>
                       <span className={s.nowHint}>
                         {task ? (
                           task.detail
@@ -219,29 +197,17 @@ export default function TodayCueSheet({
                   ? "今日のぶん、完了"
                   : "おわり"}
             </p>
-            {(allDone || slots.length === 0) && (
-              <>
-                {allDone && (
-                  <div className={s.mochitSay}>
-                    <Mochit
-                      size="small"
-                      state="happy"
-                      screenContext="today"
-                      event={mochitEvent}
-                      className={s.mochitFigure}
-                    />
-                    <p className={s.bubble}>今日のぶん、おつかれさま。この調子で明日も続けよう。</p>
-                  </div>
-                )}
-                <div className={s.finishActions}>
-                  <Link href="/review" className={s.textLink}>
-                    復習をもう少しやる
-                  </Link>
-                  <Link href="/learn" className={s.textLink}>
-                    テーマから選ぶ
-                  </Link>
-                </div>
-              </>
+            {allDone && (
+              <div className={s.mochitSay}>
+                <Mochit
+                  size="small"
+                  state="happy"
+                  screenContext="today"
+                  event={mochitEvent}
+                  className={s.mochitFigure}
+                />
+                <p className={s.bubble}>今日のぶん、おつかれさま。この調子で明日も続けよう。</p>
+              </div>
             )}
           </div>
         </li>

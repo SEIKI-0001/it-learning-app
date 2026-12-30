@@ -8,15 +8,15 @@ import { useStudyContext } from "@/lib/useStudyContext";
 import { buildWeeklyReportFacts } from "@/lib/weeklyReportFacts";
 import PageHeader from "@/components/ui/PageHeader";
 import WeeklyReportView from "@/components/report/WeeklyReportView";
-import BottomNav from "@/components/BottomNav";
 import LoadingScreen from "@/components/LoadingScreen";
+import { buttonClass } from "@/components/ui/Button";
 
 function formatDay(iso: string): string {
   const [, m, d] = iso.split("-");
   return `${Number(m)}/${Number(d)}`;
 }
 
-// 週間レポート。進捗画面からリンクで遷移する(常時表示はしない)。
+// 直近7日の週間レポート。保存済みの未読レポートがあるときは、左ナビの「週間レポート」が /journal/<id> を直接開く。
 // 数値はここで確定し(lib/weeklyReportFacts)、文章は AI またはテンプレートで添える。
 export default function ReportPage() {
   const router = useRouter();
@@ -37,19 +37,21 @@ export default function ReportPage() {
   }
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
-        back={{ href: "/progress", label: "進捗にもどる" }}
         title="週間レポート"
         description={`${formatDay(facts.period.start)}〜${formatDay(facts.period.end)} の1週間をふりかえります。`}
+        actions={
+          <Link href="/journal" className={buttonClass("secondary", "sm")}>
+            過去の記録を見る
+          </Link>
+        }
       />
 
-      <div className="mx-auto w-full max-w-2xl px-4 py-6">
-        <p className="mb-5 text-sm"><Link href="/journal" className="text-brand-700 underline underline-offset-4">学習の記録で、過去の振り返りを読む →</Link></p>
+      <div className="page-body py-6">
         <WeeklyReportView facts={facts} />
       </div>
 
-      <BottomNav />
     </main>
   );
 }

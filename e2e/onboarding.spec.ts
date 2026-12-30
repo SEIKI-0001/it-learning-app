@@ -34,9 +34,12 @@ test("a new learner can complete onboarding and open today's learning", async ({
   await expect(guide).not.toBeVisible();
   await expect(page).toHaveURL(/\/today$/);
   await expect(page.getByRole("heading", { name: "今日の学習" })).toBeVisible();
-  const bottomNav = page.getByRole("navigation", { name: "メインナビゲーション" });
-  await expect(bottomNav.getByRole("link")).toHaveCount(5);
-  await expect(bottomNav.getByRole("link", { name: /その他/ })).toBeVisible();
+  // 表示されているのは、幅に応じて左のアイコン列か下部バーのどちらか1つだけ。
+  const mainNav = page.getByRole("navigation", { name: "メインナビゲーション" });
+  await expect(mainNav).toHaveCount(1);
+  for (const name of ["今日", "学ぶ", "演習", "進捗", "単語帳"]) {
+    await expect(mainNav.getByRole("link", { name: new RegExp(`^${name}`) })).toBeVisible();
+  }
   await page.goto("/");
   await expect(page).toHaveURL(/\/today$/);
 

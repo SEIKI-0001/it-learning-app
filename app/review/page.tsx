@@ -9,11 +9,11 @@ import { getReviewItemsForUser, getTopic } from "@/lib/content";
 import { snoozeTopicReview } from "@/lib/study";
 import { getUserId, saveProgressToDb } from "@/lib/userSession";
 import { getLessonHref, getLessonLocation } from "@/lib/learningCatalog";
-import BottomNav from "@/components/BottomNav";
 import LoadingScreen from "@/components/LoadingScreen";
 import PageHeader from "@/components/ui/PageHeader";
 import { buttonClass } from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
+import PageActions from "@/components/ui/PageActions";
 
 type ReviewGroup = "scheduled" | "incorrect" | "weakness";
 
@@ -84,8 +84,10 @@ export default function ReviewPage() {
     if (userId) void saveProgressToDb(userId, next.progress);
   }
 
+  const firstItem = groupedItems.flatMap(({ items }) => items)[0] ?? null;
+
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
         title="復習"
         description="間違えた問題や、忘れかけているレッスンを学び直します。"
@@ -96,15 +98,12 @@ export default function ReviewPage() {
         }
       />
 
-      <div className="mx-auto w-full max-w-3xl space-y-8 px-4 py-6">
+      <div className="page-body space-y-8 py-6">
         {reviewItems.length === 0 ? (
           <section className="rounded-xl bg-white p-8 text-center border border-gray-200">
             <Icon name="rotate" className="mx-auto h-6 w-6 text-gray-300" />
             <h2 className="mt-3 text-base font-semibold text-gray-900">いまは復習対象がありません</h2>
             <p className="mt-1 text-sm text-gray-500">学習後に、必要なレッスンをここへ自動で追加します。</p>
-            <Link href="/learn" className={buttonClass("primary", "lg", "mt-5")}>
-              テーマから学ぶ
-            </Link>
           </section>
         ) : (
           groupedItems.map(({ group, items }) => {
@@ -137,7 +136,7 @@ export default function ReviewPage() {
                           </Link>
                           <Link
                             href={getLessonHref(topic.id, { from: "review", activity: "quiz", anchor: "lesson-quiz" })}
-                            className={buttonClass("primary")}
+                            className={buttonClass("secondary")}
                           >
                             問題に挑戦
                           </Link>
@@ -166,8 +165,26 @@ export default function ReviewPage() {
             );
           })
         )}
+
+        <PageActions>
+          {firstItem && (
+            <Link href="/past-exams/drill?stage=retry-wrong&count=10" className={buttonClass("secondary", "lg")}>
+              過去問の解き直し
+            </Link>
+          )}
+          <Link
+            href={
+              firstItem
+                ? getLessonHref(firstItem.topicId, { from: "review", activity: "quiz", anchor: "lesson-quiz" })
+                : "/learn"
+            }
+            className={buttonClass("primary", "lg")}
+          >
+            {firstItem ? "上から復習を始める" : "テーマから学ぶ"}
+            <Icon name="arrow-right" />
+          </Link>
+        </PageActions>
       </div>
-      <BottomNav />
     </main>
   );
 }

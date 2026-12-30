@@ -93,6 +93,26 @@ html[data-theme="mochit"] .mochit-band {
   border-bottom: var(--mochit-stroke);
 }
 
+/* 枠のあるページでは、帯の左右の余白とタブは globals.css の .page-header に合わせる */
+html[data-theme="mochit"] .page-header.mochit-band {
+  padding: 18px 1rem 0;
+}
+
+html[data-theme="mochit"] .page-header > .mochit-panel {
+  padding: 0 0 18px;
+}
+
+html[data-theme="mochit"] .page-tab:is([aria-current="page"], [aria-pressed="true"]) {
+  border-bottom-width: 4px;
+  font-weight: 900;
+}
+
+@media (min-width: 1024px) {
+  html[data-theme="mochit"] .page-header.mochit-band {
+    padding: 24px 2rem 0;
+  }
+}
+
 html[data-theme="mochit"] .mochit-panel {
   padding: 0 6px;
   border: 0;
@@ -343,41 +363,6 @@ html[data-theme="mochit"] fieldset div.rounded-lg.border.bg-white,
 html[data-theme="mochit"] section > div.rounded-lg.border.bg-white {
   border: 2px solid var(--mochit-ink);
   border-radius: 18px;
-}
-
-/* ───────── ナビ ───────── */
-
-html[data-theme="mochit"] nav[data-app-nav] {
-  border-color: var(--mochit-ink);
-  border-top-width: 2.5px;
-  background: #fff;
-}
-
-html[data-theme="mochit"] nav[data-app-nav] a[aria-current="page"] {
-  font-weight: 900;
-}
-
-html[data-theme="mochit"] nav[data-app-nav] a > span:first-child {
-  border-radius: 99px;
-}
-
-html[data-theme="mochit"] nav[data-app-nav] a[aria-current="page"] > span:first-child {
-  background: var(--mochit-mint);
-}
-
-@media (min-width: 1024px) {
-  html[data-theme="mochit"] nav[data-app-nav] {
-    border-top-width: 0;
-    border-right-width: 2.5px;
-  }
-
-  html[data-theme="mochit"] nav[data-app-nav] a {
-    border-radius: 99px;
-  }
-
-  html[data-theme="mochit"] nav[data-app-nav] a[aria-current="page"] {
-    background: var(--mochit-mint);
-  }
 }
 
 /* 見出しのモチットが見えているあいだは常駐を隠す。集中タイマーの表示中は残す */

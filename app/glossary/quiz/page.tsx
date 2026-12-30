@@ -1,11 +1,10 @@
-import PageHeader from "@/components/ui/PageHeader";
 import QuizDeck, { type QuizMode } from "@/components/wordlist/QuizDeck";
-import BottomNav from "@/components/BottomNav";
 import RecordingLockNotice from "@/components/billing/RecordingLockNotice";
 import { getWord } from "@/lib/wordlist";
 import { getTopic } from "@/lib/content";
 import { topicWordIds } from "@/data/topicWordLinks";
 import { MAX_ACTIVITY_IDS } from "@/lib/todayActivitySpec";
+import PageHeader from "@/components/ui/PageHeader";
 
 // 英略語の4択確認モード。?mode=all|weak|today で出題プールを切り替える。
 // ?mode=task&ids=dns,dhcp は Today の単語タスク: 指定した単語だけを1語1問で出す
@@ -61,13 +60,13 @@ export default async function WordlistQuizPage({
   const title = topicOnly ? `${topic.title}の関連用語` : MODE_TITLE[mode];
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
         back={fromToday ? { href: "/today", label: "今日の学習" } : { href: "/glossary", label: "単語帳" }}
         title={title}
       />
 
-      <div className="mx-auto w-full max-w-3xl px-4 py-6">
+      <div className="page-body py-6">
         <RecordingLockNotice variant="compact" className="mb-3" />
         <QuizDeck
           mode={mode}
@@ -77,7 +76,6 @@ export default async function WordlistQuizPage({
         />
       </div>
 
-      <BottomNav />
     </main>
   );
 }

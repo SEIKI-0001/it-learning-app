@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import PageActions from "@/components/ui/PageActions";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { AppState, StudyStyle, UserProfile } from "@/types";
@@ -181,15 +183,14 @@ function SettingsForm({
   }
 
   return (
-    <main className="min-h-screen">
+    <main>
       <PageHeader
-        back={{ href: "/more", label: "その他" }}
         title="学習プランの設定"
         description="試験日や学習時間はいつでも変更できます。"
         mochit={{ say: "試験日と使える時間を教えてね。あとから何度でも変えられるよ。" }}
       />
 
-      <div className="mx-auto w-full max-w-3xl px-4 py-6">
+      <div className="page-body py-6">
         <div className="space-y-7">
           <AccountLinkSettings />
           {/* 試験予定日 */}
@@ -334,27 +335,28 @@ function SettingsForm({
             {saveError}
           </p>
         )}
-        <button
-          type="button"
-          onClick={() => void handleSave()}
-          disabled={saved || saving}
-          className={buttonClass(
-            "primary",
-            "lg",
-            `${saveError ? "mt-3" : "mt-9"} w-full disabled:opacity-60`,
-          )}
-        >
-          {saved ? (
-            "保存しました"
-          ) : saving ? (
-            "保存中…"
-          ) : (
-            <>
-              <Icon name="save" className="h-5 w-5" />
-              変更を保存
-            </>
-          )}
-        </button>
+        <PageActions note="変更は保存すると学習計画に反映されます">
+          <Link href="/plan" className={buttonClass("secondary", "lg")}>
+            計画を見る
+          </Link>
+          <button
+            type="button"
+            onClick={() => void handleSave()}
+            disabled={saved || saving}
+            className={buttonClass("primary", "lg")}
+          >
+            {saved ? (
+              "保存しました"
+            ) : saving ? (
+              "保存中…"
+            ) : (
+              <>
+                <Icon name="save" />
+                変更を保存
+              </>
+            )}
+          </button>
+        </PageActions>
       </div>
     </main>
   );

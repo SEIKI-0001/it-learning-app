@@ -527,7 +527,7 @@ export default function FloatingMochit({ reducedMotion, presentation }: Props) {
         ? { emotion: acceptedReaction.type === "incorrect" ? "thinking" : "happy" }
         : undefined;
 
-  // 足元の集中タイマー。画面下端（BottomNav の手前）で足元に置けない時は頭の上に出す
+  // 足元の集中タイマー。画面下端（下部バーの手前）で足元に置けない時は頭の上に出す
   const chipPlacement =
     position.y + FLOATING_MOCHIT_HIT_SIZE + FOCUS_CHIP_CLEARANCE_PX >
     viewportMetrics.height - viewportMetrics.bottomClearance

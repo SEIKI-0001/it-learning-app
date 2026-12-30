@@ -8,13 +8,19 @@ export const FLOATING_MOCHIT_HIT_SIZE = 108;
 export const FLOATING_MOCHIT_RENDER_SIZE = 84;
 export const FLOATING_MOCHIT_VIEWPORT_MARGIN = 16;
 export const FLOATING_MOCHIT_BOTTOM_NAV_HEIGHT = 64;
+/** アプリのヘッダー（globals.css の --shell-header）と、右下のボタン欄（.page-actions）の高さ */
+export const FLOATING_MOCHIT_SHELL_HEADER_HEIGHT = 56;
+export const FLOATING_MOCHIT_ACTION_BAR_HEIGHT = 72;
 export const FLOATING_MOCHIT_MOBILE_BREAKPOINT = 768;
+export const FLOATING_MOCHIT_SHELL_NAV_BREAKPOINT = 1024;
 
 export type FloatingViewportMetrics = {
   width: number;
   height: number;
   margin: number;
   bottomClearance: number;
+  /** 上部に固定されたアプリのヘッダーの高さ */
+  topClearance?: number;
 };
 
 export type FloatingOverlayAnchor = {
@@ -129,15 +135,19 @@ export function getFloatingMochitViewportMetrics(
 ): FloatingViewportMetrics {
   const width = win.visualViewport?.width ?? win.innerWidth;
   const height = win.visualViewport?.height ?? win.innerHeight;
-  const mobile = width < FLOATING_MOCHIT_MOBILE_BREAKPOINT;
+  const shell = Boolean(win.document.querySelector("[data-app-shell]"));
+  // アプリの枠がある画面では、左ナビが出る幅（lg）になるまで下部バーが残る。
+  const mobile = width < (shell ? FLOATING_MOCHIT_SHELL_NAV_BREAKPOINT : FLOATING_MOCHIT_MOBILE_BREAKPOINT);
+  const actionBar = shell ? FLOATING_MOCHIT_ACTION_BAR_HEIGHT : 0;
 
   return {
     width,
     height,
     margin: FLOATING_MOCHIT_VIEWPORT_MARGIN,
     bottomClearance: mobile
-      ? FLOATING_MOCHIT_BOTTOM_NAV_HEIGHT + readSafeAreaBottom(win)
-      : 0,
+      ? FLOATING_MOCHIT_BOTTOM_NAV_HEIGHT + actionBar + readSafeAreaBottom(win)
+      : actionBar,
+    topClearance: shell ? FLOATING_MOCHIT_SHELL_HEADER_HEIGHT : 0,
   };
 }
 
@@ -153,6 +163,7 @@ export function clampFloatingMochitPoint(
     FLOATING_MOCHIT_HIT_SIZE,
     metrics.margin,
     metrics.bottomClearance,
+    metrics.topClearance,
   );
 }
 
@@ -166,5 +177,6 @@ export function getDefaultFloatingMochitPoint(
     FLOATING_MOCHIT_HIT_SIZE,
     metrics.margin,
     metrics.bottomClearance,
+    metrics.topClearance,
   );
 }
