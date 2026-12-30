@@ -137,3 +137,15 @@ it("keeps legacy weakTags as a weak-topic candidate for existing users", () => {
     expect.objectContaining({ topicId: legacyWeak.id, kind: "low_mastery" }),
   );
 });
+
+it("orders app-order new topics by past-exam frequency without breaking importance", () => {
+  const queue = buildTodaysLearningQueue({
+    progress: {
+      level: 1, exp: 0, streakCount: 0, weakTags: [], completedTopics: [], topicMastery: {},
+      topicMasteryStats: {}, reviewQueue: [], currentDay: 1, completedDays: [],
+    },
+    // 出題数: mgmt-pdca 0問、mgmt-system-audit 22問、tech-isms-risk 31問
+    topics: [topic("mgmt-pdca", 3), topic("mgmt-system-audit", 3), topic("tech-isms-risk", 2)],
+  });
+  expect(queue.map((item) => item.topicId)).toEqual(["mgmt-system-audit", "mgmt-pdca", "tech-isms-risk"]);
+});

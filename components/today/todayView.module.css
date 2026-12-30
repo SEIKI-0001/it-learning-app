@@ -689,11 +689,11 @@
   box-shadow: 0 0 0 4px var(--canvas);
 }
 
-.cue[data-state="finish-done"] .finishMark {
+.cue[data-state$="-done"] .finishMark {
   background: var(--green);
 }
 
-.cue[data-state="finish-done"] .offset {
+.cue[data-state$="-done"] .offset {
   color: var(--green);
   font-weight: 500;
 }
@@ -705,10 +705,29 @@
   color: var(--ink-3);
 }
 
-.cue[data-state="finish-done"] .finishTitle {
+.cue[data-state$="-done"] .finishTitle {
   font-size: 16px;
   font-weight: 500;
   color: var(--green);
+}
+
+/* 「今日のぶん」と「余裕があれば」の区切り */
+.cue[data-state^="break"] {
+  margin: 6px 0;
+  border-radius: 0;
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+.cue[data-state="break"] .finishTitle {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.breakNote {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
 }
 
 /* ───────── missions ───────── */
@@ -937,6 +956,7 @@
     grid-template-areas:
       "headline headline"
       "pace pace"
+      "notice notice"
       "subline budget"
       "ruler ruler";
     column-gap: 32px;
@@ -967,6 +987,10 @@
     align-self: center;
     margin-top: 16px;
     font-size: 14px;
+  }
+
+  .notice {
+    grid-area: notice;
   }
 
   .budget {

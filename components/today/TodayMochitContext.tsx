@@ -2,7 +2,7 @@
 
 // Today の内容をモチット相談へ渡す（描画なし）。
 // - 今日のルート・最優先は、Today が既存ロジックで決めたものをそのまま公開する（モチットは作り直さない）。
-// - 今日の学習が終わったら（3ミッション達成、またはルートを全部終えたら）、その日1回だけ振り返りを差し出す。
+// - 今日の学習が終わったら（3ミッション達成、または「今日の分」を全部終えたら）、その日1回だけ振り返りを差し出す。
 
 import { useEffect } from "react";
 import { offerMochitReflection, publishMochitToday } from "@/components/mochit/mochitConsultStore";
@@ -22,19 +22,18 @@ export function buildMochitTodaySnapshot(
   };
 }
 
-export function isTodayComplete(slots: TodaySlot[], missionsComplete: boolean): boolean {
-  return missionsComplete || (slots.length > 0 && slots.every((slot) => slot.state === "done"));
-}
-
 export default function TodayMochitContext({
   date,
   slots,
   primary,
+  coreDone,
   missionsComplete,
 }: {
   date: string;
   slots: TodaySlot[];
   primary: TodayPrimaryAction | null;
+  /** 「今日の分」を全部終えた（余裕があれば進める分は残っていてよい）。 */
+  coreDone: boolean;
   missionsComplete: boolean;
 }) {
   const snapshot = buildMochitTodaySnapshot(date, slots, primary);
@@ -43,7 +42,7 @@ export default function TodayMochitContext({
     publishMochitToday(JSON.parse(serialized) as MochitTodaySnapshot);
   }, [serialized]);
 
-  const complete = isTodayComplete(slots, missionsComplete);
+  const complete = coreDone || missionsComplete;
   useEffect(() => {
     if (complete) offerMochitReflection(date);
   }, [complete, date]);

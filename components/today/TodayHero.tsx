@@ -10,24 +10,31 @@ import Link from "next/link";
 import { examDateNotice } from "@/lib/examReform";
 import { STUDY_AMOUNT_OPTIONS, type StudyAmountOption } from "@/lib/studyAmount";
 import type { PaceBudget } from "@/types/checkpoint";
-import type { TodaySlot } from "./todaySlots";
+import { isAllDone, sumMinutes, type TodaySlot } from "./todaySlots";
 import s from "./todayView.module.css";
 
 export default function TodayHero({
-  slots,
+  slots: core,
+  extraSlots = [],
   selectedMinutes,
   defaultMinutes,
+  declaredMinutes = null,
   onSelectMinutes,
   onClearMinutes,
   pace,
   provisionalExam,
   examDate,
 }: {
+  /** 今日の分。 */
   slots: TodaySlot[];
+  /** 余裕があれば進める分（申告した時間を超える分）。 */
+  extraSlots?: TodaySlot[];
   /** 選択中の学習量。おまかせなら null。 */
   selectedMinutes: number | null;
   /** おまかせのときに使われる分量。 */
   defaultMinutes: number;
+  /** おまかせの量が申告した時間より多い日の、申告した時間。それ以外は null。 */
+  declaredMinutes?: number | null;
   onSelectMinutes: (minutes: StudyAmountOption) => void;
   onClearMinutes: () => void;
   /** 今日の逆算ペース。試験日が無ければ null。 */
@@ -39,18 +46,23 @@ export default function TodayHero({
 }) {
   const examNotice = examDateNotice(examDate);
   const newScheme = examNotice === "new-scheme";
-  const total = slots.reduce((sum, slot) => sum + slot.minutes, 0);
+  const hasExtra = extraSlots.length > 0;
+  const coreDone = isAllDone(core);
+  // 今日の分が終わるまでは今日の分だけを、終わったら余裕分も含めた全体を定規に出す。
+  const slots = coreDone ? [...core, ...extraSlots] : core;
+  const total = sumMinutes(slots);
   const doneSlots = slots.filter((slot) => slot.state === "done");
-  const doneMinutes = doneSlots.reduce((sum, slot) => sum + slot.minutes, 0);
+  const doneMinutes = sumMinutes(doneSlots);
   const remaining = total - doneMinutes;
   const current = slots.find((slot) => slot.state === "now") ?? null;
   const hasPlan = slots.length > 0 && total > 0;
   const allDone = hasPlan && remaining === 0;
 
-  // 目盛りラベル: 5分おき＋終点。終点と近すぎる目盛りは省く。
+  // 目盛りラベル: 5分おき（1時間を超える日は15分おき）＋終点。終点と近すぎる目盛りは省く。
+  const tickStep = total > 60 ? 15 : 5;
   const tickLabels: number[] = [];
-  for (let m = 0; m < total; m += 5) {
-    if (m === 0 || total - m >= 3) tickLabels.push(m);
+  for (let m = 0; m < total; m += tickStep) {
+    if (m === 0 || total - m >= tickStep / 2) tickLabels.push(m);
   }
   if (hasPlan) tickLabels.push(total);
 
@@ -61,6 +73,12 @@ export default function TodayHero({
           <>今日の新しい学習は、ひと段落です。</>
         ) : allDone ? (
           <>今日のぶんは、ぜんぶ終わりました。</>
+        ) : coreDone ? (
+          <>
+            今日のぶんは終わりました。
+            <br className={s.mobileBreak} />
+            続きは、余裕があれば。
+          </>
         ) : (
           <>
             あと<span className={s.headlineNum}>{remaining}</span>分で、
@@ -76,16 +94,17 @@ export default function TodayHero({
           provisionalExam={provisionalExam}
           chosenMinutes={selectedMinutes}
           newScheme={newScheme}
+          hasExtra={hasExtra}
         />
       )}
       {newScheme && (
-        <p className={s.subline}>
+        <p className={`${s.subline} ${s.notice}`}>
           4月以降の試験は新制度の出題になる予定です。教材は現行試験の範囲です。
           <Link href="/guide/exam-changes-2027" className={s.paceLink}>変更点を見る</Link>
         </p>
       )}
       {examNotice === "paused" && (
-        <p className={s.subline}>
+        <p className={`${s.subline} ${s.notice}`}>
           この試験日は、試験が休止される期間（2026年12月28日〜2027年1月18日の予定）に入っています。
           <Link href="/settings" className={s.paceLink}>試験日を見直す</Link>
         </p>
@@ -99,6 +118,14 @@ export default function TodayHero({
               ・
             </span>
             予定 <span className={s.mono}>{total}</span>分
+            {hasExtra && !coreDone && (
+              <>
+                <span className={s.dot} aria-hidden>
+                  ・
+                </span>
+                余裕があれば、あと<span className={s.mono}>{sumMinutes(extraSlots)}</span>分
+              </>
+            )}
           </>
         ) : (
           "復習やテーマ一覧から、気になるレッスンを選べます。"
@@ -178,7 +205,11 @@ export default function TodayHero({
             aria-pressed={selectedMinutes === null}
             onClick={onClearMinutes}
           >
-            おまかせ <span className={s.mono}>{defaultMinutes}</span>分
+            おまかせ{" "}
+            <span className={s.mono}>
+              {declaredMinutes === null ? defaultMinutes : `${declaredMinutes}〜${defaultMinutes}`}
+            </span>
+            分
           </button>
           {STUDY_AMOUNT_OPTIONS.map((minutes) => (
             <button
@@ -203,12 +234,15 @@ function PaceLine({
   provisionalExam,
   chosenMinutes,
   newScheme,
+  hasExtra,
 }: {
   pace: PaceBudget | null;
   provisionalExam: boolean;
   chosenMinutes: number | null;
   /** 新制度の試験日。教材は現行試験の範囲なので「間に合う」と言い切らない。 */
   newScheme: boolean;
+  /** 申告した時間を超える分を「余裕があれば」に分けて見せている。 */
+  hasExtra: boolean;
 }) {
   if (!pace) {
     return (
@@ -233,11 +267,10 @@ function PaceLine({
     );
   } else if (pace.status === "raised" && chosenMinutes === null) {
     // 分数はメニューの合計（トピック単位で詰めるので少しずれる）と食い違うので書かない。
-    body = newScheme ? (
-      <>現行試験の範囲を学び終えるため、今日は多めにしています。</>
-    ) : (
-      <>間に合わせるため、今日は多めにしています。</>
-    );
+    const goal = newScheme ? "現行試験の範囲を学び終えるため" : "間に合わせるため";
+    body = hasExtra
+      ? <>{goal}、「余裕があれば」の分も用意しています。</>
+      : <>{goal}、今日は多めにしています。</>;
   } else if (pace.status === "raised") {
     body = (
       <>
