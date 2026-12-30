@@ -177,7 +177,7 @@ export function LabelProjector({ registry }: { registry: Registry }) {
       p.project(camera);
       const x = (p.x * 0.5 + 0.5) * size.width;
       const y = (-p.y * 0.5 + 0.5) * size.height;
-      a.el.style.visibility = p.z > 1 ? "hidden" : "visible";
+      a.el.style.visibility = p.z > 1 ? "hidden" : "inherit";
       a.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) ${SHIFT[a.place]}`;
     }
   });
@@ -237,7 +237,7 @@ export function CaptionProjector({ at, place, root }: { at: V3 | null; place: Ca
     const gap = 26;
     const top = Math.min(Math.max(place === "band" ? m : place === "below" ? y + gap : y - gap - h, m), size.height - h - m);
     bubble.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
-    bubble.style.visibility = "visible";
+    bubble.style.visibility = "inherit";
     const ex = Math.min(Math.max(x, left + 12), left + w - 12);
     const ey = top + h / 2 < y ? top + h : top;
     line.setAttribute("x1", ex.toFixed(1));
@@ -246,8 +246,8 @@ export function CaptionProjector({ at, place, root }: { at: V3 | null; place: Ca
     line.setAttribute("y2", y.toFixed(1));
     dot.setAttribute("cx", x.toFixed(1));
     dot.setAttribute("cy", y.toFixed(1));
-    line.style.visibility = "visible";
-    dot.style.visibility = "visible";
+    line.style.visibility = "inherit";
+    dot.style.visibility = "inherit";
   });
   return null;
 }
