@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useAppState } from "@/lib/useAppState";
-import { FIRST_RUN_GUIDE_HREF } from "@/lib/firstRunGuide";
+import { pageGuideHref } from "@/lib/firstRunGuide";
 
 // 初回（未設定）はオンボーディングへの入口、設定済みの人は「その他」からの見返しとして出し分ける。
 export default function TutorialPage() {
@@ -46,7 +46,7 @@ export default function TutorialPage() {
         {returning ? (
           <>
             <Link
-              href={FIRST_RUN_GUIDE_HREF}
+              href={pageGuideHref("today")}
               className="mt-6 block rounded-lg bg-white px-6 py-4 text-center text-base font-semibold text-brand-800 transition hover:bg-brand-50"
             >
               画面の操作ガイドを見る

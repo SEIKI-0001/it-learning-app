@@ -7,7 +7,7 @@ import FloatingMochitVisibilityControl from "@/components/mochit/FloatingMochitV
 import MochitWorryPicker from "@/components/mochit/MochitWorryPicker";
 import OpinionBox from "@/components/opinions/OpinionBox";
 import FirstRunGuide from "@/components/guide/FirstRunGuide";
-import { FIRST_RUN_GUIDE_HREF, pageGuideHref } from "@/lib/firstRunGuide";
+import { pageGuideHref } from "@/lib/firstRunGuide";
 
 const GROUPS: readonly {
   title: string;
@@ -18,7 +18,7 @@ const GROUPS: readonly {
     links: [
       { href: "/tutorial", icon: "play", title: "使い方動画", description: "このアプリでの勉強の進め方（約1分）" },
       {
-        href: FIRST_RUN_GUIDE_HREF,
+        href: pageGuideHref("today"),
         icon: "lightbulb",
         title: "操作ガイド",
         description: "「今日」の画面で、使い方をもう一度案内します",

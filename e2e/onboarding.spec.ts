@@ -27,7 +27,7 @@ test("a new learner can complete onboarding and open today's learning", async ({
   await page.getByRole("button", { name: "今日の学習をはじめる" }).click();
   await expect(page).toHaveURL(/\/today\?guide=1$/);
   const guide = page.getByRole("dialog", {
-    name: "ようこそ！ここが毎日のスタート地点です",
+    name: "ようこそ！やることは上から順番に",
   });
   await expect(guide).toBeVisible();
   await guide.getByRole("button", { name: "スキップ", exact: true }).click();

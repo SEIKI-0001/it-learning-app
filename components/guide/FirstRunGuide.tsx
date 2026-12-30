@@ -1,7 +1,7 @@
 "use client";
 
 // 操作ガイド。実画面の上で、大事な場所を順に照らして説明する（コーチマーク）。
-// ?guide=<そのページの値> のときだけ出す（/today は ?guide=1）。台本は lib/firstRunGuide.ts。
+// ?guide=<そのページの値> のときだけ出す（初回は /today?guide=1）。台本は lib/firstRunGuide.ts。
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -70,7 +70,7 @@ function layout(target: DOMRect, cardHeight: number): { spot: Box; card: { top: 
 }
 
 // useSearchParams はサーバー描画のページ（/more など）で Suspense 境界を要求するので、ここで閉じ込める。
-export default function FirstRunGuide({ guide = "today" }: { guide?: PageGuideId }) {
+export default function FirstRunGuide({ guide = "firstRun" }: { guide?: PageGuideId }) {
   return (
     <Suspense fallback={null}>
       <GuideOverlay guide={guide} />
@@ -81,7 +81,7 @@ export default function FirstRunGuide({ guide = "today" }: { guide?: PageGuideId
 function GuideOverlay({ guide }: { guide: PageGuideId }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { param, steps, doneLabel } = PAGE_GUIDES[guide];
+  const { param, steps, doneLabel, doneTarget } = PAGE_GUIDES[guide];
   // URL に従って開く。同じページ内のリンク（「その他」→「その他」の見方）でも開けるように、
   // 初回だけでなく URL の変化を追う。閉じたら URL の反映を待たずにすぐ消す。
   const requested = useSearchParams().get(FIRST_RUN_GUIDE_PARAM) === param;
@@ -180,7 +180,13 @@ function GuideOverlay({ guide }: { guide: PageGuideId }) {
 
   const next = () => {
     directionRef.current = 1;
-    if (isLast) close();
+    const link = isLast && doneTarget ? document.querySelector<HTMLElement>(doneTarget) : null;
+    if (link) {
+      // そのまま次の画面へ進む。戻ったときにガイドを開き直さないよう、先に URL から外しておく。
+      window.history.replaceState(null, "", pathname);
+      setDismissed(true);
+      link.click();
+    } else if (isLast) close();
     else setIndex((i) => i + 1);
   };
   const back = () => {
@@ -252,7 +258,7 @@ function GuideOverlay({ guide }: { guide: PageGuideId }) {
             onClick={next}
             className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
           >
-            {index === 0 ? "はじめる" : isLast ? doneLabel : "次へ"}
+            {isLast ? doneLabel : step.target ? "次へ" : "はじめる"}
           </button>
         </div>
       </div>
