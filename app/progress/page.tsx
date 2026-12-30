@@ -1,5 +1,9 @@
 "use client";
 
+import Link from "next/link";
+import Icon from "@/components/ui/Icon";
+import { buttonClass } from "@/components/ui/Button";
+import PageActions from "@/components/ui/PageActions";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAppState } from "@/lib/useAppState";
@@ -18,7 +22,6 @@ import { hasUsableReferenceBook, referenceReadingOverview } from "@/lib/referenc
 import { useReferenceBook } from "@/lib/useReferenceBook";
 import { daysUntilExam } from "@/lib/aiPlanner";
 import { getStreakMeta } from "@/lib/streak";
-import { getRankStatus } from "@/lib/rank";
 import {
   CHECKPOINTS,
   getCheckpoint,
@@ -32,7 +35,6 @@ import { computeStudyPace, getPinnedPace, paceSummary } from "@/lib/studyPace";
 import { getClientBadgeSignals } from "@/lib/badgeSignals";
 import { kakomonAccessFor } from "@/lib/studyPlanner";
 import { selectNextAction } from "@/lib/progressNextAction";
-import BottomNav from "@/components/BottomNav";
 import LoadingScreen from "@/components/LoadingScreen";
 import PageHeader from "@/components/ui/PageHeader";
 import CheckpointDetailSheet from "@/components/progress/CheckpointDetailSheet";
@@ -41,7 +43,6 @@ import { StudyDaysCard } from "@/components/progress/ProgressDetailCards";
 import {
   GrowthCard,
   HeroCard,
-  LinkRow,
   RoadCard,
   StatusCard,
   type PaceView,
@@ -154,8 +155,6 @@ export default function ProgressPage() {
   const proposalHref = proposal && proposal.status !== "accepted" ? "/plan" : null;
 
   // ── くわしく見る ──
-  const rank = getRankStatus(progress.exp);
-
   // 参考書の読了状況（未設定なら出さない）。
   const reading =
     referenceBook && hasUsableReferenceBook(referenceBook)
@@ -170,7 +169,7 @@ export default function ProgressPage() {
   const now = new Date();
   const dateLabel = `${now.getMonth() + 1}/${now.getDate()}時点`;
 
-  // ── 次にやること（1つだけ） ──
+  // ── 次の一手（画面右下の主ボタン。1つだけ） ──
   const waitingReadiness = bootstrap === null && bootstrapLoading;
   const firstMissing =
     currentDetail.requiredBadges.find((row) => !row.earned && !row.conditionMet)?.def ?? null;
@@ -186,6 +185,9 @@ export default function ProgressPage() {
         },
       });
 
+  // スマホの右下に収まらない長さのときだけ、ボタンの言葉を短くする。
+  const shortenAction = (nextAction?.label.length ?? 0) > 8;
+
   // ── 成長 ──
   const history = bootstrap?.progressHistory ?? [];
   const trend = progressTrend(history, now, {
@@ -195,20 +197,17 @@ export default function ProgressPage() {
   const weeks = weeklyAnswerBuckets(state.answers, now);
   const longestStreak = Math.max(getStreakMeta(progress).longestStreak, progress.streakCount);
 
-  const compactLinks = [
-    { id: "journal", title: "学習の記録", href: "/journal" },
-    { id: "report", title: "週間レポート", href: "/report" },
-    { id: "mock", title: "100問模試", href: "/mock-exam" },
-    { id: "plan", title: "ロードマップ", href: "/plan" },
-    { id: "mochit", title: "モチット", meta: `Lv.${rank.level}`, href: "/avatar#growth" },
-  ];
-
   return (
     <main className={`${t.view} ${c.theme}`}>
       <PageHeader
-        className="mochit-only"
         title="進捗"
-        widthClass="max-w-[1100px]"
+        description="合格までの距離と、いま直したいところをまとめています。"
+        actions={
+          <Link href="/plan" className={buttonClass("secondary", "sm")}>
+            <Icon name="map" className="h-4 w-4" />
+            計画を見る
+          </Link>
+        }
         mochit={{
           face: readiness ? "happy" : "thinking",
           say: readiness
@@ -216,46 +215,72 @@ export default function ProgressPage() {
             : `まだ判定前だよ。問題に答えると、合格までの距離が見えてくるよ。${nextAction ? `まずは「${nextAction.label}」から。` : ""}`,
         }}
       />
-      <div className={`${t.inner} ${c.layout}`}>
-        <h1 className="classic-only sr-only">進捗</h1>
-        <HeroCard
-          dateLabel={dateLabel}
-          readiness={readiness}
-          loading={waitingReadiness}
-          weekDelta={trend.readinessWeekDelta}
-          series={trend.readinessSeries}
-          nextAction={nextAction}
-          className={c.spanHero}
-        />
-        <RoadCard
-          checkpoints={CHECKPOINTS}
-          stages={stages}
-          detail={currentDetail}
-          exam={{ daysLeft: examPassed ? null : examDays, date: profile?.examDate ?? null }}
-          pace={pace}
-          proposalHref={proposalHref}
-          onSelectCheckpoint={setOpenCheckpointId}
-          className={c.spanRoad}
-        />
-        <StatusCard
-          readiness={readiness}
-          status={status}
-          totalTopicCount={topics.length}
-          reading={reading}
-          bookTitle={referenceBook?.title ?? null}
-          className={c.spanStatus}
-        />
-        <GrowthCard
-          weeks={weeks}
-          current={weekToDate(state.answers, now)}
-          streak={progress.streakCount}
-          longestStreak={longestStreak}
-          understoodGrowth={trend.understoodGrowth}
-          milestone={status ? nextMilestone(status.basicUnderstoodTopicCount) : null}
-          days={<StudyDaysCard answers={state.answers} />}
-          className={c.spanGrowth}
-        />
-        <LinkRow links={compactLinks} className={c.spanLinks} />
+      <div className="page-body page-body-wide">
+        <div className={c.layout}>
+          <HeroCard
+            dateLabel={dateLabel}
+            readiness={readiness}
+            loading={waitingReadiness}
+            weekDelta={trend.readinessWeekDelta}
+            series={trend.readinessSeries}
+            className={c.spanHero}
+          />
+          <RoadCard
+            checkpoints={CHECKPOINTS}
+            stages={stages}
+            detail={currentDetail}
+            exam={{ daysLeft: examPassed ? null : examDays, date: profile?.examDate ?? null }}
+            pace={pace}
+            proposalHref={proposalHref}
+            onSelectCheckpoint={setOpenCheckpointId}
+            className={c.spanRoad}
+          />
+          <StatusCard
+            readiness={readiness}
+            status={status}
+            totalTopicCount={topics.length}
+            reading={reading}
+            bookTitle={referenceBook?.title ?? null}
+            className={c.spanStatus}
+          />
+          <GrowthCard
+            weeks={weeks}
+            current={weekToDate(state.answers, now)}
+            streak={progress.streakCount}
+            longestStreak={longestStreak}
+            understoodGrowth={trend.understoodGrowth}
+            milestone={status ? nextMilestone(status.basicUnderstoodTopicCount) : null}
+            days={<StudyDaysCard answers={state.answers} />}
+            className={c.spanGrowth}
+          />
+        </div>
+
+        <PageActions
+          note={
+            nextAction && (
+              <>
+                {/* 狭い画面ではボタンを短くするので、何をするのかは左の説明に出す */}
+                <span className="sm:hidden">{shortenAction ? nextAction.label : nextAction.sub}</span>
+                <span className="hidden sm:inline">{nextAction.sub}</span>
+              </>
+            )
+          }
+        >
+          <Link href="/mock-exam" className={buttonClass("secondary", "lg")}>
+            100問模試
+          </Link>
+          {nextAction && (
+            <Link href={nextAction.href} className={buttonClass("primary", "lg", "min-w-0")}>
+              {shortenAction && (
+                <span className="sm:hidden">
+                  次の学習へ<span className="sr-only">：{nextAction.label}</span>
+                </span>
+              )}
+              <span className={`truncate ${shortenAction ? "hidden sm:inline" : ""}`}>{nextAction.label}</span>
+              <Icon name="arrow-right" className="h-5 w-5 shrink-0" />
+            </Link>
+          )}
+        </PageActions>
       </div>
       {openDetail && (
         <CheckpointDetailSheet
@@ -269,7 +294,6 @@ export default function ProgressPage() {
           }
         />
       )}
-      <BottomNav />
       <FirstRunGuide guide="progress" />
     </main>
   );

@@ -13,6 +13,7 @@
 
 import type { TodayActivity } from "@/types";
 import { completeRemoteActivity } from "@/lib/todayActivitySync";
+import { requestShellRefresh } from "@/lib/shell/refresh";
 
 const STORAGE_KEY = "fequest:todayActivities:v1";
 
@@ -64,6 +65,7 @@ function write(log: StoredLog): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(log));
+    requestShellRefresh("todo");
   } catch {
     // 保存できなくても、Today は毎回タスクを組み立て直せる。
   }

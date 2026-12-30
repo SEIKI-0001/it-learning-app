@@ -41,6 +41,7 @@ beforeAll(() => {
 });
 
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/mock-exam",
   useRouter: () => ({ replace: harness.replace }),
   useParams: () => ({ checkpointId: "cp1" }),
 }));
@@ -60,7 +61,6 @@ vi.mock("@/lib/badgeSignals", () => ({
 vi.mock("@/components/checkpoints/FinalExamCard", () => ({
   default: () => <div data-testid="final-exam-card" />,
 }));
-vi.mock("@/components/BottomNav", () => ({ default: () => null }));
 vi.mock("@/components/LoadingScreen", () => ({ default: () => <div>loading</div> }));
 vi.mock("@/components/billing/RecordingLockNotice", () => ({ default: () => null }));
 vi.mock("@/lib/checkpoints", async (importOriginal) => {

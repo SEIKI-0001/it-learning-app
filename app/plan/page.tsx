@@ -28,7 +28,6 @@ import {
   getCheckpoint,
 } from "@/lib/checkpoints";
 import { useBadgeSync } from "@/lib/useBadgeSync";
-import BottomNav from "@/components/BottomNav";
 import PageHeader from "@/components/ui/PageHeader";
 import RoadmapMap from "@/components/RoadmapMap";
 import CheckpointGateCard from "@/components/checkpoints/CheckpointGateCard";
@@ -36,6 +35,8 @@ import BookPlanSection from "@/components/plan/BookPlanSection";
 import PlanAdjustmentCard from "@/components/progress/PlanAdjustmentCard";
 import LoadingScreen from "@/components/LoadingScreen";
 import Icon from "@/components/ui/Icon";
+import PageActions from "@/components/ui/PageActions";
+import { buttonClass } from "@/components/ui/Button";
 
 // /plan = 合格までの全体ロードマップ（目標と道筋の画面）。
 // 計画ロジックは lib/studyPlanner.ts / lib/checkpoints.ts（純粋関数）に閉じ込め、ここは表示だけを担う。
@@ -141,7 +142,7 @@ export default function PlanPage() {
   const examPassed = isExamDatePassed(state.profile?.examDate, todayLocalDate());
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
         title="学習計画"
         mochit={{
@@ -151,12 +152,10 @@ export default function PlanPage() {
               ? "試験日を決めると、毎日やる量をぼくが逆算するよ。"
               : "試験日から逆算して並べておいたよ。遅れても、立て直せるから大丈夫。",
         }}
-        accessory={
-          <Link
-            href="/settings"
-            className="text-xs text-brand-700 underline decoration-brand-200 underline-offset-2 hover:decoration-brand-600"
-          >
-            設定
+        actions={
+          <Link href="/settings" className={buttonClass("secondary", "sm")}>
+            <Icon name="settings" className="h-4 w-4" />
+            試験日・学習時間を変更
           </Link>
         }
       >
@@ -177,7 +176,7 @@ export default function PlanPage() {
         </div>
       </PageHeader>
 
-      <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6">
+      <div className="page-body space-y-5 py-6">
         {/* バッジゲート型ロードマップ: 現在CP・必要バッジ・不足・最終問題の解放状態（詳細） */}
         <CheckpointGateCard state={state} />
 
@@ -360,24 +359,17 @@ export default function PlanPage() {
         {/* 計画の立て直し提案（遅れ・弱点・リスクを検知したときのみ表示） */}
         <PlanAdjustmentCard proposal={proposal} loading={proposalLoading} />
 
-        {/* 設定変更への導線 */}
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href="/settings"
-            className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-3 text-center text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
-          >
-            試験日・学習時間を変更
-          </Link>
-          <Link
-            href="/settings/reference-book"
-            className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-3 text-center text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
-          >
+        <PageActions>
+          <Link href="/settings/reference-book" className={buttonClass("secondary", "lg")}>
             参考書の設定
           </Link>
-        </div>
+          <Link href="/today" className={buttonClass("primary", "lg")}>
+            今日の学習へ
+            <Icon name="arrow-right" />
+          </Link>
+        </PageActions>
       </div>
 
-      <BottomNav />
     </main>
   );
 }

@@ -19,7 +19,6 @@ import {
   subscribeWordProgress,
   type WordStatus,
 } from "@/lib/wordlistProgress";
-import BottomNav from "@/components/BottomNav";
 import PageHeader from "@/components/ui/PageHeader";
 import Icon, { type IconName } from "@/components/ui/Icon";
 
@@ -50,9 +49,8 @@ export default function GlossaryCollectionPage() {
   const overallPct = collectionCompletionPct(categories);
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
-        back={{ href: "/glossary", label: "単語帳へ" }}
         title="英略語 図鑑"
         description="カテゴリごとに、覚えた語と これからの語 を一覧します。"
       >
@@ -75,7 +73,7 @@ export default function GlossaryCollectionPage() {
         </dl>
       </PageHeader>
 
-      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6">
+      <div className="page-body space-y-6 py-6">
         {categories.map((category) => (
           <section key={category.category} aria-labelledby={`category-${category.category}`}>
             <div className="flex items-baseline justify-between gap-3">
@@ -119,7 +117,6 @@ export default function GlossaryCollectionPage() {
         </p>
       </div>
 
-      <BottomNav />
     </main>
   );
 }

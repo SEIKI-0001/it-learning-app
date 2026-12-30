@@ -11,9 +11,12 @@ import {
   getThemeBySlug,
   getThemeProgress,
 } from "@/lib/learningCatalog";
-import BottomNav from "@/components/BottomNav";
 import { hasThemeExam } from "@/lib/themeExam";
 import { getThemeExamRecord, getUnderstandingFollowUps } from "@/lib/chapterReview";
+import PageHeader from "@/components/ui/PageHeader";
+import PageActions from "@/components/ui/PageActions";
+import { buttonClass } from "@/components/ui/Button";
+import Icon from "@/components/ui/Icon";
 
 const STATUS = {
   not_started: { symbol: "○", label: "未着手", className: "text-gray-400" },
@@ -40,42 +43,27 @@ export default function ThemeDetail({ themeSlug }: { themeSlug: string }) {
   });
 
   return (
-    <main className="min-h-screen pb-24">
-      <header className="pt-3 md:pt-6 lg:pt-8">
-        <div className="mx-auto w-full max-w-3xl px-3 md:px-4">
-          <div className="rounded-[14px] bg-brand-50 px-[18px] py-5 md:rounded-2xl md:px-7 md:py-6">
-          <nav aria-label="パンくず" className="text-xs text-gray-500">
-            <Link href="/learn" className="text-brand-700 hover:underline">学ぶ</Link>
-            <span aria-hidden> ＞ </span>
-            <span>{theme.title}</span>
-          </nav>
-          <p className="mt-4 text-xs font-medium text-gray-500">第{theme.chapterNumber}章</p>
-          <h1 className="mt-2 text-2xl font-medium leading-snug tracking-[-0.015em] text-gray-900 md:text-[30px]">{theme.title}</h1>
-          <p className="mt-2 text-sm leading-relaxed text-gray-600">{theme.description}</p>
-          <div className="mt-4 max-w-xl">
-            <div className="flex items-center justify-between text-sm text-gray-600">
-              <span>
-                進捗 <span className="font-semibold tabular-nums text-gray-900">{progress.completedLessons} / {progress.totalLessons}</span>レッスン
-              </span>
-              <span className="font-semibold tabular-nums text-gray-900">{progress.progressPercent}%</span>
-            </div>
-            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-gray-100" role="progressbar" aria-label={`${theme.title}の進捗`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.progressPercent}>
-              <div className="h-full rounded-full bg-brand-600" style={{ width: `${progress.progressPercent}%` }} />
-            </div>
+    <main>
+      <PageHeader
+        back={{ href: "/learn", label: "教材一覧" }}
+        eyebrow={`第${theme.chapterNumber}章`}
+        title={theme.title}
+        description={theme.description}
+      >
+        <div className="mt-3 max-w-xl">
+          <div className="flex items-center justify-between text-sm text-gray-600">
+            <span>
+              進捗 <span className="font-semibold tabular-nums text-gray-900">{progress.completedLessons} / {progress.totalLessons}</span>レッスン
+            </span>
+            <span className="font-semibold tabular-nums text-gray-900">{progress.progressPercent}%</span>
           </div>
-          {nextLesson && (
-            <Link
-              href={getLessonHref(nextLesson.id, { from: "learn", activity: "learn", anchor: "lesson-content" })}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-cta px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cta-hover"
-            >
-              続きから学ぶ：{nextLesson.title}
-            </Link>
-          )}
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-200" role="progressbar" aria-label={`${theme.title}の進捗`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.progressPercent}>
+            <div className="h-full rounded-full bg-brand-600" style={{ width: `${progress.progressPercent}%` }} />
+          </div>
         </div>
-          </div>
-      </header>
+      </PageHeader>
 
-      <div className="mx-auto w-full max-w-3xl px-4 py-6">
+      <div className="page-body py-6">
         <h2 className="text-base font-semibold text-gray-900">セクション</h2>
         <div className="mt-3 space-y-3">
           {theme.sections.map((section) => {
@@ -184,8 +172,24 @@ export default function ThemeDetail({ themeSlug }: { themeSlug: string }) {
             )}
           </section>
         )}
+
+        <PageActions note={nextLesson ? `次は「${nextLesson.title}」` : undefined}>
+          {hasThemeExam(theme.slug) && (
+            <Link href={`/theme-exam/${theme.slug}`} className={buttonClass("secondary", "lg")}>
+              総まとめ試験
+            </Link>
+          )}
+          {nextLesson && (
+            <Link
+              href={getLessonHref(nextLesson.id, { from: "learn", activity: "learn", anchor: "lesson-content" })}
+              className={buttonClass("primary", "lg")}
+            >
+              続きから学ぶ
+              <Icon name="arrow-right" />
+            </Link>
+          )}
+        </PageActions>
       </div>
-      <BottomNav />
     </main>
   );
 }

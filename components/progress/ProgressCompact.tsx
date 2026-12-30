@@ -1,7 +1,7 @@
 "use client";
 
 // /progress のダッシュボード。学習者が知りたい順に4つの問いへ答える:
-//   1. 合格できそうか（HeroCard: 合格準備度・判定の確かさ・次にやること）
+//   1. 合格できそうか（HeroCard: 合格準備度・判定の確かさ）
 //   2. 試験日に間に合うか（RoadCard: 試験日・ペース・CP の道のりと残りの条件）
 //   3. どこを直せばよいか（StatusCard: 分野・苦手・トピックの到達度・教材の進み）
 //   4. 続けられているか（GrowthCard: 今週と先週の同じ時点・週ごとの量・理解したトピック）
@@ -20,7 +20,6 @@ import {
 import { getLessonHref } from "@/lib/learningCatalog";
 import type { CheckpointStage } from "@/lib/checkpoints";
 import type { WeekBucket, WeekToDate } from "@/lib/progressGrowth";
-import type { NextAction } from "@/lib/progressNextAction";
 import type { ReferenceReadingOverview } from "@/lib/referenceBook";
 import type { CheckpointDef, CheckpointId } from "@/types/checkpoint";
 import type { ExamReadinessResult, ReadinessBand, ReadinessFieldScore } from "@/types/examReadiness";
@@ -73,7 +72,6 @@ export function HeroCard({
   loading,
   weekDelta,
   series,
-  nextAction,
   className,
 }: {
   dateLabel: string;
@@ -82,7 +80,6 @@ export function HeroCard({
   loading: boolean;
   weekDelta: number | null;
   series: { date: string; value: number }[];
-  nextAction: NextAction | null;
   className?: string;
 }) {
   const score = readiness?.score ?? null;
@@ -158,19 +155,6 @@ export function HeroCard({
           </>
         )}
       </div>
-
-      {nextAction ? (
-        <Link href={nextAction.href} className={c.next}>
-          <span className={c.nextBody}>
-            <span className={c.nextLabel}>次にやること</span>
-            <span className={c.nextTitle}>{nextAction.label}</span>
-            {nextAction.sub && <span className={c.nextSub}>{nextAction.sub}</span>}
-          </span>
-          <Icon name="chevron-right" className={c.nextChev} />
-        </Link>
-      ) : (
-        <div className={c.nextPlaceholder} aria-hidden />
-      )}
     </section>
   );
 }
@@ -678,27 +662,5 @@ export function GrowthCard({
       )}
       {daysOpen && <div className={c.daysDetail}>{days}</div>}
     </section>
-  );
-}
-
-// ───────────────────────── くわしく見る ─────────────────────────
-
-export function LinkRow({
-  links,
-  className,
-}: {
-  links: { id: string; title: string; meta?: string; href: string }[];
-  className?: string;
-}) {
-  return (
-    <nav className={`${c.links} ${className ?? ""}`} aria-label="くわしく見る" data-guide="progress-links">
-      {links.map((link) => (
-        <Link key={link.id} href={link.href} className={c.link}>
-          <span>{link.title}</span>
-          {link.meta && <span className={c.linkMeta}>{link.meta}</span>}
-          <Icon name="chevron-right" className={c.chev} />
-        </Link>
-      ))}
-    </nav>
   );
 }

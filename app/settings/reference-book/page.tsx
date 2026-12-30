@@ -39,7 +39,6 @@ import TopicPicker from "@/components/reference/TopicPicker";
 import ReferenceBookPicker from "@/components/reference/ReferenceBookPicker";
 import TocImageImport from "@/components/reference/TocImageImport";
 import { chaptersFromToc } from "@/lib/referenceToc";
-import BottomNav from "@/components/BottomNav";
 import LoadingScreen from "@/components/LoadingScreen";
 import PageHeader from "@/components/ui/PageHeader";
 import { buttonClass } from "@/components/ui/Button";
@@ -143,15 +142,13 @@ function ReferenceBookSettings({
   }
 
   return (
-    <main className="min-h-screen pb-28">
+    <main>
       <PageHeader
-        back={{ href: "/settings", label: "設定" }}
-        eyebrow="設定"
         title="使用参考書"
         description="毎日の「参考書のどこを読むか」の案内に使います。読んだ記録は今日のページで「全部」を選ぶと自動で進みます。"
       />
 
-      <div className="mx-auto w-full max-w-3xl space-y-8 px-4 py-6">
+      <div className="page-body space-y-8 py-6">
         {/* 1. 使用中の参考書 */}
         <section aria-labelledby="current-book-heading">
           <h2 id="current-book-heading" className="mb-2 text-base font-semibold text-gray-900">
@@ -299,7 +296,6 @@ function ReferenceBookSettings({
         </details>
       </div>
 
-      <BottomNav />
     </main>
   );
 }

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { createRef } from "react";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import TodayCueSheet from "@/components/today/TodayCueSheet";
@@ -52,13 +53,23 @@ const slot = (id: string, state: TodaySlot["state"], start: number): TodaySlot =
 });
 
 function renderSheet(slots: TodaySlot[], primary: TodayPrimaryAction | null = null) {
+  // 開始ボタンは画面右下（app/today）にあり、進行表には ref だけを渡す。
+  const startRef = createRef<HTMLAnchorElement>();
   return render(
-    <TodayCueSheet
-      slots={slots}
-      primary={primary}
-      hrefFor={(s) => `/learn/${s.topicId}`}
-      aiGradingHrefFor={() => null}
-    />,
+    <>
+      <TodayCueSheet
+        slots={slots}
+        primary={primary}
+        hrefFor={(s) => `/learn/${s.topicId}`}
+        aiGradingHrefFor={() => null}
+        startRef={startRef}
+      />
+      {slots.some((s) => s.state === "now") && (
+        <a ref={startRef} href="/start">
+          レッスンを始める
+        </a>
+      )}
+    </>,
   );
 }
 
@@ -168,10 +179,10 @@ describe("Today → FloatingMochit: ページ離脱で解除", () => {
 });
 
 describe("Today の学習表示は変えない", () => {
-  it("行の状態・開始ボタンのリンクは従来どおり", () => {
+  it("行の状態は従来どおりで、いまの1件は題名からも開ける", () => {
     const view = renderSheet([slot("a", "done", 0), slot("b", "now", 5), slot("c", "next", 10)]);
     const states = [...view.container.querySelectorAll("li")].map((li) => li.getAttribute("data-state"));
     expect(states).toEqual(["done", "now", "next", "finish"]);
-    expect(view.getByRole("link", { name: /レッスンを始める/ })).toHaveAttribute("href", "/learn/b");
+    expect(view.getByRole("link", { name: "トピック b" })).toHaveAttribute("href", "/learn/b");
   });
 });

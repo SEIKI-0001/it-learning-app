@@ -59,8 +59,10 @@ import FinalExamCard from "@/components/checkpoints/FinalExamCard";
 import GateRequirementList from "@/components/checkpoints/GateRequirementList";
 import MissingBadgeList from "@/components/checkpoints/MissingBadgeList";
 import TopicQuiz from "@/components/learn/TopicQuiz";
-import BottomNav from "@/components/BottomNav";
 import LoadingScreen from "@/components/LoadingScreen";
+import PageActions from "@/components/ui/PageActions";
+import PageHeader from "@/components/ui/PageHeader";
+import { buttonClass } from "@/components/ui/Button";
 
 const VALID_IDS = new Set(CHECKPOINTS.map((c) => c.id));
 
@@ -465,8 +467,8 @@ export default function FinalExamPage() {
   // cp0 など最終問題を持たないチェックポイント。
   if (!checkpoint.finalExam) {
     return (
-      <main className="min-h-screen bg-gray-50 pb-24">
-        <div className="mx-auto max-w-md px-4 py-10 text-center">
+      <main>
+        <div className="page-body py-10 text-center">
           <p className="text-3xl">🧭</p>
           <p className="mt-2 text-base font-bold text-gray-800">
             このチェックポイントに突破試験はありません
@@ -478,7 +480,6 @@ export default function FinalExamPage() {
             ロードマップへ
           </Link>
         </div>
-        <BottomNav />
       </main>
     );
   }
@@ -614,19 +615,10 @@ export default function FinalExamPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 pb-24">
-      <header className="bg-accent-600 px-4 pb-4 pt-4 text-white">
-        <div className="mx-auto w-full max-w-md md:max-w-2xl">
-          <Link href="/plan" className="text-xs font-semibold text-white/80">
-            ← ロードマップ
-          </Link>
-          <p className="mt-1 text-[11px] font-semibold text-white/80">
-            突破試験
-          </p>
-        </div>
-      </header>
+    <main>
+      <PageHeader back={{ href: "/plan", label: "学習計画" }} title={`CP${checkpoint.order} 突破試験`} />
 
-      <div className="mx-auto w-full max-w-md space-y-5 px-4 py-6 md:max-w-2xl">
+      <div className="page-body space-y-5 py-6">
         <FinalExamCard checkpoint={checkpoint} gate={gate} rangeLabel={rangeLabel} />
 
         {persistenceError && (
@@ -804,14 +796,6 @@ export default function FinalExamPage() {
                 {examError}
               </p>
             )}
-            <button
-              type="button"
-              onClick={() => void startExam()}
-              disabled={starting || pendingFinalization !== null}
-              className="animate-glow-ring mt-4 w-full rounded-xl bg-rose-500 px-6 py-3 font-bold text-white active:scale-[0.99]"
-            >
-              突破試験に挑む
-            </button>
           </section>
         ) : (
           /* --- ロック中 --- */
@@ -840,9 +824,24 @@ export default function FinalExamPage() {
             </Link>
           </section>
         )}
+
+        {!result && !exam && gate.finalExamUnlocked && (
+          <PageActions>
+            <Link href="/badges" className={buttonClass("secondary", "lg")}>
+              CP達成条件
+            </Link>
+            <button
+              type="button"
+              onClick={() => void startExam()}
+              disabled={starting || pendingFinalization !== null}
+              className={buttonClass("primary", "lg")}
+            >
+              突破試験に挑む
+            </button>
+          </PageActions>
+        )}
       </div>
 
-      <BottomNav />
     </main>
   );
 }

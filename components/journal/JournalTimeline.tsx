@@ -24,8 +24,7 @@ function JournalCard({record:r}:{record:JournalRecord}) {
   return <li ref={card} className={`${styles.entry} ${weekly?styles.weekly:cp?styles.checkpoint:''} ${unread?styles.unread:''}`}>
     <span aria-hidden className={styles.marker}>{cp?'✧':null}</span>
     <Link href={`/journal/${r.id}`} className={styles.card}>
-      <div className={styles.cardHeading}><time dateTime={r.period_end}>{weekly?`${formatJournalDate(r.period_start)} – ${formatJournalDate(r.period_end).slice(5)}`:formatJournalDate(r.period_end)}</time><span className={styles.badge}>{weekly?'今週の振り返り':cp?`${r.snapshot.checkpoint?.label??'CHECKPOINT'} 突破`:'今日の記録'}</span>{unread&&<span className={styles.new}>NEW</span>}</div>
-      {unread&&<p className={styles.invitation}>今週の振り返りが届いています</p>}
+      <div className={styles.cardHeading}><time dateTime={r.period_end}>{weekly?`${formatJournalDate(r.period_start)} – ${formatJournalDate(r.period_end).slice(5)}`:formatJournalDate(r.period_end)}</time><span className={styles.badge}>{weekly?'週間レポート':cp?`${r.snapshot.checkpoint?.label??'CHECKPOINT'} 突破`:'今日の記録'}</span>{unread&&<span className={styles.new}>NEW</span>}</div>
       {!cp&&<JournalMetrics metrics={r.snapshot.metrics} weekly={weekly}/>}
       {cp&&<span className={styles.seal} aria-hidden><Icon name="award"/></span>}
       <div className={weekly?styles.reflection:undefined}>

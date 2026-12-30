@@ -13,12 +13,18 @@ export async function listJournal(db:SupabaseClient,userId:string,month:string,t
   const all=await allRows<JournalRecord>(db,'learning_journal_records','*',userId,'id');
   const records=all.filter(r=>r.period_end.startsWith(month)&&(type==='all'||r.record_type===type)).sort((a,b)=>b.occurred_at.localeCompare(a.occurred_at)||b.id.localeCompare(a.id));
   const months=[...new Set([month,...all.map(r=>r.period_end.slice(0,7))])].sort().reverse();
-  const unread=all.filter(r=>r.record_type==='weekly'&&!r.first_viewed_at).sort((a,b)=>b.occurred_at.localeCompare(a.occurred_at))[0]??null;
-  return {records,months,unread:unread?{id:unread.id,month:unread.period_end.slice(0,7)}:null};
+  return {records,months};
 }
 export async function readJournal(db:SupabaseClient,userId:string,id:string):Promise<JournalRecord|null> {
   const result=await db.from('learning_journal_records').select('*').eq('user_id',userId).eq('id',id).maybeSingle();assertDb(result.error);return result.data;
 }
 export async function markJournalViewed(db:SupabaseClient,userId:string,id:string):Promise<void> {
   const result=await db.from('learning_journal_records').update({first_viewed_at:new Date().toISOString()}).eq('user_id',userId).eq('id',id).is('first_viewed_at',null);assertDb(result.error);
+}
+/** 最新の週間レポートをまだ開いていなければ返す。解答が無かった週（narrative_status=not_needed）は知らせない。 */
+export async function readUnreadWeekly(db:SupabaseClient,userId:string):Promise<{id:string;periodStart:string;periodEnd:string}|null> {
+  const result=await db.from('learning_journal_records').select('id,period_start,period_end,first_viewed_at,narrative_status').eq('user_id',userId).eq('record_type','weekly').order('period_end',{ascending:false}).limit(1).maybeSingle();assertDb(result.error);
+  const latest=result.data;
+  if(!latest||latest.first_viewed_at||latest.narrative_status==='not_needed')return null;
+  return {id:latest.id,periodStart:latest.period_start,periodEnd:latest.period_end};
 }

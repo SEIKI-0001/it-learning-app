@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { FloatingMochitMessage } from "./floatingMochitMessages";
 import {
-  FLOATING_MOCHIT_HIT_SIZE,
+  getFloatingMochitSize,
   getFloatingOverlayPosition,
   type FloatingViewportMetrics,
 } from "./floatingMochitLayout";
@@ -39,12 +39,13 @@ export default function FloatingMochitBubble({
     return () => observer?.disconnect();
   }, [message.text, viewport.width]);
   const size = measured;
+  const petSize = getFloatingMochitSize(viewport);
   const position = getFloatingOverlayPosition(
     {
       x: anchor.x + 12,
       y: chipPlacement === "above" ? anchor.y - chipHeight : anchor.y + 12,
-      width: FLOATING_MOCHIT_HIT_SIZE - 24,
-      height: FLOATING_MOCHIT_HIT_SIZE - 24 + (chipPlacement ? chipHeight + 12 : 0),
+      width: petSize - 24,
+      height: petSize - 24 + (chipPlacement ? chipHeight + 12 : 0),
     },
     size,
     viewport,
@@ -60,8 +61,8 @@ export default function FloatingMochitBubble({
       style={{
         left: position.left, top: position.top,
         maxWidth: Math.min(220, viewport.width - viewport.margin * 2),
-        "--bubble-tip-x": `${Math.max(14, Math.min(size.width - 14, anchor.x + 54 - position.left))}px`,
-        "--bubble-tip-y": `${Math.max(12, Math.min(size.height - 12, anchor.y + 54 - position.top))}px`,
+        "--bubble-tip-x": `${Math.max(14, Math.min(size.width - 14, anchor.x + petSize / 2 - position.left))}px`,
+        "--bubble-tip-y": `${Math.max(12, Math.min(size.height - 12, anchor.y + petSize / 2 - position.top))}px`,
       } as CSSProperties}
     >
       {message.text}

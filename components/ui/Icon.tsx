@@ -10,6 +10,8 @@ export type IconName =
   | "rotate" // 復習
   | "chart" // 進捗
   | "ellipsis" // その他
+  | "bookmark" // 単語帳（ナビ）
+  | "menu" // スマホのメニューを開く
   | "search"
   | "arrow-right"
   | "chevron-right"
@@ -633,6 +635,8 @@ const PATHS: Record<IconName, React.ReactNode> = {
     </>
   ),
   zap: <path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z" />,
+  bookmark: <path d="M6.5 4h11v16L12 15.8 6.5 20z" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   bell: (
     <>
       <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />

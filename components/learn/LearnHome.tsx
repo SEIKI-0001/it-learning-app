@@ -13,13 +13,15 @@ import {
   getNextLessonForTheme,
   getThemeProgress,
 } from "@/lib/learningCatalog";
-import BottomNav from "@/components/BottomNav";
 import PageHeader from "@/components/ui/PageHeader";
 import Icon from "@/components/ui/Icon";
 import ThemeCard from "@/components/learn/ThemeCard";
 import FirstRunGuide from "@/components/guide/FirstRunGuide";
 import { getThemeMasterState } from "@/lib/lessonState";
 import type { ThemeExamSummary } from "@/types/themeExam";
+import PageActions from "@/components/ui/PageActions";
+import { PageTabs } from "@/components/ui/PageTabs";
+import { buttonClass } from "@/components/ui/Button";
 
 type FieldFilter = "all" | TopicField;
 
@@ -121,12 +123,12 @@ export default function LearnHome({ themeExams = [] }: { themeExams?: ThemeExamS
   }
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
         title="学ぶ"
+        tabs={<PageTabs label="分野" tabs={FIELDS} current={fieldFilter} onSelect={setFieldFilter} />}
         description="試験範囲を参考書の章立てで整理しています。気になる章から開けます。"
-        widthClass="max-w-3xl"
-        mochit={{ say: "どこからでも大丈夫。迷ったら「前回の続き」から進もう。" }}
+        mochit={{ say: "どこからでも大丈夫。迷ったら、右下の「続きから学ぶ」を押してね。" }}
       >
         <div className="mt-4" data-guide="learn-overall">
           <div className="flex items-baseline justify-between text-sm">
@@ -150,52 +152,13 @@ export default function LearnHome({ themeExams = [] }: { themeExams?: ThemeExamS
         </div>
       </PageHeader>
 
-      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6">
+      <div className="page-body space-y-6 py-6">
         <Link href="/netlab/quest" className="flex items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900">
           <div><p className="text-xs font-semibold text-emerald-700">登録不要・1回約3分</p><h2 className="mt-1 font-bold">ネットワーク冒険ラボ</h2><p className="mt-1 text-sm">つないで、試して、5つのミッションで基礎を学ぼう。</p></div>
           <Icon name="arrow-right" className="h-5 w-5 shrink-0" />
         </Link>
-        {continueLesson && continueLocation && (
-          <Link
-            href={getLessonHref(continueLesson.id, { from: "learn", activity: "learn", anchor: "lesson-content" })}
-            className="flex items-center justify-between gap-3 rounded-xl border border-[var(--emph-border)] border-l-[length:var(--emph-bar)] border-l-brand-500 bg-[var(--emph-bg)] hover:bg-[var(--emph-hover)] p-4 transition"
-            data-guide="learn-continue"
-          >
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-brand-700">前回の続き</p>
-              <p className="mt-0.5 truncate font-semibold text-gray-900">{continueLesson.title}</p>
-              <p className="mt-0.5 truncate text-xs text-gray-600">
-                {continueLocation.theme.title} ＞ {continueLocation.section.title}・目安{" "}
-                {continueLesson.estimatedMinutes}分
-              </p>
-            </div>
-            <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-700">
-              続きから
-              <Icon name="chevron-right" className="h-4 w-4" />
-            </span>
-          </Link>
-        )}
-
-        <section aria-label="テーマの絞り込み" className="space-y-3" data-guide="learn-filter">
-          {/* /today の学習量と同じセグメントコントロール（選択中だけ白く浮かせる） */}
-          <div className="flex w-full max-w-xl rounded-lg bg-gray-900/[0.06] p-[3px]">
-            {FIELDS.map((field) => (
-              <button
-                key={field.id}
-                type="button"
-                aria-pressed={fieldFilter === field.id}
-                onClick={() => setFieldFilter(field.id)}
-                className={`flex-1 whitespace-nowrap rounded-md px-1 py-1.5 text-[13px] transition ${
-                  fieldFilter === field.id
-                    ? "bg-white font-medium text-gray-900 shadow-[0_1px_2px_rgba(16,24,40,0.08)]"
-                    : "text-gray-600 hover:text-gray-900"
-                }`}
-              >
-                {field.label}
-              </button>
-            ))}
-          </div>
-          <label className="relative block max-w-xl">
+        <section aria-label="テーマの絞り込み" className="flex flex-wrap items-center gap-3" data-guide="learn-filter">
+          <label className="relative block min-w-52 flex-1">
             <span className="sr-only">テーマ・セクションを検索</span>
             <Icon
               name="search"
@@ -324,8 +287,29 @@ export default function LearnHome({ themeExams = [] }: { themeExams?: ThemeExamS
             </button>
           </section>
         )}
+
+        <PageActions
+          guide={continueLesson ? "learn-continue" : undefined}
+          note={
+            continueLesson && continueLocation
+              ? `前回の続き：${continueLesson.title}（目安${continueLesson.estimatedMinutes}分）`
+              : undefined
+          }
+        >
+          <Link href="/theme-exam" className={buttonClass("secondary", "lg")}>
+            総まとめ試験
+          </Link>
+          {continueLesson && (
+            <Link
+              href={getLessonHref(continueLesson.id, { from: "learn", activity: "learn", anchor: "lesson-content" })}
+              className={buttonClass("primary", "lg")}
+            >
+              続きから学ぶ
+              <Icon name="arrow-right" />
+            </Link>
+          )}
+        </PageActions>
       </div>
-      <BottomNav />
       <FirstRunGuide guide="learn" />
     </main>
   );

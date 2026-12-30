@@ -11,7 +11,6 @@ import { CHECKPOINTS, buildCheckpointGate, getCheckpointProgress } from "@/lib/c
 import { badgeActionHref } from "@/components/badges/BadgeList";
 import PageHeader from "@/components/ui/PageHeader";
 import Icon from "@/components/ui/Icon";
-import BottomNav from "@/components/BottomNav";
 import LoadingScreen from "@/components/LoadingScreen";
 
 // URLは既存の導線との互換で /badges を維持する。画面上はCPの学習条件として扱う。
@@ -29,13 +28,12 @@ export default function CheckpointConditionsPage() {
   );
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
-        back={{ href: "/plan", label: "学習計画" }}
         title="CP達成条件"
         description="各チェックポイントの突破試験に向けた学習条件です。"
       />
-      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6">
+      <div className="page-body space-y-6 py-6">
         <p className="rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-600">
           ここで示す条件はCP進行に必要な学習内容です。モチットの<Link href="/avatar#collection" className="ml-1 text-brand-700 underline">バッジコレクション</Link>とは別に表示しています。
         </p>
@@ -66,7 +64,6 @@ export default function CheckpointConditionsPage() {
           );
         })}
       </div>
-      <BottomNav />
     </main>
   );
 }

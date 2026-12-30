@@ -45,10 +45,11 @@ describe("LearnHome", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "企業活動を開く" }));
-    expect(screen.getByRole("link", { name: /総まとめ試験/ })).toHaveAttribute(
-      "href",
-      "/theme-exam/enterprise-activities",
-    );
+    // 章の中の入口は、その章の試験へ直接つながる（右下の「総まとめ試験」は一覧へ）。
+    const hrefs = screen
+      .getAllByRole("link", { name: /総まとめ試験/ })
+      .map((link) => link.getAttribute("href"));
+    expect(hrefs).toEqual(["/theme-exam/enterprise-activities", "/theme-exam"]);
   });
 
   it("opens and closes only the currently visible themes in bulk", () => {

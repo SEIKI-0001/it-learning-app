@@ -12,6 +12,7 @@ import {
   XP_PER_COMPLETION,
   XP_PER_CORRECT,
 } from "@/lib/study";
+import { requestShellRefresh } from "@/lib/shell/refresh";
 import type { AppState, TodayActivity } from "@/types";
 
 // ============================================================================
@@ -222,6 +223,18 @@ export function loadStoredRoute(date: string, orderKey = "app"): string[] | null
   }
 }
 
+/** 今日のルートにあるタスクのID（学習順の前提は問わない）。ナビの残り件数に使う。まだ無ければ null。 */
+export function loadTodayRouteIds(date: string): string[] | null {
+  if (!isBrowser()) return null;
+  try {
+    const raw = window.localStorage.getItem(TODAY_ROUTE_STORAGE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as StoredRoute) : null;
+    return parsed?.date === date && Array.isArray(parsed.topicIds) ? parsed.topicIds : null;
+  } catch {
+    return null;
+  }
+}
+
 /** 今日のルート順序を保存する。容量超過などの失敗は握りつぶす（表示に必須ではないため）。 */
 export function saveStoredRoute(date: string, topicIds: string[], orderKey = "app"): void {
   if (!isBrowser()) return;
@@ -233,6 +246,7 @@ export function saveStoredRoute(date: string, topicIds: string[], orderKey = "ap
       ...(orderKey !== "app" ? { orderKey } : {}),
     };
     window.localStorage.setItem(TODAY_ROUTE_STORAGE_KEY, JSON.stringify(payload));
+    requestShellRefresh("todo");
   } catch {
     // 保存できなくても致命的ではない（毎回 tasks から組み立て直せる）
   }

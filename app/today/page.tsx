@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import PageActions from "@/components/ui/PageActions";
+import PageHeader from "@/components/ui/PageHeader";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { AppState } from "@/types";
@@ -59,7 +62,6 @@ import { loadCachedTopicStages, refreshTopicStages } from "@/lib/topicStageCache
 import { saveAppState } from "@/lib/storage";
 import { allQuestsDone, pinDailyQuests, resolveDailyQuests, type DailyQuestContext } from "@/lib/dailyQuests";
 import { emitMochitEvent } from "@/components/mochit/mochitEventBus";
-import BottomNav from "@/components/BottomNav";
 import FirstRunGuide from "@/components/guide/FirstRunGuide";
 import LoadingScreen from "@/components/LoadingScreen";
 import ComebackMissionCard from "@/components/today/ComebackMissionCard";
@@ -75,6 +77,8 @@ import TodayMissions from "@/components/today/TodayMissions";
 import TodayMochitContext from "@/components/today/TodayMochitContext";
 import { buildTodaySlots, type TodaySlot } from "@/components/today/todaySlots";
 import s from "@/components/today/todayView.module.css";
+import { buttonClass } from "@/components/ui/Button";
+import Icon from "@/components/ui/Icon";
 
 type TodayTask = TodayRouteTask & { reason: string };
 
@@ -86,6 +90,7 @@ export default function TodayPage() {
   const router = useRouter();
   const [state, setState] = useAppState();
   const topics = useMemo(() => getAllTopics(), []);
+  const startRef = useRef<HTMLAnchorElement | null>(null);
   const savedTasksDateRef = useRef<string | null>(null);
   // 新規学習の順番（参考書順かアプリ順か）。アプリ順なら bookQueue=null・ready=true で従来と同じ。
   const { ready: studyReady, bookQueue, orderKey } = useStudyContext(state);
@@ -413,9 +418,9 @@ export default function TodayPage() {
     return topic ? [topic] : [];
   });
 
-  // 配色「モチット」の見出しに出す入口。進行表が開いている1件と同じものを指す。
+  // 画面右下の主ボタン。進行表が開いている1件と同じものを指す。
   const nowSlot = slots.find((slot) => slot.state === "now");
-  const heroStart =
+  const start =
     primary?.kind === "final_exam"
       ? { href: primary.href, label: "突破試験に挑戦する" }
       : nowSlot
@@ -437,62 +442,97 @@ export default function TodayPage() {
 
   return (
     <main className={s.view}>
-      <TodayHero
-        dateLabel={dateLabel}
-        slots={slots}
-        selectedMinutes={selectedMinutes}
-        defaultMinutes={omakaseMinutes}
-        onSelectMinutes={(minutes) => persistState(setStudyAmount(state, date, minutes))}
-        onClearMinutes={() => persistState(clearStudyAmount(state, date))}
-        pace={pace}
-        provisionalExam={state.profile?.examPlan === "provisional"}
-        examDate={state.profile?.examDate}
-        start={heroStart}
+      <PageHeader
+        eyebrow={dateLabel}
+        title="今日の学習"
+        actions={
+          <Link href="/plan" className={buttonClass("secondary", "sm")}>
+            <Icon name="map" className="h-4 w-4" />
+            計画を見る
+          </Link>
+        }
+        mochit={{
+          face: start ? "cheering" : "happy",
+          say: start ? "上から順番にやれば大丈夫。一緒に進めよう。" : "今日のぶんは終わったよ。おつかれさま！",
+        }}
       />
 
-      <div className={`${s.inner} ${s.body}`}>
-        <div className={s.main}>
-          {examPassed && (
-            <div className={s.comeback}>
-              <ExamPassedCard
-                notice={examPassed}
-                onPassed={() => persistState(recordExamPass(state, date))}
-              />
-            </div>
-          )}
-          {/* 久しぶりの人へ、重いルートより先に短い再開点を出す */}
-          {comeback && (
-            <div className={s.comeback}>
-              <ComebackMissionCard mission={comeback} />
-            </div>
-          )}
-          <TodayCueSheet
-            slots={slots}
-            primary={primary}
-            hrefFor={hrefFor}
-            aiGradingHrefFor={aiGradingHrefFor}
-          />
-          <TodayFocusCta displayName={getMochitDisplayName(state)} />
+      <div className="page-body page-body-wide">
+        <TodayHero
+          slots={slots}
+          selectedMinutes={selectedMinutes}
+          defaultMinutes={omakaseMinutes}
+          onSelectMinutes={(minutes) => persistState(setStudyAmount(state, date, minutes))}
+          onClearMinutes={() => persistState(clearStudyAmount(state, date))}
+          pace={pace}
+          provisionalExam={state.profile?.examPlan === "provisional"}
+          examDate={state.profile?.examDate}
+        />
+
+        <div className={s.body}>
+          <div className={s.main}>
+            {examPassed && (
+              <div className={s.comeback}>
+                <ExamPassedCard
+                  notice={examPassed}
+                  onPassed={() => persistState(recordExamPass(state, date))}
+                />
+              </div>
+            )}
+            {/* 久しぶりの人へ、重いルートより先に短い再開点を出す */}
+            {comeback && (
+              <div className={s.comeback}>
+                <ComebackMissionCard mission={comeback} />
+              </div>
+            )}
+            <TodayCueSheet
+              slots={slots}
+              primary={primary}
+              hrefFor={hrefFor}
+              aiGradingHrefFor={aiGradingHrefFor}
+              startRef={startRef}
+            />
+          </div>
+
+          <div className={s.side}>
+            <TodayMissions state={state} setState={setState} context={questContext} />
+            <TodayMochitContext
+              date={date}
+              slots={slots}
+              primary={primary}
+              missionsComplete={allQuestsDone(resolveDailyQuests(state, date, questContext))}
+            />
+            {menu.bookUnitLabel && <TodayBookScope label={menu.bookUnitLabel} />}
+            <ReadingCheck date={date} topics={readingTopics} />
+            {growthCheckGate.available && (
+              <div className={s.sideExtra}>
+                <GrowthCheckCard available />
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className={s.side}>
-          <TodayMissions state={state} setState={setState} context={questContext} />
-          <TodayMochitContext
-            date={date}
-            slots={slots}
-            primary={primary}
-            missionsComplete={allQuestsDone(resolveDailyQuests(state, date, questContext))}
-          />
-          {menu.bookUnitLabel && <TodayBookScope label={menu.bookUnitLabel} />}
-          <ReadingCheck date={date} topics={readingTopics} />
-          {growthCheckGate.available && (
-            <div className={s.sideExtra}>
-              <GrowthCheckCard available />
-            </div>
+        <PageActions>
+          {start ? (
+            <>
+              <TodayFocusCta displayName={getMochitDisplayName(state)} />
+              <Link ref={startRef} href={start.href} className={buttonClass("primary", "lg")}>
+                {start.label}
+                <Icon name="arrow-right" />
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href="/learn" className={buttonClass("secondary", "lg")}>
+                テーマから選ぶ
+              </Link>
+              <Link href="/review" className={buttonClass("primary", "lg")}>
+                もう少し復習する
+              </Link>
+            </>
           )}
-        </div>
+        </PageActions>
       </div>
-      <BottomNav />
       <FirstRunGuide />
     </main>
   );

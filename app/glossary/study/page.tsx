@@ -3,7 +3,6 @@ import PageHeader from "@/components/ui/PageHeader";
 import FlashcardDeck, {
   type StudyMode,
 } from "@/components/wordlist/FlashcardDeck";
-import BottomNav from "@/components/BottomNav";
 import RecordingLockNotice from "@/components/billing/RecordingLockNotice";
 
 // 英略語のカード学習モード（単語帳の自由学習）。?mode=today|weak|all で出題プールを切り替える。
@@ -46,18 +45,17 @@ export default async function WordlistStudyPage({
   const mode = parseMode(params.mode);
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
         back={{ href: "/glossary", label: "単語帳" }}
         title={MODE_TITLE[mode]}
       />
 
-      <div className="mx-auto w-full max-w-3xl px-4 py-6">
+      <div className="page-body py-6">
         <RecordingLockNotice variant="compact" className="mb-3" />
         <FlashcardDeck mode={mode} />
       </div>
 
-      <BottomNav />
     </main>
   );
 }

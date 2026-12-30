@@ -37,7 +37,7 @@ export const FIRST_RUN_GUIDE_STEPS: readonly FirstRunGuideStep[] = [
     id: "cues",
     target: '[data-guide="today-cues"]',
     title: "やることは上から順番に",
-    body: "今日の学習が順番に並んでいます。いまの1件のボタンを押せば、そのまま学習が始まります。",
+    body: "今日の学習が順番に並んでいます。右下の青いボタンを押せば、いまの1件がそのまま始まります。",
   },
   {
     id: "budget",
@@ -61,7 +61,7 @@ export const FIRST_RUN_GUIDE_STEPS: readonly FirstRunGuideStep[] = [
     id: "nav",
     target: "nav[data-app-nav]",
     title: "画面の切り替えはここから",
-    body: "学ぶ＝教材一覧、復習＝間違えた問題、進捗＝合格までの道のり。使い方動画とこのガイドは「その他」からいつでも見返せます。",
+    body: "学ぶ＝教材一覧、演習＝復習と模試、進捗＝合格までの道のり。今日のやることが残っているときや、新しい週間レポートが届いたときは、アイコンに印が付きます。使い方動画とこのガイドは「その他」からいつでも見返せます。",
   },
 ];
 
@@ -82,13 +82,13 @@ const LEARN_GUIDE_STEPS: readonly FirstRunGuideStep[] = [
     id: "continue",
     target: '[data-guide="learn-continue"]',
     title: "前回の続きはここから",
-    body: "最後に開いたレッスンの続きへ、すぐに戻れます。",
+    body: "「続きから学ぶ」を押すと、最後に開いたレッスンの続きへすぐに戻れます。",
   },
   {
     id: "filter",
     target: '[data-guide="learn-filter"]',
-    title: "分野と検索で探す",
-    body: "現行試験の3分野（ストラテジ・マネジメント・テクノロジ）で絞り込んだり、用語で検索したりできます。",
+    title: "タブと検索で探す",
+    body: "上のタブで3分野（ストラテジ・マネジメント・テクノロジ）に絞り込めます。章の名前はここで、レッスンや単語は画面上の検索から探せます。",
   },
   {
     id: "themes",
@@ -140,12 +140,6 @@ const PROGRESS_GUIDE_STEPS: readonly FirstRunGuideStep[] = [
     target: '[data-guide="progress-breakdown"]',
     title: "得意な分野と、直したい分野",
     body: "分野ごとの準備度です。その下の復習したいトピックは、押すと確認問題へ進めます。",
-  },
-  {
-    id: "links",
-    target: '[data-guide="progress-links"]',
-    title: "もっとくわしく見たいとき",
-    body: "学習の記録・100問模試・週間レポートなどへは、ここから移動できます。",
   },
 ];
 

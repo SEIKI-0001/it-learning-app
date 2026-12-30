@@ -16,7 +16,6 @@ import {
 } from "@/lib/wordlistProgress";
 import { STATUS_META, CATEGORY_BADGE } from "@/components/wordlist/ui";
 import PageHeader from "@/components/ui/PageHeader";
-import BottomNav from "@/components/BottomNav";
 
 // 単語一覧。wordlist の全単語をカード表示し、カテゴリと習得状態で絞り込む。
 
@@ -56,18 +55,17 @@ export default function WordlistListPage() {
   }, [category, status, progress]);
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
-        back={{ href: "/glossary", label: "単語帳" }}
         title="単語一覧"
-        accessory={
+        actions={
           <span className="text-xs tabular-nums text-gray-500">
             全{WORDS.length}語
           </span>
         }
       />
 
-      <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-6">
+      <div className="page-body space-y-4 py-6">
         {/* カテゴリフィルタ */}
         <div className="flex flex-wrap gap-2">
           <FilterChip
@@ -145,7 +143,6 @@ export default function WordlistListPage() {
         </ul>
       </div>
 
-      <BottomNav />
     </main>
   );
 }

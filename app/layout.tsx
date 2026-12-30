@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { appFontVariables } from '@/lib/fonts';
+import AppShellGate from '@/components/shell/AppShellGate';
 import CelebrationHost from '@/components/celebration/CelebrationHost';
 import FloatingMochitGate from '@/components/mochit/FloatingMochitGate';
 import AttributionCapture from '@/components/growth/AttributionCapture';
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       {/* 背景色は globals.css の --background に一元化する（テーマで変わる） */}
       <body className="min-h-screen">
         <ThemeSync />
+        <AppShellGate />
         {children}
         <FloatingMochitGate />
         <CelebrationHost />

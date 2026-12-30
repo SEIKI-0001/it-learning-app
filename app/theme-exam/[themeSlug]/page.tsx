@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import BottomNav from "@/components/BottomNav";
 import PageHeader from "@/components/ui/PageHeader";
 import ThemeExamRunner from "@/components/themeExam/ThemeExamRunner";
 import { getThemeBySlug } from "@/lib/learningCatalog";
@@ -33,7 +32,7 @@ export default async function ThemeExamPage({ params }: Props) {
   if (questions.length === 0) notFound();
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
         back={{ href: `/learn/${theme.slug}`, label: theme.title }}
         eyebrow="総まとめ試験"
@@ -41,7 +40,7 @@ export default async function ThemeExamPage({ params }: Props) {
         description="章の内容を横断した、本試験に近い形式の試験です。"
       />
 
-      <div className="mx-auto w-full max-w-3xl px-4 py-6">
+      <div className="page-body py-6">
         <ThemeExamRunner
           examId={exam.examId}
           themeSlug={theme.slug}
@@ -51,7 +50,6 @@ export default async function ThemeExamPage({ params }: Props) {
         />
       </div>
 
-      <BottomNav />
     </main>
   );
 }

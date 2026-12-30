@@ -2,7 +2,6 @@ import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
 import { getAllTopics } from "@/lib/content";
 import { getLessonHref } from "@/lib/learningCatalog";
-import BottomNav from "@/components/BottomNav";
 import { SYLLABUS, validateSyllabus } from "@/lib/syllabus";
 
 // ── ページ本体 ──────────────────────────────────────────────────────────────
@@ -21,9 +20,8 @@ export default function SyllabusPage() {
   const coveragePercent = Math.round((coveredTotal / total) * 100);
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
-        back={{ href: "/learn", label: "学ぶ" }}
         title="シラバス対応表"
         description="ITパスポートシラバス Ver.6.5（2027年3月までの現行試験）との対応状況を確認できます。"
       >
@@ -75,7 +73,7 @@ export default function SyllabusPage() {
         </nav>
       </PageHeader>
 
-      <div className="mx-auto w-full max-w-3xl space-y-10 px-4 py-8">
+      <div className="page-body space-y-10 py-8">
         <section className="rounded-xl border border-brand-100 bg-white p-5">
           <h2 className="text-lg font-bold text-gray-800">はじめて受験する方へ</h2>
           <div className="mt-3 space-y-2 text-sm leading-relaxed text-gray-600">
@@ -187,7 +185,6 @@ export default function SyllabusPage() {
         </div>
       </div>
 
-      <BottomNav />
     </main>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 import {use,useEffect,useState} from 'react';
-import Link from 'next/link';
-import BottomNav from '@/components/BottomNav';
+import PageHeader from '@/components/ui/PageHeader';
+import {requestShellRefresh} from '@/lib/shell/refresh';
 import WeeklyReportView from '@/components/report/WeeklyReportView';
 import {JournalMetrics,formatJournalDate} from '@/components/journal/JournalTimeline';
 import type {JournalRecord} from '@/lib/journal/model';
@@ -11,13 +11,12 @@ export default function JournalDetailPage({params}:{params:Promise<{recordId:str
   const [record,setRecord]=useState<JournalRecord|null>(null),[error,setError]=useState(''),[readError,setReadError]=useState(false),[revision,setRevision]=useState(0);
   useEffect(()=>{const controller=new AbortController();fetch(`/api/journal/${recordId}`,{signal:controller.signal}).then(async res=>{if(!res.ok)throw new Error(res.status===404?'この記録は見つかりませんでした。':'記録を読み込めませんでした。');return res.json();}).then(data=>{setRecord(data.record);setError('');}).catch(e=>{if(!controller.signal.aborted)setError(e.message);});return()=>controller.abort();},[recordId,revision]);
   // Runs after the fetched record has rendered. Prefetching a link never reaches this effect.
-  useEffect(()=>{if(!record||record.first_viewed_at)return;let active=true;fetch(`/api/journal/${record.id}/view`,{method:'POST'}).then(res=>{if(active)setReadError(!res.ok);}).catch(()=>{if(active)setReadError(true);});return()=>{active=false;};},[record]);
+  useEffect(()=>{if(!record||record.first_viewed_at)return;let active=true;fetch(`/api/journal/${record.id}/view`,{method:'POST'}).then(res=>{if(res.ok)requestShellRefresh('report');if(active)setReadError(!res.ok);}).catch(()=>{if(active)setReadError(true);});return()=>{active=false;};},[record]);
   const f=record?.snapshot.facts;
-  return <main className={styles.page}><div className={styles.detail}>
-    <Link href="/journal" className={styles.textLink}>← 学習の記録</Link>
+  const title=!record?'学習の記録':record.record_type==='weekly'?'週間レポート':record.record_type==='daily'?'日次の記録':`${record.snapshot.checkpoint?.label} 突破`;
+  const period=record?`${formatJournalDate(record.period_start)}${record.period_end!==record.period_start?` – ${formatJournalDate(record.period_end)}`:''}`:undefined;
+  return <main className={styles.main}><PageHeader back={{href:'/journal',label:'学習の記録'}} title={title} description={period}/><div className={styles.page}><div className={styles.detail}>
     {error?<p className={styles.notice} role="alert">{error} <button className={styles.textLink} onClick={()=>setRevision(n=>n+1)}>再試行</button></p>:!record?<p className={styles.empty} role="status">記録をひらいています…</p>:<>
-      <h1>{record.record_type==='weekly'?'週次の振り返り':record.record_type==='daily'?'日次の記録':`${record.snapshot.checkpoint?.label} 突破`}</h1>
-      <p className="mb-5 text-sm">{formatJournalDate(record.period_start)}{record.period_end!==record.period_start?` – ${formatJournalDate(record.period_end)}`:''}</p>
       {readError&&<p className={styles.notice}>既読状態を保存できませんでした。<button className={styles.textLink} onClick={()=>setRevision(n=>n+1)}>再試行</button></p>}
       <div className={record.record_type==='weekly'?styles.weekly:undefined}><JournalMetrics metrics={record.snapshot.metrics} weekly={record.record_type==='weekly'}/></div>
       {!record.finalized_at&&<p className={styles.meta}>今日の記録は集計中です。追加の学習が反映されます。</p>}
@@ -32,5 +31,5 @@ export default function JournalDetailPage({params}:{params:Promise<{recordId:str
       </>}
       {['pending','retry'].includes(record.narrative_status)&&record.finalized_at&&<p className={`${styles.meta} mt-6`}>学習データからの振り返りを表示しています。AIの文章は同じ記録をもとに準備中です。</p>}
     </>}
-  </div><BottomNav/></main>;
+  </div></div></main>;
 }

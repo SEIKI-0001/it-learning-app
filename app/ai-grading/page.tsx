@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import BottomNav from "@/components/BottomNav";
 import PageHeader from "@/components/ui/PageHeader";
 import Icon, { type IconName } from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
@@ -39,7 +38,7 @@ import type {
 // 「答える」モードでは、おまかせ（未回答を優先して巡回）か一覧から自分で選んで出題し、
 // 「復習」モードで回答済みを見直せる。
 // 特定の問題は /ai-grading?questionId=… で直接開ける（?topicId=… はそのトピックの問題）。
-// 体裁は共通の PageHeader（白背景＋下罫線）＋max-w-3xl＋BottomNav に合わせる。
+// 体裁は共通の PageHeader と .page-body に合わせる。
 
 const QUESTIONS = getWrittenQuestions();
 const PLACEMENTS = new Map(getWrittenQuestionEntries().map((e) => [e.question.id, e.placements[0]]));
@@ -384,14 +383,14 @@ export default function AiGradingPage() {
   const isPro = status?.plan === "pro";
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
         title="AI採点"
         description="用語を覚えるだけでなく、説明できるかをAIがチェックします。"
         mochit={{ face: "thinking", say: "ぼくに説明するつもりで書いてみて。足りないところはAIが教えてくれるよ。" }}
       />
 
-      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6">
+      <div className="page-body space-y-6 py-6">
         {initializing ? (
           <AiGradingInitialSkeleton />
         ) : (
@@ -555,7 +554,6 @@ export default function AiGradingPage() {
         )}
       </div>
 
-      <BottomNav />
     </main>
   );
 }

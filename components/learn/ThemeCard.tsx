@@ -106,7 +106,7 @@ export default function ThemeCard({
             className="w-full text-left"
           >
             <span className="flex items-start justify-between gap-2">
-              <span className="font-semibold text-gray-900 group-hover:text-brand-700">
+              <span className="min-w-0 [overflow-wrap:anywhere] font-semibold text-gray-900 group-hover:text-brand-700">
                 {theme.title}
               </span>
               <span className="flex shrink-0 items-center gap-2">

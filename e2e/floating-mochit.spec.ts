@@ -129,7 +129,7 @@ test("dragging moves the pet, does not open the menu, and preserves position", a
 
   const afterDrag = await pet.boundingBox();
   expect(afterDrag).not.toBeNull();
-  expect(afterDrag!.x).toBeLessThan(before!.x - 100);
+  expect(afterDrag!.x).toBeGreaterThan(before!.x + 100);
   expect(afterDrag!.y).toBeLessThan(before!.y - 100);
 
   await page.goto("/review");
@@ -156,7 +156,7 @@ test("Escape and outside pointer close the quick menu", async ({ page }) => {
 
   await pet.click({ button: "right" });
   await expect(menu).toBeVisible();
-  await page.locator("main").first().click({ position: { x: 8, y: 8 } });
+  await page.locator("main").first().click({ position: { x: 600, y: 8 } });
   await expect(menu).toBeHidden();
 });
 
@@ -173,8 +173,9 @@ test.describe("touch-sized viewport", () => {
     const pet = page.getByRole("button", { name: "モチットに相談する" });
     const box = await pet.boundingBox();
     expect(box).not.toBeNull();
-    expect(box!.x).toBeGreaterThanOrEqual(16);
-    expect(box!.x + box!.width).toBeLessThanOrEqual(374);
+    // スマホでは小さくし、本文に重ならないよう右端から顔だけのぞかせる。
+    expect(Math.round(box!.width)).toBe(72);
+    expect(Math.round(390 - box!.x)).toBe(40);
     expect(box!.y).toBeGreaterThanOrEqual(16);
     expect(box!.y + box!.height).toBeLessThanOrEqual(764);
 
@@ -182,7 +183,7 @@ test.describe("touch-sized viewport", () => {
       pointerId: 7,
       pointerType: "touch",
       button: 0,
-      clientX: box!.x + box!.width / 2,
+      clientX: box!.x + 20,
       clientY: box!.y + box!.height / 2,
     });
     await page.waitForTimeout(600);

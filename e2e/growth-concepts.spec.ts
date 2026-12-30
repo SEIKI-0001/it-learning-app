@@ -51,7 +51,7 @@ for (const width of [390, 1280]) {
     const readiness = page.getByRole("region", { name: "合格準備度", exact: true });
     await expect(readiness).toBeVisible();
     await expect(readiness.getByText("判定前", { exact: true })).toBeVisible();
-    const nextAction = readiness.getByRole("link", { name: /次にやること テクノロジ系トピックを6つ完了する/ });
+    const nextAction = page.getByRole("link", { name: /テクノロジ系トピックを6つ完了する$/ });
     await expect(nextAction).toBeVisible();
     await expect(nextAction).toHaveAttribute("href", "/today");
     await page.screenshot({ path: testInfo.outputPath("progress.png"), fullPage: true });
@@ -76,12 +76,12 @@ for (const width of [390, 1280]) {
     await page.screenshot({ path: testInfo.outputPath("conditions.png"), fullPage: true });
 
     await page.goto("/plan");
-    await expect(page.getByText("CP達成条件", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("main").getByText("CP達成条件", { exact: true }).last()).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("plan.png"), fullPage: true });
 
     await page.goto("/more");
     await expect(page.getByRole("link", { name: /モチットのプロフィール/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: /CP達成条件/ })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: /CP達成条件/ })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("more.png"), fullPage: true });
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

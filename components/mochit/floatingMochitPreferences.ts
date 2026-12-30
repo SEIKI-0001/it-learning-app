@@ -29,16 +29,18 @@ export function clampFloatingMochitPosition(
   petHeight: number,
   margin = 16,
   bottomClearance = 0,
+  topClearance = 0,
 ): FloatingMochitPoint {
   const maximumX = Math.max(margin, viewportWidth - petWidth - margin);
+  const minimumY = margin + topClearance;
   const maximumY = Math.max(
-    margin,
+    minimumY,
     viewportHeight - petHeight - margin - bottomClearance,
   );
 
   return {
     x: Math.min(Math.max(point.x, margin), maximumX),
-    y: Math.min(Math.max(point.y, margin), maximumY),
+    y: Math.min(Math.max(point.y, minimumY), maximumY),
   };
 }
 
@@ -52,13 +54,14 @@ export function getDefaultFloatingMochitPosition(
   petHeight: number,
   margin = 16,
   bottomClearance = 0,
+  topClearance = 0,
 ): FloatingMochitPoint {
-  // デスクトップ幅では右上に置くとページ見出しのパネルに重なるので、右下に置く。
-  const desktop = viewportWidth >= FLOATING_MOCHIT_DESKTOP_MIN_WIDTH;
+  // 右上は、デスクトップ幅とアプリの枠がある画面（topClearance>0）ではページ見出しと操作ボタンに重なるので、右下に置く。
+  const bottom = topClearance > 0 || viewportWidth >= FLOATING_MOCHIT_DESKTOP_MIN_WIDTH;
   return clampFloatingMochitPosition(
     {
       x: viewportWidth - petWidth - margin,
-      y: desktop ? viewportHeight - petHeight - margin - bottomClearance : margin,
+      y: bottom ? viewportHeight - petHeight - margin - bottomClearance : margin + topClearance,
     },
     viewportWidth,
     viewportHeight,
@@ -66,6 +69,7 @@ export function getDefaultFloatingMochitPosition(
     petHeight,
     margin,
     bottomClearance,
+    topClearance,
   );
 }
 

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import BottomNav from "@/components/BottomNav";
 import PageHeader from "@/components/ui/PageHeader";
 import OfficialDrillPicker from "@/components/pastExam/OfficialDrillPicker";
 import OfficialDrillRunner from "@/components/pastExam/OfficialDrillRunner";
@@ -81,14 +80,14 @@ export default async function PastExamDrillPage({
   const back = fromToday ? { href: "/today", label: "今日の学習" } : { href: "/past-exams", label: "公式過去問" };
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
         back={back}
         title={title}
         description="IPA公開問題を使った演習です。解き終えると、間違えた問題のテーマが復習に入ります。"
       />
 
-      <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-6">
+      <div className="page-body space-y-4 py-6">
         {ids.length > 0 ? (
           <OfficialDrillRunner
             key={questions.map((q) => q.id).join(",")}
@@ -121,7 +120,6 @@ export default async function PastExamDrillPage({
         </p>
       </div>
 
-      <BottomNav />
     </main>
   );
 }

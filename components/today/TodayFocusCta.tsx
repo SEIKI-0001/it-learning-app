@@ -1,7 +1,7 @@
 "use client";
 
-// Today の「もちっとと集中する」入口。Primary CTA（いまの学習）の邪魔をしないよう、
-// 進行表の下に控えめな1行として置く。タイマー自体は Floating Mochit の足元に出るので、
+// Today の「もちっとと集中する」入口。画面右下の主ボタン（いまの学習）の隣に副ボタンとして置く。
+//タイマー自体は Floating Mochit の足元に出るので、
 // 集中中・休憩中はここには何も出さない（独立したタイマー画面は作らない）。
 
 import { useSyncExternalStore } from "react";
@@ -15,7 +15,7 @@ import {
 import { hasFocusBreakOffer } from "@/components/mochit/mochitFocusSession";
 import { startMochitFocus } from "@/components/mochit/mochitFocusSessionStore";
 import { useMochitFocusSession } from "@/components/mochit/useMochitFocusSession";
-import s from "./todayView.module.css";
+import { buttonClass } from "@/components/ui/Button";
 
 export default function TodayFocusCta({ displayName }: { displayName: string }) {
   const session = useMochitFocusSession();
@@ -31,12 +31,15 @@ export default function TodayFocusCta({ displayName }: { displayName: string }) 
 
   const minutes = Math.round(session.config.focusMs / 60_000);
   return (
-    <div className={s.focusCta}>
-      <button type="button" className={s.focusCtaButton} onClick={() => startMochitFocus()}>
-        <Icon name="clock" className={s.focusCtaIcon} aria-hidden />
-        {displayName}と{minutes}分集中する
-      </button>
-      <span className={s.focusCtaNote}>タイマーは{displayName}の足元に出ます</span>
-    </div>
+    <button
+      type="button"
+      className={buttonClass("secondary", "lg")}
+      aria-label={`${displayName}と${minutes}分集中する`}
+      title={`タイマーは${displayName}の足元に出ます`}
+      onClick={() => startMochitFocus()}
+    >
+      <Icon name="clock" />
+      {minutes}分集中する
+    </button>
   );
 }

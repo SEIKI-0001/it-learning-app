@@ -19,6 +19,11 @@ import { buttonClass } from "@/components/ui/Button";
 const SWIPE_THRESHOLD = 56;
 const TOP_MARGIN = 12;
 
+/** 本文が見え始める高さ。アプリのヘッダーが上に固定されている画面では、その下になる。 */
+function visibleTop(): number {
+  return document.querySelector("[data-app-shell] header")?.getBoundingClientRect().height ?? 0;
+}
+
 /**
  * 横になぞる操作を自分で使う部品（再生スライダー・図の回転・横スクロールする表など）か。
  * そこから始まった指の動きは、ページ送りとして扱わない。
@@ -70,8 +75,9 @@ export function useScrollToTopOnPageChange(page: number, ref: RefObject<HTMLElem
     if (previous.current === page) return;
     previous.current = page;
     const top = ref.current?.getBoundingClientRect().top;
-    if (top === undefined || (top >= 0 && top <= window.innerHeight / 3)) return;
-    window.scrollTo({ top: window.scrollY + top - TOP_MARGIN, behavior: "instant" });
+    const start = visibleTop();
+    if (top === undefined || (top >= start && top <= window.innerHeight / 3)) return;
+    window.scrollTo({ top: window.scrollY + top - start - TOP_MARGIN, behavior: "instant" });
   }, [page, ref]);
 }
 
@@ -88,7 +94,7 @@ export function useRevealAboveBar(answeredCount: number, ref: RefObject<HTMLElem
     const feedback = ref.current?.querySelector("[data-quiz-feedback]")?.getBoundingClientRect();
     const bar = ref.current?.querySelector(".paging-bar")?.getBoundingClientRect();
     if (!card || !feedback || !bar) return;
-    const distance = Math.min(feedback.bottom - bar.top + TOP_MARGIN, card.top - TOP_MARGIN);
+    const distance = Math.min(feedback.bottom - bar.top + TOP_MARGIN, card.top - visibleTop() - TOP_MARGIN);
     if (distance <= 0) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     window.scrollBy({ top: distance, behavior: reduce ? "instant" : "smooth" });
@@ -154,7 +160,7 @@ export function SlidePager({
   const isLast = index === slides.length - 1;
   return (
     <PagingBar>
-      <div className="flex items-center justify-between gap-2 lg:justify-center lg:gap-8">
+      <div className="flex items-center justify-between gap-2 lg:justify-end lg:gap-3">
         <button
           type="button"
           onClick={() => onMove(index - 1)}
@@ -165,7 +171,7 @@ export function SlidePager({
           <Icon name="chevron-left" className="h-4 w-4" />
           前へ
         </button>
-        <div className="flex min-w-0 flex-col items-center gap-1" aria-label="解説の進み具合">
+        <div className="flex min-w-0 flex-col items-center gap-1 lg:order-first lg:mr-auto lg:items-start" aria-label="解説の進み具合">
           <span aria-live="polite" className="whitespace-nowrap text-xs font-bold text-gray-600">
             {index + 1} / {slides.length}
           </span>

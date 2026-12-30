@@ -21,7 +21,6 @@ function renderPicker(
   const onClear = vi.fn();
   render(
     <TodayHero
-      dateLabel="9月15日（火）"
       slots={[]}
       selectedMinutes={selectedMinutes}
       defaultMinutes={20}
@@ -161,7 +160,7 @@ describe("the pace line", () => {
     computedAt: "2026-09-15T00:00:00.000Z",
     ...overrides,
   });
-  const text = () => document.querySelector("header")?.textContent ?? "";
+  const text = () => document.querySelector("section")?.textContent ?? "";
 
   it("invites setting an exam date when there is none", () => {
     renderPicker(null);

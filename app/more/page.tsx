@@ -1,5 +1,4 @@
 import Link from "next/link";
-import BottomNav from "@/components/BottomNav";
 import BillingSection from "@/components/billing/BillingSection";
 import PageHeader from "@/components/ui/PageHeader";
 import Icon, { type IconName } from "@/components/ui/Icon";
@@ -33,7 +32,7 @@ const GROUPS: readonly {
         description: "章ごとに横断的な高難易度問題を解く",
       },
       { href: "/journal", icon: "book-open", title: "学習の記録", description: "日次・週次・CHECKPOINTの歩み" },
-      { href: "/report", icon: "calendar", title: "週次レポート", description: "今週の振り返り" },
+      { href: "/report", icon: "calendar", title: "週間レポート", description: "今週の振り返り" },
     ],
   },
   {
@@ -97,14 +96,14 @@ const GROUPS: readonly {
 
 export default function MorePage() {
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
         title="その他"
         description="計画の見直しや実力確認など、学習を支える機能をまとめています。"
         mochit={{ say: "困っていることを教えて。ぴったりの場所へ案内するよ。" }}
       />
 
-      <div className="mx-auto w-full max-w-3xl space-y-7 px-4 py-6">
+      <div className="page-body space-y-7 py-6">
         <MochitWorryPicker />
         {GROUPS.map((group) => (
           <section key={group.title} data-guide={`more-${group.title}`}>
@@ -142,7 +141,6 @@ export default function MorePage() {
         </section>
       </div>
 
-      <BottomNav />
       <FirstRunGuide guide="more" />
     </main>
   );

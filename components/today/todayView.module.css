@@ -67,8 +67,6 @@
   outline-offset: 2px;
 }
 
-
-
 .mono {
   font-family: var(--num);
   font-weight: 500;
@@ -76,32 +74,7 @@
   letter-spacing: -0.01em;
 }
 
-.inner {
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 0 12px;
-}
-
 /* ───────── navigation（スマホ=下部バー / デスクトップ=左サイドバー） ───────── */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* ───────── hero panel ───────── */
 
@@ -113,25 +86,6 @@
   border-radius: 14px;
   background: var(--panel-bg);
 }
-
-.eyebrow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  margin: 0;
-  font-size: 12px;
-  color: var(--ink-2);
-}
-
-.eyebrowTitle {
-  margin: 0;
-  font-size: inherit;
-  font-weight: 500;
-  color: var(--ink);
-}
-
-
 
 .headline {
   margin: 14px 0 0;
@@ -710,53 +664,12 @@
   animation: rise 360ms var(--ease) both;
 }
 
-
 .nowActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
   margin-top: 14px;
-}
-
-.start {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 46px;
-  padding: 0 16px 0 22px;
-  border-radius: 8px;
-  background: var(--cta);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 500;
-  text-decoration: none;
-  transition:
-    background-color 160ms,
-    transform 160ms var(--ease);
-}
-
-.start:hover {
-  background: var(--cta-hover);
-}
-
-.start:active {
-  transform: scale(0.98);
-}
-
-.start svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 160ms;
-}
-
-.start:hover svg {
-  transform: translateX(2px);
 }
 
 .nowHint {
@@ -796,28 +709,6 @@
   font-size: 16px;
   font-weight: 500;
   color: var(--green);
-}
-
-.finishActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.textLink {
-  padding: 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
-  text-decoration: none;
-  transition: border-color 160ms;
-}
-
-.textLink:hover {
-  border-color: var(--line-strong);
 }
 
 /* ───────── missions ───────── */
@@ -880,7 +771,6 @@
 .missionReroll:hover {
   color: var(--ink);
 }
-
 
 .missionBar {
   grid-column: 1 / -1;
@@ -990,11 +880,6 @@
   transform: translateY(-50%) rotate(45deg);
 }
 
-.finishActions + .mochitSay,
-.mochitSay + .finishActions {
-  margin-top: 12px;
-}
-
 /* ───────── motion ───────── */
 
 @keyframes grow {
@@ -1022,11 +907,6 @@
 /* ───────── tablet ───────── */
 
 @media (min-width: 720px) {
-  .inner {
-    padding: 0 24px;
-  }
-
-  
 
   .hero {
     margin-top: 24px;
@@ -1051,39 +931,10 @@
 
 @media (min-width: 1024px) {
 
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  .inner {
-    padding: 0 48px;
-  }
-
   .hero {
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-areas:
-      "eyebrow eyebrow"
       "headline headline"
       "pace pace"
       "subline budget"
@@ -1092,11 +943,6 @@
     margin-top: 32px;
     padding: 40px 44px 34px;
     border-radius: 18px;
-  }
-
-  .eyebrow {
-    grid-area: eyebrow;
-    font-size: 13px;
   }
 
   .headline {
@@ -1176,8 +1022,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(280px, 26vw, 340px);
     align-items: start;
-    gap: 40px;
-    margin-top: 12px;
+    gap: 24px;
+    margin-top: 24px;
   }
 
   .sheet {
@@ -1188,8 +1034,8 @@
   /* 右列: ミッションと参考書の進み具合をまとめて追従させる */
   .side {
     position: sticky;
-    top: 24px;
-    margin-top: 32px;
+    top: calc(var(--app-header-height) + 24px);
+    margin-top: 0;
   }
 
   .missions {
@@ -1261,78 +1107,13 @@
   }
 }
 
-/* ───────── もちっとと集中する（控えめな入口） ───────── */
-
-.focusCta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  margin-top: 16px;
-}
-
-.focusCtaButton {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--canvas);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color 160ms;
-}
-
-.focusCtaButton:hover {
-  border-color: var(--line-strong);
-}
-
-.focusCtaIcon {
-  width: 16px;
-  height: 16px;
-  color: var(--blue-700);
-}
-
-.focusCtaNote {
-  font-size: 12px;
-  color: var(--ink-3);
-}
-
 /* ───────── モチット配色（app/theme-mochit.css） ───────── */
-
-/* 見出しのまとまり。他の配色では無いものとして扱い、.hero の並び（PCの grid-area）を保つ */
-.heroGroup {
-  display: contents;
-}
-
-:global(html[data-theme="mochit"]) .heroGroup:global(.mochit-say) {
-  display: block;
-}
-
-.heroStart {
-  width: 100%;
-  margin-top: 18px;
-}
 
 :global(html[data-theme="mochit"]) .view {
   --wash: #e3f8f4;
   --wash-line: #cfdfe4;
   --mono: var(--sans);
   --orange-soft: #ffe9bd;
-}
-
-:global(html[data-theme="mochit"]) .hero {
-  margin-top: 0;
-}
-
-:global(html[data-theme="mochit"]) .eyebrow {
-  color: var(--ink);
 }
 
 :global(html[data-theme="mochit"]) .headline {
@@ -1344,11 +1125,6 @@
 :global(html[data-theme="mochit"]) .headlineNum {
   font-weight: 900;
   font-size: 1.35em;
-}
-
-/* 予定の順番と時間は下の進行表にあるので、見出しの定規は出さない */
-:global(html[data-theme="mochit"]) .ruler {
-  display: none;
 }
 
 :global(html[data-theme="mochit"]) .budgetTrack {
@@ -1372,7 +1148,7 @@
   box-shadow: none;
 }
 
-:global(html[data-theme="mochit"]) :is(.sheet, .missions) {
+:global(html[data-theme="mochit"]) :is(.hero, .sheet, .missions) {
   border: 2.5px solid var(--ink);
   border-radius: 22px;
 }
@@ -1410,40 +1186,7 @@
   border-width: 0 0 2.5px 2.5px;
 }
 
-/* 主ボタンは見出しに1つ。進行表の中は白い丸ボタンにして、同じ強さで並べない */
-:global(html[data-theme="mochit"]) .start {
-  border: 2.5px solid var(--ink);
-  border-radius: 99px;
-  background: #fff;
-  color: var(--ink);
-  font-weight: 900;
-}
-
-:global(html[data-theme="mochit"]) :is(.claim, .focusCtaButton) {
+:global(html[data-theme="mochit"]) .claim {
   border-radius: 99px;
 }
 
-:global(html[data-theme="mochit"]) .focusCtaButton {
-  border: 2px solid var(--ink);
-}
-
-@media (min-width: 768px) {
-  .heroStart {
-    width: auto;
-    min-width: 260px;
-  }
-
-  :global(html[data-theme="mochit"]) .hero {
-    display: block;
-    padding: 0 6px;
-  }
-
-  :global(html[data-theme="mochit"]) .heroStart,
-  :global(html[data-theme="mochit"]) .budget {
-    margin-left: 180px;
-  }
-
-  :global(html[data-theme="mochit"]) .budget {
-    justify-content: flex-start;
-  }
-}

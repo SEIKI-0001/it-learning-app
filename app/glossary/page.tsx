@@ -10,9 +10,10 @@ import {
   subscribeWordProgress,
   type WordStatus,
 } from "@/lib/wordlistProgress";
-import BottomNav from "@/components/BottomNav";
 import PageHeader from "@/components/ui/PageHeader";
 import Icon, { type IconName } from "@/components/ui/Icon";
+import PageActions from "@/components/ui/PageActions";
+import { buttonClass } from "@/components/ui/Button";
 
 // 単語帳トップ（ハブ）。ITパスポート英略語の学習状況サマリと学習メニューを置く。
 // 進捗は localStorage（lib/wordlistProgress）からクライアントで読む。
@@ -47,7 +48,7 @@ export default function WordlistHubPage() {
   }, []);
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
         title="英略語 単語帳"
         description={`ITパスポートの英略語${TOTAL}語を、意味・正式名称・違いまでまとめて暗記。`}
@@ -65,49 +66,7 @@ export default function WordlistHubPage() {
         </dl>
       </PageHeader>
 
-      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6">
-        {/* この画面で唯一の強調ブロック。復習が溜まっていれば復習を、なければ通常学習を主役にする */}
-        {dueCount > 0 ? (
-          <Link
-            href="/glossary/study?mode=today"
-            className="group block rounded-xl border border-[var(--emph-border)] border-l-[length:var(--emph-bar)] border-l-accent-500 bg-[var(--emph-bg-accent)] hover:bg-[var(--emph-hover-accent)] p-4 transition active:scale-[0.99]"
-          >
-            <p className="text-xs font-semibold text-accent-700">今日の復習対象</p>
-            <p className="mt-1 flex items-center justify-between gap-3">
-              <span className="text-[15px] font-semibold leading-snug text-gray-900">
-                今日の復習を始める
-              </span>
-              <span className="shrink-0 text-sm font-semibold tabular-nums text-accent-700">
-                {dueCount}語
-              </span>
-            </p>
-            <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-accent-700">
-              はじめる
-              <Icon
-                name="arrow-right"
-                className="h-3.5 w-3.5 transition group-hover:translate-x-0.5"
-              />
-            </span>
-          </Link>
-        ) : (
-          <Link
-            href="/glossary/study?mode=all"
-            className="group block rounded-xl border border-[var(--emph-border)] border-l-[length:var(--emph-bar)] border-l-brand-500 bg-[var(--emph-bg)] hover:bg-[var(--emph-hover)] p-4 transition active:scale-[0.99]"
-          >
-            <p className="text-xs font-semibold text-brand-700">今日の復習はありません</p>
-            <p className="mt-1 text-[15px] font-semibold leading-snug text-gray-900">
-              新しい語を覚えにいく
-            </p>
-            <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-700">
-              はじめる
-              <Icon
-                name="arrow-right"
-                className="h-3.5 w-3.5 transition group-hover:translate-x-0.5"
-              />
-            </span>
-          </Link>
-        )}
-
+      <div className="page-body space-y-6 py-6">
         {/* 学習メニュー */}
         <section>
           <h2 className="mb-2 text-base font-semibold text-gray-900">学習メニュー</h2>
@@ -144,9 +103,21 @@ export default function WordlistHubPage() {
             />
           </ul>
         </section>
+
+        <PageActions note={dueCount > 0 ? `今日の復習対象 ${dueCount}語` : "今日の復習はありません"}>
+          <Link href="/glossary/quiz?mode=all" className={buttonClass("secondary", "lg")}>
+            4択で確認
+          </Link>
+          <Link
+            href={dueCount > 0 ? "/glossary/study?mode=today" : "/glossary/study?mode=all"}
+            className={buttonClass("primary", "lg")}
+          >
+            {dueCount > 0 ? "今日の復習を始める" : "新しい語を覚える"}
+            <Icon name="arrow-right" />
+          </Link>
+        </PageActions>
       </div>
 
-      <BottomNav />
     </main>
   );
 }

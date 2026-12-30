@@ -4,6 +4,7 @@ import { migrateCheckpointProgress } from "@/lib/checkpoints";
 import { calculateLevel } from "@/lib/game";
 import { dedupeAnswers } from "@/lib/answerHistory";
 import { repairUnansweredMisses } from "@/lib/unansweredRepair";
+import { requestShellRefresh } from "@/lib/shell/refresh";
 
 // localStorage 操作をこのファイルに隠蔽する。
 // プロトタイプのため保存先は localStorage のみ（将来はDBへ差し替え予定）。
@@ -84,6 +85,7 @@ export function saveAppState(state: AppState): void {
   if (!isBrowser()) return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    requestShellRefresh("todo");
   } catch {
     // 保存に失敗してもアプリは止めない（プロトタイプ）
   }
@@ -99,6 +101,7 @@ export function saveAppStateVerified(state: AppState): boolean {
   try {
     const serialized = JSON.stringify(state);
     window.localStorage.setItem(STORAGE_KEY, serialized);
+    requestShellRefresh("todo");
     return window.localStorage.getItem(STORAGE_KEY) === serialized;
   } catch {
     return false;

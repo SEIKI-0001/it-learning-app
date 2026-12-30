@@ -23,6 +23,8 @@ import { MOCHIT_EVENT_REACTION_MS, type MochitEventSignal } from "./mochitEvents
 import {
   clampFloatingMochitPoint,
   FLOATING_MOCHIT_HIT_SIZE,
+  getFloatingMochitSize,
+  isFloatingMochitAtEdge,
   getDefaultFloatingMochitPoint,
   getFloatingMochitViewportMetrics,
   type FloatingViewportMetrics,
@@ -168,9 +170,13 @@ export default function FloatingMochit({ reducedMotion, presentation }: Props) {
   const menuItemRef = useRef<HTMLAnchorElement | null>(null);
   const bubbleTimerRef = useRef<number | null>(null);
   const previousBubbleTextRef = useRef<string | null>(null);
-  const viewportMetrics = preferences
+  const focusSession = useMochitFocusSession();
+  const baseMetrics: FloatingViewportMetrics = preferences
     ? getFloatingMochitViewportMetrics(window)
     : { width: 0, height: 0, margin: 0, bottomClearance: 0 };
+  // 集中タイマーを出している間は、時間が読めるよう全身を画面の中に置く。
+  const viewportMetrics = hasFocusChip(focusSession) ? { ...baseMetrics, edgePeek: 0 } : baseMetrics;
+  const petSize = getFloatingMochitSize(viewportMetrics);
   const position = preferences
     ? clampFloatingMochitPoint(
         dragPosition ?? positionForPreferences(preferences, viewportMetrics),
@@ -218,7 +224,6 @@ export default function FloatingMochit({ reducedMotion, presentation }: Props) {
       withMenu: event.type === "focusStarted" || event.type === "breakStarted",
     });
   }, !!preferences?.visible);
-  const focusSession = useMochitFocusSession();
   const activity = activityForFocusPhase(focusSession.phase);
 
   // Sleep / Wake: しばらく操作が無いと眠そうにし、ユーザーが戻ると起きる。
@@ -515,8 +520,8 @@ export default function FloatingMochit({ reducedMotion, presentation }: Props) {
   let attentionPoint: MochitAttentionPoint | undefined;
   if (appliedAttention && (appliedAttention.attention === "content" || appliedAttention.attention === "result")) {
     attentionPoint = viewportTargetToAttentionPoint(appliedAttention.target, {
-      x: restingPosition.x + FLOATING_MOCHIT_HIT_SIZE / 2,
-      y: restingPosition.y + FLOATING_MOCHIT_HIT_SIZE / 2,
+      x: restingPosition.x + petSize / 2,
+      y: restingPosition.y + petSize / 2,
     });
   }
   const behavior: Partial<MochitBehaviorState> | undefined = sleeping
@@ -527,9 +532,9 @@ export default function FloatingMochit({ reducedMotion, presentation }: Props) {
         ? { emotion: acceptedReaction.type === "incorrect" ? "thinking" : "happy" }
         : undefined;
 
-  // 足元の集中タイマー。画面下端（BottomNav の手前）で足元に置けない時は頭の上に出す
+  // 足元の集中タイマー。画面下端（下部バーの手前）で足元に置けない時は頭の上に出す
   const chipPlacement =
-    position.y + FLOATING_MOCHIT_HIT_SIZE + FOCUS_CHIP_CLEARANCE_PX >
+    position.y + petSize + FOCUS_CHIP_CLEARANCE_PX >
     viewportMetrics.height - viewportMetrics.bottomClearance
       ? "above"
       : "below";
@@ -537,12 +542,13 @@ export default function FloatingMochit({ reducedMotion, presentation }: Props) {
   return (
     <div
       ref={rootRef}
-      className="mochit-companion fixed z-30 h-[108px] w-[108px]"
+      className="mochit-companion fixed z-30"
+      data-at-edge={isFloatingMochitAtEdge(position, viewportMetrics) || undefined}
       data-lively={lively}
       data-reduced-motion={effectiveReducedMotion}
       data-activity={activity}
       data-reacting={!!acceptedReaction}
-      style={{ left: position.x, top: position.y }}
+      style={{ left: position.x, top: position.y, width: petSize, height: petSize }}
     >
       <button
         ref={petButtonRef}
@@ -583,7 +589,7 @@ export default function FloatingMochit({ reducedMotion, presentation }: Props) {
           growthLook={growthLook ?? undefined}
           event={reactionSignal}
           onEventAccepted={handleEventAccepted}
-          className="pointer-events-none justify-center"
+          className={`pointer-events-none justify-center ${petSize < FLOATING_MOCHIT_HIT_SIZE ? "scale-[0.67]" : ""}`}
         />
         {lively && activity === "studying" && <MochitCompanionScene paused={!!acceptedReaction} />}
       </button>

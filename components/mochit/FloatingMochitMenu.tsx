@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { RefObject } from "react";
 import Icon, { type IconName } from "@/components/ui/Icon";
 import {
-  FLOATING_MOCHIT_HIT_SIZE,
+  getFloatingMochitSize,
   getFloatingOverlayPosition,
   type FloatingViewportMetrics,
 } from "./floatingMochitLayout";
@@ -58,8 +58,8 @@ export default function FloatingMochitMenu({
     {
       x: anchor.x,
       y: anchor.y,
-      width: FLOATING_MOCHIT_HIT_SIZE,
-      height: FLOATING_MOCHIT_HIT_SIZE,
+      width: getFloatingMochitSize(viewport),
+      height: getFloatingMochitSize(viewport),
     },
     { width, height },
     viewport,

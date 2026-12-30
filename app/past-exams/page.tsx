@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import BottomNav from "@/components/BottomNav";
 import PageHeader from "@/components/ui/PageHeader";
 import { formatJapaneseExamYear } from "@/lib/pastExam/yearLabel";
 import { buttonClass } from "@/components/ui/Button";
@@ -11,6 +10,8 @@ import {
   getPlayableOfficialExamYears,
   getPublishedOfficialQuestionsByYear,
 } from "@/lib/questionBank";
+import PageActions from "@/components/ui/PageActions";
+import Icon from "@/components/ui/Icon";
 
 export const metadata: Metadata = {
   title: "公式過去問 | ITパスポート学習コーチ",
@@ -25,9 +26,8 @@ export default function PastExamsPage() {
   const years = getPlayableOfficialExamYears();
 
   return (
-    <main className="min-h-screen pb-24">
+    <main>
       <PageHeader
-        back={{ href: "/more", label: "その他" }}
         title="公式過去問"
         description="IPAが公開している過去問を、公式の並びのまま解けます。解説は本サービスが独自に作成したものです。"
         mochit={{
@@ -36,7 +36,7 @@ export default function PastExamsPage() {
         }}
       />
 
-      <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-6">
+      <div className="page-body space-y-4 py-6">
         {years.length === 0 && (
           <p className="rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-600">
             現在、演習できる年度はありません。
@@ -45,7 +45,7 @@ export default function PastExamsPage() {
 
         {years.length > 0 && (
           <section className="rounded-xl border border-gray-200 bg-white p-4">
-            <h2 className="text-base font-bold text-gray-900">分野別・ランダムに解く</h2>
+            <h2 className="text-base font-bold text-gray-900">分野別に解く</h2>
             <p className="mt-1 text-xs leading-relaxed text-gray-500">
               全年度の公式問題から、まだ解いていない問題を優先して出題します。
               CP5以降は「今日の学習」から自動で出題されます。
@@ -60,12 +60,6 @@ export default function PastExamsPage() {
                   {FIELD_LABELS[field]} 12問
                 </Link>
               ))}
-              <Link href="/past-exams/drill?stage=random&count=20" className={buttonClass("secondary", "sm")}>
-                ランダム 20問
-              </Link>
-              <Link href="/past-exams/drill?stage=retry-wrong&count=10" className={buttonClass("secondary", "sm")}>
-                誤答の解き直し
-              </Link>
             </div>
           </section>
         )}
@@ -105,9 +99,20 @@ export default function PastExamsPage() {
           出典元の問題文・選択肢・正答は原文のまま変更していません。
           すべて2027年3月までの現行制度の問題で、4月以降の新制度の試験（予定）とは出題分野の区分が異なります。
         </p>
+
+        {years.length > 0 && (
+          <PageActions>
+            <Link href="/past-exams/drill?stage=retry-wrong&count=10" className={buttonClass("secondary", "lg")}>
+              誤答の解き直し
+            </Link>
+            <Link href="/past-exams/drill?stage=random&count=20" className={buttonClass("primary", "lg")}>
+              ランダム20問
+              <Icon name="arrow-right" />
+            </Link>
+          </PageActions>
+        )}
       </div>
 
-      <BottomNav />
     </main>
   );
 }
