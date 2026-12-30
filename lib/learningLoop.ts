@@ -12,6 +12,7 @@ import type {
   AppState,
 } from "@/types";
 import type { Topic } from "@/types/content";
+import { examFrequencyScore } from "@/data/examTopicCounts";
 import { assessTopicForCheckpoint, buildCheckpointNeeds } from "@/lib/checkpointNeeds";
 import { localDateKey, type BookQueueOptions } from "@/lib/bookStudyPlan";
 import { RECOVERY_FOCUS_PRIORITY, RECOVERY_FOCUS_REASON } from "@/lib/recoveryFocus";
@@ -367,6 +368,16 @@ export const BOOK_NEW_TOPIC_PRIORITY = 330;
 export const WEAK_FIELD_NEW_TOPIC_BONUS = 20;
 
 /**
+ * アプリ順の新規トピックを、過去問によく出る順に並べるための加点。
+ * examFrequencyScore は1未満なので、重要度1段の差（CP の必要度の中では 2）より必ず小さく、CP の必要度と重要度の順は崩さない。
+ */
+const EXAM_FREQUENCY_BONUS = 2;
+
+function examFrequencyBonus(topic: Topic): number {
+  return EXAM_FREQUENCY_BONUS * examFrequencyScore(topic);
+}
+
+/**
  * 復習1件の目安（分）。復習でやるのは確認問題だけなので、教材を初めて読む時間
  * （topic.estimatedMinutes、平均約8分）では見積もらない。
  */
@@ -429,12 +440,15 @@ export function buildTodaysLearningQueue(input: {
     // 参考書順の新規トピックは CP の必要度で並びを変えない（本の順を厳守する）。
     const impact = bookPosition ? null : impactFor(topic);
     const overdue = kind === "overdue_review";
+    const needed = impact
+      ? impact.priority + (kind === "new_topic" ? examFrequencyBonus(topic) : 0)
+      : 0;
     added.add(topicId);
     queue.push({
       id: `${kind}:${topicId}`,
       topicId,
       kind,
-      priority: overdue ? 6000 : Math.max(priority, impact?.priority ?? 0) + bonus,
+      priority: overdue ? 6000 : Math.max(priority, needed) + bonus,
       estimatedMinutes: topicMinutes(topic, learned.has(topicId)),
       reason: overdue
         ? "復習期限を過ぎているため、今日は先に復習します"
@@ -543,7 +557,7 @@ export function buildTodaysLearningQueue(input: {
       addTopic(
         topic.id,
         "new_topic",
-        300 + topic.importance * 10,
+        300 + topic.importance * 10 + examFrequencyBonus(topic),
         isWeakField ? "苦手分野に選んだ分野を、先に進めます" : "次の新規Topic",
         undefined,
         isWeakField ? WEAK_FIELD_NEW_TOPIC_BONUS : 0,

@@ -11,6 +11,7 @@ import {
   estimateTaskXpMax,
   isTaskDoneToday,
   loadStoredRoute,
+  loadTodayRouteIds,
   saveStoredRoute,
   TODAY_ROUTE_STORAGE_KEY,
   type TodayRouteTask,
@@ -188,6 +189,14 @@ describe("estimateTaskXpMax", () => {
 });
 
 describe("loadStoredRoute / saveStoredRoute", () => {
+  it("ナビの残り件数には「今日の分」だけを数え、並びは全件を保つ", () => {
+    saveStoredRoute("2026-07-20", ["a", "b", "c"], "app", 2);
+    expect(loadTodayRouteIds("2026-07-20")).toEqual(["a", "b"]);
+    expect(loadStoredRoute("2026-07-20")).toEqual(["a", "b", "c"]);
+    saveStoredRoute("2026-07-20", ["a", "b", "c"]);
+    expect(loadTodayRouteIds("2026-07-20")).toEqual(["a", "b", "c"]);
+  });
+
   it("保存した内容を同じ日付で読み込める", () => {
     saveStoredRoute("2026-07-20", ["a", "b"]);
     expect(loadStoredRoute("2026-07-20")).toEqual(["a", "b"]);

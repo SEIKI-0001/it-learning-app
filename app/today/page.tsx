@@ -75,7 +75,7 @@ import { getMochitDisplayName } from "@/lib/mochitName";
 import TodayHero from "@/components/today/TodayHero";
 import TodayMissions from "@/components/today/TodayMissions";
 import TodayMochitContext from "@/components/today/TodayMochitContext";
-import { buildTodaySlots, type TodaySlot } from "@/components/today/todaySlots";
+import { buildTodaySlots, isAllDone, splitTodaySlots, type TodaySlot } from "@/components/today/todaySlots";
 import s from "@/components/today/todayView.module.css";
 import { buttonClass } from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
@@ -331,11 +331,19 @@ export default function TodayPage() {
     () => (state ? buildQuestRoute(state, tasks, storedRouteIds, new Date(), activities.done) : []),
     [activities.done, state, tasks, storedRouteIds],
   );
+  const slots = buildTodaySlots(nodes);
+  // おまかせで申告した時間より多く出す日は、申告した時間までを「今日の分」、その先を「余裕があれば」に分ける。
+  const declaredMinutes = selectedMinutes === null && pace && pace.status !== "on_pace"
+    ? defaultDailyMinutes(state?.profile, new Date())
+    : null;
+  const { core, extra } = splitTodaySlots(slots, declaredMinutes);
+  const coreDone = isAllDone(core);
+  const coreCount = core.length;
   useEffect(() => {
     if (studyReady && nodes.length > 0) {
-      saveStoredRoute(todayLocalDate(), nodes.map((node) => node.topicId), orderKey);
+      saveStoredRoute(todayLocalDate(), nodes.map((node) => node.topicId), orderKey, coreCount);
     }
-  }, [nodes, orderKey, studyReady]);
+  }, [coreCount, nodes, orderKey, studyReady]);
 
   // 今日の3ミッションは今日のルートと一致させる（用語タスクがある日だけ用語ミッション）。
   const questContext = useMemo((): DailyQuestContext => {
@@ -397,7 +405,6 @@ export default function TodayPage() {
     reviewItems: menu.reviewItems,
   });
 
-  const slots = buildTodaySlots(nodes);
   const hrefFor = (slot: TodaySlot) =>
     getLessonHref(slot.topicId, {
       from: "today",
@@ -453,15 +460,19 @@ export default function TodayPage() {
         }
         mochit={{
           face: start ? "cheering" : "happy",
-          say: start ? "上から順番にやれば大丈夫。一緒に進めよう。" : "今日のぶんは終わったよ。おつかれさま！",
+          say: start && coreDone
+            ? "今日のぶんは終わったよ。続きは、余裕があれば。"
+            : start ? "上から順番にやれば大丈夫。一緒に進めよう。" : "今日のぶんは終わったよ。おつかれさま！",
         }}
       />
 
       <div className="page-body page-body-wide">
         <TodayHero
-          slots={slots}
+          slots={core}
+          extraSlots={extra}
           selectedMinutes={selectedMinutes}
           defaultMinutes={omakaseMinutes}
+          declaredMinutes={declaredMinutes}
           onSelectMinutes={(minutes) => persistState(setStudyAmount(state, date, minutes))}
           onClearMinutes={() => persistState(clearStudyAmount(state, date))}
           pace={pace}
@@ -486,7 +497,8 @@ export default function TodayPage() {
               </div>
             )}
             <TodayCueSheet
-              slots={slots}
+              slots={core}
+              extraSlots={extra}
               primary={primary}
               hrefFor={hrefFor}
               aiGradingHrefFor={aiGradingHrefFor}
@@ -500,6 +512,7 @@ export default function TodayPage() {
               date={date}
               slots={slots}
               primary={primary}
+              coreDone={coreDone}
               missionsComplete={allQuestsDone(resolveDailyQuests(state, date, questContext))}
             />
             {menu.bookUnitLabel && <TodayBookScope label={menu.bookUnitLabel} />}
