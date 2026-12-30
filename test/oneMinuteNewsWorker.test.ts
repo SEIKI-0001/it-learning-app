@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 // @ts-expect-error -- Node 22 にはあるが、@types/node 20 に型定義が無い。
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -140,6 +140,18 @@ describe("公開ページ", () => {
     expect(await asks("i=mfg&w=cost")).toEqual(["従業員数は？"]);
     expect(await asks("i=mfg&s=20")).toEqual(["いま一番の悩みは？"]);
     expect(await asks("i=mfg&s=20&w=cost")).toEqual([]);
+  });
+
+  it("どの記事にも絵と、その説明がある", () => {
+    for (const a of ARTICLES) {
+      expect(existsSync(`workers/one-minute-news/public/img/${a.id}.svg`), a.id).toBe(true);
+      expect(a.picture).not.toBe("");
+    }
+  });
+
+  it("トップページに、すべての記事が1回ずつ載る", async () => {
+    const page = await (await get("/?i=mfg&s=20&w=people")).text();
+    for (const a of ARTICLES) expect(page.split(`/news/${a.id}?`).length - 1, a.id).toBe(1);
   });
 
   it("一覧は「今動く・備える・様子見」の順にまとまる", () => {

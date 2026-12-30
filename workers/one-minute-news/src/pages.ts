@@ -33,6 +33,7 @@ const dateText = (iso: string) => {
   const [y, m, d] = iso.split("-").map(Number);
   return `${y}年${m}月${d}日`;
 };
+const weekday = (iso: string) => "日月火水木金土"[new Date(`${iso}T00:00:00Z`).getUTCDay()];
 
 /** いちばん新しい記事の公開日。題字の横に出す。 */
 const latest = (env: Env) =>
@@ -70,14 +71,14 @@ ${!live || o.noindex ? html`<meta name="robots" content="noindex">` : html`<link
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&amp;family=Noto+Serif+JP:wght@600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&amp;family=Noto+Serif+JP:wght@700&amp;display=swap">
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
 ${o.jsonLd ? html`<script type="application/ld+json">${raw(JSON.stringify(o.jsonLd).replace(/</g, "\\u003c"))}</script>` : null}
 </head><body>
 <a class="skip" href="#main">本文へ移動</a>
 ${live ? null : html`<p class="draft">準備中のページです。検索エンジンには載りません。</p>`}
-<header><div class="in"><p class="date">${updated ? `${dateText(updated)}更新` : null}</p>${o.path === "/" && !o.noindex ? html`<h1 class="name">${SITE_NAME}</h1>` : html`<a class="name" href="/">${SITE_NAME}</a>`}<nav><a href="/#you">声を届ける</a></nav></div></header>
+<header><div class="in"><p class="date">${updated ? html`${dateText(updated)}（${weekday(updated)}）<br>更新` : null}</p>${o.path === "/" && !o.noindex ? html`<h1 class="name">${SITE_NAME}</h1>` : html`<a class="name" href="/">${SITE_NAME}</a>`}<nav><a href="/#you">声を届ける</a></nav></div></header>
 <main id="main">${o.body}</main>
 <footer><div class="in"><p>記事は、企業や官公庁の発表と報道で確かめた事実をもとに、当サイトの言葉で書いています。「今動く・備える・様子見」と会社のタイプ別の進め方は、当サイトの見立てです。</p>
 <p>${env.OPERATOR_NAME ? html`運営：${env.OPERATOR_NAME}　` : null}<a href="/privacy">回答とプライバシーについて</a></p></div></footer>
@@ -118,8 +119,8 @@ const profilePicker = (path: string, p: Profile) => {
           .map(
             ([value, name]) =>
               html`<a class="chip" rel="nofollow" href="${choose(open.key, value)}">${name}</a>`,
-          )}</div><p class="hint">答えなくても読めます。選んだ内容は、匿名で集計に使います。<a href="/privacy">送られる内容</a></p>`
-      : null
+          )}</div><p class="hint">${answered.length ? "選ぶほど、御社に合う助言になります。" : "いまは、どの会社にも共通する見立てです。選ぶと、御社向けに変わります。"}選んだ内容は、匿名で集計に使います。<a href="/privacy">送られる内容</a></p>`
+      : html`<p class="hint">の会社に合わせて表示しています</p>`
   }</div>`;
 };
 
@@ -138,6 +139,10 @@ const VERDICT_NOTES: Record<Verdict, string> = {
   wait: "知っておけば十分な話",
 };
 
+/** 記事の絵。先頭の絵だけは、後回しにせず読み込む。 */
+const picture = (a: Article, first = false) =>
+  html`<img src="/img/${a.id}.svg" alt="${a.picture}" width="900" height="600"${first ? null : raw(' loading="lazy"')}>`;
+
 const buttons = (group: string, options: Record<string, string>) =>
   html`<div class="chips">${Object.entries(options).map(
     ([key, label]) =>
@@ -151,27 +156,29 @@ export function homePage(ctx: PageContext): string {
   const { profile, env } = ctx;
   const { industry, worry } = profile;
   const articles = rank(visibleArticles(env), profile);
-  const row = (a: Article) => {
+  const kicker = (a: Article, explain: boolean) => {
+    const verdict = a.use[industry][0];
+    return html`<p class="k"><b class="${verdict}">${VERDICTS[verdict]}</b>${[explain && VERDICT_NOTES[verdict], a.place && `海外・${a.place}`].filter(Boolean).join("　")}</p>`;
+  };
+  /** 先頭と2番手は絵を大きく、続く記事は見出しと助言だけ、右の一覧は小さな絵を添える。 */
+  const story = (a: Article, look: "lead" | "big" | "text" | "side") => {
     const notes = [
       worry && fitsWorry(a, profile) && `「${WORRIES[worry]}」に関係`,
       isPeer(a, profile) && "業種も規模も近い会社の例",
-      a.place && `海外・${a.place}`,
     ].filter(Boolean);
-    return html`<li><a class="row" href="${withProfile(`/news/${a.id}`, profile)}"><div><h3>${a.title}</h3><p>${a.use[industry][1]}</p>${notes.length ? html`<p class="notes">${notes.map((note) => html`<span>${note}</span>`)}</p>` : null}</div><p class="fig"><b>${a.figure}</b><small>${a.caption}</small></p></a></li>`;
+    return html`<li class="${look}"><a href="${withProfile(`/news/${a.id}`, profile)}">${look === "text" ? null : picture(a, look === "lead")}<div>${kicker(a, look === "lead")}<h2>${a.title}</h2>${look === "side" ? null : html`<p class="use">${a.use[industry][1]}</p>`}<p class="note">${a.figure}　${a.caption}</p>${notes.length ? html`<p class="note">${notes.join("、")}</p>` : null}${look === "lead" ? html`<p class="tip"><small>明日の会議で使える一言</small>「${a.question}」</p>` : null}</div></a></li>`;
   };
+  const [lead, second, ...others] = articles;
+  const more = others.slice(5);
   return layout(ctx, {
     title: SITE_NAME,
     description: LEAD,
     path: "/",
-    body: html`<div class="in hero"><p class="lead">${LEAD}</p>
-${profileData(profile)}${profilePicker("/", profile)}</div>
-<div class="in list"><p class="whose">${isBlank(profile) ? "どの会社にも共通する見立て" : `${describe(profile)}の会社への見立て`}</p>
-${(Object.keys(VERDICTS) as Verdict[]).map((verdict) => {
-  const group = articles.filter((a) => a.use[industry][0] === verdict);
-  return group.length
-    ? html`<section><h2 class="${verdict}">${VERDICTS[verdict]}<small>${VERDICT_NOTES[verdict]}</small></h2><ul>${group.map(row)}</ul></section>`
-    : null;
-})}</div>
+    body: html`${profileData(profile)}<div class="in menu"><p class="lead-in">${LEAD}</p>${profilePicker("/", profile)}</div>
+<div class="in front"><ul>${lead ? story(lead, "lead") : null}</ul>
+<ul>${second ? story(second, "big") : null}${others.slice(0, 1).map((a) => story(a, "text"))}</ul>
+<div class="rail"><p class="rail-name">ほかのニュース</p><ul>${others.slice(1, 5).map((a) => story(a, "side"))}</ul></div></div>
+${more.length ? html`<ul class="in more">${more.map((a) => story(a, "big"))}</ul>` : null}
 <section class="voice" id="you" data-form><div class="in"><h2>次に何を解説するか、教えてください</h2>
 <div class="cols"><div><p class="q">このサイトに期待することは？<small>いくつでも</small></p>${buttons("reason", REASONS)}</div>
 <div><label class="q" for="concern">悩みを一言で書くと？<small>任意</small></label><textarea id="concern" maxlength="500" placeholder="例：採用しても現場に人が残らない"></textarea>
@@ -199,8 +206,8 @@ export function articlePage(ctx: PageContext, article: Article): string {
       mainEntityOfPage: origin + path,
       publisher: { "@type": "Organization", name: SITE_NAME, url: origin },
     },
-    body: html`<article data-article="${article.id}">${profileData(profile)}<div class="in top"><p class="v ${verdict}">${industry === "all" ? null : `${INDUSTRIES[industry]}なら`}${VERDICTS[verdict]}</p>${article.place ? html`<p class="place">海外・${article.place}</p>` : null}<h1>${article.title}</h1><p class="fig"><b>${article.figure}</b><small>${article.caption}</small></p></div>
-<div class="in art"><div><section class="sec"><h2>何が起きたか</h2>${sentences(article.fact)}</section>
+    body: html`<article class="story" data-article="${article.id}">${profileData(profile)}<div class="in top"><p class="v ${verdict}">${industry === "all" ? null : `${INDUSTRIES[industry]}なら`}${VERDICTS[verdict]}</p>${article.place ? html`<p class="place">海外・${article.place}</p>` : null}<h1>${article.title}</h1><p class="fig"><b>${article.figure}</b><small>${article.caption}</small></p></div>
+<div class="in art"><div><figure>${picture(article, true)}<figcaption>イラスト：${SITE_NAME}</figcaption></figure><section class="sec"><h2>何が起きたか</h2>${sentences(article.fact)}</section>
 <section class="sec"><h2>なぜ大事か</h2>${sentences(article.why)}</section>
 <section class="sec you"><h2>御社ならどうする？</h2>${isBlank(profile) ? null : html`<p class="for">${describe(profile)}の会社へ</p>`}<dl>${lines.map((line) => html`<div><dt>${line.label}</dt><dd>${line.text}</dd></div>`)}</dl>
 ${profilePicker(path, profile)}</section>
