@@ -17,10 +17,12 @@ const RID = "3f2b8c1e-5a4d-4c6b-9e7f-0a1b2c3d4e5f";
 function database(): D1 {
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync("workers/one-minute-news/migrations/0001_responses.sql", "utf8"));
-  const statement = (sql: string, values: string[] = []): D1Statement => ({
-    bind: (...next) => statement(sql, next as string[]),
-    run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...values).changes) } }),
-    all: async <T>() => ({ results: db.prepare(sql).all(...values) as T[] }),
+  // `?1` 形式の引数は名前付きで渡す。並び順で渡すと Node 22.18（CI）では失敗する。
+  const statement = (sql: string, values: Record<string, unknown> = {}): D1Statement => ({
+    bind: (...next) =>
+      statement(sql, Object.fromEntries(next.map((value, i) => [`?${i + 1}`, value]))),
+    run: async () => ({ meta: { changes: Number(db.prepare(sql).run(values).changes) } }),
+    all: async <T>() => ({ results: db.prepare(sql).all(values) as T[] }),
   });
   return { prepare: (sql) => statement(sql) };
 }
