@@ -23,6 +23,7 @@ vi.mock("@/lib/examReadiness/service", () => ({
 }));
 
 import { POST } from "@/app/api/progress/save/route";
+import { progressToRow } from "@/lib/dbMappers";
 import type { UserProgress } from "@/types";
 
 const USER_ID = "10000000-0000-0000-0000-000000000001";
@@ -271,5 +272,72 @@ describe("POST /api/progress/save readiness trigger", () => {
       readinessUpdated: false,
     });
     expect(supabase.rpc).toHaveBeenCalledOnce();
+  });
+});
+
+describe("POST /api/progress/save 未回答の誤答を直したとき", () => {
+  const AT = "2026-08-24T01:00:00.000Z";
+  const miss = (questionId: string) => ({
+    questionId, kind: "past_exam" as const, isCorrect: false, isFirstSeen: true,
+    exposureState: "first" as const, answeredAt: AT,
+  });
+  function polluted(): UserProgress {
+    const clean = progress();
+    const stats = clean.topicMasteryStats!["topic-a"];
+    return progress({
+      topicMasteryStats: {
+        "topic-a": { ...stats, recentEvidence: [...stats.recentEvidence, miss("p1"), miss("p2")] },
+      },
+    });
+  }
+  function supabaseWithSaved(saved: UserProgress) {
+    const rpc = vi.fn(async (name: string) => name === "register_exam_readiness_evidence"
+      ? { data: 7, error: null }
+      : { data: { evidence_changed: true, trigger_registered: false }, error: null });
+    return {
+      rpc,
+      client: {
+        rpc,
+        from: (table: string) => ({ select: () => ({ eq: () => table === "user_answers"
+          ? { order: async () => ({ data: [], error: null }) }
+          : { maybeSingle: async () => ({ data: progressToRow(USER_ID, saved), error: null }) } }) }),
+      },
+    };
+  }
+
+  it("学習の完了がなくても、合格準備度を計算し直す", async () => {
+    const supabase = supabaseWithSaved(polluted());
+    mocks.getServiceSupabase.mockReturnValue(supabase.client);
+
+    const response = await request({ progress: progress() });
+
+    await expect(response.json()).resolves.toEqual({ ok: true, readinessUpdated: true });
+    const { triggerId } = mocks.recalculateExamReadiness.mock.calls[0][0];
+    expect(mocks.recalculateExamReadiness).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: USER_ID, triggerType: "evidence_repair" }),
+    );
+    expect(supabase.rpc).toHaveBeenCalledWith("register_exam_readiness_evidence", {
+      p_user_id: USER_ID, p_event_key: `evidence_repair:${triggerId}`,
+    });
+  });
+
+  it("計算し直しに失敗しても、進捗の保存は成功のままにする", async () => {
+    const supabase = supabaseWithSaved(polluted());
+    mocks.getServiceSupabase.mockReturnValue(supabase.client);
+    mocks.recalculateExamReadiness.mockRejectedValue(new Error("busy"));
+
+    const response = await request({ progress: progress() });
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ ok: true, readinessUpdated: false });
+  });
+
+  it("DB の記録に直すものが無ければ、計算し直さない", async () => {
+    const supabase = supabaseWithSaved(progress());
+    mocks.getServiceSupabase.mockReturnValue(supabase.client);
+
+    await request({ progress: progress() });
+
+    expect(mocks.recalculateExamReadiness).not.toHaveBeenCalled();
   });
 });

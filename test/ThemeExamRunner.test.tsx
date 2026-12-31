@@ -380,6 +380,45 @@ describe("ThemeExamRunner exposure integration", () => {
     expect(screen.queryByText(/間違えた「/)).not.toBeInTheDocument();
   });
 
+  it("asks before grading when questions are unanswered, and lets the learner go back", async () => {
+    const second = { ...question, id: "second", questionNumber: 2, prompt: "2問目の文" };
+    const seen = (questionId: string) => ({
+      questionId, state: "seen", attemptedBefore: true, firstAttemptAt: "2026-08-01T00:00:00.000Z", attemptCount: 2,
+    });
+    saveAssessmentQuestionAttemptsForCurrentSession.mockResolvedValue({
+      authState: "authenticated",
+      userId: "user-1",
+      exposures: { [question.id]: seen(question.id), second: seen("second") },
+    });
+    render(
+      <ThemeExamRunner
+        examId="theme-exam-computer-basics"
+        themeSlug="computer-basics"
+        themeTitle="コンピュータ基礎"
+        passRate={60}
+        questions={[question, second]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "試験を始める" }));
+    await screen.findByText("2進数の確認");
+    fireEvent.click(screen.getByRole("button", { name: "次へ" }));
+    fireEvent.click(screen.getByRole("button", { name: /正しい選択肢/ }));
+    fireEvent.click(screen.getByRole("button", { name: "採点する" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("未回答が1問あります。このまま採点しますか？");
+    expect(completeAssessmentSessionForCurrentSession).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "未回答の問題に戻る" }));
+    expect(screen.getByText("2進数の確認")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "次へ" }));
+    fireEvent.click(screen.getByRole("button", { name: "採点する" }));
+    fireEvent.click(screen.getByRole("button", { name: "このまま採点する" }));
+    await waitFor(() => expect(completeAssessmentSessionForCurrentSession).toHaveBeenCalledOnce());
+    expect(completeAssessmentSessionForCurrentSession.mock.calls[0][0].answers).toHaveLength(1);
+  });
+
   it("awaits one classification batch before updating summary-exam Mastery", async () => {
     render(
       <ThemeExamRunner

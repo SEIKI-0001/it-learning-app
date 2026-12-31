@@ -324,6 +324,8 @@ export function eligibleSummativeSessions(sessions: AssessmentSession[]): Assess
     assessment.status === "completed"
     && assessment.completedAt !== null
     && assessment.questionCount > 0
+    // 白紙のまま採点した回は、実力を測れていないので試験として数えない。
+    && assessment.answeredCount > 0
     && (
       assessment.source === "summary"
       || assessment.source === "mock"

@@ -3,6 +3,7 @@ import { getServiceSupabase } from "@/lib/supabaseServer";
 import { getInternalUserId } from "@/lib/auth/currentUser";
 import { saveSharedProgress } from "@/lib/auth/sharedProgress";
 import { profileToRow } from "@/lib/dbMappers";
+import { registerEvidenceEvent } from "@/lib/examReadiness/repository";
 import { recalculateExamReadiness } from "@/lib/examReadiness/service";
 import {
   PLANNING_INPUT_COLUMNS,
@@ -75,8 +76,9 @@ export async function POST(request: Request) {
   }
 
   let triggerRegistered = false;
+  let evidenceRepaired = false;
   if (progress) {
-    const { data, error } = await saveSharedProgress(supabase, userId, progress, readinessTrigger);
+    const { data, error, repaired } = await saveSharedProgress(supabase, userId, progress, readinessTrigger);
     if (error) {
       return NextResponse.json({ ok: false, error: "progress save failed" }, { status: 500 });
     }
@@ -84,6 +86,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: "progress save failed" }, { status: 500 });
     }
     triggerRegistered = data.trigger_registered;
+    evidenceRepaired = repaired;
   }
 
   let planningInputsChanged = false;
@@ -132,6 +135,17 @@ export async function POST(request: Request) {
       readinessUpdated = true;
     } catch {
       // P0 state と evidence revision は RPC commit 済み。学習成功は巻き戻さない。
+    }
+  } else if (evidenceRepaired) {
+    // 学習の完了を伴わない保存では点が計算し直されず、直す前の記録による点が残ってしまう。
+    // 先に revision を進めておくので、ここで計算に失敗しても次に点を見たときに計算し直される。
+    const repair = { triggerType: "evidence_repair", triggerId: new Date().toISOString() };
+    try {
+      await registerEvidenceEvent(supabase, userId, `${repair.triggerType}:${repair.triggerId}`);
+      await recalculateExamReadiness({ supabase, userId, ...repair });
+      readinessUpdated = true;
+    } catch {
+      // 進捗の保存は済んでいる。点の計算の失敗で保存を失敗にしない。
     }
   }
 

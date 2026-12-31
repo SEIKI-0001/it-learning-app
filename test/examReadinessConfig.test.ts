@@ -8,7 +8,7 @@ import {
 
 describe("V1 exam readiness configuration", () => {
   it("uses the approved versions, fields, weights, and shortage thresholds", () => {
-    expect(EXAM_READINESS_MODEL_VERSION).toBe("exam-readiness-rule-v1");
+    expect(EXAM_READINESS_MODEL_VERSION).toBe("exam-readiness-rule-v2");
     expect(EXAM_SCHEME_VERSION).toBe("ip-3field-2026");
     expect(EXAM_READINESS_CONFIG.fields).toEqual([
       { fieldId: "strategy", label: "ストラテジ", scoredQuestionRatio: 32 / 92 },
