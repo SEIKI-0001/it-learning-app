@@ -13,7 +13,7 @@
 
 import type { MochitAttention, MochitIdleBehavior } from "./mochitBehavior";
 import { offsetTransform, randRange, rotateAbout, type GazeOffset, type RNG } from "./mochitIdleAnimation";
-import type { ReactionTrack } from "./mochitReactionAnimation";
+import { ARM_L_PIVOT, ARM_R_PIVOT, type ReactionTrack } from "./mochitReactionAnimation";
 import { activityAllowsMacroIdle, type MochitActivity } from "./mochitActivity";
 
 /**
@@ -198,8 +198,6 @@ export type MacroIdleSpecOptions = {
 
 // Micro Idle / リアクションと同じ支点（master px）
 const ANTENNA_PIVOT = { x: 680, y: 360 };
-const ARM_L_PIVOT = { x: 296, y: 745 };
-const ARM_R_PIVOT = { x: 934, y: 745 };
 
 /** lookAround で寄る左右の視線位置（master px）。ランダム視線の範囲±7より少しだけ外 */
 export const LOOK_AROUND_GAZE_X = 9;

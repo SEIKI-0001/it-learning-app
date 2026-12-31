@@ -6,7 +6,7 @@
 
 - [ ] `design/mochit/references/overlay-compare.html` をブラウザで開き、SVGとマスターの一致を最終確認
 - [ ] Rive Editor（Web/Desktop）が最新版であること
-- [ ] SVGの `feGaussianBlur`（頬・影・グロス・コアシーン）と `radialGradient`（Core_Glow）は**インポートで失われる/変換される前提**を理解しておく
+- [ ] SVGの `radialGradient`（Core_Glow）と `clip-path`（`ArmUnder_*_Clip`・目）は**インポートで失われる/変換される前提**を理解しておく（v6 からぼかしは使っていない）
 
 ## 2. インポート
 
@@ -14,17 +14,19 @@
 - [ ] アートボード 1024×1024・背景透過
 - [ ] SVGをインポートし、`Mochit_Root`（scale 0.816587）がグループとして保持されているか確認
 - [ ] レイヤー名が `design/mochit/docs/mochit-layer-map.md` の表と一致しているか確認（Riveのインポータは `id` をレイヤー名に使う）
-- [ ] ぼかし表現をRiveの Feather で再設定（頬 / Body_Shadow / Body_Highlight / Core_Highlight / Arm・Foot_Shadow）
+- [ ] `ArmUnder_L/R` を体の外側だけに出すクリップを再設定（体の形の反転クリップ）
 - [ ] `Core_Glow` の放射グラデーションを Rive のグラデーションで再作成（既定 opacity 0）
 
 ## 3. リグ（Riveエディタでの作業）
 
-- [ ] ボーン: root → body → head / antenna(3節) / arm_L / arm_R / foot_L / foot_R
+- [ ] ボーン: root → body → head / antenna / arm_L / arm_R / foot_L / foot_R
 - [ ] 目: `Pupil_*`・`EyeHighlight_*` を `EyeWhite_*` の範囲内で移動可能に（attention追従用）
 - [ ] まばたき: `Eyelid_*` を表示してscaleY降下 or パスモーフ
 - [ ] 口: `Mouth_Neutral / Smile / Thinking / Open` の排他表示切替
-- [ ] アンテナ: Base/Mid/Tip の遅延追従（ハートは最後に揺れる）。可能ならメッシュ＋ボーンで一本化し、SVGの分割継ぎ目を解消
-- [ ] スクワッシュ＆ストレッチは `Body_Backfill` 込みで全体に掛ける（隙間防止）
+- [ ] 腕: `Arm_*` と `ArmUnder_*` を同じ骨に付け、(292,712) / (944,712) を中心に回す
+- [ ] にっこり目: `Eyes_Happy` と `Eyes_Open` の排他表示切替。`Brows_Thinking` は `Mouth_Thinking` と一緒に出す
+- [ ] アンテナ: `Antenna_Base` と `Antenna_Tip` の遅延追従（ハートは最後に揺れる）。根元 (680,360) を中心に回す
+- [ ] スクワッシュ＆ストレッチは全体に掛ける
 
 ## 4. ステートマシン
 

@@ -137,7 +137,7 @@ describe("MochitSvg: Sleep の見た目", () => {
   it("emotion=sleepy の半目（まぶた）を使う", () => {
     const { q, rerender } = renderSvg();
     rerender(SLEEPY);
-    expect(q("Eyelid_L").style.transform).toContain("scale(1, 0.3)");
+    expect(q("Eyelid_L").style.transform).toContain("scale(1, 0.44)");
   });
 
   it("SVG を再生成しない", () => {
@@ -238,7 +238,7 @@ describe("MochitSvg: Sleep × reduced-motion", () => {
     const { q, rerender } = renderSvg({ reducedMotion: true });
     rerender({ ...SLEEPY, reducedMotion: true });
     expect(q("Eyelid_L").style.opacity).toBe("1");
-    expect(q("Eyelid_L").style.transform).toContain("scale(1, 0.3)");
+    expect(q("Eyelid_L").style.transform).toContain("scale(1, 0.44)");
     expect(sinks(q("Anim_Breathe"))).toHaveLength(0);
     expect(loops()).toHaveLength(0);
   });

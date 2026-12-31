@@ -49,13 +49,13 @@ export function activityAllowsMacroIdle(activity: MochitActivity): boolean {
 // ---- 平常表情 ----
 
 /**
- * studying: 目線を教材へ落とす（まぶたが下がる＝下を見ている）。84px で読めるよう深めだが
- * sleepy（0.3）より浅い。瞳も下へ寄せ、体は前傾・呼吸は普段どおりなので眠そうには見せない。
+ * studying: 目線を教材へ落とす（まぶたが下がる＝下を見ている）。瞳の光に掛からない
+ * 深さで止め、sleepy（0.44）より浅い。瞳も下へ寄せ、体は前傾・呼吸は普段どおりなので眠そうには見せない。
  */
-export const STUDYING_EYELID_REST = 0.26;
+export const STUDYING_EYELID_REST = 0.2;
 export const STUDYING_EYELID_REST_COMPACT = 0.16;
 /** resting: 目を少し細めて笑う */
-export const RESTING_EYELID_REST = 0.22;
+export const RESTING_EYELID_REST = 0.18;
 export const RESTING_EYELID_REST_COMPACT = 0.14;
 
 /**
@@ -191,8 +191,8 @@ export function interpolateActivityPose(a: ActivityPose, b: ActivityPose, t: num
 export const ACTIVITY_BODY_PIVOT = Object.freeze({ x: 616, y: 1012 });
 /** 腕の支点（リアクションと同じ接続シーム中央）。左は正で開く、右は負で開く */
 export const ACTIVITY_ARM_PIVOTS = Object.freeze({
-  L: Object.freeze({ x: 296, y: 745, openSign: 1 }),
-  R: Object.freeze({ x: 934, y: 745, openSign: -1 }),
+  L: Object.freeze({ x: 292, y: 712, openSign: 1 }),
+  R: Object.freeze({ x: 944, y: 712, openSign: -1 }),
 });
 export const ACTIVITY_ANTENNA_PIVOT = Object.freeze({ x: 680, y: 360 });
 

@@ -28,7 +28,7 @@ describe("getMochitRestingExpression", () => {
   it("sleepy だけまぶたが平常時から少し下がる", () => {
     expect(getMochitRestingExpression("sleepy").eyelidRest).toBe(MOCHIT_SLEEPY_EYELID_REST);
     expect(MOCHIT_SLEEPY_EYELID_REST).toBeGreaterThanOrEqual(0.25);
-    expect(MOCHIT_SLEEPY_EYELID_REST).toBeLessThanOrEqual(0.35);
+    expect(MOCHIT_SLEEPY_EYELID_REST).toBeLessThanOrEqual(0.5);
     for (const emotion of ["neutral", "happy", "thinking", "curious"] as const) {
       expect(getMochitRestingExpression(emotion).eyelidRest).toBe(0);
     }
@@ -109,12 +109,20 @@ describe("rebaseReactionMouths（Reaction を Behavior の上に重ねる）", (
     expect(thinking[thinking.length - 1].opacity).toBe(1);
   });
 
-  it("口以外のトラックは変更しない", () => {
+  it("口と眉以外のトラックは変更しない", () => {
     const base = full("taskComplete");
     const spec = rebaseReactionMouths(base, "thinking");
-    const others = (s: ReactionSpec) => s.tracks.filter((t) => !MOUTHS.includes(t.target));
+    const others = (s: ReactionSpec) => s.tracks.filter((t) => !MOUTHS.includes(t.target) && t.target !== "browsThinking");
     expect(others(spec)).toEqual(others(base));
     expect(spec.totalMs).toBe(base.totalMs);
+  });
+
+  it("thinking の眉は、thinking の口と一緒に出入りする", () => {
+    const spec = rebaseReactionMouths(full("taskComplete"), "thinking");
+    expect(track(spec, "browsThinking")!.keyframes).toEqual(track(spec, "mouthThinking")!.keyframes);
+    // 不正解はもともと thinking の表情なので、眉も出したまま
+    expect(track(rebaseReactionMouths(full("incorrect"), "thinking"), "browsThinking")).toBeUndefined();
+    expect(track(rebaseReactionMouths(full("incorrect"), "smile"), "browsThinking")).toBeDefined();
   });
 
   it("reduced-motion の縮退版にも適用できる", () => {

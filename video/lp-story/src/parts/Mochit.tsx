@@ -6,8 +6,8 @@ import { useCurrentFrame } from "remotion";
 import { MOCHIT_SVG_MARKUP } from "../../../../components/mochit/mochitSvgMarkup";
 
 // 支点はアプリと同じ master 座標（components/mochit/mochitReactionAnimation.ts）
-const ARM_L_PIVOT = { x: 296, y: 745 };
-const ARM_R_PIVOT = { x: 934, y: 745 };
+const ARM_L_PIVOT = { x: 292, y: 712 };
+const ARM_R_PIVOT = { x: 944, y: 712 };
 const ANTENNA_PIVOT = { x: 680, y: 360 };
 const rotateAbout = (p: { x: number; y: number }, deg: number) => `translate(${p.x}px, ${p.y}px) rotate(${deg}deg) translate(${-p.x}px, ${-p.y}px)`;
 
@@ -49,9 +49,9 @@ export function Mochit({ size, mood = "normal", wave = false, glow = 0, look = 0
     .${scope} #Anim_Breathe, .${scope} #EyeWhite_L, .${scope} #EyeWhite_R, .${scope} #Pupil_L, .${scope} #Pupil_R,
     .${scope} #EyeHighlight_L, .${scope} #EyeHighlight_R, .${scope} #Core_Glow { transform-box: fill-box; }
     .${scope} #Anim_Breathe { transform-origin: 50% 100%; transform: scale(${1 / breathe}, ${breathe}); }
-    .${scope} #Arm_R, .${scope} #Arm_L, .${scope} #Anim_Antenna { transform-box: view-box; transform-origin: 0 0; }
-    .${scope} #Arm_R { transform: ${rotateAbout(ARM_R_PIVOT, arm)}; }
-    .${scope} #Arm_L { transform: ${rotateAbout(ARM_L_PIVOT, armL)}; }
+    .${scope} #Arm_R, .${scope} #Arm_L, .${scope} #ArmUnder_R, .${scope} #ArmUnder_L, .${scope} #Anim_Antenna { transform-box: view-box; transform-origin: 0 0; }
+    .${scope} #Arm_R, .${scope} #ArmUnder_R { transform: ${rotateAbout(ARM_R_PIVOT, arm)}; }
+    .${scope} #Arm_L, .${scope} #ArmUnder_L { transform: ${rotateAbout(ARM_L_PIVOT, armL)}; }
     .${scope} #Anim_Antenna { transform: ${rotateAbout(ANTENNA_PIVOT, antenna)}; }
     .${scope} #EyeWhite_L, .${scope} #EyeWhite_R, .${scope} #Pupil_L, .${scope} #Pupil_R,
     .${scope} #EyeHighlight_L, .${scope} #EyeHighlight_R { transform-origin: 50% 50%; transform: scaleY(${blink}); }
