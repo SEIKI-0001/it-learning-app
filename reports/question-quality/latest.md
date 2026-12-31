@@ -141,7 +141,7 @@
 | mgmt-facility-management-ex2 | review-self-review | 作成者（claude-code:exam-level-quality-2026-08）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |
 | mgmt-itil-ex1 | review-self-review | 作成者（claude-code:exam-level-quality-2026-08）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |
 | mgmt-itil-ex2 | review-self-review | 作成者（claude-code:exam-level-quality-2026-08）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |
-| mgmt-pdca-ex1 | review-self-review | 作成者（claude-code:exam-level-quality-2026-08）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |
+| mgmt-pdca-ex1 | review-self-review | 作成者（claude-code:choice-reference-2026-12）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |
 | mgmt-pdca-ex2 | review-self-review | 作成者（claude-code:exam-level-quality-2026-08）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |
 | mgmt-pm-qcd-ex1 | review-self-review | 作成者（claude-code:exam-level-quality-2026-08）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |
 | mgmt-requirements-definition-ex1 | review-self-review | 作成者（claude-code:check-pack-accuracy-2026-10）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |
@@ -269,7 +269,7 @@
 | tech-security-cia-ex3 | review-self-review | 作成者（claude-code:exam-level-quality-2026-08）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |
 | tech-spreadsheet-ex1 | review-self-review | 作成者（claude-code:exam-level-quality-2026-08）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |
 | tech-spreadsheet-ex2 | review-self-review | 作成者（claude-code:exam-level-quality-2026-08）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |
-| tech-transaction-ex2 | review-self-review | 作成者（claude-code:exam-level-quality-2026-08）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |
+| tech-transaction-ex2 | review-self-review | 作成者（claude-code:choice-reference-2026-12）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |
 | tech-web-internet-basics-ex1 | review-self-review | 作成者（claude-code:exam-level-quality-2026-08）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |
 | tech-wireless-mobile-ex1 | review-self-review | 作成者（claude-code:exam-level-quality-2026-08）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |
 | tech-wireless-mobile-ex2 | review-self-review | 作成者（claude-code:exam-level-quality-2026-08）とレビュー者が同一です。可能なら別の人に確認してもらってください。 | - | - |

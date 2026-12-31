@@ -6155,7 +6155,7 @@
     },
     {
       "id": "theme-exam-computer-system-04",
-      "version": 1,
+      "version": 2,
       "origin": "app_original",
       "status": "draft",
       "primaryTopicId": "tech-parallel-systems",
@@ -6180,14 +6180,14 @@
         }
       ],
       "correctChoice": "A",
-      "explanation": "ホットスタンバイは待機系をあらかじめ起動させておく構成で、障害が起きたときに短時間で切り替えられる。コールドスタンバイは待機系を停止させておく構成なので、切替えには起動の時間がかかり、BはホットスタンバイとCの説明が入れ替わっている。二つの系で同じ処理を行い結果を照合するのはデュアルシステム、主系が業務を行い待機系を別の用途に使うのはデュプレックスシステムなので、CとDも入れ替わっている。",
+      "explanation": "ホットスタンバイは待機系をあらかじめ起動させておく構成で、障害が起きたときに短時間で切り替えられる。コールドスタンバイは待機系を停止させておく構成なので、切替えには起動の時間がかかり、Bはホットスタンバイの説明になっている。二つの系で同じ処理を行い結果を照合するのはデュアルシステム、主系が業務を行い待機系を別の用途に使うのはデュプレックスシステムなので、CとDは説明が入れ替わっている。",
       "estimatedDifficulty": 4,
       "tags": [
         "ホットスタンバイ",
         "デュアルシステム",
         "デュプレックスシステム"
       ],
-      "contentHash": "sha256:ceb0b900904c2aca8e76e2a4ea3d89716ecd68b782491de218b5c960ffc088ca",
+      "contentHash": "sha256:775acaa5f4c441362b5c612f8d4c26a372a16cfe561baf8fc3c7cb418556b63c",
       "reviewedAt": null,
       "reviewedBy": null,
       "syllabusNode": {
