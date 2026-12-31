@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useRoomFinishes, applyFinish } from "../scene3d/roomFinishes";
+import { LessonLight } from "../scene3d/LessonLight";
 import { useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { damp, lift, pointOn, type V3 } from "../scene3d/math";
@@ -23,7 +25,7 @@ const MODEL_URL = "/models/iot-home.glb";
 const BAKED_URL = "/models/iot-home.webp";
 /** 部屋のパノラマ（金属・ガラスの映り込み用。PC模型と共用） */
 const ENV_URL = "/models/desk-pc-env.webp";
-const BAKED_NODES = ["Static", "Part_Aircon", "Part_Router", "Part_Cloud"];
+const BAKED_NODES = ["Part_Aircon", "Part_Router", "Part_Cloud"];
 
 /** エアコンのセンサー窓・ルータ・クラウドのラック上 */
 const SENSOR: V3 = [-0.434, 0.125, -0.136];
@@ -141,6 +143,7 @@ type HomeState = { phase: IotSceneProps["phase"]; moving: boolean; arrived: bool
 
 function Home({ s, reducedMotion }: { s: HomeState; reducedMotion: boolean }) {
   const { scene } = useGLTF(MODEL_URL);
+  const finishes = useRoomFinishes();
   const baked = useTexture(BAKED_URL, (t) => {
     t.flipY = false;
     t.colorSpace = THREE.SRGBColorSpace;
@@ -156,6 +159,7 @@ function Home({ s, reducedMotion }: { s: HomeState; reducedMotion: boolean }) {
       if (!mesh.isMesh) return;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
+      applyFinish(mesh, finishes);
     });
     const eachMesh = (name: string, fn: (m: THREE.Mesh) => void) =>
       byName[name]?.traverse((o) => {
@@ -194,7 +198,7 @@ function Home({ s, reducedMotion }: { s: HomeState; reducedMotion: boolean }) {
     let phone: THREE.Mesh | null = null;
     eachMesh("Scr_Phone", (m) => (phone = m));
     return { root, deviceMats, ledMats, louver: byName["Part_Louver"] ?? null, phone };
-  }, [scene, baked]);
+  }, [scene, baked, finishes]);
 
   const live = useRef<ModelParts | null>(null);
   useEffect(() => {
@@ -448,34 +452,19 @@ export default function IotScene3D({ phase, forward, reducedMotion, caption = nu
       aria-label="家のリビングの模型（3D）。奥の壁のエアコンにはセンサーが付いていて、棚のWi-Fiルータから電柱の光回線を通って、右のクラウド（データセンター）につながっている。手前には外出先でスマホを見る人"
     >
       <Canvas
-        shadows
-        dpr={[1, 1.75]}
+        shadows="percentage"
+        dpr={1.75}
         frameloop={visible ? "always" : "never"}
         camera={{ fov: 43, near: 0.05, far: 20, position: SHOT_WIDE.pos }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onCreated={({ gl, scene }) => {
           gl.toneMapping = THREE.NeutralToneMapping;
-          gl.toneMappingExposure = 1.0;
+          gl.toneMappingExposure = 1.09;
           scene.environmentRotation.set(0, -Math.PI / 2, 0);
-          scene.environmentIntensity = 0.9;
+          scene.environmentIntensity = 1.05;
         }}
       >
-        <color attach="background" args={["#d9dde3"]} />
-        <hemisphereLight args={["#f3f6ff", "#6b5a48", 0.75]} />
-        <directionalLight
-          position={[-0.5, 2.6, 0.7]}
-          intensity={2.0}
-          color="#fff6ea"
-          castShadow
-          shadow-mapSize={[2048, 2048]}
-          shadow-camera-left={-1}
-          shadow-camera-right={1}
-          shadow-camera-top={0.8}
-          shadow-camera-bottom={-0.8}
-          shadow-bias={-0.0004}
-          shadow-normalBias={0.01}
-        />
-        <directionalLight position={[1.4, 1.2, 1.4]} intensity={0.45} color="#dfe8ff" />
+        <LessonLight />
         <RoomEnvironment />
         <FitView home={home} reducedMotion={reducedMotion} />
 

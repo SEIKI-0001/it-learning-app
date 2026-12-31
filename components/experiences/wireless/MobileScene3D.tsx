@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useRoomFinishes, applyFinish } from "../scene3d/roomFinishes";
+import { LessonLight } from "../scene3d/LessonLight";
 import { useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { NameChip } from "../scene/DioramaStage";
@@ -25,7 +27,7 @@ const MODEL_URL = "/models/mobile-street.glb";
 const BAKED_URL = "/models/mobile-street.webp";
 /** 空のパノラマ（金属・ガラスの映り込み用。PC模型と共用） */
 const ENV_URL = "/models/desk-pc-env.webp";
-const BAKED_NODES = ["Static", "Part_Tower", "Part_Exchange", "Part_Shop"];
+const BAKED_NODES = ["Part_Tower", "Part_Exchange", "Part_Shop"];
 
 /** 基地局のアンテナ・各機器（~/Blender/mobile/points.json を glTF 座標にしたもの） */
 const TOWER: V3 = [-0.22, 0.386, -0.27];
@@ -116,6 +118,7 @@ type ModelParts = {
 
 function Street({ mode, reducedMotion }: { mode: MobileMode; reducedMotion: boolean }) {
   const { scene } = useGLTF(MODEL_URL);
+  const finishes = useRoomFinishes();
   const baked = useTexture(BAKED_URL, (t) => {
     t.flipY = false;
     t.colorSpace = THREE.SRGBColorSpace;
@@ -131,6 +134,7 @@ function Street({ mode, reducedMotion }: { mode: MobileMode; reducedMotion: bool
       if (!mesh.isMesh) return;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
+      applyFinish(mesh, finishes);
     });
     const eachMesh = (name: string, fn: (m: THREE.Mesh) => void) =>
       byName[name]?.traverse((o) => {
@@ -170,7 +174,7 @@ function Street({ mode, reducedMotion }: { mode: MobileMode; reducedMotion: bool
     let laptop: THREE.Mesh | null = null;
     eachMesh("Scr_Laptop", (m) => (laptop = m));
     return { root, glowMats, leds, laptop };
-  }, [scene, baked]);
+  }, [scene, baked, finishes]);
 
   const live = useRef<ModelParts | null>(null);
   useEffect(() => {
@@ -378,8 +382,8 @@ export default function MobileScene3D({ mode, reducedMotion }: MobileSceneProps)
       aria-label="街角の模型（3D）。奥のビルの屋上に大手キャリアの基地局、その右に交換局。手前の公園にスマホを持つ人とベンチのノートPC、右手前に基地局を持たない格安SIMの会社。道に車、街灯に監視カメラ"
     >
       <Canvas
-        shadows
-        dpr={[1, 1.75]}
+        shadows="percentage"
+        dpr={1.75}
         frameloop={visible ? "always" : "never"}
         camera={{ fov: 43, near: 0.05, far: 20, position: SHOT.pos }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
@@ -390,22 +394,7 @@ export default function MobileScene3D({ mode, reducedMotion }: MobileSceneProps)
           scene.environmentIntensity = 0.9;
         }}
       >
-        <color attach="background" args={["#d9dde3"]} />
-        <hemisphereLight args={["#f3f6ff", "#6b5a48", 0.75]} />
-        <directionalLight
-          position={[-0.5, 2.6, 0.7]}
-          intensity={2.0}
-          color="#fff6ea"
-          castShadow
-          shadow-mapSize={[2048, 2048]}
-          shadow-camera-left={-0.9}
-          shadow-camera-right={0.9}
-          shadow-camera-top={0.7}
-          shadow-camera-bottom={-0.7}
-          shadow-bias={-0.0004}
-          shadow-normalBias={0.01}
-        />
-        <directionalLight position={[1.4, 1.2, 1.4]} intensity={0.45} color="#dfe8ff" />
+        <LessonLight outside />
         <RoomEnvironment />
         <FitView reducedMotion={reducedMotion} />
 

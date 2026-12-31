@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useRoomFinishes, applyFinish } from "../scene3d/roomFinishes";
+import { LessonLight } from "../scene3d/LessonLight";
 import { useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { damp, pointOn, polyLength, type V3 } from "../scene3d/math";
@@ -24,7 +26,7 @@ const MODEL_URL = "/models/ebiz-town.glb";
 const BAKED_URL = "/models/ebiz-town.webp";
 /** 部屋のパノラマ（金属・ガラスの映り込み用。PC模型と共用） */
 const ENV_URL = "/models/desk-pc-env.webp";
-const BAKED_NODES = ["Static", "Part_CompA", "Part_CompB", "Part_HouseA", "Part_HouseB", "Part_Platform", "Part_Phone", "Part_Truck", "Part_Car"];
+const BAKED_NODES = ["Part_CompA", "Part_CompB", "Part_HouseA", "Part_HouseB", "Part_Platform", "Part_Phone", "Part_Truck", "Part_Car"];
 
 /** 登場人物の出入り口（敷地の、道に面したところ） */
 const DOOR: Record<NodeKey, V3> = {
@@ -243,6 +245,7 @@ type ModelParts = {
 
 function useTown(): ModelParts {
   const { scene } = useGLTF(MODEL_URL);
+  const finishes = useRoomFinishes();
   const baked = useTexture(BAKED_URL, (t) => {
     t.flipY = false;
     t.colorSpace = THREE.SRGBColorSpace;
@@ -257,6 +260,7 @@ function useTown(): ModelParts {
       if (!mesh.isMesh) return;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
+      applyFinish(mesh, finishes);
     });
     const eachMesh = (name: string, fn: (m: THREE.Mesh) => void) =>
       byName[name]?.traverse((o) => {
@@ -305,7 +309,7 @@ function useTown(): ModelParts {
       signB,
       phone,
     };
-  }, [scene, baked]);
+  }, [scene, baked, finishes]);
 }
 
 function place(o: THREE.Object3D, p: THREE.Vector3 | V3, rotY: number) {
@@ -587,34 +591,19 @@ export default function TradeScene3D({ sel, runKey, reducedMotion, caption = nul
       aria-label="街の模型（3D）。左奥に企業、右奥に取引先企業の工場、手前に個人の家が2軒。用語を選ぶと、情報（書類）・お金（硬貨）・モノ（トラックや車）が道の上を順に運ばれる"
     >
       <Canvas
-        shadows
-        dpr={[1, 1.75]}
+        shadows="percentage"
+        dpr={1.75}
         frameloop={visible ? "always" : "never"}
         camera={{ fov: 40, near: 0.05, far: 20, position: SHOT_WIDE.pos }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onCreated={({ gl, scene }) => {
           gl.toneMapping = THREE.NeutralToneMapping;
-          gl.toneMappingExposure = 1.0;
+          gl.toneMappingExposure = 0.92;
           scene.environmentRotation.set(0, -Math.PI / 2, 0);
-          scene.environmentIntensity = 0.9;
+          scene.environmentIntensity = 0.75;
         }}
       >
-        <color attach="background" args={["#d9dde3"]} />
-        <hemisphereLight args={["#f3f6ff", "#6b5a48", 0.75]} />
-        <directionalLight
-          position={[-0.6, 2.4, 0.9]}
-          intensity={2.0}
-          color="#fff6ea"
-          castShadow
-          shadow-mapSize={[2048, 2048]}
-          shadow-camera-left={-1}
-          shadow-camera-right={1}
-          shadow-camera-top={0.8}
-          shadow-camera-bottom={-0.8}
-          shadow-bias={-0.0004}
-          shadow-normalBias={0.01}
-        />
-        <directionalLight position={[1.4, 1.2, 1.4]} intensity={0.45} color="#dfe8ff" />
+        <LessonLight outside />
         <RoomEnvironment />
         <FitView reducedMotion={reducedMotion} />
 

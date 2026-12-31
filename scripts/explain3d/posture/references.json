@@ -1,0 +1,122 @@
+{
+  "desk": {
+    "angles": [
+      25.27,
+      95.325
+    ],
+    "examples": [
+      {
+        "source": "https://www.auroraalliedhealth.com/vocational-counselling-and-assessment",
+        "side": "left",
+        "angles": [
+          32.47,
+          99.67
+        ]
+      },
+      {
+        "source": "https://www.vss.com/news/vss-completes-growth-investment-in-globo-language-solutions",
+        "side": "left",
+        "angles": [
+          18.07,
+          90.98
+        ]
+      }
+    ]
+  },
+  "laptop": {
+    "angles": [
+      44.915000000000006,
+      89.495
+    ],
+    "examples": [
+      {
+        "source": "https://smallbiztrends.com/work-from-home-trust-issues/",
+        "side": "left",
+        "angles": [
+          39.81,
+          77.36
+        ]
+      },
+      {
+        "source": "https://qz.com/work/1147877/remote-work-why-we-put-virtual-coffee-breaks-in-our-company-handbook",
+        "side": "right",
+        "angles": [
+          50.02,
+          101.63
+        ]
+      }
+    ]
+  },
+  "book": {
+    "angles": [
+      0.87,
+      115.66
+    ],
+    "examples": [
+      {
+        "source": "https://primacom.com/news/baca-buku-fisik-vs-e-book-mana-opsi-terbaik/",
+        "side": "right",
+        "angles": [
+          0.87,
+          115.66
+        ]
+      }
+    ]
+  },
+  "phone": {
+    "angles": [
+      1.17,
+      127.83
+    ],
+    "examples": [
+      {
+        "source": "https://www.drsabag.com.br/curiosidades/sindrome-do-pescoco-de-texto-evite-o-problema-causado-pelo-celular/",
+        "side": "left",
+        "angles": [
+          1.17,
+          127.83
+        ]
+      }
+    ]
+  },
+  "stand": {
+    "angles": [
+      4.4399999999999995,
+      20.88
+    ],
+    "examples": [
+      {
+        "source": "https://www.statist.se/galleri/helkropp-profil-2022",
+        "side": "right",
+        "angles": [
+          4.18,
+          19.33
+        ]
+      },
+      {
+        "source": "https://www.pureposture.net/blogs/hello/how-to-assess-posture",
+        "side": "left",
+        "angles": [
+          4.7,
+          22.43
+        ]
+      }
+    ]
+  },
+  "bar": {
+    "angles": [
+      31.68,
+      66.34
+    ],
+    "examples": [
+      {
+        "source": "https://www.hidatakayama.or.jp/eat/detail_3716.html",
+        "side": "left",
+        "angles": [
+          31.68,
+          66.34
+        ]
+      }
+    ]
+  }
+}
