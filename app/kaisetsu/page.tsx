@@ -1,4 +1,5 @@
 import { Breadcrumb, GuideCTA, JsonLd } from "@/components/guide/GuideParts";
+import { Exam2027Badge } from "@/components/ui/Exam2027";
 import { LP_CRUMB, breadcrumbJsonLd, buildMetadata, type Crumb } from "@/lib/guide/seo";
 import {
   KAISETSU_BASE_PATH,
@@ -54,7 +55,9 @@ export default function KaisetsuIndexPage() {
                   return (
                     <li key={t.id}>
                       <a href={kaisetsuPath(t.id)}>
-                        <span className="t">{t.title}</span>
+                        <span className="t">
+                          {t.title} <Exam2027Badge id={t.id} />
+                        </span>
                         {count > 0 && <span className="c">過去問{count}問</span>}
                       </a>
                     </li>

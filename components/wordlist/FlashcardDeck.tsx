@@ -16,6 +16,7 @@ import {
 import { CATEGORY_BADGE } from "@/components/wordlist/ui";
 import Icon from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
+import { Exam2027Badge } from "@/components/ui/Exam2027";
 import { PagingBar, useScrollToTopOnPageChange } from "@/components/learn/slidePaging";
 
 // 英略語のカード学習モード。
@@ -265,6 +266,7 @@ export default function FlashcardDeck({ mode }: { mode: StudyMode }) {
           <p className="text-center text-5xl font-bold tracking-wide text-gray-900">
             {current.acronym}
           </p>
+          <Exam2027Badge id={current.id} />
           <button
             ref={showAnswerRef}
             type="button"

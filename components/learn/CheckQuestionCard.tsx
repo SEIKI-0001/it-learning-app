@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { ChoiceKey } from "@/types";
 import type { CheckQuestion } from "@/types/content";
 import ChoiceButton from "@/components/ChoiceButton";
+import { Exam2027Badge } from "@/components/ui/Exam2027";
 
 // トピック詳細の確認問題1問。クリックで回答し、正誤と解説を表示する。
 // クエストの ChoiceButton をそのまま再利用して見た目・挙動をそろえる。
@@ -86,6 +87,7 @@ export default function CheckQuestionCard({
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-2.5 sm:p-3">
+      <Exam2027Badge id={q.id} className="mb-2" />
       <p className="mb-2 whitespace-pre-wrap text-sm font-bold text-gray-800">
         Q{number}. {q.prompt}
       </p>

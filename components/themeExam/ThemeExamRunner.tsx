@@ -34,6 +34,7 @@ import {
 import { buttonClass } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
+import { Exam2027Badge } from "@/components/ui/Exam2027";
 import UnderstandingCheck from "@/components/themeExam/UnderstandingCheck";
 import type { UnderstandingCheckPick } from "@/lib/chapterReview";
 import type { GradeResult } from "@/types/aiGrading";
@@ -581,6 +582,7 @@ export default function ThemeExamRunner({
             />
           </div>
 
+          <Exam2027Badge id={current.id} className="mt-4" />
           {/* 資料や選択肢の並びを含む問題文は改行を保つ。 */}
           <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-gray-900">
             {current.prompt}
@@ -745,6 +747,7 @@ export default function ThemeExamRunner({
                     >
                       {r.isCorrect ? "正解" : r.isUnanswered ? "未回答" : "不正解"}
                     </span>
+                    <Exam2027Badge id={q.id} />
                   </div>
                   <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-gray-900">
                     {q.prompt}

@@ -16,6 +16,7 @@ import {
 import { emitMochitEvent } from "@/components/mochit/mochitEventBus";
 import OfficialQuestionSource from "@/components/questions/OfficialQuestionSource";
 import QuestionFigures from "@/components/questions/QuestionFigures";
+import { Exam2027Badge } from "@/components/ui/Exam2027";
 import AskMochitButton from "@/components/mochit/AskMochitButton";
 import { publishMochitQuestion } from "@/components/mochit/mochitConsultStore";
 import type { MochitQuestionContext } from "@/lib/mochitAi/types";
@@ -412,6 +413,7 @@ export default function TopicQuiz({
                 {formatJapaneseExamYear(q.official.year)} 公開問題 問{q.official.questionNumber}
               </p>
             )}
+            <Exam2027Badge id={q.id} className="mb-2" />
             <p className={`whitespace-pre-wrap text-sm font-bold text-gray-800 ${dense ? "mb-2" : "mb-3"}`}>
               Q{currentIndex + 1}. {q.prompt}
             </p>

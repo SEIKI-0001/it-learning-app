@@ -22,6 +22,7 @@ import ChoiceButton from "@/components/ChoiceButton";
 import Icon from "@/components/ui/Icon";
 import { completeWordStudySession } from "@/lib/wordStudySession";
 import { buttonClass } from "@/components/ui/Button";
+import { Exam2027Badge } from "@/components/ui/Exam2027";
 import {
   PagingBar,
   ignoreHeldEnter,
@@ -308,6 +309,7 @@ export default function QuizDeck({
         <span className="inline-block rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700">
           {TYPE_LABEL[q.type]}
         </span>
+        <Exam2027Badge id={q.entryId} className="ml-1.5" />
         <p className="mt-1.5 whitespace-pre-line text-base font-semibold leading-snug text-gray-900">
           {q.prompt}
         </p>
