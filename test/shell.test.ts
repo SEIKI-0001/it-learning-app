@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { resolveShellLocation, SHELL_SECTIONS } from "@/lib/shell/navigation";
 import { buildShellNotifications, countTodayTodo } from "@/lib/shell/notifications";
 import { normalizeSearchText, searchApp } from "@/lib/shell/searchIndex";
+import { isPublicPath } from "@/lib/auth/publicRoutes";
 import type { AppState } from "@/types";
 
 describe("ナビの現在地", () => {
@@ -42,6 +43,16 @@ describe("ナビの現在地", () => {
   it("リンク先の画面がすべて実在する", () => {
     for (const link of SHELL_SECTIONS.flatMap((section) => section.links)) {
       expect(existsSync(`app${link.href}/page.tsx`), link.href).toBe(true);
+    }
+  });
+
+  it("「学ぶ」から公開の読みものへ行ける。行き先は実在し、ログインなしで読める", () => {
+    const readings = SHELL_SECTIONS.find((section) => section.id === "learn")?.readings ?? [];
+    expect(readings.map((link) => link.href)).toEqual(["/guide", "/kaisetsu", "/kakomon", "/words"]);
+    for (const { href } of readings) {
+      expect(existsSync(`app${href}/page.tsx`), href).toBe(true);
+      expect(isPublicPath(href), href).toBe(true);
+      expect(at(href)).toBeNull();
     }
   });
 
@@ -100,6 +111,7 @@ describe("ヘッダーの検索", () => {
 
   it("画面・レッスン・単語のどれも見つかり、空の入力では何も出さない", () => {
     expect(searchApp("週間レポート")[0]).toMatchObject({ kind: "画面", sub: "進捗 › 学習の記録", href: "/report" });
+    expect(searchApp("学習ガイド")[0]).toMatchObject({ kind: "画面", sub: "学ぶ › 読みもの", href: "/guide" });
     expect(searchApp("サイバー攻撃")[0]).toMatchObject({ kind: "レッスン" });
     expect(searchApp("KPI")[0].href).toMatch(/^\/glossary\//);
     expect(searchApp("  ")).toEqual([]);

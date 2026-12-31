@@ -263,6 +263,12 @@
   min-width: 0;
 }
 
+.readings {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-gray-200);
+}
+
 .menuIcon {
   flex: none;
   width: 18px;

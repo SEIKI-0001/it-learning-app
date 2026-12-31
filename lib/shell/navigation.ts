@@ -17,6 +17,9 @@ export type ShellLink = {
   children?: readonly { href: string; label?: string }[];
 };
 
+/** 枠の外（公開ページ）にある読みもの。開くと枠が消えるので、現在地の判定には使わない */
+export type ShellReading = { href: string; label: string; icon: IconName };
+
 export type ShellSection = {
   id: ShellSectionId;
   /** アイコンの下に出す短い名前 */
@@ -24,7 +27,17 @@ export type ShellSection = {
   icon: IconName;
   href: string;
   links: readonly ShellLink[];
+  /** リンクの下に「読みもの」として分けて出す */
+  readings?: readonly ShellReading[];
 };
+
+/** 学習ガイドなどの公開ページ。「学ぶ」のメニューと画面の両方から開ける */
+export const READING_LINKS: readonly ShellReading[] = [
+  { href: "/guide", label: "学習ガイド", icon: "compass" },
+  { href: "/kaisetsu", label: "テーマ別解説", icon: "book-open" },
+  { href: "/kakomon", label: "過去問解説", icon: "file-text" },
+  { href: "/words", label: "英略語の解説", icon: "tag" },
+];
 
 export const SHELL_SECTIONS: readonly ShellSection[] = [
   {
@@ -51,6 +64,7 @@ export const SHELL_SECTIONS: readonly ShellSection[] = [
       { href: "/syllabus", label: "シラバス対応表", icon: "list" },
       { href: "/explain", label: "3D模型で解説", icon: "layers" },
     ],
+    readings: READING_LINKS,
   },
   {
     id: "practice",

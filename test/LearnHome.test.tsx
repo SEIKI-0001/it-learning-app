@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import LearnHome from "@/components/learn/LearnHome";
 
@@ -50,6 +50,18 @@ describe("LearnHome", () => {
       .getAllByRole("link", { name: /総まとめ試験/ })
       .map((link) => link.getAttribute("href"));
     expect(hrefs).toEqual(["/theme-exam/enterprise-activities", "/theme-exam"]);
+  });
+
+  it("links to the public guide and explanation pages", () => {
+    render(<LearnHome />);
+
+    const readings = within(screen.getByRole("navigation", { name: "読みもの" }));
+    expect(readings.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "/guide",
+      "/kaisetsu",
+      "/kakomon",
+      "/words",
+    ]);
   });
 
   it("opens and closes only the currently visible themes in bulk", () => {
