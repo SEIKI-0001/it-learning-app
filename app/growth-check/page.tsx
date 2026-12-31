@@ -41,7 +41,11 @@ import {
 import TopicQuiz from "@/components/learn/TopicQuiz";
 import GrowthEvidenceList from "@/components/growth/GrowthEvidenceList";
 import GrowthComparisonResult from "@/components/growth/GrowthComparisonResult";
+import { LoadFailedPanel } from "@/components/LoadingPanel";
 import LoadingScreen from "@/components/LoadingScreen";
+import { loadExamTopics } from "@/lib/examTopicsLoader";
+import { useLoader } from "@/lib/useLoader";
+import type { ExamTopic } from "@/types/content";
 import PageHeader from "@/components/ui/PageHeader";
 import { buttonClass } from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
@@ -56,12 +60,21 @@ export type GrowthCheckView = {
  * 表示内容を組み立てる（純関数）。
  * 材料が十分なら出題しない。足りないときだけ任意ミニチャレンジを添える。
  */
-function buildGrowthCheckView(state: AppState): GrowthCheckView {
+function buildEvidence(state: AppState): GrowthEvidence[] {
   const gate = buildCheckpointGate(state, getCheckpointProgress(state).currentCheckpointId);
-  const evidence = buildGrowthEvidence({ state, gate });
-  const challenge = hasSufficientEvidence(evidence) ? [] : buildGrowthChallenge({ state });
+  return buildGrowthEvidence({ state, gate });
+}
+
+function buildGrowthCheckView(
+  state: AppState,
+  evidence: GrowthEvidence[],
+  topics: ExamTopic[],
+): GrowthCheckView {
+  const challenge = hasSufficientEvidence(evidence) ? [] : buildGrowthChallenge({ state, topics });
   return { evidence, challenge };
 }
+
+const NO_TOPICS: ExamTopic[] = [];
 
 export default function GrowthCheckPage() {
   const router = useRouter();
@@ -83,12 +96,31 @@ export default function GrowthCheckPage() {
   // AppState が読めたら組み立てる。依存は「読めたかどうか」だけにして、閲覧中に
   // state が更新されても（表示済みの記録など）出題が入れ替わらないようにする。
   const loaded = state !== undefined && state !== null;
+  const evidenceAtLoad = useMemo(
+    () => (state ? buildEvidence(state) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [loaded],
+  );
+  // 出題の候補（材料が足りず、まちがえた記録がある）があるときだけ、確認問題を読み込む。
+  const needsChallenge = useMemo(
+    () =>
+      evidenceAtLoad !== null &&
+      !hasSufficientEvidence(evidenceAtLoad) &&
+      (state?.answers ?? []).some((answer) => !answer.isCorrect),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [evidenceAtLoad],
+  );
+  const examTopics = useLoader(needsChallenge ? "exam-topics" : null, loadExamTopics);
+  const topics = needsChallenge ? examTopics.data : NO_TOPICS;
   const view = useMemo<GrowthCheckView | null>(
-    () => (state ? buildGrowthCheckView(state) : null),
+    () =>
+      state && evidenceAtLoad && topics
+        ? buildGrowthCheckView(state, evidenceAtLoad, topics)
+        : null,
     // state を依存に入れない意図的な選択。入れると閲覧中の state 更新で
     // ミニ確認の問題が差し替わり、解答途中の内容が失われる。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [loaded],
+    [loaded, evidenceAtLoad, topics],
   );
 
   // 実際に成長確認を見せられたCPだけを「表示済み」にする
@@ -110,6 +142,13 @@ export default function GrowthCheckPage() {
   // 読み込み中（state 未確定 or 確定直後で view 組み立て前）。
   // 「比較データなし」は view が確定したうえで evidence/challenge が空の状態であり、
   // ここではなく下の空表示で扱う。
+  if (examTopics.failed) {
+    return (
+      <main className="page-body py-10">
+        <LoadFailedPanel onRetry={examTopics.retry} />
+      </main>
+    );
+  }
   if (state === undefined || state === null || view === null) return <LoadingScreen />;
 
   const { evidence, challenge } = view;

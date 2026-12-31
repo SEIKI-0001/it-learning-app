@@ -29,7 +29,9 @@ import {
   resumePendingAssessmentFinalization,
   type PendingAssessmentFinalization,
 } from "@/lib/examReadiness/pendingFinalization";
-import { getAllTopics, getTopic } from "@/lib/content";
+import { getTopic } from "@/lib/content";
+import { loadExamTopics } from "@/lib/examTopicsLoader";
+import type { ExamTopic } from "@/types/content";
 import { getLessonHref } from "@/lib/learningCatalog";
 import {
   CHECKPOINTS,
@@ -59,6 +61,7 @@ import FinalExamCard from "@/components/checkpoints/FinalExamCard";
 import GateRequirementList from "@/components/checkpoints/GateRequirementList";
 import MissingBadgeList from "@/components/checkpoints/MissingBadgeList";
 import TopicQuiz from "@/components/learn/TopicQuiz";
+import LoadingPanel from "@/components/LoadingPanel";
 import LoadingScreen from "@/components/LoadingScreen";
 import PageActions from "@/components/ui/PageActions";
 import PageHeader from "@/components/ui/PageHeader";
@@ -69,6 +72,13 @@ const VALID_IDS = new Set(CHECKPOINTS.map((c) => c.id));
 
 /** 公式過去問の突破試験で、問題をサーバから受け取れなかった。 */
 class OfficialQuestionsUnavailable extends Error {}
+/** 確認問題から出す突破試験で、問題データを読み込めなかった。 */
+class ExamTopicsUnavailable extends Error {}
+
+/** 出題元の確認問題。公式過去問から出す CP は使わないので読み込まない。 */
+async function loadExamTopicsFor(checkpointId: CheckpointId): Promise<ExamTopic[]> {
+  return usesOfficialPastExam(checkpointId) ? [] : loadExamTopics();
+}
 
 type CheckpointFinalizationBase = {
   kind: "checkpoint-final";
@@ -102,18 +112,19 @@ function isCheckpointFinalPendingFinalization(
 function isValidCheckpointFinalFrozenFinalization(
   value: CheckpointFinalPendingFinalization,
   expectedCheckpointId: CheckpointId,
+  examTopics: ExamTopic[],
 ): boolean {
   const baseState = value.baseState;
   if (
     baseState.kind !== "checkpoint-final"
     || baseState.checkpointId !== expectedCheckpointId
     || !isValidAssessmentAppState(baseState.appState)
-    || !isValidFinalExam(baseState.exam, value.sessionId, expectedCheckpointId)
+    || !isValidFinalExam(baseState.exam, value.sessionId, expectedCheckpointId, examTopics)
     || !isValidAssessmentUserAnswers(baseState.answers)
     || !isValidFinalExamAttempt(baseState.attempt, expectedCheckpointId)
     || !isValidBadgeSignals(baseState.signals)
-    || rebuildCheckpointFinalResult(value, expectedCheckpointId) === null
-    || !isSameJson(value.result, rebuildCheckpointFinalResult(value, expectedCheckpointId))
+    || rebuildCheckpointFinalResult(value, expectedCheckpointId, examTopics) === null
+    || !isSameJson(value.result, rebuildCheckpointFinalResult(value, expectedCheckpointId, examTopics))
   ) return false;
   if (!Object.hasOwn(value, "nextState")) return true;
   return value.nextState !== undefined && isValidAssessmentAppState(value.nextState.appState);
@@ -128,10 +139,11 @@ function rebuildCheckpointFinalResult(
     "sessionId" | "attempts" | "completion" | "baseState"
   >,
   checkpointId: CheckpointId,
+  examTopics: ExamTopic[],
 ): FinalExamResult | null {
   const { exam, answers, attempt } = value.baseState;
   if (
-    !isValidFinalExam(exam, value.sessionId, checkpointId)
+    !isValidFinalExam(exam, value.sessionId, checkpointId, examTopics)
     || new Set(answers.map((answer) => answer.questionId)).size !== answers.length
     || value.attempts.length !== answers.length
     || new Set(value.attempts.map((strictAttempt) => strictAttempt.questionId)).size
@@ -175,6 +187,7 @@ function isValidFinalExam(
   value: FinalExam,
   sessionId: string,
   checkpointId: CheckpointId,
+  examTopics: ExamTopic[],
 ): boolean {
   const expectedRule = getCheckpoint(checkpointId).finalExam;
   if (
@@ -207,7 +220,7 @@ function isValidFinalExam(
         && isOfficialQuestionId(question.id)
         && getTopic(value.topicIdByQuestionId[question.id] ?? "") !== undefined);
   }
-  const catalog = new Map(getAllTopics().flatMap((topic) => topic.checkQuestions.map((question) => [
+  const catalog = new Map(examTopics.flatMap((topic) => topic.checkQuestions.map((question) => [
     question.id,
     { question, topicId: topic.id },
   ])));
@@ -333,6 +346,7 @@ export default function FinalExamPage() {
     pendingFinalizationRef.current = pending;
     setPendingFinalization(pending);
     setPersistenceError(null);
+    let examTopics: ExamTopic[] = [];
     // 認証あり/なしの両方で同じ導出を使う（結果の再導出と AppState 更新値の導出）。
     const rederiveResult = (
       { baseState, attempts, completion, sessionId }: {
@@ -345,6 +359,7 @@ export default function FinalExamPage() {
       const result = rebuildCheckpointFinalResult(
         { baseState, attempts, completion, sessionId },
         checkpointId,
+        examTopics,
       );
       if (result === null) throw new Error("Assessment finalization result is inconsistent");
       return result;
@@ -366,6 +381,9 @@ export default function FinalExamPage() {
       ),
     });
     try {
+      // 採点の検算に問題データが要る。出題時に読み込み済みなら通信は起きない。
+      examTopics = await loadExamTopicsFor(checkpointId);
+      if (!isActive()) return;
       if (assessmentMode === "anonymous") {
         // 未ログイン: サーバーの受領証は存在しない。ローカルだけで確定させ、
         // 「保存できませんでした」を出さない。
@@ -394,7 +412,7 @@ export default function FinalExamPage() {
         return;
       }
       const finalized = await resumePendingAssessmentFinalization(pending, {
-        validate: (value) => isValidCheckpointFinalFrozenFinalization(value, checkpointId),
+        validate: (value) => isValidCheckpointFinalFrozenFinalization(value, checkpointId, examTopics),
         rederiveResult,
         saveAttempts: saveAssessmentQuestionAttemptsForCurrentSession,
         completeSession: async (completion) => {
@@ -513,8 +531,11 @@ export default function FinalExamPage() {
             throw new OfficialQuestionsUnavailable();
           }
         }
+        const examTopics = await loadExamTopicsFor(checkpointId).catch(() => {
+          throw new ExamTopicsUnavailable();
+        });
         return {
-          exam: generateFinalExam(state, checkpointId, {
+          exam: generateFinalExam(state, checkpointId, examTopics, {
             attemptId,
             recentQuestionIds,
             officialQuestions,
@@ -548,6 +569,8 @@ export default function FinalExamPage() {
       setExamError(
         error instanceof OfficialQuestionsUnavailable
           ? "公式過去問を読み込めませんでした。通信状況を確認して、もう一度お試しください。"
+          : error instanceof ExamTopicsUnavailable
+          ? "問題を読み込めませんでした。通信状況を確認して、もう一度お試しください。"
           : error instanceof Error
           ? "この範囲で十分な問題を作れません。対象トピックをもう少し学習してから再挑戦してください。"
           : "問題の準備に失敗しました。",
@@ -780,6 +803,8 @@ export default function FinalExamPage() {
               </p>
             )}
           </section>
+        ) : starting ? (
+          <LoadingPanel message="突破試験を準備中" />
         ) : gate.finalExamUnlocked ? (
           /* --- 解放済み・未開始 --- */
           <section className="rounded-xl bg-white p-5 text-center border border-gray-200">

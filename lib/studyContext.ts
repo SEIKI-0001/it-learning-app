@@ -1,4 +1,4 @@
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import type { ReferenceBook } from "@/types/referenceBook";
 import { buildBookStudyOrder, type BookStudyOrder } from "@/lib/bookStudyOrder";
 import { assessBookQuality, type BookQuality } from "@/lib/bookQuality";
@@ -45,7 +45,7 @@ export type StudyContext = {
 export type ResolveStudyContextInput = {
   preference: StudyOrderPreference | null | undefined;
   book: ReferenceBook | null | undefined;
-  topics: Topic[];
+  topics: TopicSummary[];
   flag: BookOrderFlag;
   examDate?: string;
   weekdayMinutes?: number;

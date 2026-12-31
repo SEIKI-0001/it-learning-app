@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
 import type { UserProgress } from "@/types";
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import { buildTodaysLearningQueue } from "@/lib/learningLoop";
 import { generateTodayMenu } from "@/lib/aiPlanner";
 import { getAllTopics } from "@/lib/content";
 
-function topic(id: string, importance: 1 | 2 | 3): Topic {
+function topic(id: string, importance: 1 | 2 | 3): TopicSummary {
   return {
     id,
     field: "technology",
@@ -17,20 +17,9 @@ function topic(id: string, importance: 1 | 2 | 3): Topic {
     importance,
     tags: [],
     prerequisites: [],
-    relatedTerms: [],
-    commonMistakes: [],
-    examPoint: id,
     reviewKeywords: [],
-    lineSummary: id,
     examFrequency: "medium",
-    reviewPriority: "medium",
-    beginnerTrapLevel: "low",
-    conceptCard: { heading: id, body: id, analogy: id, diagram: { type: "cards", items: [] } },
-    checkQuestions: [],
-    explanation: { body: id, keyPoints: [] },
-    reviewPrompt: { question: id, answer: id },
     referenceHints: [],
-    kakomonFields: [],
   };
 }
 

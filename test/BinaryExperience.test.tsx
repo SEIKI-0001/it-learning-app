@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import BinaryExperience from "@/components/experiences/BinaryExperience";
-import { getTopicById } from "@/lib/content";
+import { getFullTopic } from "@/lib/topicLibrary";
 
 afterEach(cleanup);
 
@@ -90,7 +90,7 @@ describe("BinaryExperience", () => {
 
 describe("tech-binary-data check questions", () => {
   it("checks binary reading, conversion, the meaning of 8bit, and adding two binary numbers", () => {
-    const topic = getTopicById("tech-binary-data");
+    const topic = getFullTopic("tech-binary-data");
 
     expect(topic?.checkQuestions).toHaveLength(5);
     expect(topic?.checkQuestions.map((question) => question.prompt)).toEqual([

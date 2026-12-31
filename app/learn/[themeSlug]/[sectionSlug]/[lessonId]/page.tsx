@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { IMPORTANCE_LABELS, type Topic } from "@/types/content";
+import { IMPORTANCE_LABELS, type TopicSummary } from "@/types/content";
 import TopicContent, { TopicReviewSections } from "@/components/learn/TopicContent";
 import TopicCompletionQuiz from "@/components/learn/TopicCompletionQuiz";
 import LessonReferenceGuide from "@/components/learn/LessonReferenceGuide";
@@ -16,7 +16,7 @@ import {
 import { isTopicInScheme, type ExamScheme } from "@/lib/examScheme";
 import { hasCheckPack } from "@/lib/checkPack";
 import LessonCheckPackCard from "@/components/checkPack/LessonCheckPackCard";
-import { getTopic } from "@/lib/content";
+import { getFullTopic } from "@/lib/topicLibrary";
 import Icon from "@/components/ui/Icon";
 import {
   getAdjacentLessons,
@@ -28,7 +28,7 @@ import {
 } from "@/lib/learningCatalog";
 import type { LearningTheme } from "@/types/learningCatalog";
 
-const DIFFICULTY_LABEL: Record<Topic["difficulty"], string> = {
+const DIFFICULTY_LABEL: Record<TopicSummary["difficulty"], string> = {
   1: "やさしい",
   2: "ふつう",
   3: "ややむずかしい",
@@ -67,7 +67,7 @@ export function generateStaticParams() {
 }
 
 function adjacentLinks(lessonId: string, scheme: ExamScheme) {
-  const toLink = (topic: Topic | undefined): LessonLink | undefined =>
+  const toLink = (topic: TopicSummary | undefined): LessonLink | undefined =>
     topic && {
       title: topic.title,
       href: getLessonHref(topic.id, { from: "learn", activity: "learn", anchor: "lesson-content" }),
@@ -93,7 +93,7 @@ export default async function LessonPage({
 }) {
   const { themeSlug, sectionSlug, lessonId } = await params;
   const query = await searchParams;
-  const topic = getTopic(lessonId);
+  const topic = getFullTopic(lessonId);
   if (!topic) notFound();
 
   const location = getLessonLocation(lessonId);

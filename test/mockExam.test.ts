@@ -6,7 +6,7 @@ import {
   recordMockExamResult,
   scoreMockExam,
 } from "@/lib/mockExam";
-import { getAllTopics } from "@/lib/content";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import type { AppState, QuestionExposureMap } from "@/types";
 
 function exposure(
@@ -41,7 +41,7 @@ const state: AppState = {
 
 describe("100-question mock exam", () => {
   it("creates a unique, balanced 100-question exam", () => {
-    const exam = generateMockExam(state, "test-seed");
+    const exam = generateMockExam(state, getAllFullTopics(), "test-seed");
     expect(exam.questions).toHaveLength(MOCK_EXAM_RULE.questionCount);
     expect(new Set(exam.questions.map((question) => question.id)).size).toBe(100);
     for (const [field, total] of Object.entries(MOCK_EXAM_RULE.fieldQuestionCounts)) {
@@ -50,7 +50,7 @@ describe("100-question mock exam", () => {
   });
 
   it("scores total and each field", () => {
-    const exam = generateMockExam(state, "score-seed");
+    const exam = generateMockExam(state, getAllFullTopics(), "score-seed");
     const answers = exam.questions.map((question, index) => ({
       questionId: question.id,
       isCorrect: index % 2 === 0,
@@ -67,8 +67,8 @@ describe("100-question mock exam", () => {
   });
 
   it("builds top-three strengthening topics and deterministic next action", () => {
-    const result = scoreMockExam(generateMockExam(state, "insight-seed"), []);
-    const insights = buildMockExamInsights(result, getAllTopics());
+    const result = scoreMockExam(generateMockExam(state, getAllFullTopics(), "insight-seed"), []);
+    const insights = buildMockExamInsights(result, getAllFullTopics());
 
     expect(insights.topics).toHaveLength(3);
     expect(insights.message).toContain("次回は");
@@ -77,7 +77,7 @@ describe("100-question mock exam", () => {
   });
 
   it("時間切れの未回答は点数だけ不正解にし、学習の記録に入れない", () => {
-    const exam = generateMockExam(state, "unanswered-seed");
+    const exam = generateMockExam(state, getAllFullTopics(), "unanswered-seed");
     const answers = exam.questions.map((question, index) => ({
       questionId: question.id,
       ...(index === 0 ? { selectedChoice: question.correctChoice } : {}),
@@ -95,7 +95,7 @@ describe("100-question mock exam", () => {
   });
 
   it("preserves mock_exam as the mastery evaluation type", () => {
-    const exam = generateMockExam(state, "evaluation-type-seed");
+    const exam = generateMockExam(state, getAllFullTopics(), "evaluation-type-seed");
     const question = exam.questions[0];
     const answer = {
       questionId: question.id,

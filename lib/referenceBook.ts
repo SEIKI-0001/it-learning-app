@@ -1,4 +1,4 @@
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import type { ProgressLevel } from "@/types/studyProgress";
 import type {
   ReferenceBook,
@@ -704,7 +704,7 @@ function findKeywordCandidate(
  */
 export function resolveReferenceGuide(
   book: ReferenceBook | null,
-  topic: Pick<Topic, "id" | "title" | "referenceHints">,
+  topic: Pick<TopicSummary, "id" | "title" | "referenceHints">,
 ): ReferenceGuide {
   const hintKeywords = Array.from(
     new Set((topic.referenceHints ?? []).flatMap((h) => h.keywords)),

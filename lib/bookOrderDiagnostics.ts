@@ -1,4 +1,4 @@
-import type { Topic } from "@/types/content";
+import type { TopicIndexEntry } from "@/types/content";
 import type { AppState } from "@/types";
 import type { ReferenceBook } from "@/types/referenceBook";
 import { buildTodaysLearningQueue } from "@/lib/learningLoop";
@@ -52,7 +52,7 @@ const NEXT_COUNT = 5;
 export function diagnoseBookOrder(input: {
   book: ReferenceBook | null;
   state: AppState | null;
-  topics: Topic[];
+  topics: TopicIndexEntry[];
   now?: Date;
 }): BookOrderDiagnosis {
   try {
@@ -110,7 +110,7 @@ export function diagnoseBookOrder(input: {
       nextBook,
       nextOverlap: nextApp ? nextApp.filter((id) => nextBook.includes(id)).length : undefined,
       completedCount: completed.length,
-      examPoolTopics: topics.filter((t) => done.has(t.id) && t.checkQuestions.length > 0).length,
+      examPoolTopics: topics.filter((t) => done.has(t.id) && t.questionCount > 0).length,
     };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) };

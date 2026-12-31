@@ -178,7 +178,7 @@ export function bookPacedExamPoolSize(state: AppState): number {
   const completed = new Set(state.progress.completedTopics);
   return getAllTopics()
     .filter((topic) => completed.has(topic.id))
-    .reduce((sum, topic) => sum + topic.checkQuestions.length, 0);
+    .reduce((sum, topic) => sum + topic.questionCount, 0);
 }
 
 /** その CP の最終問題を、参考書順の出題範囲（学んだ範囲全体）で出すか。 */

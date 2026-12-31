@@ -21,7 +21,7 @@ const DAY_MS = 86_400_000;
 const NOW = new Date(2026, 7, 30, 12, 0, 0);
 const CP_START = "2026-08-10T00:00:00.000Z";
 
-const TOPICS = getAllTopics().filter((topic) => topic.checkQuestions.length > 0);
+const TOPICS = getAllTopics().filter((topic) => topic.questionCount > 0);
 const TOPIC_A = TOPICS[0];
 const TOPIC_B = TOPICS[1];
 

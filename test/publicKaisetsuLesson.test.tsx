@@ -6,7 +6,7 @@ import KaisetsuTopicPage from "@/app/kaisetsu/[id]/page";
 import PublicTopicQuiz from "@/components/learn/PublicTopicQuiz";
 import TopicContent from "@/components/learn/TopicContent";
 import { TOPIC_EXPERIENCES } from "@/components/experiences/registry";
-import { getAllTopics, getTopic } from "@/lib/content";
+import { getAllFullTopics, getFullTopic } from "@/lib/topicLibrary";
 import { getLessonHref } from "@/lib/learningCatalog";
 import type { CheckQuestion } from "@/types/content";
 
@@ -33,8 +33,8 @@ async function renderPage(id: string) {
 }
 
 describe("public kaisetsu page uses the app lesson", () => {
-  it.each(getAllTopics().map((t) => [t.id]))("%s: 教材・確認問題・登録導線を出し、通信しない", async (id) => {
-    const topic = getTopic(id)!;
+  it.each(getAllFullTopics().map((t) => [t.id]))("%s: 教材・確認問題・登録導線を出し、通信しない", async (id) => {
+    const topic = getFullTopic(id)!;
     const { container } = await renderPage(id);
 
     const lesson = container.querySelector('section.k-lesson[aria-label="教材"]');
@@ -63,7 +63,7 @@ describe("public kaisetsu page uses the app lesson", () => {
       const { container } = await renderPage(id);
       const publicHtml = container.querySelector('section.k-lesson[aria-label="教材"]')!.innerHTML;
       cleanup();
-      const app = render(<TopicContent topic={getTopic(id)!} showCheckQuestions={false} />);
+      const app = render(<TopicContent topic={getFullTopic(id)!} showCheckQuestions={false} />);
       // useId の連番は描画位置で変わるので揃えてから比べる
       const normalize = (html: string) => html.replace(/_r_[a-z0-9]+_/g, "_r_");
       expect(normalize(publicHtml)).toBe(normalize(app.container.innerHTML));
@@ -79,7 +79,7 @@ describe("public kaisetsu page uses the app lesson", () => {
     onTestFinished(() => {
       TOPIC_EXPERIENCES[id] = registered;
     });
-    const topic = getTopic(id)!;
+    const topic = getFullTopic(id)!;
     const { container } = await renderPage(id);
     const recap = container.querySelector(".k-recap")!;
     expect(recap.textContent).not.toContain(topic.conceptCard.body);
@@ -89,7 +89,7 @@ describe("public kaisetsu page uses the app lesson", () => {
   });
 
   it("体験教材のテーマでは、検索で読まれる文章（概要・押さえどころ・試験での問われ方）を残す", async () => {
-    const topic = getTopic("strat-swot")!;
+    const topic = getFullTopic("strat-swot")!;
     const { container } = await renderPage(topic.id);
     const recap = container.querySelector(".k-recap")!;
     expect(recap.textContent).toContain(topic.conceptCard.body);
@@ -97,7 +97,7 @@ describe("public kaisetsu page uses the app lesson", () => {
   });
 
   it("体験教材のテーマでは、図解の言い直しの文章は畳み、試験の補足は開いたまま出す", async () => {
-    const topic = getTopic("strat-swot")!;
+    const topic = getFullTopic("strat-swot")!;
     const { container } = await renderPage(topic.id);
     const more = container.querySelector(".k-recap details.k-more")!;
     expect(more.hasAttribute("open")).toBe(false);
@@ -118,7 +118,7 @@ describe("PublicTopicQuiz", () => {
   }
 
   it("その場で正誤・解説を出し、結果と登録の案内を見せる（保存も通信もしない）", async () => {
-    const topic = getTopic("strat-swot")!;
+    const topic = getFullTopic("strat-swot")!;
     const lessonHref = getLessonHref(topic.id, { anchor: "lesson-content" });
     render(<PublicTopicQuiz topicId={topic.id} questions={topic.checkQuestions} lessonHref={lessonHref} />);
 
@@ -148,7 +148,7 @@ describe("PublicTopicQuiz", () => {
   });
 
   it("間違えた数もそのまま出す", async () => {
-    const topic = getTopic("tech-binary-data")!;
+    const topic = getFullTopic("tech-binary-data")!;
     render(<PublicTopicQuiz topicId={topic.id} questions={topic.checkQuestions} lessonHref="/learn/x" />);
     answerAll(topic.checkQuestions, false);
     expect(await screen.findByText(`${topic.checkQuestions.length}問中 0問正解`)).toBeInTheDocument();

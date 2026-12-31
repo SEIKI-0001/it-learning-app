@@ -6,14 +6,14 @@ import CheckQuestionCard from "@/components/learn/CheckQuestionCard";
 import TopicContent from "@/components/learn/TopicContent";
 import { Exam2027Badge } from "@/components/ui/Exam2027";
 import WordDetail from "@/components/wordlist/WordDetail";
-import { getAllTopics } from "@/lib/content";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import { getAllWords } from "@/lib/wordlist";
 
 // 新試験のために追加した教材（ID が ip27- で始まる）が、利用者にも見分けられること。
 
 const BADGE = "新試験で追加（2027年4月〜）";
 const NOTICE = "2027年4月からの新試験で加わる内容です";
-const currentTopic = getAllTopics().find((t) => !t.id.startsWith("ip27-"))!;
+const currentTopic = getAllFullTopics().find((t) => !t.id.startsWith("ip27-"))!;
 const currentWord = getAllWords().find((w) => !w.id.startsWith("ip27-"))!;
 
 afterEach(cleanup);

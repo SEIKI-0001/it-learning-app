@@ -1,7 +1,6 @@
 import { themeExams } from "@/data/themeExams";
 import { getTopic } from "@/lib/content";
 import { getThemeBySlug } from "@/lib/learningCatalog";
-import { getQuestionForDelivery } from "@/lib/questionBank/loader";
 import type {
   AppState,
   ChoiceKey,
@@ -14,7 +13,6 @@ import type {
   ThemeExamQuestionResult,
   ThemeExamQuestionView,
   ThemeExamResult,
-  ThemeExamSummary,
 } from "@/types/themeExam";
 import { THEME_EXAM_PASS_RATE } from "@/types/themeExam";
 import { updateLearningLoopProgress } from "@/lib/learningLoop";
@@ -26,7 +24,9 @@ import { unresolvedWeakTags } from "@/lib/weakTags";
 // テーマ別 高難易度試験のデータアクセスと採点（純粋関数）。
 // ----------------------------------------------------------------------------
 // 問題の実体は統一問題バンク（lib/questionBank）にある。ここは
-// 「どのテーマでどの問題をどの順に出すか」と「採点」だけを持つ。
+// 「どのテーマが試験を持つか」と「採点」だけを持つ。
+// クライアントからも import するので、問題バンク（JSON 一式で約2MB）には触れないこと。
+// 問題を引く処理は lib/themeExamQuestions.ts（サーバー専用）に置く。
 //
 // 採点をクライアントでも同じ実装で行えるよう、gradeThemeExam は
 // QuestionRecord ではなく表示用の形（ThemeExamQuestionView）を受け取る。
@@ -53,48 +53,6 @@ export function hasThemeExam(themeSlug: string): boolean {
 /** すべての試験の構成。 */
 export function getAllThemeExams(): ThemeExam[] {
   return themeExams;
-}
-
-/**
- * 出題する問題を表示用の形で解決する。
- *
- * 解決できないID・retired の問題は黙って除外する（画面を止めないため）。
- * 参照切れは npm run validate:questions が検出して CI で落とすので、
- * 画面側で気づけないぶんは検証側で必ず気づけるようにしてある。
- * questionNumber は除外後に振り直すので、表示上は常に 1..n が連番になる。
- */
-export function resolveThemeExamQuestions(exam: ThemeExam): ThemeExamQuestionView[] {
-  return exam.questionIds
-    .map((id) => getQuestionForDelivery(id, "theme_exam"))
-    .filter((q) => q !== undefined)
-    .map((q, index) => ({
-      id: q.id,
-      questionNumber: index + 1,
-      prompt: q.prompt,
-      choices: q.choices,
-      correctChoice: q.correctChoice,
-      explanation: q.explanation,
-      choiceExplanations: q.choiceExplanations,
-      difficulty: q.estimatedDifficulty,
-      topicId: q.primaryTopicId,
-      topicTitle: getTopic(q.primaryTopicId)?.title ?? q.primaryTopicId,
-      tags: q.tags ?? [],
-    }));
-}
-
-/**
- * 一覧表示用の見出し情報だけを、章の順に返す。
- *
- * 学ぶ画面（クライアント）へは必ずこの形で渡す。lib/themeExam 自体を
- * クライアントから import すると問題バンクのJSON一式が同じバンドルに載るため、
- * サーバコンポーネントで解決してから props で渡す。
- */
-export function getThemeExamSummaries(): ThemeExamSummary[] {
-  return themeExams.map((exam) => ({
-    themeSlug: exam.themeSlug,
-    questionCount: resolveThemeExamQuestions(exam).length,
-    passRate: exam.passRate,
-  }));
 }
 
 /** 試験に対応するテーマ（学ぶ画面の章）。 */

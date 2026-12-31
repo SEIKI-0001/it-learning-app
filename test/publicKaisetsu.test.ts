@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TOPIC_WORD_LINKS } from "@/data/topicWordLinks";
-import { getAllTopics } from "@/lib/content";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import { getAllKakomonQuestions } from "@/lib/publicPages/kakomon";
 import {
   getKaisetsuTopic,
@@ -21,7 +21,7 @@ import {
 describe("public topic explanation pages (/kaisetsu)", () => {
   it("publishes every topic once, grouped by field and category", () => {
     const topics = getKaisetsuTopics();
-    expect(topics.length).toBe(getAllTopics().length);
+    expect(topics.length).toBe(getAllFullTopics().length);
     expect(new Set(topics.map((t) => kaisetsuPath(t.id))).size).toBe(topics.length);
 
     const grouped = KAISETSU_FIELD_ORDER.flatMap((f) => getKaisetsuTopicsByField(f).flatMap((g) => g.topics));

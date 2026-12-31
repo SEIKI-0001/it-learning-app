@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { IPA_SYLLABUS_VERSION, ipaSyllabusItems } from "@/data/ipaSyllabus";
-import { getAllTopics } from "@/lib/content";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import { getOrderedLessonIds } from "@/lib/learningCatalog";
 
 const EXISTING_TOPIC_IDS = [
@@ -134,7 +134,7 @@ const FIELD_LABELS = {
 } as const;
 
 const assertCompactTopicQuality = (id: string) => {
-  const topic = getAllTopics().find((candidate) => candidate.id === id);
+  const topic = getAllFullTopics().find((candidate) => candidate.id === id);
   expect(topic, `${id} should exist`).toBeDefined();
   expect(getOrderedLessonIds().filter((candidate) => candidate === id)).toHaveLength(1);
   expect(topic?.summary.trim()).toBeTruthy();
@@ -181,7 +181,7 @@ describe("IPA syllabus coverage", () => {
   });
 
   it("maps every IPA item to existing learning content", () => {
-    const topicIds = new Set(getAllTopics().map((topic) => topic.id));
+    const topicIds = new Set(getAllFullTopics().map((topic) => topic.id));
     for (const item of ipaSyllabusItems) {
       expect(item.topicIds.length, item.id).toBeGreaterThan(0);
       expect(item.topicIds.filter((id) => !topicIds.has(id)), item.id).toEqual([]);
@@ -191,7 +191,7 @@ describe("IPA syllabus coverage", () => {
   });
 
   it("registers every Topic in the learning catalog exactly once", () => {
-    const allTopicIds = getAllTopics().map((topic) => topic.id);
+    const allTopicIds = getAllFullTopics().map((topic) => topic.id);
     const orderedLessonIds = getOrderedLessonIds();
 
     expect(orderedLessonIds).toHaveLength(allTopicIds.length);
@@ -261,7 +261,7 @@ describe("IPA syllabus coverage", () => {
   });
 
   it("teaches representative values and dispersion through a data scenario", () => {
-    const topic = getAllTopics().find((candidate) => candidate.id === "tech-data-utilization");
+    const topic = getAllFullTopics().find((candidate) => candidate.id === "tech-data-utilization");
     const text = JSON.stringify(topic);
 
     for (const keyword of ["確率", "平均", "中央値", "最頻値", "分散", "標準偏差"]) {
@@ -276,7 +276,7 @@ describe("IPA syllabus coverage", () => {
   });
 
   it("teaches LATCH as a practical information-design choice", () => {
-    const topic = getAllTopics().find((candidate) => candidate.id === "tech-ui-ux");
+    const topic = getAllFullTopics().find((candidate) => candidate.id === "tech-ui-ux");
     const text = JSON.stringify(topic);
 
     for (const keyword of ["情報デザイン", "LATCH", "Location", "Alphabet", "Time", "Category", "Hierarchy"]) {
@@ -286,7 +286,7 @@ describe("IPA syllabus coverage", () => {
   });
 
   it("teaches CG, color models, and extended reality through scenarios", () => {
-    const topic = getAllTopics().find(
+    const topic = getAllFullTopics().find(
       (candidate) => candidate.id === "tech-multimedia-compression",
     );
     const text = JSON.stringify(topic);
@@ -300,7 +300,7 @@ describe("IPA syllabus coverage", () => {
   });
 
   it("keeps every pre-existing Topic ID", () => {
-    const actual = new Set(getAllTopics().map((topic) => topic.id));
+    const actual = new Set(getAllFullTopics().map((topic) => topic.id));
     expect(EXISTING_TOPIC_IDS.filter((id) => !actual.has(id))).toEqual([]);
   });
 
@@ -316,7 +316,7 @@ describe("IPA syllabus coverage", () => {
     });
 
     it("teaches the communication channel calculation", () => {
-      const topic = getAllTopics().find(
+      const topic = getAllFullTopics().find(
         (topic) => topic.id === "mgmt-project-communication",
       );
       const sixPersonQuestion = topic?.checkQuestions.find(
@@ -336,7 +336,7 @@ describe("IPA syllabus coverage", () => {
     });
 
     it("teaches PMBOK process groups as overlapping management-purpose groupings", () => {
-      const topic = getAllTopics().find((candidate) => candidate.id === "mgmt-pmbok-basics");
+      const topic = getAllFullTopics().find((candidate) => candidate.id === "mgmt-pmbok-basics");
       const text = JSON.stringify(topic);
 
       expect(topic?.explanation.body).toContain("管理上の目的");

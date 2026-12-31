@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { AppState, UserProgress } from "@/types";
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import { INITIAL_CHECKPOINT_PROGRESS, type CheckpointId, type CheckpointProgress } from "@/types/checkpoint";
 import { getAllTopics } from "@/lib/content";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import {
   applyBadgeProgress,
   bookPacedExamPoolSize,
@@ -23,7 +24,7 @@ const topics = getAllTopics();
 const strategy = topics.filter((t) => t.field === "strategy");
 
 function state(
-  completed: Topic[],
+  completed: TopicSummary[],
   cp: Partial<CheckpointProgress> = {},
   mastery: Record<string, number> = {},
 ): AppState {
@@ -61,7 +62,7 @@ describe("CP1 in book mode", () => {
 
   it("builds the final exam from what was learned, even outside the CP1 categories", () => {
     const b = applyBadgeProgress(book(onlyStrategy), undefined, NOW).state;
-    const exam = generateFinalExam(b, "cp1", { attemptId: "t" });
+    const exam = generateFinalExam(b, "cp1", getAllFullTopics(), { attemptId: "t" });
     expect(exam.questions).toHaveLength(6);
     expect(exam.topicIds.every((id) => strategy.some((t) => t.id === id))).toBe(true);
   });
@@ -70,8 +71,8 @@ describe("CP1 in book mode", () => {
     // CP1 の固定範囲（情報の表現・コンピュータ構成要素・開発プロセス・企業活動）の外だけを学んだ場合
     const outside = topics.filter((t) => !["基礎理論（情報の表現）", "コンピュータ構成要素", "開発プロセス", "企業活動"].includes(t.category)).slice(0, 3);
     const appState = state(outside);
-    expect(() => generateFinalExam(appState, "cp1", { attemptId: "o" })).toThrow();
-    const exam = generateFinalExam(book(appState), "cp1", { attemptId: "o" });
+    expect(() => generateFinalExam(appState, "cp1", getAllFullTopics(), { attemptId: "o" })).toThrow();
+    const exam = generateFinalExam(book(appState), "cp1", getAllFullTopics(), { attemptId: "o" });
     expect(exam.questions).toHaveLength(6);
   });
 
@@ -97,7 +98,7 @@ describe("CP1 in book mode", () => {
     expect(earned(back)).toEqual(earned(b));
     expect(buildCheckpointGate(back, "cp1").finalExamUnlocked).toBe(true);
     // ラッチ中は出題範囲も学んだ範囲のまま（問題が組めずに止まらない）
-    expect(generateFinalExam(back, "cp1", { attemptId: "x" }).questions).toHaveLength(6);
+    expect(generateFinalExam(back, "cp1", getAllFullTopics(), { attemptId: "x" }).questions).toHaveLength(6);
     // もう一度 book に戻しても変わらない
     expect(buildCheckpointGate(withStudyMode(back, "book"), "cp1").finalExamUnlocked).toBe(true);
   });

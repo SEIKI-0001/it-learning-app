@@ -429,6 +429,82 @@ html[data-unread-report] .page-tabs-section .page-tab[href="/journal"]::after {
   border-radius: 4px;
 }
 
+/* ゲーム風ローディング（components/LoadingPanel.tsx）。
+   一瞬で終わる読み込みでちらつかないよう、少し待ってから表示する */
+@keyframes loading-appear {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.loading-appear {
+  animation: loading-appear 0.25s ease-out 0.15s both;
+}
+
+@keyframes loading-dot {
+  0%, 100% { opacity: 0.2; }
+  50%      { opacity: 1; }
+}
+
+.loading-dot {
+  animation: loading-dot 1.2s ease-in-out infinite;
+}
+
+/* 幅いっぱいの行ごと動かすので、端末幅によらず旗の手前まで進む */
+@keyframes loading-runner {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(100% - 3rem)); }
+}
+
+.loading-runner {
+  animation: loading-runner 3.2s linear infinite;
+}
+
+@keyframes loading-hop {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50%      { transform: translateY(-6px) rotate(4deg); }
+}
+
+.loading-hop {
+  animation: loading-hop 0.4s ease-in-out infinite;
+}
+
+@keyframes loading-bar {
+  from { transform: scaleX(0.04); }
+  to   { transform: scaleX(1); }
+}
+
+.loading-bar {
+  transform-origin: left;
+  animation: loading-bar 3.2s steps(12, end) infinite;
+}
+
+/* 6件 × 4秒 = 24秒で一巡。件数を変えたら % と秒数も合わせる */
+@keyframes loading-tip {
+  0%         { opacity: 0; }
+  1.5%, 15%  { opacity: 1; }
+  16.6%, 100% { opacity: 0; }
+}
+
+.loading-tip {
+  opacity: 0;
+  animation: loading-tip 24s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 静止させ、TIPS は1つ目だけを見せる */
+  .loading-appear,
+  .loading-dot,
+  .loading-runner,
+  .loading-hop,
+  .loading-bar,
+  .loading-tip {
+    animation: none;
+  }
+  .loading-tip:first-child {
+    opacity: 1;
+  }
+}
+
 /* 視差・アニメーションを減らす設定のユーザーには装飾アニメーションを止める */
 @media (prefers-reduced-motion: reduce) {
   .animate-shake,

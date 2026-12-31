@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import type { Topic } from "@/types/content";
 import type {
   ReferenceBook,
   ReferenceChapter,
@@ -803,7 +802,7 @@ function LinkedTopicList({ ids }: { ids: string[] }) {
   if (ids.length === 0) return null;
   const titles = ids
     .map((id) => getTopic(id))
-    .filter((t): t is Topic => Boolean(t));
+    .filter((t) => t !== undefined);
   if (titles.length === 0) return null;
   return (
     <div className="mt-1.5 flex flex-wrap gap-1">

@@ -8,7 +8,7 @@
 //   - 今日すでに終えた分は差し引く（終えるたびに次が足されて、1日が終わらなくなるのを防ぐ）
 
 import type { TodaysLearningQueueItem, UserAnswer, UserProgress } from "@/types";
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import { BOOK_NEW_SHARE } from "@/lib/bookStudyPlan";
 import { REVIEW_TOPIC_MINUTES } from "@/lib/learningLoop";
 import { isOfficialQuestionId } from "@/lib/pastExam/officialHistory";
@@ -51,7 +51,7 @@ export function learnedBeforeToday(
 export function spentToday(
   progress: UserProgress,
   answers: UserAnswer[],
-  topics: Topic[],
+  topics: TopicSummary[],
   now: Date,
 ): SpentToday {
   const start = dayStart(now).getTime();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { topicCheckPacks } from "@/data/topicCheckPacks";
-import { getTopic } from "@/lib/content";
+import { getFullTopic } from "@/lib/topicLibrary";
 import {
   resolvePackExamQuestions,
   resolvePackFlashcards,
@@ -29,7 +29,7 @@ function normalize(text: string): string {
 describe("確認パックの中身", () => {
   it("指定した確認問題がすべて実在する（先頭4問への黙ったフォールバックを起こさない）", () => {
     for (const pack of topicCheckPacks) {
-      const topic = getTopic(pack.topicId)!;
+      const topic = getFullTopic(pack.topicId)!;
       const ids = topic.checkQuestions.map((q) => q.id);
       for (const id of pack.quizQuestionIds) expect(ids, `${pack.packId}:${id}`).toContain(id);
       expect(resolvePackQuizQuestions(topic, pack)).toHaveLength(pack.quizQuestionIds.length);
@@ -38,7 +38,7 @@ describe("確認パックの中身", () => {
 
   it("同じパックの確認問題で、同じ問い・同じ答えが重ならない", () => {
     for (const pack of topicCheckPacks) {
-      const questions = resolvePackQuizQuestions(getTopic(pack.topicId)!, pack);
+      const questions = resolvePackQuizQuestions(getFullTopic(pack.topicId)!, pack);
       const prompts = questions.map((q) => q.prompt);
       expect(new Set(prompts).size, `${pack.packId} prompts`).toBe(prompts.length);
       const allowed = new Set((SAME_ANSWER_OK[pack.packId] ?? []).map(normalize));
@@ -53,7 +53,7 @@ describe("確認パックの中身", () => {
 
   it("確認問題と過去問レベル問題で、同じ問いを出さない", () => {
     for (const pack of topicCheckPacks) {
-      const quiz = resolvePackQuizQuestions(getTopic(pack.topicId)!, pack).map((q) => q.prompt);
+      const quiz = resolvePackQuizQuestions(getFullTopic(pack.topicId)!, pack).map((q) => q.prompt);
       for (const ex of resolvePackExamQuestions(pack)) {
         expect(quiz, `${pack.packId}:${ex.id}`).not.toContain(ex.prompt);
       }

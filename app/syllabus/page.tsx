@@ -1,13 +1,13 @@
 import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
-import { getAllTopics } from "@/lib/content";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import { getLessonHref } from "@/lib/learningCatalog";
 import { SYLLABUS, validateSyllabus } from "@/lib/syllabus";
 
 // ── ページ本体 ──────────────────────────────────────────────────────────────
 
 export default function SyllabusPage() {
-  const topics = getAllTopics();
+  const topics = getAllFullTopics();
   const validationErrors = validateSyllabus(SYLLABUS, topics);
   if (validationErrors.length > 0) {
     throw new Error(`シラバス検証に失敗しました: ${validationErrors.join(" / ")}`);

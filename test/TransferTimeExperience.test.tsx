@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import LanWanExperience from "@/components/experiences/LanWanExperience";
 import { ExperienceSlideDeck } from "@/components/experiences/ui";
-import { getTopicById } from "@/lib/content";
+import { getFullTopic } from "@/lib/topicLibrary";
 
 afterEach(() => {
   cleanup();
@@ -151,7 +151,7 @@ describe("transfer time animation", () => {
 
 describe("tech-lan-wan check questions", () => {
   it("keep the four existing questions and add Byte→bit and the exam-level transfer time", () => {
-    const topic = getTopicById("tech-lan-wan");
+    const topic = getFullTopic("tech-lan-wan");
     expect(topic?.checkQuestions).toHaveLength(6);
     expect(topic?.checkQuestions[3].prompt).toContain("1秒間に送れるビット数");
     expect(topic?.checkQuestions[4]).toMatchObject({ id: "tech-lan-wan-q5" });

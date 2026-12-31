@@ -1,33 +1,35 @@
-import type {
-  CheckQuestion,
-  GlossaryTerm,
-  Topic,
-  TopicField,
-} from "@/types/content";
+import type { TopicField, TopicIndexEntry } from "@/types/content";
 import type { ReviewItem, UserProfile, UserProgress } from "@/types";
-import { glossaryTerms } from "@/data/glossary";
-import { topics, taxonomy, type FieldTaxonomy } from "@/data/topics";
+import topicIndex from "@/data/topicIndex.json" with { type: "json" };
 import { examSchemeOf, isTopicInScheme, type ExamScheme } from "@/lib/examScheme";
 
 // ============================================================================
-// コンテンツライブラリの取得ヘルパー（純粋関数）。
+// トピック一覧の取得ヘルパー（純粋関数）。
 // AIプランナー（lib/aiPlanner.ts）・Web UI・LINE Bot が共通でここを使う。
-// data/topics（データ）への参照をここに集約し、呼び出し側は import 先を意識しない。
-// UI 側でコンテンツをベタ書きせず、必ずこのレイヤー経由で参照する。
+//
+// ここが返すのは「一覧用の軽量データ」（data/topicIndex.json）だけ。
+// ほぼ全ページの JS に含まれるモジュールなので、教材の本文（data/topics）を import しないこと。
+//   - サーバー側・テストで本文が必要: lib/topicLibrary.ts
+//   - クライアント側で確認問題が必要: lib/examTopicsLoader.ts（必要になったときに読み込む）
+//
+// data/topicIndex.json は data/topics からの生成物。教材を編集したら
+// `npm run generate:topics` で更新する（ズレは test/topicIndex.test.ts が検出する）。
 // ============================================================================
+
+const topics = topicIndex as TopicIndexEntry[];
 
 /**
  * すべてのトピックを返す（現行試験だけのものと、新試験で加わるものの両方）。
  * 学習者に出す計画・出題・一覧には使わず、getTopicsForExam で受ける試験の範囲に絞る。
  */
-export function getAllTopics(): Topic[] {
+export function getAllTopics(): TopicIndexEntry[] {
   return topics;
 }
 
-const topicsByScheme = new Map<ExamScheme, Topic[]>();
+const topicsByScheme = new Map<ExamScheme, TopicIndexEntry[]>();
 
 /** 現行試験・新試験それぞれの範囲のトピック。毎回同じ配列を返す（useMemo の依存に使える）。 */
-export function getTopicsForScheme(scheme: ExamScheme): Topic[] {
+export function getTopicsForScheme(scheme: ExamScheme): TopicIndexEntry[] {
   let list = topicsByScheme.get(scheme);
   if (!list) {
     list = topics.filter((topic) => isTopicInScheme(topic.id, scheme));
@@ -40,12 +42,12 @@ export function getTopicsForScheme(scheme: ExamScheme): Topic[] {
 export function getTopicsForExam(
   profile: Pick<UserProfile, "examDate"> | null | undefined,
   now: Date = new Date(),
-): Topic[] {
+): TopicIndexEntry[] {
   return getTopicsForScheme(examSchemeOf(profile, now));
 }
 
 /** id でトピックを1件取得（無ければ undefined） */
-export function getTopic(id: string): Topic | undefined {
+export function getTopic(id: string): TopicIndexEntry | undefined {
   return topics.find((t) => t.id === id);
 }
 
@@ -53,7 +55,7 @@ export function getTopic(id: string): Topic | undefined {
 export const getTopicById = getTopic;
 
 /** 分野（テクノロジ/マネジメント/ストラテジ）でトピックを取得 */
-export function getTopicsByField(field: TopicField): Topic[] {
+export function getTopicsByField(field: TopicField): TopicIndexEntry[] {
   return topics.filter((t) => t.field === field);
 }
 
@@ -61,7 +63,7 @@ export function getTopicsByField(field: TopicField): Topic[] {
 export const getTopicsByDomain = getTopicsByField;
 
 /** 中分類（カテゴリ）でトピックを取得 */
-export function getTopicsByCategory(category: string): Topic[] {
+export function getTopicsByCategory(category: string): TopicIndexEntry[] {
   return topics.filter((t) => t.category === category);
 }
 
@@ -69,24 +71,19 @@ export function getTopicsByCategory(category: string): Topic[] {
  * 苦手タグに関連するトピックを取得する。
  * 既存の weakTags（不正解だったタグ）から復習トピックを引くときに使う。
  */
-export function getTopicsByTag(tag: string): Topic[] {
+export function getTopicsByTag(tag: string): TopicIndexEntry[] {
   return topics.filter((t) => t.tags.includes(tag));
 }
 
 /** 複数タグのいずれかに一致するトピックを取得（重複なし） */
-export function getTopicsByAnyTag(tags: string[]): Topic[] {
+export function getTopicsByAnyTag(tags: string[]): TopicIndexEntry[] {
   if (tags.length === 0) return [];
   const set = new Set(tags);
   return topics.filter((t) => t.tags.some((tag) => set.has(tag)));
 }
 
-/** トピックの確認問題を取得（無ければ空配列） */
-export function getQuestionsByTopic(topicId: string): CheckQuestion[] {
-  return getTopic(topicId)?.checkQuestions ?? [];
-}
-
 /** 重要度の高い順にトピックを返す（同点は難易度が低い順） */
-export function getHighPriorityTopics(): Topic[] {
+export function getHighPriorityTopics(): TopicIndexEntry[] {
   return [...topics].sort(
     (a, b) => b.importance - a.importance || a.difficulty - b.difficulty,
   );
@@ -108,7 +105,7 @@ export type UserContentState = {
  * 次に学ぶと良いトピックを優先度順に返す。
  * 優先順位: 苦手分野 → 重要度 → 難易度が低い。すでに完了したトピックは除外。
  */
-export function getRecommendedTopicsForUser(state: UserContentState): Topic[] {
+export function getRecommendedTopicsForUser(state: UserContentState): TopicIndexEntry[] {
   const completed = new Set(state.progress.completedTopics);
   const weakFields = new Set(state.weakFields ?? []);
   const weakTags = new Set(state.progress.weakTags);
@@ -169,42 +166,7 @@ export function getReviewItemsForUser(
   return Array.from(items.values());
 }
 
-/** 分野→中分類の taxonomy を返す */
-export function getTaxonomy(): FieldTaxonomy[] {
-  return taxonomy;
-}
-
 /** トピックの総数 */
 export function getTopicCount(): number {
   return topics.length;
-}
-
-/** すべての用語集エントリを返す */
-export function getAllGlossaryTerms(): GlossaryTerm[] {
-  return glossaryTerms;
-}
-
-/** id で用語集エントリを1件取得（無ければ undefined） */
-export function getGlossaryTerm(id: string): GlossaryTerm | undefined {
-  return glossaryTerms.find((term) => term.id === id);
-}
-
-/** 用語名で用語集エントリを1件取得（完全一致） */
-export function getGlossaryTermByName(name: string): GlossaryTerm | undefined {
-  return glossaryTerms.find((term) => term.term === name);
-}
-
-/** タグで用語集エントリを取得 */
-export function getGlossaryTermsByTag(tag: string): GlossaryTerm[] {
-  return glossaryTerms.filter((term) => term.reviewTags.includes(tag));
-}
-
-/** 分野で用語集エントリを取得 */
-export function getGlossaryTermsByField(field: TopicField): GlossaryTerm[] {
-  return glossaryTerms.filter((term) => term.field === field);
-}
-
-/** 用語集の総数 */
-export function getGlossaryTermCount(): number {
-  return glossaryTerms.length;
 }

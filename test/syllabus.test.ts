@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import SyllabusPage from "@/app/syllabus/page";
 import { SYLLABUS, validateSyllabus } from "@/lib/syllabus";
-import { getAllTopics } from "@/lib/content";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/syllabus",
@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({
 
 describe("syllabus coverage", () => {
   it("links every syllabus item to complete learning content", () => {
-    expect(validateSyllabus(SYLLABUS, getAllTopics())).toEqual([]);
+    expect(validateSyllabus(SYLLABUS, getAllFullTopics())).toEqual([]);
   });
 
   it("guides beginners through the CBT exam and scoring conditions", () => {

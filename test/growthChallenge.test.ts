@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AppState, ReviewItem, TopicMasteryStats, UserAnswer } from "@/types";
 import { INITIAL_CHECKPOINT_PROGRESS } from "@/types/checkpoint";
-import { getAllTopics } from "@/lib/content";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import {
   buildGrowthChallenge,
   buildGrowthComparison,
@@ -18,7 +18,7 @@ const DAY_MS = 86_400_000;
 const NOW = new Date(2026, 7, 30, 12, 0, 0);
 
 /** 実在するトピックと確認問題から fixture を作る（架空IDだと索引に載らないため）。 */
-const TOPICS = getAllTopics().filter((topic) => topic.checkQuestions.length > 0);
+const TOPICS = getAllFullTopics().filter((topic) => topic.checkQuestions.length > 0);
 const TOPIC_A = TOPICS[0];
 const TOPIC_B = TOPICS[1];
 const QUESTION_A1 = TOPIC_A.checkQuestions[0];
@@ -77,13 +77,13 @@ function state(
 }
 
 function build(appState: AppState) {
-  return buildGrowthChallenge({ state: appState, now: NOW });
+  return buildGrowthChallenge({ state: appState, topics: getAllFullTopics(), now: NOW });
 }
 
 describe("no comparison material", () => {
   it("returns nothing for a user with no answer history", () => {
     expect(build(state([]))).toEqual([]);
-    expect(hasGrowthChallenge({ state: state([]), now: NOW })).toBe(false);
+    expect(hasGrowthChallenge({ state: state([]), topics: getAllFullTopics(), now: NOW })).toBe(false);
   });
 
   it("returns nothing when every past answer was correct on a healthy topic", () => {
@@ -125,6 +125,7 @@ describe("cooldown", () => {
 
   it("accepts a custom cooldown", () => {
     const items = buildGrowthChallenge({
+      topics: getAllFullTopics(),
       state: state([answer(QUESTION_A1.id, false, daysAgo(1))]),
       now: NOW,
       cooldownDays: 0,

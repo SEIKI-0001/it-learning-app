@@ -1,4 +1,4 @@
-import type { Topic, TopicField } from "@/types/content";
+import type { TopicSummary, TopicField } from "@/types/content";
 import type { BookStudyOrder } from "@/lib/bookStudyOrder";
 
 // ============================================================================
@@ -56,7 +56,7 @@ const IMPORTANT = 3;
  */
 export function assessBookQuality(
   order: BookStudyOrder | null,
-  topics: Topic[],
+  topics: TopicSummary[],
   options: { bookType?: "textbook" | "workbook" | "question_bank" } = {},
 ): BookQuality {
   const catalogSize = topics.length;

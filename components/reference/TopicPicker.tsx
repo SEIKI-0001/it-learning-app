@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Topic, TopicField } from "@/types/content";
+import type { TopicSummary, TopicField } from "@/types/content";
 import { FIELD_LABELS } from "@/types/content";
 
 // 参考書の章・節にアプリ内トピックを紐づけるためのピッカー。
@@ -13,7 +13,7 @@ export default function TopicPicker({
   selected,
   onChange,
 }: {
-  topics: Topic[];
+  topics: TopicSummary[];
   selected: string[];
   onChange: (ids: string[]) => void;
 }) {

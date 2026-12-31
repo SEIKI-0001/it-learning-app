@@ -11,7 +11,7 @@ import type {
   WeakTopicReason,
   AppState,
 } from "@/types";
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import { examFrequencyScore } from "@/data/examTopicCounts";
 import { assessTopicForCheckpoint, buildCheckpointNeeds } from "@/lib/checkpointNeeds";
 import { localDateKey, type BookQueueOptions } from "@/lib/bookStudyPlan";
@@ -373,7 +373,7 @@ export const WEAK_FIELD_NEW_TOPIC_BONUS = 20;
  */
 const EXAM_FREQUENCY_BONUS = 2;
 
-function examFrequencyBonus(topic: Topic): number {
+function examFrequencyBonus(topic: TopicSummary): number {
   return EXAM_FREQUENCY_BONUS * examFrequencyScore(topic);
 }
 
@@ -384,13 +384,13 @@ function examFrequencyBonus(topic: Topic): number {
 export const REVIEW_TOPIC_MINUTES = 5;
 
 /** トピックに取り組む時間の目安。学習済みなら確認問題だけ。 */
-export function topicMinutes(topic: Topic, learned: boolean): number {
+export function topicMinutes(topic: TopicSummary, learned: boolean): number {
   return learned ? Math.min(REVIEW_TOPIC_MINUTES, topic.estimatedMinutes) : topic.estimatedMinutes;
 }
 
 export function buildTodaysLearningQueue(input: {
   progress: UserProgress;
-  topics: Topic[];
+  topics: TopicSummary[];
   state?: AppState;
   now?: Date;
   includeFlashcards?: boolean;
@@ -419,7 +419,7 @@ export function buildTodaysLearningQueue(input: {
   const queue: TodaysLearningQueueItem[] = [];
   const needs = input.state ? buildCheckpointNeeds(input.state, undefined, now) : null;
   const impactByTopic = new Map<string, ReturnType<typeof assessTopicForCheckpoint>>();
-  const impactFor = (topic: Topic) => {
+  const impactFor = (topic: TopicSummary) => {
     if (!input.state || !needs) return null;
     const cached = impactByTopic.get(topic.id);
     if (cached) return cached;

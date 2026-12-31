@@ -1,11 +1,11 @@
-import type { Topic, TopicField } from "@/types/content";
+import type { TopicSummary, TopicField } from "@/types/content";
 
 export type LearnTheme = {
   id: string;
   field: TopicField;
   title: string;
   description: string;
-  matches: (topic: Topic) => boolean;
+  matches: (topic: TopicSummary) => boolean;
 };
 
 // 参考書の目次として使う固定の18章。レッスン自体の並び順は data/topics のまま保つ。
@@ -36,17 +36,17 @@ export function getTheme(id: string) {
   return LEARN_THEMES.find((theme) => theme.id === id);
 }
 
-export function getThemeLessons(theme: LearnTheme, topics: Topic[]) {
+export function getThemeLessons(theme: LearnTheme, topics: TopicSummary[]) {
   return topics.filter(theme.matches);
 }
 
-export function getThemeSections(theme: LearnTheme, topics: Topic[]) {
+export function getThemeSections(theme: LearnTheme, topics: TopicSummary[]) {
   return Array.from(
     getThemeLessons(theme, topics).reduce((sections, topic) => {
       const lessons = sections.get(topic.category) ?? [];
       lessons.push(topic);
       sections.set(topic.category, lessons);
       return sections;
-    }, new Map<string, Topic[]>()),
+    }, new Map<string, TopicSummary[]>()),
   );
 }

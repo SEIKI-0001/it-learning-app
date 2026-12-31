@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { AppState, TopicMasteryStats } from "@/types";
 import { INITIAL_CHECKPOINT_PROGRESS } from "@/types/checkpoint";
-import { getAllTopics } from "@/lib/content";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import { evaluateBadgeAwards, getRequiredBadges, isBadgeConditionMet } from "@/lib/badges";
 import { getCheckpoint } from "@/lib/checkpoints";
 import { completeTopicStudy } from "@/lib/study";
 
 // CP4・CP6 の復習バッジは、残り件数ではなく「復習で身につけたトピック数」で決まる。
 
-const topics = getAllTopics();
+const topics = getAllFullTopics();
 const CP4 = "b-cp4-review-light";
 const CP6 = "b-cp6-review-clean";
 

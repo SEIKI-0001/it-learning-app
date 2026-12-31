@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { AppState } from "@/types";
 import type { CheckpointId } from "@/types/checkpoint";
-import type { Topic, TopicField } from "@/types/content";
+import type { TopicSummary, TopicField } from "@/types/content";
 import { INITIAL_CHECKPOINT_PROGRESS } from "@/types/checkpoint";
+import { getFullTopic } from "@/lib/topicLibrary";
 import { getAllTopics } from "@/lib/content";
 import { buildTodaysLearningQueue } from "@/lib/learningLoop";
 import { buildCheckpointNeeds } from "@/lib/checkpointNeeds";
@@ -16,7 +17,7 @@ const mgmt = byField("management");
 const strat = byField("strategy");
 const now = new Date("2026-09-23T09:00:00.000Z");
 
-function state(checkpointId: CheckpointId, completed: Topic[] = [], mastery: Record<string, number> = {}): AppState {
+function state(checkpointId: CheckpointId, completed: TopicSummary[] = [], mastery: Record<string, number> = {}): AppState {
   return {
     progress: {
       level: 1, exp: 0, streakCount: 0, weakTags: [],
@@ -29,7 +30,7 @@ function state(checkpointId: CheckpointId, completed: Topic[] = [], mastery: Rec
   };
 }
 
-function queue(appState: AppState, topics: Topic[]) {
+function queue(appState: AppState, topics: TopicSummary[]) {
   return buildTodaysLearningQueue({ state: appState, progress: appState.progress, topics, now });
 }
 
@@ -103,7 +104,7 @@ describe("Today follows the current checkpoint", () => {
     s.progress.reviewQueue = [{ topicId: tech[0].id, dueAt: "2020-01-01T00:00:00.000Z", reason: "復習" }];
     const shortfall = (next: AppState) => buildCheckpointNeeds(next).badges
       .find((need) => need.badge.id === "b-cp4-review-light")?.paths[0][0];
-    const review = (next: AppState) => completeTopicStudy(next, tech[0].id, tech[0].checkQuestions.map((q) => ({
+    const review = (next: AppState) => completeTopicStudy(next, tech[0].id, getFullTopic(tech[0].id)!.checkQuestions.map((q) => ({
       questionId: q.id, isCorrect: true, answeredAt: new Date().toISOString(), tag: "x", topicId: tech[0].id,
     })), {});
     const target = { metric: "reviewedCount", target: 20 };

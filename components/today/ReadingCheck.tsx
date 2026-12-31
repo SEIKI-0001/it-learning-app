@@ -20,7 +20,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import RecordingLockNotice from "@/components/billing/RecordingLockNotice";
 import TodayReferenceGuide from "@/components/learn/TodayReferenceGuide";
 import ReferenceBookNudge from "@/components/reference/ReferenceBookNudge";
@@ -90,7 +90,7 @@ export default function ReadingCheck({
 }: {
   date: string;
   /** サービス側が決めた今日の範囲（新規レッスンのトピック）。 */
-  topics: Pick<Topic, "id" | "title" | "referenceHints">[];
+  topics: Pick<TopicSummary, "id" | "title" | "referenceHints">[];
 }) {
   const { status: billingStatus } = useBillingStatus();
   const { book, save: saveBook } = useReferenceBook();

@@ -5,8 +5,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AppState, UserAnswer } from "@/types";
-import type { TopicField } from "@/types/content";
+import type { ExamTopic, TopicField } from "@/types/content";
 import { getAllTopics, getTopic } from "@/lib/content";
+import { loadExamTopics } from "@/lib/examTopicsLoader";
 import { examSchemeOf } from "@/lib/examScheme";
 import {
   generateMockExam,
@@ -48,6 +49,7 @@ import TopicQuiz from "@/components/learn/TopicQuiz";
 import PageHeader from "@/components/ui/PageHeader";
 import Icon from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
+import LoadingPanel from "@/components/LoadingPanel";
 import LoadingScreen from "@/components/LoadingScreen";
 import RecordingLockNotice from "@/components/billing/RecordingLockNotice";
 import { getLessonHref } from "@/lib/learningCatalog";
@@ -73,13 +75,16 @@ function isMockPendingFinalization(
   return value.source === "mock";
 }
 
-function isValidMockFrozenFinalization(value: MockPendingFinalization): boolean {
+function isValidMockFrozenFinalization(
+  value: MockPendingFinalization,
+  examTopics: ExamTopic[],
+): boolean {
   const baseState = value.baseState;
   if (
     !isValidAssessmentAppState(baseState.appState)
     || !isValidAssessmentUserAnswers(baseState.tagged)
-    || rebuildMockExamResult(value) === null
-    || !isSameJson(value.result, rebuildMockExamResult(value))
+    || rebuildMockExamResult(value, examTopics) === null
+    || !isSameJson(value.result, rebuildMockExamResult(value, examTopics))
   ) return false;
   if (!Object.hasOwn(value, "nextState")) return true;
   return value.nextState !== undefined && isValidAssessmentAppState(value.nextState.appState);
@@ -92,9 +97,9 @@ function isValidMockFrozenFinalization(value: MockPendingFinalization): boolean 
  */
 function rebuildMockExamResult(value: Pick<MockPendingFinalization,
   "sessionId" | "attempts" | "completion" | "baseState"
->): MockExamResult | null {
+>, examTopics: ExamTopic[]): MockExamResult | null {
   const { exam, tagged } = value.baseState;
-  const catalog = new Map(getAllTopics().flatMap((topic) => topic.checkQuestions.map((question) => [
+  const catalog = new Map(examTopics.flatMap((topic) => topic.checkQuestions.map((question) => [
     question.id,
     { question, topicId: topic.id, field: topic.field },
   ])));
@@ -179,6 +184,12 @@ export default function MockExamPage() {
     if (state === null) router.replace("/onboarding");
   }, [router, state]);
 
+  // 開始を押してから待たせないよう、説明を読んでいる間に問題を読み込んでおく。
+  // 失敗しても開始時に読み直すので、ここでは何も表示しない。
+  useEffect(() => {
+    loadExamTopics().catch(() => undefined);
+  }, []);
+
   const resumeFinalization = useCallback(async (
     pending: MockPendingFinalization,
     isActive: () => boolean = () => true,
@@ -188,6 +199,7 @@ export default function MockExamPage() {
     pendingFinalizationRef.current = pending;
     setPendingFinalization(pending);
     setPersistenceError(null);
+    let examTopics: ExamTopic[] = [];
     // 認証あり/なしの両方で同じ導出を使う。
     const rederiveResult = ({ baseState, attempts, completion, sessionId }: {
       baseState: MockPendingFinalization["baseState"];
@@ -195,7 +207,10 @@ export default function MockExamPage() {
       completion: MockPendingFinalization["completion"];
       sessionId: string;
     }) => {
-      const result = rebuildMockExamResult({ baseState, attempts, completion, sessionId });
+      const result = rebuildMockExamResult(
+        { baseState, attempts, completion, sessionId },
+        examTopics,
+      );
       if (result === null) throw new Error("Assessment finalization result is inconsistent");
       return result;
     };
@@ -214,6 +229,9 @@ export default function MockExamPage() {
       ),
     });
     try {
+      // 採点の検算に問題データが要る。出題時に読み込み済みなら通信は起きない。
+      examTopics = await loadExamTopics();
+      if (!isActive()) return;
       if (assessmentMode === "anonymous") {
         // 未ログイン: サーバーの受領証は無い。ローカルだけで確定させる。
         const finalized = finalizeAnonymousAssessment(
@@ -238,7 +256,7 @@ export default function MockExamPage() {
         return;
       }
       const finalized = await resumePendingAssessmentFinalization(pending, {
-        validate: isValidMockFrozenFinalization,
+        validate: (value) => isValidMockFrozenFinalization(value, examTopics),
         rederiveResult,
         saveAttempts: saveAssessmentQuestionAttemptsForCurrentSession,
         completeSession: async (completion) => {
@@ -306,6 +324,14 @@ export default function MockExamPage() {
     if (starting || pendingFinalizationRef.current !== null) return;
     setStarting(true);
     setPersistenceError(null);
+    let examTopics: ExamTopic[];
+    try {
+      examTopics = await loadExamTopics();
+    } catch {
+      setPersistenceError("問題を読み込めませんでした。通信状況を確認して、もう一度お試しください。");
+      setStarting(false);
+      return;
+    }
     // A failed response may still follow a committed start. Preserve the exact immutable
     // frame and question set so retry is idempotent.
     const pending = pendingStartRef.current ?? (() => {
@@ -313,7 +339,7 @@ export default function MockExamPage() {
       const sessionId = createAssessmentSessionId();
       return {
         assessment: { sessionId, startedAt },
-        exam: generateMockExam(appState, `${startedAt}:${appState.answers.length}`),
+        exam: generateMockExam(appState, examTopics, `${startedAt}:${appState.answers.length}`),
       };
     })();
     pendingStartRef.current = pending;
@@ -423,7 +449,8 @@ export default function MockExamPage() {
           </button>
         )}
         {!exam && !result && <RecordingLockNotice />}
-        {!exam && !result && (
+        {starting && <LoadingPanel message="模試100問を準備中" />}
+        {!exam && !result && !starting && (
           <section className="rounded-xl bg-brand-50 p-4">
             <div className="flex items-start gap-3">
               <Icon name="flask" className="mt-0.5 h-5 w-5 shrink-0 text-brand-500" />

@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { AppState, ReviewItem, TodayActivity, TodaysLearningQueueItem, UserAnswer } from "@/types";
 import { INITIAL_CHECKPOINT_PROGRESS } from "@/types/checkpoint";
-import { getAllTopics } from "@/lib/content";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import { generateTodayMenu } from "@/lib/aiPlanner";
 import { buildTodaysLearningQueue, REVIEW_TOPIC_MINUTES } from "@/lib/learningLoop";
 import { buildQuestRoute, isTaskDoneToday } from "@/lib/questRoute";
 import { completeTopicStudy } from "@/lib/study";
 import { allocateToday, orderToday, spentToday } from "@/lib/todayAllocation";
 
-const topics = getAllTopics();
+const topics = getAllFullTopics();
 const NOW = new Date(2026, 9, 6, 20); // 新規の日
 const NEXT_DAY = new Date(2026, 9, 7, 20); // 過去問の日
 const daysAgo = (n: number) => new Date(NOW.getTime() - n * 86_400_000).toISOString();

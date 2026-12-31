@@ -1,4 +1,4 @@
-import type { Topic, TopicField } from "@/types/content";
+import type { TopicSummary, TopicField } from "@/types/content";
 import { FIELD_LABELS } from "@/types/content";
 import type { AppState, TodayActivity, UserAnswer, UserProfile, UserProgress } from "@/types";
 import type {
@@ -212,7 +212,7 @@ const KAKOMON_TOTAL_MINUTES = 20 * 30;
  * 公開ガイドの見積り（lib/guide/facts.ts）と一致する。
  */
 export function requiredMinutesEstimate(
-  topics: Topic[],
+  topics: TopicSummary[],
   progress: UserProgress,
 ): number {
   if (topics.length === 0) return 0;
@@ -253,14 +253,14 @@ export function computeOnTrack(
 // 進捗の集計
 // ---------------------------------------------------------------------------
 
-function completedRatio(topics: Topic[], progress: UserProgress): number {
+function completedRatio(topics: TopicSummary[], progress: UserProgress): number {
   if (topics.length === 0) return 0;
   const completed = new Set(progress.completedTopics);
   return topics.filter((topic) => completed.has(topic.id)).length / topics.length;
 }
 
 /** 習熟度が一定以上（>=70）のトピック割合。「解ける」状態の目安。 */
-function masteredRatio(topics: Topic[], progress: UserProgress): number {
+function masteredRatio(topics: TopicSummary[], progress: UserProgress): number {
   if (topics.length === 0) return 0;
   const n = topics.filter((t) => (progress.topicMastery[t.id] ?? 0) >= 70)
     .length;
@@ -285,7 +285,7 @@ function recentAccuracy(answers: UserAnswer[], take = 20): number | null {
  * 基本は CP5 から。試験日が近い／実力が十分なら CP3〜4 でも前倒しで解禁する。
  */
 export function isKakomonReady(
-  topics: Topic[],
+  topics: TopicSummary[],
   progress: UserProgress,
   answers: UserAnswer[],
   daysRemaining: number | null,
@@ -295,7 +295,7 @@ export function isKakomonReady(
 
 /** 学習計画の入力から公式過去問の開始可否（理由つき）を求める。 */
 export function kakomonAccessFor(
-  topics: Topic[],
+  topics: TopicSummary[],
   progress: UserProgress,
   answers: UserAnswer[],
   daysRemaining: number | null,
@@ -317,7 +317,7 @@ export { KAKOMON_FIELD_DRILL_TARGET };
  * （lib/pastExam/officialHistory）で決める。Today の過去問タスクはこの結果を使う。
  */
 export function buildKakomonStages(
-  topics: Topic[],
+  topics: TopicSummary[],
   progress: UserProgress,
   answers: UserAnswer[],
   daysRemaining: number | null,
@@ -398,7 +398,7 @@ function kakomonStartDate(
  *   - 試験日未設定 → 重要度順に通常学習（進捗ベースで phase1〜4）
  */
 export function determineCurrentPhase(
-  topics: Topic[],
+  topics: TopicSummary[],
   profile: UserProfile | undefined,
   progress: UserProgress,
   answers: UserAnswer[],
@@ -478,7 +478,7 @@ export function determineExpectedPhase(
 // ---------------------------------------------------------------------------
 
 function weakestField(
-  topics: Topic[],
+  topics: TopicSummary[],
   progress: UserProgress,
   profile?: UserProfile,
 ): TopicField {
@@ -491,7 +491,7 @@ function weakestField(
 }
 
 function buildWeeklyGoal(
-  topics: Topic[],
+  topics: TopicSummary[],
   profile: UserProfile | undefined,
   progress: UserProgress,
   currentPhase: StudyPhaseId,
@@ -566,7 +566,7 @@ export function weekStartKey(now: Date = new Date()): string {
  */
 export function buildWeeklyPlan(
   state: AppState,
-  topics: Topic[] = getTopicsForExam(state.profile),
+  topics: TopicSummary[] = getTopicsForExam(state.profile),
   now: Date = new Date(),
   /** 参考書順（Book mode）。渡したときだけ、今週の新規トピックを本の順で選ぶ（今日の順と一致させる）。 */
   options?: PlanBookOptions,
@@ -621,7 +621,7 @@ export function buildWeeklyPlan(
  */
 export function resolveWeeklyPlan(
   state: AppState,
-  topics: Topic[] = getTopicsForExam(state.profile),
+  topics: TopicSummary[] = getTopicsForExam(state.profile),
   now: Date = new Date(),
   options?: PlanBookOptions,
 ): WeeklyPlan {
@@ -650,7 +650,7 @@ export function resolveWeeklyPlan(
  */
 export function rebuildWeeklyPlanForPlanningChange(
   state: AppState,
-  topics: Topic[] = getTopicsForExam(state.profile),
+  topics: TopicSummary[] = getTopicsForExam(state.profile),
   now: Date = new Date(),
   options?: PlanBookOptions,
 ): WeeklyPlan {
@@ -726,7 +726,7 @@ export type PlanBookOptions = {
 
 /** 参考書順のときの「今日これをやる理由」。主な理由は本の順であること。 */
 export function buildBookTodayReasons(
-  primary: Topic,
+  primary: TopicSummary,
   unitLabel: string | undefined,
   book: BookQueueOptions,
 ): string[] {
@@ -743,7 +743,7 @@ export function buildBookTodayReasons(
 }
 
 export function buildTodayReasons(
-  primary: Topic | undefined,
+  primary: TopicSummary | undefined,
   progress: UserProgress,
   profile: UserProfile | undefined,
   daysRemaining: number | null,
@@ -822,7 +822,7 @@ function computeReviewPriority(
 
 export function generateLearningPlan(
   state: AppState,
-  topics: Topic[] = getTopicsForExam(state.profile),
+  topics: TopicSummary[] = getTopicsForExam(state.profile),
   now: Date = new Date(),
   /** 当日の学習量の上書き（GF-P1-001）。省略時は従来どおりプロフィールの予算。 */
   dailyMinutesOverride?: number,

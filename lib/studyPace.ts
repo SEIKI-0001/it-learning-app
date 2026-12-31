@@ -9,7 +9,7 @@
 //   - 決めるのは「どれだけ」だけ。「何を」の優先順位は learningLoop が保つ。
 
 import type { AppState, UserProfile, UserProgress } from "@/types";
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import type { PaceBudget, StudyPaceStatus } from "@/types/checkpoint";
 import { INITIAL_CHECKPOINT_PROGRESS } from "@/types/checkpoint";
 import { getCheckpointProgress } from "@/lib/checkpoints";
@@ -49,7 +49,7 @@ function ceilTo5(minutes: number): number {
 export function computeStudyPace(input: {
   profile: UserProfile | undefined;
   progress: UserProgress;
-  topics: Topic[];
+  topics: TopicSummary[];
   now?: Date;
 }): StudyPace | null {
   const { profile, progress, topics } = input;
@@ -112,7 +112,7 @@ export function getPinnedPace(state: AppState, now: Date = new Date()): PaceBudg
  */
 export function resolveTodayPace(
   state: AppState,
-  topics: Topic[],
+  topics: TopicSummary[],
   now: Date = new Date(),
 ): { pace: PaceBudget | null; state: AppState } {
   const pinned = getPinnedPace(state, now);

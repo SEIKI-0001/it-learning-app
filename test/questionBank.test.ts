@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { examLevelQuestions } from "@/data/examLevelQuestions";
 import { topicCheckPacks } from "@/data/topicCheckPacks";
-import { getAllTopics } from "@/lib/content";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import manifest from "@/data/question-bank/manifests/original-exam-level.json";
 import examLevelAdditions from "@/data/question-bank/original/exam-level-additions.json";
 import ipa2026Manifest from "@/data/question-bank/manifests/official-ipa-it-passport-2026.json";
@@ -263,7 +263,7 @@ describe("過去問レベル問題の追加分（exam-level-additions）", () =>
   // 移行した146問は増減させない。後から作ったトピックの確認パックに足す独自問題はこちらに置く。
   it("ID は <トピックID>-exN の形で、実在するトピックを復習先にもつ", () => {
     expect(EXAM_LEVEL_ADDITIONS.length).toBeGreaterThan(0);
-    const topicIds = new Set(getAllTopics().map((t) => t.id));
+    const topicIds = new Set(getAllFullTopics().map((t) => t.id));
     for (const q of EXAM_LEVEL_ADDITIONS) {
       expect(q.id, q.id).toBe(`${q.primaryTopicId}-ex${q.id.split("-ex").pop()}`);
       expect(topicIds.has(q.primaryTopicId), q.id).toBe(true);
@@ -772,7 +772,7 @@ describe("令和8年度 ITパスポート 公開問題", () => {
   it("全問の primaryTopicId がアプリの正規トピックに実在する", () => {
     // 有効集合はアプリのトピック一覧（data/topics）。既存問題が使っているIDだけに
     // 絞ると、まだ問題が無いトピックを指せなくなるうえ、検査もそのぶん緩くなる。
-    const validTopicIds = new Set(getAllTopics().map((topic) => topic.id));
+    const validTopicIds = new Set(getAllFullTopics().map((topic) => topic.id));
     expect(validTopicIds.size).toBeGreaterThan(0);
 
     for (const q of IPA_2026) {

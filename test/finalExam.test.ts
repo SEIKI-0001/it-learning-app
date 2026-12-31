@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AppState, QuestionExposureMap } from "@/types";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import { generateFinalExam, usesOfficialPastExam } from "@/lib/finalExam";
 import { getQuestionForDelivery, questionRecordToCheckQuestion } from "@/lib/questionBank";
 import { buildOfficialDrillIndex } from "@/lib/pastExam/officialIndex";
@@ -37,8 +38,8 @@ function state(completedTopics = cp1Topics): AppState {
 
 describe("roadmap final exams", () => {
   it("uses only completed, in-scope topics with deterministic duplicate-free selection", () => {
-    const first = generateFinalExam(state(), "cp1", { attemptId: "attempt-1" });
-    const second = generateFinalExam(state(), "cp1", { attemptId: "attempt-1" });
+    const first = generateFinalExam(state(), "cp1", getAllFullTopics(), { attemptId: "attempt-1" });
+    const second = generateFinalExam(state(), "cp1", getAllFullTopics(), { attemptId: "attempt-1" });
 
     expect(first.questions).toHaveLength(6);
     expect(new Set(first.questions.map((question) => question.id)).size).toBe(6);
@@ -51,8 +52,8 @@ describe("roadmap final exams", () => {
   });
 
   it("excludes recent questions when its declared scope has enough alternatives", () => {
-    const first = generateFinalExam(state(), "cp1", { attemptId: "attempt-1" });
-    const retry = generateFinalExam(state(), "cp1", {
+    const first = generateFinalExam(state(), "cp1", getAllFullTopics(), { attemptId: "attempt-1" });
+    const retry = generateFinalExam(state(), "cp1", getAllFullTopics(), {
       attemptId: "attempt-2",
       recentQuestionIds: first.questions.map((question) => question.id),
     });
@@ -62,7 +63,7 @@ describe("roadmap final exams", () => {
   });
 
   it("never fills a checkpoint exam with unlearned topics", () => {
-    expect(() => generateFinalExam(state(["tech-binary-data"]), "cp1")).toThrow(
+    expect(() => generateFinalExam(state(["tech-binary-data"]), "cp1", getAllFullTopics())).toThrow(
       "scoped questions from completed topics",
     );
   });
@@ -159,7 +160,7 @@ describe("CP5 final exam from official past exams", () => {
 
   it("builds the exam from the given official questions instead of check questions", () => {
     const ids = selectOfficialFinalExamIds(index, buildOfficialFinalExamRequest(state(), 15, "a"));
-    const exam = generateFinalExam(state(), "cp5", {
+    const exam = generateFinalExam(state(), "cp5", getAllFullTopics(), {
       attemptId: "a",
       officialQuestions: toQuestions(ids),
     });
@@ -174,7 +175,7 @@ describe("CP5 final exam from official past exams", () => {
   });
 
   it("does not fall back to check questions when official questions are missing", () => {
-    expect(() => generateFinalExam(state(), "cp5", { officialQuestions: [] })).toThrow(
+    expect(() => generateFinalExam(state(), "cp5", getAllFullTopics(), { officialQuestions: [] })).toThrow(
       "official past exam questions",
     );
   });

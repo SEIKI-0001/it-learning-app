@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import type { ReferenceBook } from "@/types/referenceBook";
 import { getAllTopics } from "@/lib/content";
 import {
@@ -21,15 +21,15 @@ import { listReferenceBookPresets, referenceBookFromPreset } from "@/lib/referen
 
 function topic(
   id: string,
-  field: Topic["field"],
+  field: TopicSummary["field"],
   category: string,
-  importance: Topic["importance"] = 3,
-  difficulty: Topic["difficulty"] = 1,
-): Topic {
-  return { id, field, category, importance, difficulty } as Topic;
+  importance: TopicSummary["importance"] = 3,
+  difficulty: TopicSummary["difficulty"] = 1,
+): TopicSummary {
+  return { id, field, category, importance, difficulty } as TopicSummary;
 }
 
-const TOPICS: Topic[] = [
+const TOPICS: TopicSummary[] = [
   topic("t-net", "technology", "ネットワーク"),
   topic("t-sec", "technology", "セキュリティ"),
   topic("t-db", "technology", "データベース"),

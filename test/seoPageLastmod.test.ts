@@ -15,7 +15,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { topicTakeaways } from "@/data/topics/takeaways";
-import { getTopic } from "@/lib/content";
+import { getFullTopic } from "@/lib/topicLibrary";
 import { getAllKakomonQuestions } from "@/lib/publicPages/kakomon";
 import {
   getKakomonChoiceNotes,
@@ -140,7 +140,7 @@ function currentFingerprints(): Map<string, string> {
     const takeaway = topicTakeaways[t.id];
     fp.set(
       kaisetsuPath(t.id),
-      sha(JSON.stringify(getTopic(t.id)) + "\n" + (sources.get(t.id) ?? "") + (takeaway ? `\n${JSON.stringify(takeaway)}` : "")),
+      sha(JSON.stringify(getFullTopic(t.id)) + "\n" + (sources.get(t.id) ?? "") + (takeaway ? `\n${JSON.stringify(takeaway)}` : "")),
     );
   }
   return fp;

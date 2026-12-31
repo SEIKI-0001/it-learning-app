@@ -4,10 +4,10 @@ import type {
   UserAnswer,
   WeakTopic,
 } from "@/types";
-import { FIELD_LABELS, type CheckQuestion, type Topic, type TopicField } from "@/types/content";
+import { FIELD_LABELS, type CheckQuestion, type ExamTopic, type TopicField, type TopicSummary } from "@/types/content";
 import { EXAM_FIELDS_2027, type ExamField2027 } from "@/data/ipaSyllabus2027";
-import { getAllTopics, getTopic, getTopicsForScheme } from "@/lib/content";
-import { category2027Of, examSchemeOf, type ExamScheme } from "@/lib/examScheme";
+import { getAllTopics, getTopic } from "@/lib/content";
+import { category2027Of, examSchemeOf, isTopicInScheme, type ExamScheme } from "@/lib/examScheme";
 import { updateLearningLoopProgress } from "@/lib/learningLoop";
 import { exposureStateFor } from "@/lib/questionExposure";
 import { unresolvedWeakTags } from "@/lib/weakTags";
@@ -124,13 +124,21 @@ export function mockExamFieldScores(
   }));
 }
 
-/** 受ける試験の分野の配分で、重複のない100問を生成する。 */
-export function generateMockExam(state: AppState, seed = "mock-exam"): MockExam {
+/**
+ * 受ける試験の分野の配分で、重複のない100問を生成する。
+ * topics は loadExamTopics() で読み込んだもの（範囲の絞り込みはここで行う）。
+ */
+export function generateMockExam(
+  state: AppState,
+  topics: ExamTopic[],
+  seed = "mock-exam",
+): MockExam {
   const recentQuestionIds = new Set(state.answers.slice(-40).map((answer) => answer.questionId));
   const scheme = examSchemeOf(state.profile);
   const byField = new Map<string, QuestionSource[]>();
 
-  for (const topic of getTopicsForScheme(scheme)) {
+  for (const topic of topics) {
+    if (!isTopicInScheme(topic.id, scheme)) continue;
     const field = scheme === "2027" ? category2027Of(topic.id)?.field : topic.field;
     if (!field) continue;
     const pool = byField.get(field) ?? [];
@@ -243,7 +251,7 @@ export type MockExamInsights = {
 /** 模試結果だけから、結果画面の強化Topicと次アクション文を決定的に作る。 */
 export function buildMockExamInsights(
   result: MockExamResult,
-  topics: Topic[] = getAllTopics(),
+  topics: TopicSummary[] = getAllTopics(),
 ): MockExamInsights {
   const topicById = new Map(topics.map((topic) => [topic.id, topic]));
   const scoreById = new Map(result.topicScores.map((score) => [score.topicId, score]));
