@@ -1,7 +1,7 @@
 // モチットを開いたページから「最初に出す候補」を決める（純関数）。
 // モチット自体は全ページ共通の1コンポーネントで、ここは候補の出し分けだけを受け持つ。
 
-import type { MochitPageKind, MochitQuickAction } from "./types";
+import type { MochitIntent, MochitPageKind, MochitQuickAction } from "./types";
 
 function within(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
@@ -49,6 +49,8 @@ const QUICK_ACTIONS: Record<MochitPageKind, readonly MochitQuickAction[]> = {
   ],
   learn: [
     { id: "learn_simple", label: "この内容を簡単に説明して", intent: "learn", message: "この内容を簡単に説明して" },
+    { id: "learn_analogy", label: "たとえ話で教えて", intent: "learn", message: "身近なものにたとえて説明して" },
+    { id: "learn_teach", label: "自分の言葉で説明してみる", intent: "teach", message: "", local: "teach" },
     { id: "learn_importance", label: "この内容はどれくらい重要？", intent: "learn", message: "この内容は試験でどれくらい重要？" },
     { id: "learn_status", label: "関連する学習状況を見る", intent: "learn", message: "この内容に関係する自分の学習状況を教えて" },
   ],
@@ -73,9 +75,71 @@ export function quickActionsFor(page: MochitPageKind): readonly MochitQuickActio
   return QUICK_ACTIONS[page];
 }
 
-/** 自由入力のあとに出す追いかけ候補（問題の説明のあと等）。 */
-export const QUESTION_FOLLOW_UPS: readonly MochitQuickAction[] = [
-  { id: "fu_simpler", label: "もっと簡単に", intent: "question", message: "もっと簡単に説明して" },
-  { id: "fu_example", label: "具体例で", intent: "question", message: "具体例で説明して" },
-  { id: "fu_detail", label: "もう少し詳しく", intent: "question", message: "もう少し詳しく教えて" },
-];
+const ANALOGY: MochitQuickAction = {
+  id: "fu_analogy", label: "たとえ話で", intent: "learn", message: "身近なものにたとえて説明して",
+};
+const TEACH: MochitQuickAction = {
+  id: "fu_teach", label: "自分の言葉で説明してみる", intent: "teach", message: "", local: "teach",
+};
+const BACK_TO_STUDY: MochitQuickAction = {
+  id: "fu_close", label: "学習にもどる", intent: "general", message: "", local: "close",
+};
+
+/** モチットの返事のあとに出す追いかけ候補。一往復で会話が途切れないよう、どの相談にも用意する。 */
+const FOLLOW_UPS: Record<MochitIntent, readonly MochitQuickAction[]> = {
+  question: [
+    { id: "fu_simpler", label: "もっと簡単に", intent: "question", message: "もっと簡単に説明して" },
+    { id: "fu_example", label: "具体例で", intent: "question", message: "具体例で説明して" },
+    { id: "fu_detail", label: "もう少し詳しく", intent: "question", message: "もう少し詳しく教えて" },
+    TEACH,
+  ],
+  learn: [
+    ANALOGY,
+    { id: "fu_learn_exam", label: "試験ではどう出る？", intent: "learn", message: "試験ではどこに気をつければいい？" },
+    TEACH,
+  ],
+  status: [
+    { id: "fu_weak", label: "苦手をもう少し詳しく", intent: "status", message: "苦手なところをもう少し詳しく教えて" },
+    { id: "fu_next", label: "次は何をすればいい？", intent: "today", message: "今日は何をすればいい？" },
+  ],
+  today: [
+    { id: "fu_why", label: "どうしてそれが先？", intent: "today", message: "どうしてそれを先にやるといいの？" },
+    { id: "fu_short", label: "5分しかないときは？", intent: "today", message: "今日は5分しかないとき、どれをやればいい？" },
+  ],
+  plan: [
+    { id: "fu_plan_today", label: "今日は何をすればいい？", intent: "today", message: "今日は何をすればいい？" },
+    { id: "fu_plan_weak", label: "どこを伸ばすといい？", intent: "status", message: "次に伸ばすといいところを教えて" },
+  ],
+  general: [
+    { id: "fu_today", label: "今日は何をすればいい？", intent: "today", message: "今日は何をすればいい？" },
+    { id: "fu_status", label: "今の学習状況は？", intent: "status", message: "今の学習状況を教えて" },
+  ],
+  hook: [ANALOGY, TEACH, BACK_TO_STUDY],
+  recall: [ANALOGY, TEACH, BACK_TO_STUDY],
+  teach: [ANALOGY, BACK_TO_STUDY],
+  // 振り返りは「特になし（終わる）」だけを出し、引き延ばさない
+  reflection: [],
+};
+
+/** hasTopic: 話題のトピックが決まっているか。決まっていなければ「説明してみる」は出せない。 */
+export function followUpsFor(intent: MochitIntent, hasTopic: boolean): readonly MochitQuickAction[] {
+  return hasTopic ? FOLLOW_UPS[intent] : FOLLOW_UPS[intent].filter((action) => action.local !== "teach");
+}
+
+/** モチットの問いかけに、まだ答えていないあいだの助け舟。 */
+const TALK_HINTS: Partial<Record<MochitIntent, readonly MochitQuickAction[]>> = {
+  hook: [
+    { id: "talk_hook_hint", label: "考えるヒントがほしい", intent: "hook", message: "見当がつかないから、考えるヒントをちょうだい" },
+  ],
+  recall: [
+    { id: "talk_recall_hint", label: "ヒントがほしい", intent: "recall", message: "ヒントをちょうだい" },
+    { id: "talk_recall_tell", label: "わからない、教えて", intent: "recall", message: "わからないから、答えを教えて" },
+  ],
+  teach: [
+    { id: "talk_teach_start", label: "何から話せばいい？", intent: "teach", message: "何から説明すればいい？" },
+  ],
+};
+
+export function talkHintsFor(intent: MochitIntent): readonly MochitQuickAction[] {
+  return TALK_HINTS[intent] ?? [];
+}

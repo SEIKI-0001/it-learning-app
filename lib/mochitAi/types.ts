@@ -16,6 +16,9 @@ export type MochitIntent =
   | "question" // 表示中の問題
   | "learn" // 表示中の学習内容
   | "reflection" // 1日の振り返り
+  | "hook" // モチットの問いかけ（レッスン冒頭の「最初に考えてみよう」）への答え
+  | "recall" // モチットの思い出しクイズ（教材の復習問題）への答え
+  | "teach" // 学習者がモチットに教える（自分の言葉で説明する）
   | "general";
 
 /** 画面に表示中の問題（回答後のものだけ）。選択肢は画面に出ている順・記号のまま渡す。 */
@@ -47,6 +50,20 @@ export type MochitTodaySnapshot = {
   primary?: { title: string; reason: string };
 };
 
+/**
+ * モチットから始める会話。最初の一言は教材データか定型文で、LLM は呼ばない。
+ * 学習者が返事をしたら、同じ intent のまま /api/mochit/chat へ送る。
+ */
+export type MochitTalkIntent = "hook" | "recall" | "teach";
+
+export type MochitTalk = {
+  intent: MochitTalkIntent;
+  /** どのトピックの話か。模範解答はサーバーがこの ID で教材から引く。 */
+  topicId: string;
+  /** モチットの最初の一言。 */
+  opening: string;
+};
+
 export type MochitChatRole = "user" | "mochit";
 
 export type MochitChatMessage = {
@@ -61,7 +78,15 @@ export type MochitQuickAction = {
   intent: MochitIntent;
   /** 送信するユーザー発話（画面にもこの文で表示する）。 */
   message: string;
+  /**
+   * 送信せず画面側で行う動き。
+   * teach … 立場を入れ替えて、学習者がモチットに説明する会話を始める / close … 相談を終えて学習へ戻る
+   */
+  local?: "teach" | "close";
 };
+
+/** 発話の入口。nudge はモチットの声かけへの返事、talk はモチットの問いかけへの答え。 */
+export type MochitChatSource = "quick_action" | "free_input" | "reflection" | "nudge" | "talk";
 
 export type MochitChatRequest = {
   /** 今回の発話。 */
@@ -71,7 +96,7 @@ export type MochitChatRequest = {
   page: MochitPageKind;
   /** クイックアクション経由なら、その意図（自由入力なら省略＝サーバーが推定）。 */
   intent?: MochitIntent;
-  source: "quick_action" | "free_input" | "reflection";
+  source: MochitChatSource;
   question?: MochitQuestionContext | null;
   learn?: MochitLearnContext | null;
   today?: MochitTodaySnapshot | null;
@@ -99,6 +124,10 @@ export type MochitAnalyticsEvent =
   | "mochit_reflection_completed"
   | "mochit_reflection_dismissed"
   | "mochit_return_to_learning"
+  | "mochit_nudge_shown"
+  | "mochit_nudge_clicked"
+  | "mochit_nudge_closed"
+  | "mochit_talk_started"
   | "mochit_error";
 
 export const MOCHIT_CHAT_LIMITS = {

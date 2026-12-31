@@ -60,6 +60,9 @@ import {
   openMochitConsult,
   subscribeMochitConsult,
 } from "./mochitConsultStore";
+import { getMochitNudge, recordNudgeClosed, setMochitNudge, subscribeMochitNudge, type MochitNudgeReply } from "./mochitNudges";
+import { trackMochitEvent } from "@/lib/mochitAi/client";
+import { todayLocalDate } from "@/lib/userSession";
 
 type MotionState =
   | "idle"
@@ -72,6 +75,9 @@ const DRAG_THRESHOLD_PX = 6;
 const LONG_PRESS_MS = 550;
 /** 足元の集中タイマー表示の高さ（下に置けない位置では上に出す判定に使う） */
 const FOCUS_CHIP_CLEARANCE_PX = 28;
+
+/** モチットからの声かけを出しておく時間。返事が無ければそっと引っ込める。 */
+const NUDGE_DURATION_MS = 18_000;
 
 /** Today 完了のリアクションが終わってから、振り返りの誘いを出すまでの間。 */
 const REFLECTION_BUBBLE_DELAY_MS = 2_600;
@@ -159,6 +165,8 @@ export default function FloatingMochit({ reducedMotion, presentation }: Props) {
   const [dragRotation, setDragRotation] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const consult = useSyncExternalStore(subscribeMochitConsult, getMochitConsultSnapshot, getMochitConsultSnapshot);
+  const nudge = useSyncExternalStore(subscribeMochitNudge, getMochitNudge, () => null);
+  const [nudgeHeld, setNudgeHeld] = useState(false);
   // 表示名は保存済みの AppState から一度だけ読む（このコンポーネントは
   // 進捗を持たないため、購読せずマウント時のスナップショットで足りる）。
   const [displayName] = useState(() => getMochitDisplayName(loadAppState()));
@@ -318,6 +326,32 @@ export default function FloatingMochit({ reducedMotion, presentation }: Props) {
     }, REFLECTION_BUBBLE_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [preferences?.visible, reflectionOffered, reflectionDate]);
+
+  // モチットからの声かけは、返事が無ければ引っ込める（指やフォーカスが乗っている間は待つ）
+  useEffect(() => {
+    if (!nudge || nudgeHeld) return;
+    const timer = window.setTimeout(() => setMochitNudge(null), NUDGE_DURATION_MS);
+    return () => window.clearTimeout(timer);
+  }, [nudge, nudgeHeld]);
+
+  const endNudge = () => {
+    setNudgeHeld(false);
+    setMochitNudge(null);
+  };
+
+  const closeNudge = () => {
+    if (nudge) trackMochitEvent("mochit_nudge_closed", { source: nudge.kind });
+    recordNudgeClosed(todayLocalDate());
+    endNudge();
+    petButtonRef.current?.focus({ preventScroll: true });
+  };
+
+  const replyToNudge = (reply: MochitNudgeReply) => {
+    if (nudge) trackMochitEvent("mochit_nudge_clicked", { source: nudge.kind });
+    endNudge();
+    clearBubble();
+    openMochitConsult(reply.talk ? { from: "talk", talk: reply.talk } : { from: "nudge", send: reply.send });
+  };
 
   // タップ（Enter / Space）は相談シートを開く。長押し・右クリック・Shift+F10 は従来のメニュー。
   const openConsult = () => {
@@ -595,7 +629,18 @@ export default function FloatingMochit({ reducedMotion, presentation }: Props) {
       </button>
       {lively && acceptedReaction && <MochitEmotionAccent key={acceptedReaction.id} event={acceptedReaction.type} />}
       <FloatingMochitFocusChip session={focusSession} placement={chipPlacement} onOpenMenu={openMenu} />
-      {bubble && !consult.open ? (
+      {nudge && !consult.open && !menuOpen ? (
+        <FloatingMochitBubble
+          message={{ text: nudge.text, durationMs: NUDGE_DURATION_MS }}
+          anchor={position}
+          viewport={viewportMetrics}
+          chipPlacement={hasFocusChip(focusSession) ? chipPlacement : null}
+          chipHeight={FOCUS_CHIP_CLEARANCE_PX - 8}
+          replies={nudge.replies.map((reply) => ({ label: reply.label, onSelect: () => replyToNudge(reply) }))}
+          onClose={closeNudge}
+          onHold={setNudgeHeld}
+        />
+      ) : bubble && !consult.open ? (
         <FloatingMochitBubble
           message={bubble}
           anchor={position}

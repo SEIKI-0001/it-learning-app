@@ -35,6 +35,7 @@ import {
   type MochitAttempt,
   type TopicResolver,
 } from "./facts";
+import { isMochitTalkIntent } from "./talk";
 import type {
   MochitIntent,
   MochitPageKind,
@@ -166,6 +167,9 @@ const NEEDS: Record<MochitIntent, { readiness: boolean; pace: boolean; attempts:
   reflection: { readiness: false, pace: false, attempts: true, missions: true },
   question: { readiness: false, pace: false, attempts: true, missions: false },
   learn: { readiness: false, pace: false, attempts: true, missions: false },
+  hook: { readiness: false, pace: false, attempts: false, missions: false },
+  recall: { readiness: false, pace: false, attempts: false, missions: false },
+  teach: { readiness: false, pace: false, attempts: false, missions: false },
   general: { readiness: true, pace: true, attempts: false, missions: false },
 };
 
@@ -255,6 +259,24 @@ export async function buildMochitLearningContext(
         examFrequency: topic.examFrequency ? FREQUENCY_LABEL[topic.examFrequency] : undefined,
       };
       facts.topicRecent = topicPerformanceFacts(attempts, topic.id);
+    }
+  }
+
+  // モチットから始めた会話：問いと模範解答は教材のものを渡す（LLM に問題や正解を作らせない）
+  if (isMochitTalkIntent(intent) && input.learnTopicId) {
+    const topic = getTopic(input.learnTopicId);
+    if (topic) {
+      facts.talk = {
+        title: topic.title,
+        summary: topic.summary,
+        examPoint: topic.examPoint,
+        keyPoints: topic.explanation.keyPoints?.slice(0, 5),
+        ...(intent === "teach" ? { commonMistakes: topic.commonMistakes?.slice(0, 3) } : {}),
+        ...(intent === "hook" ? { mochitQuestion: topic.hookQuestion } : {}),
+        ...(intent === "recall"
+          ? { mochitQuestion: topic.reviewPrompt.question, modelAnswer: topic.reviewPrompt.answer }
+          : {}),
+      };
     }
   }
 

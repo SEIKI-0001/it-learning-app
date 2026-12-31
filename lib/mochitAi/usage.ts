@@ -29,6 +29,10 @@ export const MOCHIT_ANALYTICS_EVENTS: readonly MochitAnalyticsEvent[] = [
   "mochit_reflection_completed",
   "mochit_reflection_dismissed",
   "mochit_return_to_learning",
+  "mochit_nudge_shown",
+  "mochit_nudge_clicked",
+  "mochit_nudge_closed",
+  "mochit_talk_started",
   "mochit_error",
 ];
 
