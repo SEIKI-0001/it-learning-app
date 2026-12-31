@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useRoomFinishes, applyFinish } from "../scene3d/roomFinishes";
+import { LessonLight } from "../scene3d/LessonLight";
 import { useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import type { NodeState } from "../network/NetworkSceneBase";
@@ -22,7 +24,7 @@ const MODEL_URL = "/models/cyber-office.glb";
 const BAKED_URL = "/models/cyber-office.webp";
 /** 部屋のパノラマ（金属・ガラスの映り込み用。PC模型と共用） */
 const ENV_URL = "/models/desk-pc-env.webp";
-const BAKED_NODES = ["Static", "Part_Web", "Part_DB"];
+const BAKED_NODES = ["Part_Web", "Part_DB"];
 
 /** 床の線（ネットワークの道）の高さ */
 const Y = 0.0135;
@@ -331,6 +333,7 @@ function attachScreens(meshes: ModelParts["screens"], mats: Record<ScreenOwner, 
 
 function Office({ nodes, screens, reducedMotion }: { nodes: CyberSceneProps["nodes"]; screens: Record<ScreenOwner, ScreenKind>; reducedMotion: boolean }) {
   const { scene } = useGLTF(MODEL_URL);
+  const finishes = useRoomFinishes();
   const baked = useTexture(BAKED_URL, (t) => {
     t.flipY = false;
     t.colorSpace = THREE.SRGBColorSpace;
@@ -347,6 +350,7 @@ function Office({ nodes, screens, reducedMotion }: { nodes: CyberSceneProps["nod
       if (!mesh.isMesh) return;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
+      applyFinish(mesh, finishes);
     });
     const eachMesh = (name: string, fn: (m: THREE.Mesh) => void) =>
       byName[name]?.traverse((o) => {
@@ -390,7 +394,7 @@ function Office({ nodes, screens, reducedMotion }: { nodes: CyberSceneProps["nod
       return found;
     };
     return { root, rackMats, ledMats, globeMats, screens: { attacker: scr("Scr_Attacker"), user: scr("Scr_User"), staff: scr("Scr_Staff") } };
-  }, [scene, baked]);
+  }, [scene, baked, finishes]);
 
   const scrAttacker = useScreenMaterial(screens.attacker);
   const scrUser = useScreenMaterial(screens.user);
@@ -738,8 +742,8 @@ export default function CyberScene3D({ nodes, lanes, payload, flood, damage, red
       aria-label="机の上の会社のジオラマ（3D）。左奥に攻撃者の部屋、左手前に自宅の利用者、中央にインターネット（地球儀）、右に会社（奥のサーバ室にWebサーバとデータベース、手前の執務室に社員）。床の線がネットワークの道"
     >
       <Canvas
-        shadows
-        dpr={[1, 1.75]}
+        shadows="percentage"
+        dpr={1.75}
         frameloop={visible && !paused ? "always" : "never"}
         camera={{ fov: 43, near: 0.05, far: 20, position: SHOT_WIDE.pos }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
@@ -750,22 +754,7 @@ export default function CyberScene3D({ nodes, lanes, payload, flood, damage, red
           scene.environmentIntensity = 0.9;
         }}
       >
-        <color attach="background" args={["#d9dde3"]} />
-        <hemisphereLight args={["#f3f6ff", "#6b5a48", 0.75]} />
-        <directionalLight
-          position={[-0.5, 2.6, 0.7]}
-          intensity={2.0}
-          color="#fff6ea"
-          castShadow
-          shadow-mapSize={[2048, 2048]}
-          shadow-camera-left={-1}
-          shadow-camera-right={1}
-          shadow-camera-top={0.8}
-          shadow-camera-bottom={-0.8}
-          shadow-bias={-0.0004}
-          shadow-normalBias={0.01}
-        />
-        <directionalLight position={[1.4, 1.2, 1.4]} intensity={0.45} color="#dfe8ff" />
+        <LessonLight />
         <RoomEnvironment />
         <FitView reducedMotion={reducedMotion} />
 

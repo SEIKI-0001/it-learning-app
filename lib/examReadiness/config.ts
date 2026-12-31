@@ -1,4 +1,6 @@
-export const EXAM_READINESS_MODEL_VERSION = "exam-readiness-rule-v1";
+// 計算方法を変えたら上げる。保存済みの点は版ごとに読むので、次に見たときに計算し直される。
+// v2: 1問も答えずに採点した試験を、0点の試験として数えない。
+export const EXAM_READINESS_MODEL_VERSION = "exam-readiness-rule-v2";
 export const EXAM_SCHEME_VERSION = "ip-3field-2026";
 
 export const EXAM_READINESS_CONFIG = {

@@ -193,6 +193,18 @@ describe("computeSummativePerformance", () => {
     }))).toBe(50);
   });
 
+  it("does not count an exam that was graded without answering anything", () => {
+    const answered = session({ sessionId: "answered", correctCount: 9 });
+    const blank = session({
+      sessionId: "blank", answeredCount: 0, correctCount: 0, completedAt: "2026-08-29T00:00:00.000Z",
+    });
+    expect(computeSummativePerformance(input({ assessmentSessions: [answered, blank] })))
+      .toBe(computeSummativePerformance(input({ assessmentSessions: [answered] })));
+    expect(computeSummativePerformance(input({ assessmentSessions: [blank] }))).toBeNull();
+    expect(computeConfidenceInputs(input({ assessmentSessions: [answered, blank] }))
+      .completedEligibleSummativeSessionCount).toBe(1);
+  });
+
   it("uses source trust in the weighted mean", () => {
     const result = computeSummativePerformance(input({
       assessmentSessions: [
