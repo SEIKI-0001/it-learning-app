@@ -17,7 +17,7 @@ import {
   todayLocalDate,
   type ProgressBootstrapCache,
 } from "@/lib/userSession";
-import { getAllTopics } from "@/lib/content";
+import { getTopicsForExam } from "@/lib/content";
 import { hasUsableReferenceBook, referenceReadingOverview } from "@/lib/referenceBook";
 import { useReferenceBook } from "@/lib/useReferenceBook";
 import { daysUntilExam } from "@/lib/aiPlanner";
@@ -121,7 +121,7 @@ export default function ProgressPage() {
   }
 
   const { profile, progress } = state;
-  const topics = getAllTopics();
+  const topics = getTopicsForExam(profile);
   const readiness = bootstrap?.examReadiness ?? null;
   const status = bootstrap?.integratedStatus ?? null;
   const proposal = bootstrap?.planAdjustmentProposal ?? null;

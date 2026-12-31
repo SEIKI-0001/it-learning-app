@@ -27,7 +27,7 @@ import {
   planningInputsFromProfile,
 } from "@/lib/planningInputs";
 import { rebuildWeeklyPlanForPlanningChange } from "@/lib/studyPlanner";
-import { getAllTopics } from "@/lib/content";
+import { getTopicsForExam } from "@/lib/content";
 import { useStudyContext } from "@/lib/useStudyContext";
 import LoadingScreen from "@/components/LoadingScreen";
 import PageHeader from "@/components/ui/PageHeader";
@@ -160,7 +160,7 @@ function SettingsForm({
           ...next.progress,
           weeklyPlan: rebuildWeeklyPlanForPlanningChange(
             next,
-            getAllTopics(),
+            getTopicsForExam(updated),
             new Date(),
             bookQueue ? { book: bookQueue } : undefined,
           ),

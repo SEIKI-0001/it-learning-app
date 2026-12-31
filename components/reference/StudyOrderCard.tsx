@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import type { AppState } from "@/types";
 import type { ReferenceBook } from "@/types/referenceBook";
-import { getAllTopics, getTopic } from "@/lib/content";
+import { getTopic, getTopicsForExam } from "@/lib/content";
 import { buildTodaysLearningQueue } from "@/lib/learningLoop";
 import { currentBookUnit, nextBookTopicIds } from "@/lib/bookStudyOrder";
 import { BOOK_QUALITY_FAILURE_LABELS } from "@/lib/bookQuality";
@@ -26,7 +26,7 @@ export default function StudyOrderCard({
   state: AppState;
   onPreferenceChange: (preference: "app" | "book") => void;
 }) {
-  const topics = useMemo(() => getAllTopics(), []);
+  const topics = getTopicsForExam(state.profile);
   const flag = bookOrderFlag();
   const preference = state.profile?.studyOrderPreference ?? null;
   const [previewing, setPreviewing] = useState(false);

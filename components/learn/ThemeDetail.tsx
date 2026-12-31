@@ -10,6 +10,7 @@ import {
   getNextLessonForTheme,
   getThemeBySlug,
   getThemeProgress,
+  themeInScheme,
 } from "@/lib/learningCatalog";
 import { hasThemeExam } from "@/lib/themeExam";
 import { getThemeExamRecord, getUnderstandingFollowUps } from "@/lib/chapterReview";
@@ -17,6 +18,8 @@ import PageHeader from "@/components/ui/PageHeader";
 import PageActions from "@/components/ui/PageActions";
 import { buttonClass } from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
+import OutOfScopeLessons from "@/components/learn/OutOfScopeLessons";
+import { examSchemeOnScreen } from "@/lib/examScheme";
 import { Exam2027Badge } from "@/components/ui/Exam2027";
 
 const STATUS = {
@@ -28,8 +31,10 @@ const STATUS = {
 
 export default function ThemeDetail({ themeSlug }: { themeSlug: string }) {
   const [state] = useAppState();
-  const theme = getThemeBySlug(themeSlug);
-  if (!theme) return null;
+  const scheme = examSchemeOnScreen(state);
+  const fullTheme = getThemeBySlug(themeSlug);
+  if (!fullTheme) return null;
+  const theme = themeInScheme(fullTheme, scheme);
 
   const progress = getThemeProgress(theme, state?.progress);
   const nextLesson = getNextLessonForTheme(theme, state?.progress);
@@ -110,6 +115,10 @@ export default function ThemeDetail({ themeSlug }: { themeSlug: string }) {
             );
           })}
         </div>
+
+        {scheme === "2027" && (
+          <OutOfScopeLessons themes={[fullTheme]} progress={state?.progress} className="mt-6" />
+        )}
 
         {/* 章を通した仕上げ。各レッスンの確認パックとは役割が違うので、セクションの後に置く。 */}
         {hasThemeExam(theme.slug) && (

@@ -5,12 +5,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AppState, UserAnswer } from "@/types";
-import { FIELD_LABELS, type TopicField } from "@/types/content";
+import type { TopicField } from "@/types/content";
 import { getAllTopics, getTopic } from "@/lib/content";
+import { examSchemeOf } from "@/lib/examScheme";
 import {
   generateMockExam,
   buildMockExamInsights,
   MOCK_EXAM_RULE,
+  mockExamFields,
+  mockExamFieldScores,
   recordMockExamResult,
   scoreMockExam,
   type MockExam,
@@ -49,8 +52,6 @@ import LoadingScreen from "@/components/LoadingScreen";
 import RecordingLockNotice from "@/components/billing/RecordingLockNotice";
 import { getLessonHref } from "@/lib/learningCatalog";
 import PageActions from "@/components/ui/PageActions";
-
-const FIELDS: TopicField[] = ["strategy", "management", "technology"];
 
 type MockFinalizationBase = {
   appState: AppState;
@@ -298,6 +299,7 @@ export default function MockExamPage() {
 
   if (state === undefined || state === null) return <LoadingScreen />;
   const appState: AppState = state;
+  const isNewScheme = examSchemeOf(appState.profile) === "2027";
   const insights = result ? buildMockExamInsights(result, getAllTopics()) : null;
 
   async function startExam() {
@@ -392,10 +394,16 @@ export default function MockExamPage() {
     <main>
       <PageHeader
         title="本番形式 100問模試"
-        description="現行試験（2027年3月まで）の3分野の配分で出題。結果は分野別の見直しに使えます。"
+        description={
+          isNewScheme
+            ? "新試験（2027年4月から）の3分野の配分で出題。結果は分野別の見直しに使えます。"
+            : "現行試験（2027年3月まで）の3分野の配分で出題。結果は分野別の見直しに使えます。"
+        }
         mochit={{
           face: "cheering",
-          say: "本番と同じ100問だよ。いまの試験（2027年3月まで）の配分で出すね。まちがえても大丈夫、弱い分野が分かるよ。",
+          say: isNewScheme
+            ? "本番と同じ100問だよ。4月からの新試験の配分で出すね。まちがえても大丈夫、弱い分野が分かるよ。"
+            : "本番と同じ100問だよ。いまの試験（2027年3月まで）の配分で出すね。まちがえても大丈夫、弱い分野が分かるよ。",
         }}
       />
 
@@ -427,16 +435,21 @@ export default function MockExamPage() {
               </div>
             </div>
             <div className="mt-4 grid grid-cols-3 divide-x divide-brand-200 border-y border-brand-200 text-center">
-              {FIELDS.map((field) => (
-                <div key={field} className="px-2 py-3">
-                  <p className="text-xs text-gray-600">{FIELD_LABELS[field]}</p>
+              {mockExamFields(isNewScheme ? "2027" : "current").map((field) => (
+                <div key={field.id} className="px-2 py-3">
+                  <p className="text-xs text-gray-600">{field.label}</p>
                   <p className="mt-1 text-xl font-semibold tabular-nums text-gray-900">
-                    {MOCK_EXAM_RULE.fieldQuestionCounts[field]}
+                    {field.questionCount}
                     <span className="ml-0.5 text-sm font-normal text-gray-500">問</span>
                   </p>
                 </div>
               ))}
             </div>
+            {isNewScheme && (
+              <p className="mt-3 text-xs leading-relaxed text-gray-600">
+                新試験で新しく加わる内容の問題は、まだ入っていません。いまの教材の問題から、新試験の範囲に入るものだけを出します。
+              </p>
+            )}
           </section>
         )}
 
@@ -462,12 +475,11 @@ export default function MockExamPage() {
               </span>
             </p>
             <div className="mt-5 grid grid-cols-3 divide-x divide-gray-200 border-y border-gray-200">
-              {FIELDS.map((field) => {
-                const score = result.fieldScores[field];
+              {mockExamFieldScores(result).map((score) => {
                 const rate = score.total === 0 ? 0 : Math.round((score.correct / score.total) * 100);
                 return (
-                  <div key={field} className="px-2 py-3">
-                    <p className="text-[11px] text-gray-600">{FIELD_LABELS[field]}</p>
+                  <div key={score.id} className="px-2 py-3">
+                    <p className="text-[11px] text-gray-600">{score.label}</p>
                     <p className="mt-1 text-base font-semibold tabular-nums text-gray-900">
                       {score.correct}/{score.total}
                     </p>

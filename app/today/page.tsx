@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import type { AppState } from "@/types";
 import { useAppState } from "@/lib/useAppState";
 import { useStudyContext } from "@/lib/useStudyContext";
-import { getAllTopics, getTopic } from "@/lib/content";
+import { getTopic, getTopicsForExam } from "@/lib/content";
 import { getWrittenQuestionsForTopic } from "@/data/writtenQuestions";
 import { generateLearningPlan } from "@/lib/studyPlanner";
 import { buildCheckpointGate, getCheckpointProgress } from "@/lib/checkpoints";
@@ -89,7 +89,7 @@ type TodayTask = TodayRouteTask & { reason: string };
 export default function TodayPage() {
   const router = useRouter();
   const [state, setState] = useAppState();
-  const topics = useMemo(() => getAllTopics(), []);
+  const topics = getTopicsForExam(state?.profile);
   const startRef = useRef<HTMLAnchorElement | null>(null);
   const savedTasksDateRef = useRef<string | null>(null);
   // 新規学習の順番（参考書順かアプリ順か）。アプリ順なら bookQueue=null・ready=true で従来と同じ。

@@ -12,11 +12,13 @@ import type {
 } from "@/types/plan";
 import type { WeeklyPlan } from "@/types";
 import {
-  getAllTopics,
   getRecommendedTopicsForUser,
   getReviewItemsForUser,
   getTopic,
+  getTopicsForExam,
+  reviewQueueInScheme,
 } from "@/lib/content";
+import { examSchemeOf, isTopicInScheme } from "@/lib/examScheme";
 import { daysUntilExam, generateTodayMenu } from "@/lib/aiPlanner";
 import { nextBookTopicIds } from "@/lib/bookStudyOrder";
 import type { BookQueueOptions } from "@/lib/bookStudyPlan";
@@ -80,7 +82,7 @@ export const STUDY_PHASES: StudyPhaseDef[] = [
     title: "全体像をつかむ",
     summary: "3分野がどんな内容かをざっと知り、地図を頭に入れます。",
     detail:
-      "現行のITパスポート試験（2027年3月まで）は、ストラテジ・マネジメント・テクノロジの3分野から出題されます。この段階では細かい用語を完璧に暗記するより、どの分野で何を扱うのか、よく出るテーマがどこにあるのかを先に眺めます。地図を持ってから歩き始めるイメージで、あとから学ぶ内容の置き場所を作ります。",
+      "ITパスポート試験は3つの分野から出題されます。2027年3月までの現行試験はストラテジ系・マネジメント系・テクノロジ系、4月からの新試験（予定）はビジネス系・テクノロジ系・セキュリティ・倫理系です。この段階では細かい用語を完璧に暗記するより、どの分野で何を扱うのか、よく出るテーマがどこにあるのかを先に眺めます。地図を持ってから歩き始めるイメージで、あとから学ぶ内容の置き場所を作ります。",
     checkpoints: [
       "3分野をそれぞれ少なくとも1テーマずつ触ってみる",
       "知らない用語は深追いしすぎず、どの分野の言葉かをつかむ",
@@ -253,7 +255,8 @@ export function computeOnTrack(
 
 function completedRatio(topics: Topic[], progress: UserProgress): number {
   if (topics.length === 0) return 0;
-  return progress.completedTopics.length / topics.length;
+  const completed = new Set(progress.completedTopics);
+  return topics.filter((topic) => completed.has(topic.id)).length / topics.length;
 }
 
 /** 習熟度が一定以上（>=70）のトピック割合。「解ける」状態の目安。 */
@@ -563,12 +566,17 @@ export function weekStartKey(now: Date = new Date()): string {
  */
 export function buildWeeklyPlan(
   state: AppState,
-  topics: Topic[] = getAllTopics(),
+  topics: Topic[] = getTopicsForExam(state.profile),
   now: Date = new Date(),
   /** 参考書順（Book mode）。渡したときだけ、今週の新規トピックを本の順で選ぶ（今日の順と一致させる）。 */
   options?: PlanBookOptions,
 ): WeeklyPlan {
-  const { profile, progress, answers } = state;
+  const { profile, answers } = state;
+  // 復習の件数・理由・優先度は、受ける試験の範囲だけで決める（範囲外の復習は画面に出ない）。
+  const progress: UserProgress = {
+    ...state.progress,
+    reviewQueue: reviewQueueInScheme(state.progress.reviewQueue, examSchemeOf(profile, now)),
+  };
   const daysRemaining = daysUntilExam(profile, now);
   const currentPhase = determineCurrentPhase(
     topics,
@@ -581,15 +589,17 @@ export function buildWeeklyPlan(
 
   const topicIds = options?.book
     ? nextBookTopicIds(options.book.order, progress.completedTopics, goal.targetTopicCount)
+        .filter((id) => isTopicInScheme(id, examSchemeOf(profile, now)))
     : getRecommendedTopicsForUser({
         progress,
         weakFields: profile?.weakFields,
+        scheme: examSchemeOf(profile, now),
       })
         .slice(0, goal.targetTopicCount)
         .map((t) => t.id);
 
   const reviewIds = getReviewItemsForUser(
-    { progress, weakFields: profile?.weakFields },
+    { progress, weakFields: profile?.weakFields, scheme: examSchemeOf(profile, now) },
     now,
   )
     .slice(0, goal.reviewCount)
@@ -611,19 +621,22 @@ export function buildWeeklyPlan(
  */
 export function resolveWeeklyPlan(
   state: AppState,
-  topics: Topic[] = getAllTopics(),
+  topics: Topic[] = getTopicsForExam(state.profile),
   now: Date = new Date(),
   options?: PlanBookOptions,
 ): WeeklyPlan {
   const existing = state.progress.weeklyPlan;
+  const scheme = examSchemeOf(state.profile, now);
   if (
     existing &&
     existing.weekStartDate === weekStartKey(now) &&
-    isSameOrderKey(existing.orderKey, options?.orderKey ?? "app")
+    isSameOrderKey(existing.orderKey, options?.orderKey ?? "app") &&
+    [...existing.topicIds, ...existing.reviewIds].every((id) => isTopicInScheme(id, scheme))
   ) {
     return existing;
   }
-  // 学習順の前提が変わった週は、週の途中でも作り直す（端末間マージで新しい方が勝つよう revisedAt を付ける）。
+  // 学習順の前提が変わった週と、受ける試験の範囲外のテーマが残っている週は、週の途中でも作り直す
+  // （端末間マージで新しい方が勝つよう revisedAt を付ける）。
   if (existing && existing.weekStartDate === weekStartKey(now)) {
     return { ...buildWeeklyPlan(state, topics, now, options), revisedAt: now.toISOString() };
   }
@@ -637,7 +650,7 @@ export function resolveWeeklyPlan(
  */
 export function rebuildWeeklyPlanForPlanningChange(
   state: AppState,
-  topics: Topic[] = getAllTopics(),
+  topics: Topic[] = getTopicsForExam(state.profile),
   now: Date = new Date(),
   options?: PlanBookOptions,
 ): WeeklyPlan {
@@ -657,7 +670,7 @@ export function buildWeeklyChecklist(
   const completed = new Set(progress.completedTopics);
   const dueSet = new Set(
     getReviewItemsForUser(
-      { progress, weakFields: profile?.weakFields },
+      { progress, weakFields: profile?.weakFields, scheme: examSchemeOf(profile, now) },
       now,
     ).map((r) => r.topicId),
   );
@@ -809,7 +822,7 @@ function computeReviewPriority(
 
 export function generateLearningPlan(
   state: AppState,
-  topics: Topic[] = getAllTopics(),
+  topics: Topic[] = getTopicsForExam(state.profile),
   now: Date = new Date(),
   /** 当日の学習量の上書き（GF-P1-001）。省略時は従来どおりプロフィールの予算。 */
   dailyMinutesOverride?: number,
@@ -818,7 +831,12 @@ export function generateLearningPlan(
   /** 参考書順（Book mode）。省略時は従来と完全に同じ計画。 */
   options?: PlanBookOptions,
 ): LearningPlan {
-  const { profile, progress, answers } = state;
+  const { profile, answers } = state;
+  // 復習の件数・理由・優先度は、受ける試験の範囲だけで決める（範囲外の復習は画面に出ない）。
+  const progress: UserProgress = {
+    ...state.progress,
+    reviewQueue: reviewQueueInScheme(state.progress.reviewQueue, examSchemeOf(profile, now)),
+  };
 
   const daysRemaining = daysUntilExam(profile, now);
   const dailyMinutesTarget = declaredDailyMinutes(profile);

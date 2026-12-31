@@ -15,7 +15,7 @@ export default function ExamDateNotice({
   return (
     <p className={`rounded-lg bg-brand-50 px-3 py-2.5 text-xs leading-relaxed text-gray-700 ${className}`}>
       {notice === "new-scheme"
-        ? "4月以降の試験は新制度の出題になる予定です。このアプリの教材は現行試験の範囲です。"
+        ? "4月以降の試験は新制度の出題になる予定です。学習計画と模試は新試験の範囲に絞ります。新しく加わる内容の教材は、まだありません。"
         : "2026年12月28日から2027年1月18日までは、試験が休止される予定です。再開は1月19日の予定です。"}
       <Link
         href="/guide/exam-changes-2027"

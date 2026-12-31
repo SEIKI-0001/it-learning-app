@@ -6,6 +6,14 @@ import TopicCompletionQuiz from "@/components/learn/TopicCompletionQuiz";
 import LessonReferenceGuide from "@/components/learn/LessonReferenceGuide";
 import MochitGuide from "@/components/mochit/MochitGuide";
 import LessonStatusBadge from "@/components/learn/LessonStatusBadge";
+import {
+  LessonPager,
+  LessonPosition,
+  OutOfScopeNotice,
+  type ByScheme,
+  type LessonLink,
+} from "@/components/learn/LessonSchemeParts";
+import { isTopicInScheme, type ExamScheme } from "@/lib/examScheme";
 import { hasCheckPack } from "@/lib/checkPack";
 import LessonCheckPackCard from "@/components/checkPack/LessonCheckPackCard";
 import { getTopic } from "@/lib/content";
@@ -16,7 +24,9 @@ import {
   getLessonHref,
   getLessonLocation,
   getLessonsForTheme,
+  themeInScheme,
 } from "@/lib/learningCatalog";
+import type { LearningTheme } from "@/types/learningCatalog";
 
 const DIFFICULTY_LABEL: Record<Topic["difficulty"], string> = {
   1: "やさしい",
@@ -56,6 +66,24 @@ export function generateStaticParams() {
   );
 }
 
+function adjacentLinks(lessonId: string, scheme: ExamScheme) {
+  const toLink = (topic: Topic | undefined): LessonLink | undefined =>
+    topic && {
+      title: topic.title,
+      href: getLessonHref(topic.id, { from: "learn", activity: "learn", anchor: "lesson-content" }),
+    };
+  const { previous, next } = getAdjacentLessons(lessonId, scheme);
+  return { previous: toLink(previous), next: toLink(next) };
+}
+
+function positionIn(theme: LearningTheme, lessonId: string, scheme: ExamScheme) {
+  const lessons = getLessonsForTheme(themeInScheme(theme, scheme));
+  return {
+    number: lessons.findIndex((lesson) => lesson.id === lessonId) + 1,
+    total: lessons.length,
+  };
+}
+
 export default async function LessonPage({
   params,
   searchParams,
@@ -76,12 +104,18 @@ export default async function LessonPage({
   }
 
   const themeHref = `/learn/${theme.slug}`;
-  const adjacent = getAdjacentLessons(lessonId);
+  // どちらの試験を受けるかはブラウザ側の設定で決まるので、両方を用意して画面で選ぶ。
+  const pager: ByScheme<{ previous?: LessonLink; next?: LessonLink }> = {
+    current: adjacentLinks(lessonId, "current"),
+    "2027": adjacentLinks(lessonId, "2027"),
+  };
   const returnLink = returnLinkFor(readSingle(query.from), theme, themeHref);
 
   // 見出し1行目に出す現在位置（この章の中で何レッスン目か）。
-  const themeLessons = getLessonsForTheme(theme);
-  const lessonNumber = themeLessons.findIndex((lesson) => lesson.id === topic.id) + 1;
+  const positions: ByScheme<{ number: number; total: number }> = {
+    current: positionIn(theme, topic.id, "current"),
+    "2027": positionIn(theme, topic.id, "2027"),
+  };
   // 戻り先がテーマ以外（today / review）のときだけ、章名を別に出す。
   const showThemeCrumb = returnLink.href !== themeHref;
 
@@ -114,14 +148,7 @@ export default async function LessonPage({
               )}
               <span aria-hidden className="hidden shrink-0 text-gray-400 sm:block">・</span>
               <span className="hidden truncate sm:block">{section.title}</span>
-              {lessonNumber > 0 && (
-                <>
-                  <span aria-hidden className="shrink-0 text-gray-400">・</span>
-                  <span className="shrink-0 tabular-nums">
-                    {lessonNumber}/{themeLessons.length}
-                  </span>
-                </>
-              )}
+              <LessonPosition positions={positions} />
               <LessonStatusBadge lessonId={topic.id} />
             </nav>
 
@@ -157,6 +184,7 @@ export default async function LessonPage({
 
       <div data-reading className="page-body space-y-10 pb-7 pt-5">
         <section id="lesson-content" className="scroll-mt-24" aria-label="レッスン本文">
+          {!isTopicInScheme(topic.id, "2027") && <OutOfScopeNotice />}
           <LessonReferenceGuide
             topic={{ id: topic.id, title: topic.title, referenceHints: topic.referenceHints }}
           />
@@ -174,12 +202,7 @@ export default async function LessonPage({
             completionLabel="このレッスンを完了する"
             returnHref={returnLink.href}
             returnLabel={returnLink.label}
-            nextLessonHref={
-              adjacent.next
-                ? getLessonHref(adjacent.next.id, { from: "learn", activity: "learn", anchor: "lesson-content" })
-                : undefined
-            }
-            nextLessonLabel={adjacent.next ? `次のレッスン：${adjacent.next.title}` : undefined}
+            nextLesson={{ current: pager.current.next, "2027": pager["2027"].next }}
           />
         </section>
 
@@ -193,35 +216,7 @@ export default async function LessonPage({
           <TopicReviewSections topic={topic} />
         </section>
 
-        <nav aria-label="レッスン間の移動" className="grid gap-3 border-t border-gray-200 pt-6 sm:grid-cols-3">
-          {adjacent.previous ? (
-            <Link
-              href={getLessonHref(adjacent.previous.id, { from: "learn", activity: "learn", anchor: "lesson-content" })}
-              className="rounded-xl border border-gray-200 bg-white p-4 text-sm font-bold text-gray-700 hover:border-brand-200 hover:text-brand-700"
-            >
-              <span className="flex items-center gap-0.5 text-xs text-gray-500">
-                <Icon name="chevron-left" className="h-3.5 w-3.5" />
-                前のレッスン
-              </span>
-              <span className="mt-1 block">{adjacent.previous.title}</span>
-            </Link>
-          ) : <div className="hidden sm:block" />}
-          <Link
-            href={themeHref}
-            className="rounded-xl border border-gray-200 bg-white p-4 text-center text-sm font-bold text-gray-700 hover:border-brand-200 hover:text-brand-700"
-          >
-            テーマに戻る
-          </Link>
-          {adjacent.next ? (
-            <Link
-              href={getLessonHref(adjacent.next.id, { from: "learn", activity: "learn", anchor: "lesson-content" })}
-              className="rounded-xl border border-gray-200 bg-white p-4 text-right text-sm font-bold text-gray-700 hover:border-brand-200 hover:text-brand-700"
-            >
-              <span className="block text-xs text-gray-400">次のレッスン →</span>
-              <span className="mt-1 block">{adjacent.next.title}</span>
-            </Link>
-          ) : null}
-        </nav>
+        <LessonPager links={pager} themeHref={themeHref} />
       </div>
     </main>
   );

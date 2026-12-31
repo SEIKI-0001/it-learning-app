@@ -16,6 +16,7 @@ import type {
   FinalExamRule,
 } from "@/types/checkpoint";
 import { getAllTopics } from "@/lib/content";
+import { examSchemeOf, isTopicInScheme } from "@/lib/examScheme";
 import { getCheckpoint, usesBookPacedExamScope } from "@/lib/checkpoints";
 import type { OfficialFinalExamQuestion } from "@/lib/pastExam/finalExamSelection";
 
@@ -229,9 +230,14 @@ export function generateFinalExam(
       (bookPaced || scope.eligibleCategories.includes(topic.category)) &&
       topic.checkQuestions.length > 0,
   );
-  const candidates = topics.flatMap((topic) =>
+  const allCandidates = topics.flatMap((topic) =>
     topic.checkQuestions.map((question) => ({ id: question.id, question, topicId: topic.id })),
   );
+  // 受ける試験の範囲だけから出す。途中で試験日を変えた人は、学んだテーマが範囲外に偏って
+  // 問題が足りないことがある。そのときは解放済みの試験を閉じず、学んだ範囲全体から出す。
+  const scheme = examSchemeOf(state.profile);
+  const inScheme = allCandidates.filter((candidate) => isTopicInScheme(candidate.topicId, scheme));
+  const candidates = inScheme.length >= rule.questionCount ? inScheme : allCandidates;
   const recent = new Set(
     (options.recentQuestionIds ?? state.answers.map((answer) => answer.questionId)).slice(
       0,

@@ -11,6 +11,8 @@
 import type { AppState, TodayActivityKind, UserAnswer } from "@/types";
 import type { DailyQuestState, QuestReroll } from "@/types/checkpoint";
 import { INITIAL_CHECKPOINT_PROGRESS } from "@/types/checkpoint";
+import { reviewQueueInScheme } from "@/lib/content";
+import { examSchemeOf } from "@/lib/examScheme";
 import { grantExp } from "@/lib/game";
 import { applyBadgeDrop } from "@/lib/badgeDrops";
 
@@ -93,7 +95,9 @@ export const QUEST_DEFS: DailyQuestDef[] = [
     emoji: "🔁",
     label: "復習を1件消化する",
     goal: 1,
-    isAvailable: (state) => state.progress.reviewQueue.length > 0,
+    // 受ける試験の範囲外の復習は画面に出ず消化できないので、数えない。
+    isAvailable: (state) =>
+      reviewQueueInScheme(state.progress.reviewQueue, examSchemeOf(state.profile)).length > 0,
     gain: (e) => (isTopicEvent(e) && e.isReview ? 1 : 0),
   },
   {

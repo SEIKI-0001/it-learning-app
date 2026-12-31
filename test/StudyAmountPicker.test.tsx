@@ -203,7 +203,7 @@ describe("the pace line", () => {
   it("does not call the pace enough for a new-scheme exam date", () => {
     renderPicker(null, pace({ status: "on_pace" }), false, "2027-04-01");
     expect(text()).not.toContain("間に合います");
-    expect(text()).toContain("教材は現行試験の範囲です。");
+    expect(text()).toContain("新しく加わる内容の教材は、まだありません。");
     expect(screen.getByRole("link", { name: "変更点を見る" }).getAttribute("href")).toBe("/guide/exam-changes-2027");
   });
 

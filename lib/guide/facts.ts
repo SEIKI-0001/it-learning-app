@@ -1,7 +1,7 @@
 import type { StudyPhaseId } from "@/types/plan";
 import type { TopicField } from "@/types/content";
 import { FIELD_LABELS } from "@/types/content";
-import { getAllTopics } from "@/lib/content";
+import { getTopicsForScheme } from "@/lib/content";
 import {
   STUDY_PHASES,
   computeOnTrack,
@@ -30,7 +30,8 @@ import type { UserProfile, UserProgress } from "@/types";
 const FIELD_ORDER: TopicField[] = ["strategy", "management", "technology"];
 
 function buildContentFacts() {
-  const topics = getAllTopics();
+  // ガイドの数字は現行試験の教材の量。新試験のために足したテーマは含めない。
+  const topics = getTopicsForScheme("current");
   const byField = FIELD_ORDER.map((field) => {
     const list = topics.filter((t) => t.field === field);
     return {

@@ -1,5 +1,6 @@
 import { learningThemes } from "@/data/learningCatalog";
 import { getAllTopics, getTopic } from "@/lib/content";
+import { isTopicInScheme, type ExamScheme } from "@/lib/examScheme";
 import type { UserProgress } from "@/types";
 import type { Topic } from "@/types/content";
 import type {
@@ -16,6 +17,35 @@ export { learningThemes } from "@/data/learningCatalog";
 
 export function getAllThemes(): LearningTheme[] {
   return [...learningThemes].sort((a, b) => a.order - b.order);
+}
+
+/**
+ * 章の中のレッスンを、受ける試験の範囲だけに絞る。レッスンが無くなったセクションは外す。
+ * 返した章をそのまま getThemeProgress などへ渡せば、件数も進捗も範囲内だけで数えられる。
+ */
+export function themeInScheme(theme: LearningTheme, scheme: ExamScheme): LearningTheme {
+  return {
+    ...theme,
+    sections: theme.sections.flatMap((section) => {
+      const lessonIds = section.lessonIds.filter((id) => isTopicInScheme(id, scheme));
+      return lessonIds.length > 0 ? [{ ...section, lessonIds }] : [];
+    }),
+  };
+}
+
+/** 受ける試験の範囲に絞った章の一覧。1レッスンも残らない章は外す。 */
+export function getThemesForScheme(scheme: ExamScheme): LearningTheme[] {
+  return getAllThemes()
+    .map((theme) => themeInScheme(theme, scheme))
+    .filter((theme) => theme.sections.length > 0);
+}
+
+/**
+ * 新試験では出題されないレッスン（章の順）。新試験を受ける人の一覧で、範囲外としてまとめて見せる。
+ * 現行試験の人には、新試験で加わるレッスンを一覧に出さないので使わない。
+ */
+export function getLessonsOutOf2027(themes: LearningTheme[] = getAllThemes()): Topic[] {
+  return themes.flatMap(getLessonsForTheme).filter((topic) => !isTopicInScheme(topic.id, "2027"));
 }
 
 export function getThemeBySlug(themeSlug: string): LearningTheme | undefined {
@@ -148,9 +178,10 @@ export function getThemeProgress(
 
 export function getContinueLesson(
   progress: UserProgress | undefined,
+  scheme: ExamScheme,
 ): Topic | undefined {
   if (!progress) return undefined;
-  const orderedIds = getOrderedLessonIds();
+  const orderedIds = getOrderedLessonIds().filter((id) => isTopicInScheme(id, scheme));
   const completedIds = new Set(progress.completedTopics);
   const lastCompleted = [...progress.completedTopics]
     .reverse()
@@ -162,16 +193,18 @@ export function getContinueLesson(
   return getTopic(afterLast ?? firstIncomplete ?? "");
 }
 
-export function getAdjacentLessons(lessonId: string): {
+/** 前後のレッスン。受ける試験の範囲外のレッスンは飛ばす。 */
+export function getAdjacentLessons(lessonId: string, scheme: ExamScheme): {
   previous?: Topic;
   next?: Topic;
 } {
   const ids = getOrderedLessonIds();
   const index = ids.indexOf(lessonId);
   if (index === -1) return {};
+  const inScheme = (id: string) => isTopicInScheme(id, scheme);
   return {
-    previous: index > 0 ? getTopic(ids[index - 1]) : undefined,
-    next: index < ids.length - 1 ? getTopic(ids[index + 1]) : undefined,
+    previous: getTopic(ids.slice(0, index).reverse().find(inScheme) ?? ""),
+    next: getTopic(ids.slice(index + 1).find(inScheme) ?? ""),
   };
 }
 

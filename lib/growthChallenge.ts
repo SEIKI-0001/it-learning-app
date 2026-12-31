@@ -26,8 +26,8 @@
 // （＝CheckQuestion.id）である。ここでは questionId 単位で同一性を担保する。
 
 import type { AppState, UserAnswer } from "@/types";
-import type { CheckQuestion } from "@/types/content";
-import { getAllTopics } from "@/lib/content";
+import type { CheckQuestion, Topic } from "@/types/content";
+import { getTopicsForExam } from "@/lib/content";
 import { getDueReviewTopics, getWeakTopics } from "@/lib/learningLoop";
 
 /** 前回解いてからこの日数が経つまでは出題しない（直後の丸暗記確認を避ける）。 */
@@ -75,9 +75,9 @@ export type GrowthComparison = {
 };
 
 /** questionId から出題と所属トピックを引くための索引。 */
-function buildQuestionIndex(): Map<string, { topicId: string; topicTitle: string; question: CheckQuestion }> {
+function buildQuestionIndex(topics: Topic[]): Map<string, { topicId: string; topicTitle: string; question: CheckQuestion }> {
   const index = new Map<string, { topicId: string; topicTitle: string; question: CheckQuestion }>();
-  for (const topic of getAllTopics()) {
+  for (const topic of topics) {
     for (const question of topic.checkQuestions) {
       if (!index.has(question.id)) {
         index.set(question.id, { topicId: topic.id, topicTitle: topic.title, question });
@@ -137,7 +137,7 @@ export function buildGrowthChallenge(input: {
   const cooldownDays = input.cooldownDays ?? GROWTH_CHALLENGE_COOLDOWN_DAYS;
   const cutoff = now.getTime() - cooldownDays * DAY_MS;
 
-  const index = buildQuestionIndex();
+  const index = buildQuestionIndex(getTopicsForExam(input.state.profile, now));
   const byQuestion = groupAnswersByQuestion(input.state.answers);
   const reviewOwned = buildReviewOwnedTopicIds(input.state, now);
 
