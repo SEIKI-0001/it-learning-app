@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { UserProfile } from "@/types";
-import { getAllTopics } from "@/lib/content";
+import { getTopicsForExam } from "@/lib/content";
 import { bookOrderFlag } from "@/lib/bookOrderFlag";
 import { referenceBookRowToBook, type ReferenceBookRow } from "@/lib/dbMappers";
 import { parseStudyPlanPayload } from "@/lib/referenceBookPayload";
@@ -25,7 +25,7 @@ const APP_ONLY = (profile: UserProfile | undefined): ServerStudyContext => {
   const context = resolveStudyContext({
     preference: profile?.studyOrderPreference,
     book: null,
-    topics: getAllTopics(),
+    topics: getTopicsForExam(profile),
     flag: bookOrderFlag(),
     examDate: profile?.examDate,
     weekdayMinutes: profile?.weekdayMinutes,
@@ -57,7 +57,7 @@ export async function loadServerStudyContext(
     const context = resolveStudyContext({
       preference: profile.studyOrderPreference,
       book,
-      topics: getAllTopics(),
+      topics: getTopicsForExam(profile),
       flag: bookOrderFlag(),
       examDate: profile.examDate,
       weekdayMinutes: profile.weekdayMinutes,

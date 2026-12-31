@@ -2,6 +2,7 @@ import type { AppState } from "@/types";
 import type { TopicField } from "@/types/content";
 import { getCheckpointProgress } from "@/lib/checkpoints";
 import { learningThemes } from "@/data/learningCatalog";
+import { examSchemeOf, isTopicInScheme } from "@/lib/examScheme";
 
 // モチットの成長は「学習した事実」から毎回導出する（保存しない）。
 // 見た目・セリフ・しぐさだけに使い、合否・ゲート判定には一切使わない。
@@ -135,8 +136,10 @@ const FIELD_LESSON_IDS: Record<TopicField, readonly string[]> = (() => {
 export function getMochitFieldGrowth(state: AppState): MochitFieldGrowth[] {
   const mastery = state.progress.topicMastery ?? {};
   const completed = new Set(state.progress.completedTopics);
+  const scheme = examSchemeOf(state.profile);
   return MOCHIT_FIELDS.map((field) => {
-    const ids = FIELD_LESSON_IDS[field];
+    // 受ける試験の範囲で平均する（計画に出ないテーマの0点で下げない）。
+    const ids = FIELD_LESSON_IDS[field].filter((id) => isTopicInScheme(id, scheme));
     let sum = 0;
     let started = 0;
     for (const id of ids) {

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AppState } from "@/types";
 import type { ReferenceBook, ReferenceStudyPlan } from "@/types/referenceBook";
-import { getAllTopics } from "@/lib/content";
+import { getTopicsForExam } from "@/lib/content";
 import { bookOrderFlag } from "@/lib/bookOrderFlag";
 import {
   referenceBookIdentity,
@@ -58,7 +58,7 @@ export function useStudyContext(state: AppState | null | undefined): StudyContex
   const flag = bookOrderFlag();
   const profile = state?.profile;
   const wantsBook = flag === "optin" && profile?.studyOrderPreference === "book";
-  const topics = useMemo(() => getAllTopics(), []);
+  const topics = getTopicsForExam(profile);
 
   const [book, setBook] = useState<ReferenceBook | null | undefined>(undefined);
   const [plans, setPlans] = useState<Record<string, ReferenceStudyPlan>>({});

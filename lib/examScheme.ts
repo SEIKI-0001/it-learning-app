@@ -1,6 +1,7 @@
 // 試験日から、現行試験と新試験（2027年4月から）のどちらに向けて学ぶかを決める（純関数）。
-// 画面と学習計画では、まだ使っていない。新試験の教材がそろってから切り替える。
+// 学習計画・模試・一覧は、ここの判定で範囲を切り替える（テーマの取り出しは lib/content の getTopicsForExam）。
 
+import type { AppState, UserProfile } from "@/types";
 import { ipaCategories2027, isAddedFor2027, type IpaCategory2027 } from "@/data/ipaSyllabus2027";
 import { EXAM_REFORM } from "@/lib/examReform";
 
@@ -12,6 +13,24 @@ export type ExamScheme = "current" | "2027";
  */
 export function examSchemeFor(examDate: string | null | undefined, today: string): ExamScheme {
   return (examDate || today) >= EXAM_REFORM.newSchemeStart ? "2027" : "current";
+}
+
+/** プロフィールの試験日から、どちらの試験に向けた学習かを決める。 */
+export function examSchemeOf(
+  profile: Pick<UserProfile, "examDate"> | null | undefined,
+  now: Date = new Date(),
+): ExamScheme {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return examSchemeFor(profile?.examDate, `${now.getFullYear()}-${month}-${day}`);
+}
+
+/**
+ * 画面で使う判定。useAppState の戻り値を渡す。
+ * 読み込み中（undefined）は現行試験として扱い、サーバーで描いた内容と食い違わないようにする。
+ */
+export function examSchemeOnScreen(state: AppState | null | undefined): ExamScheme {
+  return state === undefined ? "current" : examSchemeOf(state?.profile);
 }
 
 const CATEGORY_BY_TOPIC = new Map<string, IpaCategory2027>(

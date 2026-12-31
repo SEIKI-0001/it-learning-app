@@ -1,7 +1,8 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getAllTopics } from "@/lib/content";
+import { getTopicsForExam } from "@/lib/content";
+import { examSchemeOf, isTopicInScheme } from "@/lib/examScheme";
 import { getAllWords } from "@/lib/wordlist";
 import {
   computeIntegratedStatus,
@@ -179,7 +180,10 @@ export async function refreshIntegratedStatusForUser(
 
   const topicProgress: IntegratedTopicProgress[] = (
     (progressRes.data ?? []) as { topic_id: string; stage: string }[]
-  ).map((r) => ({ topicId: r.topic_id, stage: r.stage as TopicStage }));
+  )
+    // 受ける試験の範囲外の記録は数えない（分母のテーマと揃える）。
+    .filter((r) => isTopicInScheme(r.topic_id, examSchemeOf({ examDate: examDate ?? undefined }, now)))
+    .map((r) => ({ topicId: r.topic_id, stage: r.stage as TopicStage }));
 
   const wordProgress: IntegratedWordProgress[] = (
     (wordRes.data ?? []) as { status: string; next_review_at: string | null }[]
@@ -193,7 +197,7 @@ export async function refreshIntegratedStatusForUser(
     (examRes.data ?? []) as { is_correct: boolean }[]
   ).map((r) => ({ isCorrect: r.is_correct }));
 
-  const topics = getAllTopics().map((t) => ({
+  const topics = getTopicsForExam({ examDate: examDate ?? undefined }, now).map((t) => ({
     id: t.id,
     field: t.field,
     title: t.title,

@@ -5,17 +5,19 @@ import Link from "next/link";
 import { FIELD_LABELS, type TopicField } from "@/types/content";
 import { useAppState } from "@/lib/useAppState";
 import {
-  getAllThemes,
   getContinueLesson,
   getLessonHref,
   getLessonLocation,
   getLessonsForTheme,
   getNextLessonForTheme,
   getThemeProgress,
+  getThemesForScheme,
 } from "@/lib/learningCatalog";
 import PageHeader from "@/components/ui/PageHeader";
 import Icon from "@/components/ui/Icon";
 import ThemeCard from "@/components/learn/ThemeCard";
+import OutOfScopeLessons from "@/components/learn/OutOfScopeLessons";
+import { examSchemeOnScreen } from "@/lib/examScheme";
 import FirstRunGuide from "@/components/guide/FirstRunGuide";
 import { getThemeMasterState } from "@/lib/lessonState";
 import { READING_LINKS } from "@/lib/shell/navigation";
@@ -40,7 +42,8 @@ export default function LearnHome({ themeExams = [] }: { themeExams?: ThemeExamS
   const [fieldFilter, setFieldFilter] = useState<FieldFilter>("all");
   const [query, setQuery] = useState("");
   const [openThemeIds, setOpenThemeIds] = useState<Set<string>>(() => new Set());
-  const themes = useMemo(() => getAllThemes(), []);
+  const scheme = examSchemeOnScreen(state);
+  const themes = useMemo(() => getThemesForScheme(scheme), [scheme]);
   const progress = state?.progress;
   const examBySlug = useMemo(
     () => new Map(themeExams.map((exam) => [exam.themeSlug, exam])),
@@ -91,7 +94,7 @@ export default function LearnHome({ themeExams = [] }: { themeExams?: ThemeExamS
     ? null
     : (themes.find((theme) => masterStates.get(theme.id) === "not_started")?.id ?? null);
 
-  const continueLesson = getContinueLesson(progress);
+  const continueLesson = getContinueLesson(progress, scheme);
   const continueLocation = continueLesson
     ? getLessonLocation(continueLesson.id)
     : undefined;
@@ -253,6 +256,8 @@ export default function LearnHome({ themeExams = [] }: { themeExams?: ThemeExamS
             </section>
           );
         })}
+
+        {scheme === "2027" && fieldFilter === "all" && !query.trim() && <OutOfScopeLessons progress={progress} />}
 
         {/* 章ごとの仕上げ。各章の行を開くと同じ試験へ入れるが、
             章を横断して選びたいときのために一覧への入口も置く。 */}

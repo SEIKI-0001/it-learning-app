@@ -12,7 +12,8 @@
 
 import type { AppState, UserAnswer } from "@/types";
 import type { CheckpointGate, CheckpointId } from "@/types/checkpoint";
-import { getAllTopics } from "@/lib/content";
+import { getAllTopics, getTopicsForExam, reviewQueueInScheme } from "@/lib/content";
+import { examSchemeOf } from "@/lib/examScheme";
 import { getCheckpointProgress, getCheckpoint, CHECKPOINTS } from "@/lib/checkpoints";
 import { getDueReviewTopics, REVIEW_TOPIC_MINUTES } from "@/lib/learningLoop";
 import { spentToday } from "@/lib/todayAllocation";
@@ -72,8 +73,8 @@ export function evaluateGrowthCheckGate(input: {
   // 学習を優先し、今日の復習を1件終えるまで成長確認は延期する（状態は書き換えない）。
   // 残りの件数では決めない。計画どおり毎日学ぶ人でも期限切れは数十件になり、開かなくなるため。
   if (
-    getDueReviewTopics(state.progress.reviewQueue, now).length > 0
-    && spentToday(state.progress, state.answers, getAllTopics(), now).review < REVIEW_TOPIC_MINUTES
+    getDueReviewTopics(reviewQueueInScheme(state.progress.reviewQueue, examSchemeOf(state.profile, now)), now).length > 0
+    && spentToday(state.progress, state.answers, getTopicsForExam(state.profile, now), now).review < REVIEW_TOPIC_MINUTES
   ) {
     return { available: false, reason: "review_first" };
   }

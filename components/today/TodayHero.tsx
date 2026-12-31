@@ -99,7 +99,7 @@ export default function TodayHero({
       )}
       {newScheme && (
         <p className={`${s.subline} ${s.notice}`}>
-          4月以降の試験は新制度の出題になる予定です。教材は現行試験の範囲です。
+          4月以降の試験は新制度の出題になる予定です。計画は新試験の範囲に絞っています。新しく加わる内容の教材は、まだありません。
           <Link href="/guide/exam-changes-2027" className={s.paceLink}>変更点を見る</Link>
         </p>
       )}
@@ -239,7 +239,7 @@ function PaceLine({
   pace: PaceBudget | null;
   provisionalExam: boolean;
   chosenMinutes: number | null;
-  /** 新制度の試験日。教材は現行試験の範囲なので「間に合う」と言い切らない。 */
+  /** 新制度の試験日。新しく加わる内容の教材がまだ無いので「間に合う」と言い切らない。 */
   newScheme: boolean;
   /** 申告した時間を超える分を「余裕があれば」に分けて見せている。 */
   hasExtra: boolean;
@@ -261,13 +261,13 @@ function PaceLine({
   let body: ReactNode;
   if (pace.status === "on_pace") {
     body = newScheme ? (
-      <>現行試験の範囲は、このペースで学び終えられます。</>
+      <>いまある教材は、このペースで学び終えられます。</>
     ) : (
       <>このペースで間に合います。</>
     );
   } else if (pace.status === "raised" && chosenMinutes === null) {
     // 分数はメニューの合計（トピック単位で詰めるので少しずれる）と食い違うので書かない。
-    const goal = newScheme ? "現行試験の範囲を学び終えるため" : "間に合わせるため";
+    const goal = newScheme ? "いまある教材を学び終えるため" : "間に合わせるため";
     body = hasExtra
       ? <>{goal}、「余裕があれば」の分も用意しています。</>
       : <>{goal}、今日は多めにしています。</>;

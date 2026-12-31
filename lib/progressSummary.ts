@@ -39,7 +39,9 @@ export function computeProgressSummary(
   now: Date = new Date(),
 ): ProgressSummary {
   const totalCount = topics.length;
-  const completedCount = progress.completedTopics.length;
+  // 受ける試験の範囲外で学習済みのテーマは数えない（分子だけ増えて100%を超えるのを防ぐ）。
+  const completed = new Set(progress.completedTopics);
+  const completedCount = topics.filter((topic) => completed.has(topic.id)).length;
 
   if (totalCount === 0) {
     return {

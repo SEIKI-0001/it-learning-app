@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAppState } from "@/lib/useAppState";
 import { saveAppState } from "@/lib/storage";
 import { getReviewItemsForUser, getTopic } from "@/lib/content";
+import { examSchemeOf } from "@/lib/examScheme";
 import { snoozeTopicReview } from "@/lib/study";
 import { getUserId, saveProgressToDb } from "@/lib/userSession";
 import { getLessonHref, getLessonLocation } from "@/lib/learningCatalog";
@@ -49,6 +50,7 @@ export default function ReviewPage() {
         ? getReviewItemsForUser({
             progress: state.progress,
             weakFields: state.profile?.weakFields,
+            scheme: examSchemeOf(state.profile),
           })
         : [],
     [state],

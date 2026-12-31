@@ -16,7 +16,8 @@ import type { BookQueueOptions } from "@/lib/bookStudyPlan";
 import { dateInZone, shiftDate, startInZone } from "@/lib/journal/dates";
 import type { AppState, UserAnswer } from "@/types";
 import type { TopicField } from "@/types/content";
-import { getAllTopics, getTopic } from "@/lib/content";
+import { getTopic, getTopicsForExam, reviewQueueInScheme } from "@/lib/content";
+import { examSchemeOf } from "@/lib/examScheme";
 import { calculateTopicMastery } from "@/lib/mastery";
 import { buildTodaysLearningQueue, getDueReviewTopics } from "@/lib/learningLoop";
 import { buildComebackMission } from "@/lib/comebackMission";
@@ -303,7 +304,7 @@ export function buildWeeklyReportFacts(
   }));
 
   // --- 復習・CP ---
-  const reviewQueue = state.progress.reviewQueue ?? [];
+  const reviewQueue = reviewQueueInScheme(state.progress.reviewQueue, examSchemeOf(state.profile, now));
   const reviews = { waiting: reviewQueue.length, due: getDueReviewTopics(reviewQueue, now).length };
 
   const cp = getCheckpointProgress(state);
@@ -648,7 +649,7 @@ function buildNextActions(
 
   const queue = buildTodaysLearningQueue({
     progress: state.progress,
-    topics: getAllTopics(),
+    topics: getTopicsForExam(state.profile, now),
     now,
     ...(book ? { book } : {}),
   });
