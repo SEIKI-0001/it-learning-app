@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import FunnelTracker from "@/components/growth/FunnelTracker";
+import ReturnToAppLink from "@/components/guide/ReturnToAppLink";
 import { LP_LINK_LABEL, LP_PATH } from "@/lib/guide/seo";
 
 // 公開ページ（/guide・/kaisetsu・/kakomon・/words）の共通の外枠。未ログインで閲覧可
 // （lib/auth/publicRoutes の PUBLIC_PREFIXES に登録）。読み物として軽く保つため JS を使わない
-// （回遊計測の FunnelTracker だけは例外。描画はせず、イベントを送るだけ）。
+// （例外は、描画せずイベントを送るだけの FunnelTracker と、アプリの利用者にだけ出す ReturnToAppLink）。
 // スタイルは app/guide/guide.css（.guide スコープ）。各 layout がその CSS を読み込む。
 
 const NAV = [
@@ -20,6 +21,9 @@ export default function PublicShell({ children }: { children: ReactNode }) {
     <div className="guide">
       <FunnelTracker />
       <header className="g-top">
+        <div className="g-col">
+          <ReturnToAppLink placement="header" />
+        </div>
         <div className="g-col g-top-in">
           <a className="g-logo" href="/lp">
             ITパスポート学習コーチ
@@ -36,6 +40,7 @@ export default function PublicShell({ children }: { children: ReactNode }) {
       <main className="g-main">{children}</main>
       <footer className="g-foot">
         <div className="g-col">
+          <ReturnToAppLink placement="footer" />
           <a href={LP_PATH}>{LP_LINK_LABEL}</a>
           {NAV.map((item) => (
             <span key={item.href}>
