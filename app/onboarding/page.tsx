@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import type { AppState, StudyStyle, UserProfile } from "@/types";
-import { STUDY_STYLE_LABELS } from "@/types";
+import type { AppState, UserProfile } from "@/types";
 import type { TopicField } from "@/types/content";
 import { FIELD_LABELS } from "@/types/content";
 import { buildInitialAppState, initializeAppState } from "@/lib/storage";
@@ -37,9 +36,10 @@ import { THEME_OPTIONS } from "@/lib/theme";
 import { useThemePreference } from "@/lib/useTheme";
 import ExamDateField from "@/components/settings/ExamDateField";
 
-// 初回設定。試験予定日・学習可能時間・理解度・苦手分野・学習スタイル・使用する参考書を取得し、
+// 初回設定。試験予定日・学習可能時間・苦手分野・使用する参考書を取得し、
 // AIプランナー(lib/aiPlanner.ts)が使えるプロフィールとして保存する。
 // 1画面1問のステップ形式。どの問いも既定値があるので「残りはおまかせで始める」で途中からでも完了できる。
+// 計画に使わない質問は置かない（理解度の自己評価と進め方の希望は、計画に使っても効果が無いのでやめた）。
 // 演出は他サービスの定番に倣う: モチットが質問して選ぶとひと言返す（Duolingo）、選んでいる間に
 // 試験日までの見通しが動く・最後に「プランを作っています」→「あなたのプラン」（Noom）。
 // 保存は「プランを作る」の時点で済ませ、結果画面のボタンで今日の学習へ進む。
@@ -49,7 +49,6 @@ import ExamDateField from "@/components/settings/ExamDateField";
 const WEEKDAY_OPTIONS = [10, 20, 30, 60];
 const HOLIDAY_OPTIONS = [15, 30, 60, 120];
 const FIELDS: TopicField[] = ["strategy", "management", "technology"];
-const STYLES: StudyStyle[] = ["balanced", "weakness", "rush"];
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -57,9 +56,7 @@ export default function OnboardingPage() {
   const [examChoice, setExamChoice] = useState<ExamDateChoice | null>({ kind: "undecided" });
   const [weekdayMinutes, setWeekdayMinutes] = useState<number>(20);
   const [holidayMinutes, setHolidayMinutes] = useState<number>(60);
-  const [confidence, setConfidence] = useState<number>(2);
   const [weakFields, setWeakFields] = useState<TopicField[]>([]);
-  const [studyStyle, setStudyStyle] = useState<StudyStyle>("balanced");
   const [bookChoice, setBookChoice] = useState<ReferenceBookChoice>({ kind: "later" });
   // 参考書の順で進めるか（機能フラグが on で、順番の背骨に使える本のときだけ聞く。既定は OFF）。
   const [followBook, setFollowBook] = useState(false);
@@ -101,9 +98,7 @@ export default function OnboardingPage() {
       planStartDate: new Date().toISOString().slice(0, 10), // ロードマップの経過日数の基点
       weekdayMinutes,
       holidayMinutes,
-      confidence,
       weakFields,
-      studyStyle,
       // 旧フィールド(互換)
       itExperience: "none",
       dailyMinutes: String(weekdayMinutes),
@@ -231,9 +226,7 @@ export default function OnboardingPage() {
             projection,
             examIssue,
             examUndecided: examChoice?.kind === "undecided",
-            confidence,
             weakFields,
-            studyStyle,
             hasBook: bookChoice.kind !== "later",
             themeLabel: THEME_OPTIONS.find((o) => o.value === themePreference)?.label ?? "",
           })}
@@ -280,49 +273,18 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {current.id === "level" && (
-            <div className="grid grid-cols-1 gap-2">
-              {CONFIDENCE_OPTIONS.map((option) => (
-                <ChoiceRow
-                  key={option.value}
-                  active={confidence === option.value}
-                  onClick={() => setConfidence(option.value)}
-                  label={option.label}
-                />
-              ))}
-            </div>
-          )}
-
           {current.id === "focus" && (
-            <div className="space-y-6">
-              <div>
-                <p className="mb-2 text-sm font-medium text-gray-700">
-                  苦手・不安な分野
-                  <span className="ml-1.5 font-normal text-gray-500">複数可・なくてもOK</span>
-                </p>
-                <div className="grid grid-cols-1 gap-2">
-                  {FIELDS.map((field) => (
-                    <ChoiceRow
-                      key={field}
-                      active={weakFields.includes(field)}
-                      onClick={() => toggleField(field)}
-                      label={FIELD_LABELS[field]}
-                    />
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="mb-2 text-sm font-medium text-gray-700">進め方</p>
-                <div className="grid grid-cols-1 gap-2">
-                  {STYLES.map((style) => (
-                    <ChoiceRow
-                      key={style}
-                      active={studyStyle === style}
-                      onClick={() => setStudyStyle(style)}
-                      label={STUDY_STYLE_LABELS[style]}
-                    />
-                  ))}
-                </div>
+            <div>
+              <p className="mb-2 text-sm text-gray-500">複数選べます（なくてもOK）</p>
+              <div className="grid grid-cols-1 gap-2">
+                {FIELDS.map((field) => (
+                  <ChoiceRow
+                    key={field}
+                    active={weakFields.includes(field)}
+                    onClick={() => toggleField(field)}
+                    label={FIELD_LABELS[field]}
+                  />
+                ))}
               </div>
             </div>
           )}
@@ -388,8 +350,7 @@ const ONBOARDING_STEPS = [
   { id: "theme", title: "どんな画面で学びますか？" },
   { id: "exam", title: "試験はいつ受けますか？" },
   { id: "time", title: "1日にどれくらい勉強できますか？" },
-  { id: "level", title: "今のITの知識はどのくらいですか？" },
-  { id: "focus", title: "どう進めたいですか？" },
+  { id: "focus", title: "苦手・不安な分野はありますか？" },
   { id: "book", title: "使っている参考書はありますか？" },
 ] as const;
 
@@ -410,9 +371,7 @@ function reactionFor(
     projection: StudyTimeProjection;
     examIssue: ExamDateIssue | null;
     examUndecided: boolean;
-    confidence: number;
     weakFields: TopicField[];
-    studyStyle: StudyStyle;
     hasBook: boolean;
     themeLabel: string;
   },
@@ -439,17 +398,11 @@ function reactionFor(
       if (projection.level === "tight") return "このペースで、ちょうど間に合う計算だよ。";
       if (projection.level === "sprint") return "少し足りないかも。時間はあとから増やせるよ。";
       return "毎日の学習量をこの時間に合わせるね。";
-    case "level":
-      if (ctx.confidence <= 1) return "大丈夫！図解とやさしい言葉で、基礎からいっしょに進めよう。";
-      if (ctx.confidence <= 3) return "いいね。分かるところはテンポよく進めよう。";
-      return "頼もしい！確認問題と過去問で仕上げていこう。";
     case "focus":
       if (ctx.weakFields.length > 0) {
         return `${ctx.weakFields.map((f) => FIELD_LABELS[f]).join("・")}を多めに出すね。`;
       }
-      if (ctx.studyStyle === "weakness") return "苦手なところから攻めよう。";
-      if (ctx.studyStyle === "rush") return "試験日まで一気に駆け抜けよう！";
-      return "3分野をバランスよく進めよう。";
+      return "なければ選ばなくて大丈夫。3分野をバランスよく進めるね。";
     case "book":
       return ctx.hasBook
         ? "毎日「この本のどこを読むか」も案内するね。"
@@ -466,16 +419,6 @@ function firstTopicTitle(state: AppState): string | null {
     return null;
   }
 }
-
-// 理解度は 0〜5 で保存する（UserProfile.confidence）。数字だけでは選びにくいので言葉で聞く。
-const CONFIDENCE_OPTIONS = [
-  { value: 0, label: "ITの用語はほとんど知らない" },
-  { value: 1, label: "聞いたことがある用語が少しある" },
-  { value: 2, label: "基本的な用語ならなんとなく分かる" },
-  { value: 3, label: "半分くらいは説明できる" },
-  { value: 4, label: "過去問をそこそこ解ける" },
-  { value: 5, label: "合格ラインに近い" },
-] as const;
 
 function ChoiceRow({
   active,

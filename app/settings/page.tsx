@@ -4,8 +4,7 @@ import Link from "next/link";
 import PageActions from "@/components/ui/PageActions";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { AppState, StudyStyle, UserProfile } from "@/types";
-import { STUDY_STYLE_LABELS } from "@/types";
+import type { AppState, UserProfile } from "@/types";
 import type { TopicField } from "@/types/content";
 import { FIELD_LABELS } from "@/types/content";
 import { saveAppState } from "@/lib/storage";
@@ -40,8 +39,8 @@ import NotificationSettings from "@/components/settings/NotificationSettings";
 import ReferenceBookSummary from "@/components/settings/ReferenceBookSummary";
 import ThemePicker from "@/components/theme/ThemePicker";
 
-// 設定変更。オンボーディングで入力した試験予定日・学習可能時間・理解度・苦手分野・
-// 学習スタイルを、あとから何度でも変更できるようにする。現在値をプリセットして編集し保存する。
+// 設定変更。オンボーディングで入力した試験予定日・学習可能時間・苦手分野を、
+// あとから何度でも変更できるようにする。現在値をプリセットして編集し保存する。
 //
 // 試験予定日・平日/休日の学習可能時間（planning inputs）の変更は学習計画の再計算イベント。
 // DB保存とサーバー側の再計算（統合進捗・立て直し案）の完了を待ち、今週の計画も
@@ -50,7 +49,6 @@ import ThemePicker from "@/components/theme/ThemePicker";
 const WEEKDAY_OPTIONS = [10, 20, 30, 60];
 const HOLIDAY_OPTIONS = [15, 30, 60, 120];
 const FIELDS: TopicField[] = ["strategy", "management", "technology"];
-const STYLES: StudyStyle[] = ["balanced", "weakness", "rush"];
 const SAVE_ERROR_MESSAGE =
   "保存できませんでした。通信状況を確認して、もう一度お試しください。";
 const EXAM_DATE_ERROR_MESSAGE = "試験日を確認してから、もう一度保存してください。";
@@ -101,12 +99,8 @@ function SettingsForm({
   const [holidayMinutes, setHolidayMinutes] = useState<number>(
     profile.holidayMinutes ?? 60,
   );
-  const [confidence, setConfidence] = useState<number>(profile.confidence ?? 2);
   const [weakFields, setWeakFields] = useState<TopicField[]>(
     profile.weakFields ?? [],
-  );
-  const [studyStyle, setStudyStyle] = useState<StudyStyle>(
-    profile.studyStyle ?? "balanced",
   );
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -130,9 +124,7 @@ function SettingsForm({
       examDate: exam.examDate,
       weekdayMinutes,
       holidayMinutes,
-      confidence,
       weakFields,
-      studyStyle,
       // 旧フィールド(互換)も現在値に追従させる。
       dailyMinutes: String(weekdayMinutes),
       examPlan: exam.examPlan,
@@ -243,29 +235,6 @@ function SettingsForm({
             </div>
           </fieldset>
 
-          {/* 現在の理解度 */}
-          <fieldset>
-            <legend className="mb-3 flex items-center gap-2 text-base font-semibold text-gray-900">
-              <Icon name="star" className="h-4 w-4 text-gray-500" />今の理解度は？（0〜5）
-            </legend>
-            <div className="flex justify-between gap-2">
-              {[0, 1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setConfidence(n)}
-                  className={`h-12 flex-1 rounded-lg border text-base font-semibold transition active:scale-[0.97] ${
-                    confidence === n
-                      ? "border-brand-500 bg-brand-50 text-brand-700"
-                      : "border-gray-300 bg-white text-gray-600 hover:bg-gray-50"
-                  }`}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
           {/* 苦手分野 */}
           <fieldset>
             <legend className="mb-1 flex items-center gap-2 text-base font-semibold text-gray-900">
@@ -314,32 +283,6 @@ function SettingsForm({
             </legend>
             <p className="mb-3 text-xs text-gray-500">選ぶとすぐに切り替わり、この端末に保存されます。</p>
             <ThemePicker />
-          </fieldset>
-
-          {/* 学習スタイル */}
-          <fieldset>
-            <legend className="mb-3 flex items-center gap-2 text-base font-semibold text-gray-900">
-              <Icon name="target" className="h-4 w-4 text-gray-500" />学習スタイルの希望
-            </legend>
-            <div className="grid grid-cols-1 gap-2.5">
-              {STYLES.map((style) => {
-                const active = studyStyle === style;
-                return (
-                  <button
-                    key={style}
-                    type="button"
-                    onClick={() => setStudyStyle(style)}
-                    className={`rounded-lg border px-4 py-3.5 text-left text-base font-semibold transition active:scale-[0.99] ${
-                      active
-                        ? "border-brand-500 bg-brand-50 text-brand-700"
-                        : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
-                    }`}
-                  >
-                    {STUDY_STYLE_LABELS[style]}
-                  </button>
-                );
-              })}
-            </div>
           </fieldset>
         </div>
 
