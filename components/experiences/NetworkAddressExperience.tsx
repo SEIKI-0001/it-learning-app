@@ -12,6 +12,8 @@ import type {
 import type { NodeState } from "./network/NetworkSceneBase";
 import { useReducedMotion } from "./scene/useReducedMotion";
 import { Panel, SectionTitle } from "./ui";
+import type { IconName } from "@/components/ui/Icon";
+import { Pictogram } from "@/components/ui/Pictogram";
 
 type NetworkPhase = {
   title: string;
@@ -497,10 +499,10 @@ function DnsJourney() {
   );
 }
 
-const ROLES = [
-  { who: "DNS", returns: "IPアドレス", note: "名前 → 住所の変換だけ。ページは返さない" },
-  { who: "Webサーバ", returns: "ページのデータ", note: "HTMLや画像を返す" },
-  { who: "ブラウザ", returns: "画面に表示", note: "受け取ったデータを組み立てる" },
+const ROLES: { who: string; icon: IconName; returns: string; note: string }[] = [
+  { who: "DNS", icon: "map-pin", returns: "IPアドレス", note: "名前 → 住所の変換だけ。ページは返さない" },
+  { who: "Webサーバ", icon: "server", returns: "ページのデータ", note: "HTMLや画像を返す" },
+  { who: "ブラウザ", icon: "monitor", returns: "画面に表示", note: "受け取ったデータを組み立てる" },
 ];
 
 const CHECKS: { id: string; statement: string; answer: boolean; explanation: string }[] = [
@@ -541,7 +543,8 @@ function ExamModel() {
 
       <div className="mt-3 divide-y divide-gray-200 rounded-xl ring-1 ring-gray-200">
         {ROLES.map((role) => (
-          <div key={role.who} className="grid grid-cols-[5.5rem_1fr] items-center gap-3 px-3 py-2.5">
+          <div key={role.who} className="grid grid-cols-[2.25rem_4.5rem_1fr] items-center gap-2.5 px-3 py-2.5">
+            <Pictogram name={role.icon} />
             <span className="text-xs font-bold text-gray-600">{role.who}</span>
             <span>
               <span className="block text-sm font-bold text-gray-900">{role.returns}</span>

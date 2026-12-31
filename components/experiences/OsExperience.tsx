@@ -7,6 +7,7 @@ import type { OsPart, OsSceneProps } from "./os/osTypes";
 import { SceneTimeline } from "./scene/SceneTimeline";
 import { useReducedMotion } from "./scene/useReducedMotion";
 import { useStepPlayer } from "./scene/useStepPlayer";
+import { TermList } from "./diagram/TermList";
 import { Panel, SectionTitle } from "./ui";
 import Icon, { type IconName } from "@/components/ui/Icon";
 
@@ -302,19 +303,15 @@ export default function OsExperience() {
 
       <Panel>
         <SectionTitle step={3}>ソフトウェアの分類とOSS</SectionTitle>
-        <dl className="mt-3 divide-y divide-gray-200 border-y border-gray-200 text-sm">
-          {[
-            ["基本ソフト（OS）", "アプリと機械の間で、全体を管理する"],
-            ["応用ソフト（アプリ）", "文書作成・表計算・ブラウザなど、やりたいことごとに使う"],
-          ].map(([k, v]) => (
-            <div key={k} className="grid grid-cols-[8.5rem_1fr] gap-2 py-2.5">
-              <dt className="font-bold text-gray-900">{k}</dt>
-              <dd className="text-gray-700">{v}</dd>
-            </div>
-          ))}
-        </dl>
+        <TermList
+          className="mt-3 border-y border-gray-200"
+          items={[
+            { t: "基本ソフト（OS）", icon: "layers", d: "アプリと機械の間で、全体を管理する" },
+            { t: "応用ソフト（アプリ）", icon: "grid", d: "文書作成・表計算・ブラウザなど、やりたいことごとに使う" },
+          ]}
+        />
 
-        <h4 className="mt-5 text-base font-bold text-gray-900">OSS（オープンソースソフトウェア）</h4>
+        <h4 className="mt-5 text-base font-bold text-gray-900"><Icon name="unlock" className="mr-1.5 inline-block h-5 w-5 -translate-y-px align-middle text-brand-600" />OSS（オープンソースソフトウェア）</h4>
         <p className="mt-1 text-sm leading-relaxed text-gray-700">
           <b className="text-gray-900">ソースコードが公開</b>され、だれでも利用・改変・再配布できるソフトウェアです。LinuxやFirefoxが代表例。
           著作権は作者に残るので、<b className="text-gray-900">ライセンスの条件</b>は守ります。

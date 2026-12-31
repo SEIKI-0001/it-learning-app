@@ -2,6 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { Panel, SectionTitle } from "../ui";
+import { TermList, type TermItem } from "../diagram/TermList";
+import Icon, { type IconName } from "@/components/ui/Icon";
+import { InlineIcon } from "@/components/ui/Pictogram";
 
 // 開発プロセスの解説で、過去問の出題に合わせて足した5枚。クイズ以外は操作不要の静的な図。
 // 文言は公式過去問（令和4〜8年度）の問題文・正答の言い回しにそろえている。
@@ -136,10 +139,10 @@ export function DevModelsPanel({ step }: { step: number }) {
 }
 
 // ⑥ アジャイルの手法 ---------------------------------------------------------------------
-const PRACTICES = [
-  { t: "ペアプログラミング", d: "1つのプログラムを2人のプログラマが、1台のコンピュータに向かって共同で開発する" },
-  { t: "テスト駆動開発", d: "テストプログラムを先に作成し、そのテストに合格するようにコードを書く" },
-  { t: "リファクタリング", d: "プログラムの振る舞い（機能仕様）を変えずに、内部構造を改善する" },
+const PRACTICES: TermItem[] = [
+  { t: "ペアプログラミング", icon: "users", d: "1つのプログラムを2人のプログラマが、1台のコンピュータに向かって共同で開発する" },
+  { t: "テスト駆動開発", icon: "circle-check", d: "テストプログラムを先に作成し、そのテストに合格するようにコードを書く" },
+  { t: "リファクタリング", icon: "tool", d: "プログラムの振る舞い（機能仕様）を変えずに、内部構造を改善する" },
 ];
 
 export function AgileMethodsPanel({ step }: { step: number }) {
@@ -155,18 +158,11 @@ export function AgileMethodsPanel({ step }: { step: number }) {
         <p className="mt-0.5 text-[12.5px] leading-snug text-gray-700">
           要求の変化に対応した高品質のソフトウェアを、短いサイクルでリリースするアジャイル開発のアプローチの一つ。次のような<b>実践</b>を含みます。
         </p>
-        <dl className="mt-2 space-y-1.5" data-testid="xp-practices">
-          {PRACTICES.map((p) => (
-            <div key={p.t} className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-emerald-100" data-term={p.t}>
-              <dt className="text-[13px] font-bold text-gray-900">{p.t}</dt>
-              <dd className="text-[12px] leading-snug text-gray-700">{p.d}</dd>
-            </div>
-          ))}
-        </dl>
+        <TermList testId="xp-practices" className="mt-2 rounded-lg bg-white px-2.5 ring-1 ring-emerald-100" items={PRACTICES} />
       </div>
 
       <div className="mt-2.5 rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200">
-        <p className="text-[14px] font-bold text-gray-900">スクラム</p>
+        <p className="text-[14px] font-bold text-gray-900"><InlineIcon name="rotate" />スクラム</p>
         <p className="text-[12.5px] leading-snug text-gray-700">数週間の<b>スプリント</b>ごとに、チームで計画・開発・振り返りをくり返す。</p>
       </div>
 
@@ -249,13 +245,17 @@ export function DevOpsPanel({ step }: { step: number }) {
 }
 
 // ⑧ 作ったあと：解析・レビュー・導入 ------------------------------------------------------
-const AFTER_TERMS = [
-  { t: "リバースエンジニアリング", d: "ソースコードなどを解析して、仕様書を作る（仕様を明らかにする）" },
-  { t: "リファクタリング", d: "機能仕様を変えずに、内部構造を改善する" },
-  { t: "コードレビュー", d: "書いたプログラムを、他の人が読んで誤りを見つける" },
-  { t: "デザインレビュー", d: "設計書を、関係者が確認して誤りを見つける" },
+const AFTER_TERMS: TermItem[] = [
+  { t: "リバースエンジニアリング", icon: "search", d: "ソースコードなどを解析して、仕様書を作る（仕様を明らかにする）" },
+  { t: "リファクタリング", icon: "tool", d: "機能仕様を変えずに、内部構造を改善する" },
+  { t: "コードレビュー", icon: "eye", d: "書いたプログラムを、他の人が読んで誤りを見つける" },
+  { t: "デザインレビュー", icon: "compass", d: "設計書を、関係者が確認して誤りを見つける" },
 ];
-const INSTALL = ["導入計画書を作る", "関係者の合意を得る", "本番環境に導入（インストール）する"];
+const INSTALL: { t: string; icon: IconName }[] = [
+  { t: "導入計画書を作る", icon: "clipboard" },
+  { t: "関係者の合意を得る", icon: "handshake" },
+  { t: "本番環境に導入（インストール）する", icon: "download" },
+];
 
 export function AfterBuildPanel({ step }: { step: number }) {
   return (
@@ -265,14 +265,7 @@ export function AfterBuildPanel({ step }: { step: number }) {
         運用中のソフトウェアの<b>仕様書がない</b>とき、ソースコードを解析して仕様書を作るのが<b>リバースエンジニアリング</b>。
         似た名前の言葉と区別します。
       </Lead>
-      <dl className="mt-2.5 space-y-1" data-testid="after-terms">
-        {AFTER_TERMS.map((x) => (
-          <div key={x.t} className="grid grid-cols-[9.75rem_1fr] items-baseline gap-2 text-[12.5px] leading-snug" data-term={x.t}>
-            <dt className="font-bold text-gray-900">{x.t}</dt>
-            <dd className="text-gray-700">{x.d}</dd>
-          </div>
-        ))}
-      </dl>
+      <TermList testId="after-terms" items={AFTER_TERMS} />
 
       <div className="mt-4 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200" data-testid="install-flow">
         <p className="text-[14px] font-bold text-gray-900">ソフトウェア導入</p>
@@ -281,10 +274,11 @@ export function AfterBuildPanel({ step }: { step: number }) {
         </p>
         <ol className="mt-2 flex items-stretch gap-1 text-center text-[12px] font-bold text-gray-900">
           {INSTALL.map((s, i) => (
-            <li key={s} className="flex flex-1 items-center gap-1">
+            <li key={s.t} className="flex flex-1 items-center gap-1">
               <span className="flex-1 rounded-lg bg-white px-1 py-1.5 leading-snug ring-1 ring-gray-300">
                 <span className="block font-mono text-[10px] text-gray-500">{i + 1}</span>
-                {s}
+                <Icon name={s.icon} className="mx-auto mb-0.5 h-6 w-6 text-brand-600" />
+                {s.t}
               </span>
               {i < INSTALL.length - 1 && <span className="text-gray-400">→</span>}
             </li>

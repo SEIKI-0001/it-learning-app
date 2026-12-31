@@ -2,6 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { Panel, SectionTitle } from "../ui";
+import { TermList } from "../diagram/TermList";
+import Icon, { type IconName } from "@/components/ui/Icon";
+import { InlineIcon, Pictogram } from "@/components/ui/Pictogram";
 
 // IoT の解説で、過去問の出題に合わせて足した6枚。クイズ以外は操作不要の静的な図。
 // 文言は公式過去問（令和4〜8年度）の問題文・正答の言い回しにそろえ、例は過去問と別の場面にしている。
@@ -19,35 +22,17 @@ function Takeaway({ children }: { children: ReactNode }) {
   );
 }
 
-function TermList({ items, testId, col = "7.5rem" }: { items: { t: string; d: ReactNode }[]; testId: string; col?: string }) {
-  return (
-    <dl className="mt-2 space-y-1.5" data-testid={testId}>
-      {items.map((x) => (
-        <div
-          key={x.t}
-          className="grid items-baseline gap-2 text-[12.5px] leading-snug"
-          style={{ gridTemplateColumns: `${col} 1fr` }}
-          data-term={x.t}
-        >
-          <dt className="font-bold text-gray-900">{x.t}</dt>
-          <dd className="text-gray-700">{x.d}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 // センサーとアクチュエータ ------------------------------------------------------------------
-const PARTS = [
-  { role: "センサー", tone: "bg-rose-50 ring-rose-200 text-rose-900", what: "温度・水位・明るさなどを測り、電気信号に変換する", io: "現実 → 電気信号" },
-  { role: "IoTゲートウェイ", tone: "bg-slate-50 ring-slate-200 text-slate-900", what: "近くのIoTデバイスをまとめて、インターネットへ中継する", io: "つなぐ" },
-  { role: "IoTサーバ", tone: "bg-sky-50 ring-sky-200 text-sky-900", what: "集まったデータをもとに判断し、指示を返す", io: "判断する" },
-  { role: "アクチュエータ", tone: "bg-emerald-50 ring-emerald-200 text-emerald-900", what: "電気信号を受けて、モーターなどで物を動かす", io: "電気信号 → 動き" },
+const PARTS: { role: string; icon: IconName; tone: string; what: string; io: string }[] = [
+  { role: "センサー", icon: "thermometer", tone: "bg-rose-50 ring-rose-200 text-rose-900", what: "温度・水位・明るさなどを測り、電気信号に変換する", io: "現実 → 電気信号" },
+  { role: "IoTゲートウェイ", icon: "wifi", tone: "bg-slate-50 ring-slate-200 text-slate-900", what: "近くのIoTデバイスをまとめて、インターネットへ中継する", io: "つなぐ" },
+  { role: "IoTサーバ", icon: "server", tone: "bg-sky-50 ring-sky-200 text-sky-900", what: "集まったデータをもとに判断し、指示を返す", io: "判断する" },
+  { role: "アクチュエータ", icon: "tool", tone: "bg-emerald-50 ring-emerald-200 text-emerald-900", what: "電気信号を受けて、モーターなどで物を動かす", io: "電気信号 → 動き" },
 ];
-const CASES = [
-  { scene: "温室", sensor: "室内の温度を測る", actuator: "天窓を開け閉めする" },
-  { scene: "植木", sensor: "土の湿り気を測る", actuator: "ポンプで水をまく" },
-  { scene: "倉庫", sensor: "人の動きを測る", actuator: "照明のスイッチを入れる" },
+const CASES: { scene: string; icon: IconName; sensor: string; actuator: string }[] = [
+  { scene: "温室", icon: "home", sensor: "室内の温度を測る", actuator: "天窓を開け閉めする" },
+  { scene: "植木", icon: "sprout", sensor: "土の湿り気を測る", actuator: "ポンプで水をまく" },
+  { scene: "倉庫", icon: "package", sensor: "人の動きを測る", actuator: "照明のスイッチを入れる" },
 ];
 
 export function SensorActuatorPanel({ step }: { step: number }) {
@@ -60,9 +45,12 @@ export function SensorActuatorPanel({ step }: { step: number }) {
       <ol className="mt-3 space-y-1" data-testid="iot-parts">
         {PARTS.map((p, i) => (
           <li key={p.role} data-role={p.role}>
-            <div className={`flex items-baseline gap-2 rounded-lg px-2.5 py-1.5 ring-1 ${p.tone}`}>
-              <b className="w-[6.75rem] flex-none text-[13px]">{p.role}</b>
-              <span className="min-w-0 flex-1 text-[12px] leading-snug text-gray-700">{p.what}</span>
+            <div className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 ring-1 ${p.tone}`}>
+              <Icon name={p.icon} className="h-7 w-7 flex-none" />
+              <span className="min-w-0 flex-1">
+                <b className="block text-[13.5px] leading-snug">{p.role}</b>
+                <span className="block text-[12.5px] leading-snug text-gray-700">{p.what}</span>
+              </span>
             </div>
             {i < PARTS.length - 1 && (
               <p className="text-center text-[11px] leading-4 text-gray-500" aria-hidden>
@@ -75,7 +63,7 @@ export function SensorActuatorPanel({ step }: { step: number }) {
 
       <table className="mt-3 w-full table-fixed border-collapse text-[12px] leading-snug" data-testid="iot-cases">
         <colgroup>
-          <col className="w-[3rem]" />
+          <col className="w-[4rem]" />
           <col />
           <col />
         </colgroup>
@@ -89,7 +77,10 @@ export function SensorActuatorPanel({ step }: { step: number }) {
         <tbody className="text-gray-800">
           {CASES.map((c) => (
             <tr key={c.scene} className="border-t border-gray-100 align-top">
-              <td className="px-1 py-1 font-bold">{c.scene}</td>
+              <td className="whitespace-nowrap px-1 py-1 font-bold">
+                <InlineIcon name={c.icon} className="text-brand-600" />
+                {c.scene}
+              </td>
               <td className="px-1 py-1">{c.sensor}</td>
               <td className="px-1 py-1">{c.actuator}</td>
             </tr>
@@ -114,11 +105,20 @@ export function EdgePanel({ step }: { step: number }) {
       </Lead>
       <div className="mt-3 grid grid-cols-2 gap-2" data-testid="edge-compare">
         {[
-          { name: "全部サーバで処理", rows: ["生のデータを全部送る", "サーバの負荷が大きい", "返事を待つので遅れる"], tone: "ring-gray-300", head: "text-gray-700" },
-          { name: "エッジで処理", rows: ["近くで処理し結果だけ送る", "サーバの負荷を軽減", "その場ですぐ反応できる"], tone: "ring-brand-300 bg-brand-50", head: "text-brand-800" },
+          { name: "全部サーバで処理", path: ["thermometer", "server"] as IconName[], hot: 1, rows: ["生のデータを全部送る", "サーバの負荷が大きい", "返事を待つので遅れる"], tone: "ring-gray-300", head: "text-gray-700" },
+          { name: "エッジで処理", path: ["thermometer", "cpu", "server"] as IconName[], hot: 1, rows: ["近くで処理し結果だけ送る", "サーバの負荷を軽減", "その場ですぐ反応できる"], tone: "ring-brand-300 bg-brand-50", head: "text-brand-800" },
         ].map((c) => (
           <div key={c.name} className={`rounded-xl p-2.5 ring-1 ${c.tone}`} data-side={c.name}>
             <p className={`text-[13px] font-bold ${c.head}`}>{c.name}</p>
+            {/* データの通り道。色の付いた所で処理する（エッジは近く、サーバは遠く） */}
+            <div className="mt-1.5 flex items-center gap-1 text-gray-400" aria-hidden>
+              {c.path.map((n, i) => (
+                <span key={n} className="flex items-center gap-1">
+                  {i > 0 && <span className={`text-[11px] ${c.path.length === 2 ? "px-3" : ""}`}>→</span>}
+                  <Icon name={n} className={i === c.hot ? "h-7 w-7 text-brand-600" : "h-5 w-5 text-gray-500"} />
+                </span>
+              ))}
+            </div>
             <ul className="mt-1 space-y-0.5 text-[12px] leading-snug text-gray-700">
               {c.rows.map((r) => (
                 <li key={r}>・{r}</li>
@@ -131,11 +131,10 @@ export function EdgePanel({ step }: { step: number }) {
       <p className="mt-4 text-[13px] font-bold text-gray-800">エッジコンピューティングと並ぶ誤りの選択肢</p>
       <TermList
         testId="edge-not"
-        col="8.5rem"
         items={[
-          { t: "ブロックチェーン", d: "取引をまとめ、直前のデータのハッシュ値を埋め込んでつなぎ、改ざんを困難にする" },
-          { t: "クラウドコンピューティング", d: "データセンターに集約されたコンピュータ資源を、ネットワーク経由で遠隔地から使う" },
-          { t: "機械学習", d: "明示的にプログラミングせず、データからコンピュータが知識やルールを獲得する" },
+          { t: "ブロックチェーン", icon: "link", d: "取引をまとめ、直前のデータのハッシュ値を埋め込んでつなぎ、改ざんを困難にする" },
+          { t: "クラウドコンピューティング", icon: "cloud", d: "データセンターに集約されたコンピュータ資源を、ネットワーク経由で遠隔地から使う" },
+          { t: "機械学習", icon: "bot", d: "明示的にプログラミングせず、データからコンピュータが知識やルールを獲得する" },
         ]}
       />
     </Panel>
@@ -151,23 +150,29 @@ export function IotSystemsPanel({ step }: { step: number }) {
         {[
           {
             t: "M2M（Machine to Machine）",
+            icon: "bot" as IconName,
             d: "機械同士がネットワークを介して互いに情報をやり取りし、人を介さず自律的に制御や動作を行う仕組み。",
             ex: "例：エレベーターが故障の兆しを、保守会社のコンピュータへ自動で知らせる",
           },
           {
             t: "テレマティクス",
+            icon: "car" as IconName,
             d: "自動車などの移動体に搭載したセンサや表示機器を通信システムと連動させ、運転者へ様々な情報をリアルタイムに提供する。",
             ex: "例：渋滞や事故の情報がカーナビに届き、別の道を案内する",
           },
           {
             t: "スマートメーター",
+            icon: "zap" as IconName,
             d: "住宅などに設置し、電気やガスの使用量を自動的に計測して、通信回線で供給事業者にデータを送信する。",
             ex: "例：検針員が家を回らなくても、毎月の電気使用量が電力会社に届く",
           },
         ].map((x) => (
           <div key={x.t} className="rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200" data-term={x.t}>
-            <p className="text-[14px] font-bold text-gray-900">{x.t}</p>
-            <p className="mt-0.5 text-[12.5px] leading-snug text-gray-700">{x.d}</p>
+            <p className="flex items-center gap-2 text-[14px] font-bold text-gray-900">
+              <Pictogram name={x.icon} />
+              {x.t}
+            </p>
+            <p className="mt-1.5 text-[12.5px] leading-snug text-gray-700">{x.d}</p>
             <p className="mt-0.5 text-[11.5px] leading-snug text-gray-500">{x.ex}</p>
           </div>
         ))}
@@ -190,11 +195,10 @@ export function IotNetworkPowerPanel({ step }: { step: number }) {
       <p className="mt-3 text-[13px] font-bold text-gray-800">何で通信する？ 何で電気をとる？</p>
       <TermList
         testId="iot-power"
-        col="9rem"
         items={[
-          { t: "PLC（電力線通信）", d: <>電気を供給する<b>電力線に通信用の信号を乗せ</b>、電力線を通信にも使う</> },
-          { t: "PoE", d: <>逆に、<b>LANケーブルで電力も供給</b>する</> },
-          { t: "エネルギー​ハーベスティング", d: "周りの光・振動・熱などのわずかなエネルギーを集めて発電する" },
+          { t: "PLC（電力線通信）", icon: "plug", d: <>電気を供給する<b>電力線に通信用の信号を乗せ</b>、電力線を通信にも使う</> },
+          { t: "PoE", icon: "zap", d: <>逆に、<b>LANケーブルで電力も供給</b>する</> },
+          { t: "エネルギー​ハーベスティング", icon: "sun", d: "周りの光・振動・熱などのわずかなエネルギーを集めて発電する" },
         ]}
       />
 
@@ -216,7 +220,7 @@ export function IotNetworkPowerPanel({ step }: { step: number }) {
       </p>
 
       <div className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-[12.5px] leading-snug text-gray-700 ring-1 ring-slate-200" data-testid="mah">
-        <p className="text-[13px] font-bold text-gray-900">バッテリ容量の mAh（ミリアンペア時）</p>
+        <p className="text-[13px] font-bold text-gray-900"><InlineIcon name="battery" />バッテリ容量の mAh（ミリアンペア時）</p>
         <p className="mt-0.5">
           「その電流を何時間流せるか」。<b className="text-gray-900">2000mAh ＝ 2000mA の電流を1時間</b>放電できる量。200mA ずつなら10時間もちます。
         </p>
@@ -235,13 +239,13 @@ export function IotProtectPanel({ step }: { step: number }) {
       </Lead>
       <div className="mt-3 space-y-2" data-testid="iot-protect">
         <div className="rounded-xl bg-emerald-50 px-3 py-2 ring-1 ring-emerald-200" data-term="耐タンパ性">
-          <p className="text-[14px] font-bold text-emerald-900">耐タンパ性</p>
+          <p className="text-[14px] font-bold text-emerald-900"><InlineIcon name="shield" />耐タンパ性</p>
           <p className="mt-0.5 text-[12.5px] leading-snug text-gray-700">
             中身を<b>不正に解析・改ざんされにくい</b>性質。内蔵ソフトウェアを<b>難読化</b>して解読に時間をかけさせる、こじ開けると中のデータを消す、など。
           </p>
         </div>
         <div className="rounded-xl bg-emerald-50 px-3 py-2 ring-1 ring-emerald-200" data-term="セキュアブート">
-          <p className="text-[14px] font-bold text-emerald-900">セキュアブート</p>
+          <p className="text-[14px] font-bold text-emerald-900"><InlineIcon name="circle-check" />セキュアブート</p>
           <p className="mt-0.5 text-[12.5px] leading-snug text-gray-700">
             OSやファームウェアの<b>起動時にデジタル署名を検証</b>し、正当なときだけ実行する。改ざんされたソフトは起動しない。
           </p>

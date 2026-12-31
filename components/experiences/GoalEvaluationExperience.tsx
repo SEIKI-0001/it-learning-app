@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { ChainSimulator } from "./goal/ChainSimulator";
 import { Panel, SectionTitle } from "./ui";
+import Icon, { type IconName } from "@/components/ui/Icon";
+import { Pictogram } from "@/components/ui/Pictogram";
 
 // ============================================================================
 // 「目標設定と評価指標（KGI・CSF・KPI・BSC）」専用の体験。
@@ -15,10 +17,10 @@ import { Panel, SectionTitle } from "./ui";
 // ============================================================================
 
 // ① KGI → CSF → KPI を上から下へ。操作の前に、静的な図＋具体例で上下関係をつかむ。
-const TIERS: { tag: string; full: string; ja: string; what: string; ex: string; strong?: boolean }[] = [
-  { tag: "KGI", full: "Key Goal Indicator", ja: "重要目標達成指標", what: "最終的に達成したいゴールを数値で表したもの", ex: "年間売上を 100 → 150 にする", strong: true },
-  { tag: "CSF", full: "Critical Success Factor", ja: "重要成功要因", what: "ゴール達成のために、いちばん効くカギ（数字ではなく“要因”）", ex: "リピート客を増やす（顧客の定着）" },
-  { tag: "KPI", full: "Key Performance Indicator", ja: "重要業績評価指標", what: "CSFが進んでいるかを、途中で測る数字", ex: "リピート率を 20% → 30% にする" },
+const TIERS: { tag: string; icon: IconName; full: string; ja: string; what: string; ex: string; strong?: boolean }[] = [
+  { tag: "KGI", icon: "flag", full: "Key Goal Indicator", ja: "重要目標達成指標", what: "最終的に達成したいゴールを数値で表したもの", ex: "年間売上を 100 → 150 にする", strong: true },
+  { tag: "CSF", icon: "key", full: "Critical Success Factor", ja: "重要成功要因", what: "ゴール達成のために、いちばん効くカギ（数字ではなく“要因”）", ex: "リピート客を増やす（顧客の定着）" },
+  { tag: "KPI", icon: "chart", full: "Key Performance Indicator", ja: "重要業績評価指標", what: "CSFが進んでいるかを、途中で測る数字", ex: "リピート率を 20% → 30% にする" },
 ];
 const LINKS = ["達成するためのカギは？", "カギが進んでいるか、何で測る？"];
 
@@ -34,7 +36,8 @@ function Hierarchy() {
         {TIERS.map((t, i) => (
           <li key={t.tag}>
             <div className={`rounded-xl p-3.5 ring-1 ${t.strong ? "bg-brand-50 ring-2 ring-brand-400" : "bg-white ring-gray-300"}`} data-testid={`goal-tier-${t.tag}`}>
-              <div className="flex flex-wrap items-baseline gap-x-2">
+              <div className="flex flex-wrap items-center gap-x-2">
+                <Icon name={t.icon} className={`h-6 w-6 flex-none ${t.strong ? "text-brand-600" : "text-gray-600"}`} />
                 <span className={`font-mono text-xl font-bold leading-none ${t.strong ? "text-brand-700" : ""}`}>{t.tag}</span>
                 <span className={`text-sm font-bold ${t.strong ? "text-brand-900" : "text-gray-900"}`}>{t.ja}</span>
                 <span className={`text-[11px] ${t.strong ? "text-brand-700/80" : "text-gray-500"}`}>{t.full}</span>
@@ -63,11 +66,11 @@ function Hierarchy() {
 }
 
 // ③ BSC：財務だけでは「これからも稼げるか」が分からない → 4つの視点で見る
-const BSC: { name: string; q: string; ex: string }[] = [
-  { name: "財務", q: "お金の成果は出ている？", ex: "年間売上 100 → 150" },
-  { name: "顧客", q: "お客さまに選ばれ続けている？", ex: "リピート率 20% → 30%" },
-  { name: "業務プロセス", q: "仕事のやり方は良くなっている？", ex: "注文から提供まで 5分 → 3分" },
-  { name: "学習と成長", q: "人や組織は育っている？", ex: "接客研修の受講率 100%" },
+const BSC: { name: string; icon: IconName; q: string; ex: string }[] = [
+  { name: "財務", icon: "yen", q: "お金の成果は出ている？", ex: "年間売上 100 → 150" },
+  { name: "顧客", icon: "smile", q: "お客さまに選ばれ続けている？", ex: "リピート率 20% → 30%" },
+  { name: "業務プロセス", icon: "settings", q: "仕事のやり方は良くなっている？", ex: "注文から提供まで 5分 → 3分" },
+  { name: "学習と成長", icon: "book-open", q: "人や組織は育っている？", ex: "接客研修の受講率 100%" },
 ];
 
 function Bsc() {
@@ -96,8 +99,9 @@ function Bsc() {
       <p className="mt-0.5 text-xs text-gray-600">下の視点が良くなると、上の視点の成果につながる</p>
       <ol className="mt-2 divide-y divide-gray-200 overflow-hidden rounded-xl ring-1 ring-gray-300" data-testid="goal-bsc">
         {BSC.map((b, i) => (
-          <li key={b.name} className={`grid grid-cols-[6.5rem_1fr] gap-x-3 px-3 py-2.5 ${i === 0 ? "bg-gray-50" : "bg-white"}`}>
-            <div className="text-[15px] font-bold leading-snug text-gray-900">{b.name}</div>
+          <li key={b.name} className={`grid grid-cols-[2.25rem_4.75rem_1fr] items-center gap-x-2.5 px-3 py-2.5 ${i === 0 ? "bg-gray-50" : "bg-white"}`}>
+            <Pictogram name={b.icon} />
+            <div className="text-[14px] font-bold leading-snug text-gray-900">{b.name === "業務プロセス" ? <>業務<span className="whitespace-nowrap">プロセス</span></> : b.name}</div>
             <div>
               <div className="text-sm text-gray-700">{b.q}</div>
               <div className="mt-0.5 text-sm font-bold tabular-nums text-brand-800">{b.ex}</div>

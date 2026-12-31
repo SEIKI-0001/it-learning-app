@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Panel, SectionTitle } from "../ui";
+import { TermList, type TermItem } from "../diagram/TermList";
 
 // データベースとSQLの解説で、過去問の出題に合わせて足した4枚。
 // 文言は公式過去問（令和4〜8年度）の問題文・正答の言い回しにそろえ、例の表は過去問と別にしている。
@@ -130,12 +131,12 @@ const PK_RULES: { t: string; ok: boolean }[] = [
   { t: "主キーの値は数値でなければならない", ok: false },
   { t: "主キーの列にインデックスは設定できない", ok: false },
 ];
-const DB_TERMS = [
-  { t: "インデックス", d: "データの検索を高速にするために、必要に応じて設定する索引" },
-  { t: "外部キー", d: "他の表の主キーを参照して、表どうしをつなぐ項目" },
-  { t: "レプリケーション", d: "データベースを他のコンピュータに複製し、内容が一致するよう同期させる" },
-  { t: "バックアップ", d: "障害に備えて、ある時点のコピーを取っておく（同期はしない）" },
-  { t: "ロールバック", d: "トランザクションの更新を取り消し、更新前の状態に戻す" },
+const DB_TERMS: TermItem[] = [
+  { t: "インデックス", icon: "search", d: "データの検索を高速にするために、必要に応じて設定する索引" },
+  { t: "外部キー", icon: "link", d: "他の表の主キーを参照して、表どうしをつなぐ項目" },
+  { t: "レプリケーション", icon: "database", d: "データベースを他のコンピュータに複製し、内容が一致するよう同期させる" },
+  { t: "バックアップ", icon: "save", d: "障害に備えて、ある時点のコピーを取っておく（同期はしない）" },
+  { t: "ロールバック", icon: "undo", d: "トランザクションの更新を取り消し、更新前の状態に戻す" },
 ];
 
 export function KeyAndDbmsPanel({ step }: { step: number }) {
@@ -162,14 +163,7 @@ export function KeyAndDbmsPanel({ step }: { step: number }) {
         例：「受講記録」表は会員番号だけでは何度も出てくるので、<b className="text-gray-900">会員番号＋講座コード</b>の2つで主キーにする。
       </p>
 
-      <dl className="mt-3 space-y-1.5" data-testid="dbms-terms">
-        {DB_TERMS.map((x) => (
-          <div key={x.t} className="grid grid-cols-[6.75rem_1fr] items-baseline gap-2 text-[12.5px] leading-snug" data-term={x.t}>
-            <dt className="font-bold text-gray-900">{x.t}</dt>
-            <dd className="text-gray-700">{x.d}</dd>
-          </div>
-        ))}
-      </dl>
+      <TermList testId="dbms-terms" items={DB_TERMS} />
       <Takeaway>
         データベース設計の<b>データ分析</b>では、必要なデータ項目を洗い出し、<b>項目間の関連を整理</b>します。
       </Takeaway>

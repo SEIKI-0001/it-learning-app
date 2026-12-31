@@ -6,6 +6,7 @@ import type { PacketFocus, PacketSceneProps, PacketSpot, RouteId } from "./packe
 import { SceneTimeline } from "./scene/SceneTimeline";
 import { useReducedMotion } from "./scene/useReducedMotion";
 import { useStepPlayer } from "./scene/useStepPlayer";
+import { TermList, type TermItem } from "./diagram/TermList";
 import { Panel, SectionTitle } from "./ui";
 import Icon from "@/components/ui/Icon";
 
@@ -82,11 +83,11 @@ function ProtocolRule() {
 }
 
 function ProtocolTable() {
-  const rows = [
-    { k: "HTTP / HTTPS", d: "Webページを見る通信（HTTPSは暗号化されて安全）" },
-    { k: "DNS", d: "ドメイン名（example.com）を IPアドレスに変換する" },
-    { k: "TCP / IP", d: "インターネットの土台。データを相手まで順番どおり届ける" },
-    { k: "SMTP / POP / IMAP", d: "電子メールの送信(SMTP)・受信(POP/IMAP)" },
+  const rows: TermItem[] = [
+    { t: "HTTP / HTTPS", icon: "globe", d: "Webページを見る通信（HTTPSは暗号化されて安全）" },
+    { t: "DNS", icon: "map-pin", d: "ドメイン名（example.com）を IPアドレスに変換する" },
+    { t: "TCP / IP", icon: "package", d: "インターネットの土台。データを相手まで順番どおり届ける" },
+    { t: "SMTP / POP / IMAP", icon: "mail", d: "電子メールの送信(SMTP)・受信(POP/IMAP)" },
   ];
   return (
     <Panel>
@@ -94,20 +95,7 @@ function ProtocolTable() {
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         試験でよく出るものだけ覚えればOK。<b className="text-gray-800">名前と役割</b>をセットで。
       </p>
-      <div className="mt-3 overflow-hidden rounded-xl ring-1 ring-gray-300">
-        <table className="w-full text-sm">
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={r.k} className={`${i ? "border-t border-gray-200" : ""}`}>
-                <td className="whitespace-nowrap px-3 py-2.5 align-top font-mono text-sm font-bold text-brand-700">
-                  {r.k}
-                </td>
-                <td className="py-2.5 pr-3 text-sm text-gray-700 [overflow-wrap:anywhere]">{r.d}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <TermList className="mt-3 border-y border-gray-200" items={rows} />
       <p className="mt-2 text-xs leading-relaxed text-gray-500">
         ※ よくある勘違い：「インターネット＝Web」ではありません。Webはインターネットの<b>使い方の一つ</b>（HTTPを使う）。
       </p>

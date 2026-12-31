@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Lead, PointsPanel } from "./diagram/DiagramParts";
 import { Panel, SectionTitle } from "./ui";
+import Icon, { type IconName } from "@/components/ui/Icon";
 
 // 「プロジェクトのコミュニケーション管理」。
 //   ① コミュニケーション計画：誰に・何を・いつ・どの手段で、を1枚の表にする
@@ -40,11 +41,11 @@ export default function ProjectCommunicationExperience() {
 // ① コミュニケーション計画
 // ---------------------------------------------------------------------------
 
-const PLAN = [
-  { who: "経営層", what: "進み具合と費用の要点", when: "月1回", how: "報告書" },
-  { who: "利用部門", what: "仕様の確認、変更の相談", when: "週1回", how: "定例会議" },
-  { who: "開発者", what: "今日の作業と困りごと", when: "毎日", how: "短い朝会・チャット" },
-  { who: "全員", what: "承認された変更", when: "決まったらすぐ", how: "課題管理表＋通知" },
+const PLAN: { who: string; icon: IconName; what: string; when: string; how: string }[] = [
+  { who: "経営層", icon: "briefcase", what: "進み具合と費用の要点", when: "月1回", how: "報告書" },
+  { who: "利用部門", icon: "monitor", what: "仕様の確認、変更の相談", when: "週1回", how: "定例会議" },
+  { who: "開発者", icon: "laptop", what: "今日の作業と困りごと", when: "毎日", how: "短い朝会・チャット" },
+  { who: "全員", icon: "users", what: "承認された変更", when: "決まったらすぐ", how: "課題管理表＋通知" },
 ];
 
 function PlanPanel() {
@@ -74,7 +75,10 @@ function PlanPanel() {
           <tbody>
             {PLAN.map((r) => (
               <tr key={r.who} className="border-t border-gray-200 bg-white align-top text-gray-700">
-                <td className="px-2 py-2.5 font-bold text-gray-900">{r.who}</td>
+                <td className="px-2 py-2.5 font-bold text-gray-900">
+                  <Icon name={r.icon} className="mb-1 h-6 w-6 text-brand-600" />
+                  {r.who}
+                </td>
                 <td className="px-2 py-2.5">{r.what}</td>
                 <td className="px-2 py-2.5">{r.when}</td>
                 <td className="px-2 py-2.5">{r.how}</td>

@@ -2,6 +2,20 @@
 
 import { useState, type ReactNode } from "react";
 import { Panel, SectionTitle } from "../ui";
+import { TermList } from "../diagram/TermList";
+import {
+  AptArt,
+  BackdoorArt,
+  BruteForceArt,
+  DnsPoisonArt,
+  DriveByArt,
+  OverflowArt,
+  PasswordListArt,
+  SqlInjectionArt,
+  ZeroDayArt,
+} from "../diagram/TermArt";
+import { Pictogram } from "@/components/ui/Pictogram";
+import type { IconName } from "@/components/ui/Icon";
 
 // サイバー攻撃の解説で、過去問の出題に合わせて足したパネル群。
 // 試験は「説明文 → 攻撃名」で十数語を問うので、狙われる所ごとにまとめて、問題文の言い回しで書く。
@@ -10,7 +24,7 @@ const Takeaway = ({ children }: { children: ReactNode }) => (
   <p className="mt-3 border-t border-gray-100 pt-3 text-sm leading-relaxed text-gray-700 [&_b]:font-bold [&_b]:text-gray-900">{children}</p>
 );
 
-type Term = { name: string; d: string; fix?: string };
+type Term = { name: string; art: ReactNode; d: string; fix?: string };
 type Group = { target: string; terms: Term[] };
 
 function GroupList({ groups, testId }: { groups: Group[]; testId: string }) {
@@ -19,17 +33,19 @@ function GroupList({ groups, testId }: { groups: Group[]; testId: string }) {
       {groups.map((g) => (
         <section key={g.target} data-target={g.target}>
           <p className="text-[13px] font-bold text-brand-800">{g.target}</p>
-          <dl className="mt-1 space-y-1">
-            {g.terms.map((t) => (
-              <div key={t.name} className="rounded-lg px-2.5 py-1.5 ring-1 ring-gray-200" data-term={t.name}>
-                <dt className="text-[14px] font-bold text-gray-900">{t.name}</dt>
-                <dd className="text-[12.5px] leading-snug text-gray-700">
+          <TermList
+            className="mt-0.5"
+            items={g.terms.map((t) => ({
+              t: t.name,
+              art: t.art,
+              d: (
+                <>
                   {t.d}
                   {t.fix && <span className="mt-0.5 block text-[12px] text-emerald-800">対策：{t.fix}</span>}
-                </dd>
-              </div>
-            ))}
-          </dl>
+                </>
+              ),
+            }))}
+          />
         </section>
       ))}
     </div>
@@ -41,15 +57,15 @@ const PASSWORD_AND_BUGS: Group[] = [
   {
     target: "パスワードを破る",
     terms: [
-      { name: "ブルートフォース攻撃（総当たり攻撃）", d: "あり得るパスワードのパターンを、順番に全部試す" },
-      { name: "パスワードリスト攻撃", d: "別のサイトから盗んだIDとパスワードの一覧を流用して、ログインを試す", fix: "サイトごとに別のパスワードにする" },
+      { name: "ブルートフォース攻撃（総当たり攻撃）", art: <BruteForceArt />, d: "あり得るパスワードのパターンを、順番に全部試す" },
+      { name: "パスワードリスト攻撃", art: <PasswordListArt />, d: "別のサイトから盗んだIDとパスワードの一覧を流用して、ログインを試す", fix: "サイトごとに別のパスワードにする" },
     ],
   },
   {
     target: "ソフトウェアの弱点（脆弱性）を突く",
     terms: [
-      { name: "バッファオーバーフロー", d: "用意された記憶領域より長いデータを入力してあふれさせ、不正にプログラムを動かす", fix: "セキュリティパッチを当てる" },
-      { name: "ゼロデイ攻撃", d: "脆弱性が見つかってから、修正プログラムが出るまでのすきを突く" },
+      { name: "バッファオーバーフロー", art: <OverflowArt />, d: "用意された記憶領域より長いデータを入力してあふれさせ、不正にプログラムを動かす", fix: "セキュリティパッチを当てる" },
+      { name: "ゼロデイ攻撃", art: <ZeroDayArt />, d: "脆弱性が見つかってから、修正プログラムが出るまでのすきを突く" },
     ],
   },
 ];
@@ -71,19 +87,19 @@ const WEB_AND_AFTER: Group[] = [
   {
     target: "Webサイト・閲覧する人を狙う",
     terms: [
-      { name: "ドライブバイダウンロード", d: "サイトを見ただけで、気づかないうちにブラウザの脆弱性を突いてマルウェアを送り込む" },
-      { name: "SQLインジェクション", d: "入力欄からデータベースへの不正な命令を送り込む", fix: "サニタイジング（入力の有害な文字列を無害な文字列に置き換える）" },
+      { name: "ドライブバイダウンロード", art: <DriveByArt />, d: "サイトを見ただけで、気づかないうちにブラウザの脆弱性を突いてマルウェアを送り込む" },
+      { name: "SQLインジェクション", art: <SqlInjectionArt />, d: "入力欄からデータベースへの不正な命令を送り込む", fix: "サニタイジング（入力の有害な文字列を無害な文字列に置き換える）" },
     ],
   },
   {
     target: "名前とIPアドレスの対応を狙う",
-    terms: [{ name: "DNSキャッシュポイズニング", d: "DNSサーバの対応情報を書き換え、正しいURLを入れた人を偽サイトへ連れて行く" }],
+    terms: [{ name: "DNSキャッシュポイズニング", art: <DnsPoisonArt />, d: "DNSサーバの対応情報を書き換え、正しいURLを入れた人を偽サイトへ連れて行く" }],
   },
   {
     target: "侵入したあと・組織を狙う",
     terms: [
-      { name: "バックドア", d: "侵入した攻撃者が、次にまた入りやすいように仕掛ける裏口" },
-      { name: "APT攻撃", d: "特定の組織を、複数の手口を使って長期間にわたり攻撃し続ける" },
+      { name: "バックドア", art: <BackdoorArt />, d: "侵入した攻撃者が、次にまた入りやすいように仕掛ける裏口" },
+      { name: "APT攻撃", art: <AptArt />, d: "特定の組織を、複数の手口を使って長期間にわたり攻撃し続ける" },
     ],
   },
 ];
@@ -98,10 +114,10 @@ export function WebAndAfterAttacks({ step }: { step: number }) {
 }
 
 // ④ 人をだます手口と、攻撃の全体像 -----------------------------------------------------------
-const SOCIAL = [
-  "肩越しにパスワードを盗み見る（ショルダーハッキング）",
-  "社員になりすまして電話でパスワードを聞き出す",
-  "くずかごから機密書類を拾う（トラッシング）",
+const SOCIAL: { t: string; icon: IconName }[] = [
+  { t: "肩越しにパスワードを盗み見る（ショルダーハッキング）", icon: "eye" },
+  { t: "社員になりすまして電話でパスワードを聞き出す", icon: "smartphone" },
+  { t: "くずかごから機密書類を拾う（トラッシング）", icon: "trash" },
 ];
 
 export function PeopleAndBigPicture({ step }: { step: number }) {
@@ -110,9 +126,12 @@ export function PeopleAndBigPicture({ step }: { step: number }) {
       <SectionTitle step={step}>人をだます手口と、攻撃の全体像</SectionTitle>
       <div className="mt-3 rounded-lg bg-amber-50 px-3 py-2.5 text-[13px] leading-relaxed text-amber-950 ring-1 ring-amber-200" data-testid="cyber-social">
         <p className="font-bold">ソーシャルエンジニアリング＝技術を使わず、人のすきを突く</p>
-        <ul className="mt-1 list-disc space-y-0.5 pl-5">
+        <ul className="mt-1.5 space-y-1.5">
           {SOCIAL.map((s) => (
-            <li key={s}>{s}</li>
+            <li key={s.t} className="flex items-center gap-2">
+              <Pictogram name={s.icon} tone="accent" />
+              {s.t}
+            </li>
           ))}
         </ul>
         <p className="mt-1.5">
@@ -120,16 +139,13 @@ export function PeopleAndBigPicture({ step }: { step: number }) {
           暗号化やパッチは「技術」への対策なので、これには当たりません。
         </p>
       </div>
-      <dl className="mt-3 space-y-1.5" data-testid="cyber-big-picture">
-        <div className="rounded-lg px-2.5 py-2 ring-1 ring-gray-200">
-          <dt className="text-[14px] font-bold text-gray-900">サイバーキルチェーン</dt>
-          <dd className="text-[12.5px] leading-snug text-gray-700">攻撃の段階を、偵察 → 攻撃 → 目的の実行 などのフェーズに分けて表したモデル</dd>
-        </div>
-        <div className="rounded-lg px-2.5 py-2 ring-1 ring-gray-200">
-          <dt className="text-[14px] font-bold text-gray-900">ダークウェブ</dt>
-          <dd className="text-[12.5px] leading-snug text-gray-700">ふつうの検索エンジンでは見つからず匿名性が高い、ネット上のコンテンツ。攻撃や違法な取引に使われることがある</dd>
-        </div>
-      </dl>
+      <TermList
+        testId="cyber-big-picture"
+        items={[
+          { t: "サイバーキルチェーン", icon: "link", d: "攻撃の段階を、偵察 → 攻撃 → 目的の実行 などのフェーズに分けて表したモデル" },
+          { t: "ダークウェブ", icon: "eye-off", d: "ふつうの検索エンジンでは見つからず匿名性が高い、ネット上のコンテンツ。攻撃や違法な取引に使われることがある" },
+        ]}
+      />
     </Panel>
   );
 }

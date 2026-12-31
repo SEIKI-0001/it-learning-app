@@ -65,10 +65,10 @@ const DECISIONS: {
 ];
 
 // 文化祭に来る人を、年齢などの基準で分けたグループ（セグメント）
-const SEGMENTS = [
-  { name: "小学生と家族", note: "親が財布を握る。量より安心感" },
-  { name: "高校生", note: "おこづかいは少なめ。SNSで話題を探す", hit: true },
-  { name: "保護者・地域の大人", note: "食べ歩きより座って休みたい" },
+const SEGMENTS: { name: string; icon: IconName; note: string; hit?: boolean }[] = [
+  { name: "小学生と家族", icon: "home", note: "親が財布を握る。量より安心感" },
+  { name: "高校生", icon: "smartphone", note: "おこづかいは少なめ。SNSで話題を探す", hit: true },
+  { name: "保護者・地域の大人", icon: "users", note: "食べ歩きより座って休みたい" },
 ];
 
 function Targeting() {
@@ -83,12 +83,15 @@ function Targeting() {
         {SEGMENTS.map((g) => (
           <li
             key={g.name}
-            className={`flex items-baseline justify-between gap-2 rounded-xl px-3 py-2 text-sm ${
+            className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm ${
               g.hit ? "bg-amber-50 ring-2 ring-amber-300" : "bg-gray-50 ring-1 ring-gray-200"
             }`}
           >
-            <b className="flex-none text-gray-900">{g.name}</b>
-            <span className="text-right text-xs text-gray-600">{g.note}</span>
+            <Icon name={g.icon} className={`h-7 w-7 flex-none ${g.hit ? "text-amber-600" : "text-gray-500"}`} />
+            <span className="min-w-0">
+              <b className="block text-gray-900">{g.name}</b>
+              <span className="block text-xs text-gray-600">{g.note}</span>
+            </span>
           </li>
         ))}
       </ol>
@@ -98,10 +101,12 @@ function Targeting() {
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2 text-xs" data-testid="fourp-mass-vs-segment">
         <div className="rounded-xl p-3 ring-1 ring-gray-200">
+          <Icon name="megaphone" className="mb-1 h-7 w-7 text-gray-500" />
           <p className="text-[13px] font-bold text-gray-900">マスマーケティング</p>
           <p className="mt-1 leading-snug text-gray-600">市場を分けず、全員に同じ商品・同じ宣伝</p>
         </div>
         <div className="rounded-xl p-3 ring-2 ring-gray-900">
+          <Icon name="target" className="mb-1 h-7 w-7 text-brand-600" />
           <p className="text-[13px] font-bold text-gray-900">セグメントマーケティング</p>
           <p className="mt-1 leading-snug text-gray-600">客を分けて、絞った層に合う売り方</p>
         </div>

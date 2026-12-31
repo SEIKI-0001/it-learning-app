@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { Panel, SectionTitle } from "../ui";
+import { TermList, type TermItem } from "../diagram/TermList";
+import { InlineIcon } from "@/components/ui/Pictogram";
 
 // 株式会社のしくみと組織形態の解説で、過去問の出題に合わせて足した2枚（静的な図。動きは付けない）。
 //   ⑥ コーポレートガバナンス：意味、強化になる施策／ならない施策、似た言葉
@@ -10,27 +12,14 @@ function Sub({ children }: { children: ReactNode }) {
   return <p className="mt-3 text-[13px] font-bold text-gray-800">{children}</p>;
 }
 
-function Rows({ items, testId, col }: { items: { t: string; d: ReactNode }[]; testId: string; col: string }) {
-  return (
-    <dl className="mt-1.5 space-y-1.5" data-testid={testId}>
-      {items.map((x) => (
-        <div key={x.t} data-term={x.t} className="grid items-baseline gap-2 text-[12.5px] leading-snug" style={{ gridTemplateColumns: `${col} 1fr` }}>
-          <dt className="font-bold text-gray-900">{x.t}</dt>
-          <dd className="text-gray-700">{x.d}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 // ⑥ コーポレートガバナンス ------------------------------------------------------------------
 const STRONG = ["独立性の高い社外取締役を選任する・増やす", "執行役員制度で、経営（取締役）と業務の執行（執行役員）を分ける"];
 const NOT_STRONG = ["株式公開買付け（TOB）で他社を買収する", "利益の出にくい事業から撤退する", "働きやすくするために労務制度を拡充する"];
 
-const LOOKALIKE = [
-  { t: "CI", d: "コーポレートアイデンティティ。理念や特性を統一したイメージ・デザインで発信する" },
-  { t: "コア​コンピタンス", d: "競合他社には提供できない価値をもたらす、自社独自のスキルや技術" },
-  { t: "資金調達", d: "事業に必要な資本を集めること" },
+const LOOKALIKE: TermItem[] = [
+  { t: "CI", icon: "palette", d: "コーポレートアイデンティティ。理念や特性を統一したイメージ・デザインで発信する" },
+  { t: "コア​コンピタンス", icon: "gem", d: "競合他社には提供できない価値をもたらす、自社独自のスキルや技術" },
+  { t: "資金調達", icon: "yen", d: "事業に必要な資本を集めること" },
 ];
 
 export function GovernancePanel({ step }: { step: number }) {
@@ -43,7 +32,7 @@ export function GovernancePanel({ step }: { step: number }) {
 
       <div className="mt-3 grid grid-cols-2 gap-1.5" data-testid="governance-measures">
         <div className="rounded-xl bg-emerald-50 px-2.5 py-2 ring-1 ring-emerald-200" data-kind="strong">
-          <p className="text-[12.5px] font-bold text-emerald-800">強化になる</p>
+          <p className="text-[12.5px] font-bold text-emerald-800"><InlineIcon name="shield" />強化になる</p>
           <ul className="mt-1 space-y-1 text-[12px] leading-snug text-gray-800">
             {STRONG.map((x) => (
               <li key={x}>・{x}</li>
@@ -51,7 +40,7 @@ export function GovernancePanel({ step }: { step: number }) {
           </ul>
         </div>
         <div className="rounded-xl bg-gray-50 px-2.5 py-2 ring-1 ring-gray-200" data-kind="not">
-          <p className="text-[12.5px] font-bold text-gray-600">ガバナンスとは別の話</p>
+          <p className="text-[12.5px] font-bold text-gray-600"><InlineIcon name="ban" />ガバナンスとは別の話</p>
           <ul className="mt-1 space-y-1 text-[12px] leading-snug text-gray-700">
             {NOT_STRONG.map((x) => (
               <li key={x}>・{x}</li>
@@ -64,7 +53,7 @@ export function GovernancePanel({ step }: { step: number }) {
       </p>
 
       <Sub>選択肢に並ぶ「コーポレート○○」以外の言葉</Sub>
-      <Rows testId="governance-lookalike" col="6.5rem" items={LOOKALIKE} />
+      <TermList testId="governance-lookalike" items={LOOKALIKE} />
     </Panel>
   );
 }
@@ -72,10 +61,10 @@ export function GovernancePanel({ step }: { step: number }) {
 // ⑦ 事業部制とカンパニー制、人材・学習のIT ------------------------------------------------------
 const FUNCS = ["開発", "製造", "販売", "購買"];
 
-const PEOPLE_IT = [
-  { t: "アダプティブラーニング", d: "学習履歴を蓄積・解析し、一人一人の進み具合や理解度に合わせて最適な教材を出す" },
-  { t: "タレントマネジメント", d: "社員のスキルや経歴を一元管理し、配置や育成に生かす" },
-  { t: "ナレッジマネジメント", d: "社員の知識やノウハウを共有し、組織全体で活用する" },
+const PEOPLE_IT: TermItem[] = [
+  { t: "アダプティブラーニング", icon: "book-open", d: "学習履歴を蓄積・解析し、一人一人の進み具合や理解度に合わせて最適な教材を出す" },
+  { t: "タレントマネジメント", icon: "users", d: "社員のスキルや経歴を一元管理し、配置や育成に生かす" },
+  { t: "ナレッジマネジメント", icon: "lightbulb", d: "社員の知識やノウハウを共有し、組織全体で活用する" },
 ];
 
 export function DivisionCompanyPanel({ step }: { step: number }) {
@@ -111,7 +100,7 @@ export function DivisionCompanyPanel({ step }: { step: number }) {
       </div>
 
       <Sub>人材と学習を支えるIT</Sub>
-      <Rows testId="people-it" col="9rem" items={PEOPLE_IT} />
+      <TermList testId="people-it" items={PEOPLE_IT} />
       <p className="mt-1.5 text-[11.5px] leading-snug text-gray-500">ディープラーニングはAIの学習手法の一つで、人の学習を支えるしくみではありません。</p>
     </Panel>
   );

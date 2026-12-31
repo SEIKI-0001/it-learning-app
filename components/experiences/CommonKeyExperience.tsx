@@ -266,10 +266,10 @@ export default function CommonKeyExperience() {
       <Panel>
         <SectionTitle step={3}>公開鍵方式との使い分け</SectionTitle>
         <div className="mt-3 overflow-hidden rounded-xl ring-1 ring-gray-300">
-          <table className="w-full text-sm">
+          <table className="w-full table-fixed text-sm [overflow-wrap:anywhere] [word-break:auto-phrase]">
             <thead>
               <tr className="bg-gray-100 text-gray-700">
-                <th className="px-3 py-2 text-left font-bold"> </th>
+                <th className="w-24 px-3 py-2 text-left font-bold"> </th>
                 <th className="px-3 py-2 text-center font-bold text-brand-700">共通鍵</th>
                 <th className="px-3 py-2 text-center font-bold text-gray-700">公開鍵</th>
               </tr>
@@ -278,8 +278,8 @@ export default function CommonKeyExperience() {
               {rows.map((r, i) => (
                 <tr key={r.k} className={i % 2 ? "bg-gray-50" : "bg-white"}>
                   <td className="px-3 py-2 font-bold text-gray-700">{r.k}</td>
-                  <td className="px-3 py-2 text-center text-gray-700">{r.c}</td>
-                  <td className="px-3 py-2 text-center text-gray-700">{r.p}</td>
+                  <td className="px-2 py-2 text-center text-gray-700">{r.c}</td>
+                  <td className="px-2 py-2 text-center text-gray-700">{r.p}</td>
                 </tr>
               ))}
             </tbody>

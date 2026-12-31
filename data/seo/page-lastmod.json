@@ -1,7 +1,7 @@
 {
   "/kaisetsu/mgmt-development-process": {
-    "date": "2026-12-29",
-    "hash": "90abae2440731de6"
+    "date": "2026-12-31",
+    "hash": "6f237185ba5f0e20"
   },
   "/kaisetsu/mgmt-estimation": {
     "date": "2026-12-29",
@@ -12,8 +12,8 @@
     "hash": "cfe6e8bf80d2a2bd"
   },
   "/kaisetsu/mgmt-itil": {
-    "date": "2026-10-18",
-    "hash": "9c817a9809437a51"
+    "date": "2026-12-31",
+    "hash": "a47c188e4205310d"
   },
   "/kaisetsu/mgmt-operation-maintenance": {
     "date": "2026-12-29",
@@ -28,12 +28,12 @@
     "hash": "85a1763e4cd267ec"
   },
   "/kaisetsu/mgmt-pmbok-basics": {
-    "date": "2026-12-29",
-    "hash": "bc5f817f9f56e7c7"
+    "date": "2026-12-31",
+    "hash": "0f31c45a74e2495b"
   },
   "/kaisetsu/mgmt-project-communication": {
-    "date": "2026-12-29",
-    "hash": "de19f8f0df8a3347"
+    "date": "2026-12-31",
+    "hash": "230a92550bef18a9"
   },
   "/kaisetsu/mgmt-project-resource": {
     "date": "2026-12-29",
@@ -48,8 +48,8 @@
     "hash": "a54972fddbd65e97"
   },
   "/kaisetsu/mgmt-service-sla": {
-    "date": "2026-12-29",
-    "hash": "a7acc384daccee08"
+    "date": "2026-12-31",
+    "hash": "93062ae6a6b9af0c"
   },
   "/kaisetsu/mgmt-system-audit": {
     "date": "2026-10-25",
@@ -80,8 +80,8 @@
     "hash": "679106e01fdf9f23"
   },
   "/kaisetsu/strat-business-process": {
-    "date": "2026-12-30",
-    "hash": "4e15592a74eebc9b"
+    "date": "2026-12-31",
+    "hash": "7d3fc0b9f30e4425"
   },
   "/kaisetsu/strat-business-systems": {
     "date": "2026-12-29",
@@ -92,16 +92,16 @@
     "hash": "ffe2943db0fd4473"
   },
   "/kaisetsu/strat-corporation-management-organization": {
-    "date": "2026-12-29",
-    "hash": "8fbe97c3ea56bf74"
+    "date": "2026-12-31",
+    "hash": "57a081bf87b4e4af"
   },
   "/kaisetsu/strat-decision-problem-solving": {
     "date": "2026-12-29",
     "hash": "3cfacc53703c5b4f"
   },
   "/kaisetsu/strat-ebusiness": {
-    "date": "2026-12-30",
-    "hash": "613f53efade5e631"
+    "date": "2026-12-31",
+    "hash": "dcf032622095287f"
   },
   "/kaisetsu/strat-embedded-systems": {
     "date": "2026-12-30",
@@ -112,20 +112,20 @@
     "hash": "43c1f270aa2734eb"
   },
   "/kaisetsu/strat-enterprise-activities": {
-    "date": "2026-12-29",
-    "hash": "d559acea41914a24"
+    "date": "2026-12-31",
+    "hash": "a5b3b45c20412303"
   },
   "/kaisetsu/strat-financial-statements": {
     "date": "2026-12-29",
     "hash": "ac716dd03bf9f5ab"
   },
   "/kaisetsu/strat-generative-ai-dx": {
-    "date": "2026-12-29",
-    "hash": "5e8833205835128a"
+    "date": "2026-12-31",
+    "hash": "98ecdbf2df3bf83d"
   },
   "/kaisetsu/strat-goal-evaluation": {
-    "date": "2026-12-29",
-    "hash": "253a9e1b5bc485f9"
+    "date": "2026-12-31",
+    "hash": "935b39638d225b5d"
   },
   "/kaisetsu/strat-innovation-management": {
     "date": "2026-12-29",
@@ -144,28 +144,28 @@
     "hash": "aee4db31152840e8"
   },
   "/kaisetsu/strat-legal-compliance": {
-    "date": "2026-10-25",
-    "hash": "6e1a750d2c723bab"
+    "date": "2026-12-31",
+    "hash": "aede83c0b55d5aa9"
   },
   "/kaisetsu/strat-management-systems": {
     "date": "2026-12-29",
     "hash": "2c3b7a6b688b94bd"
   },
   "/kaisetsu/strat-marketing-4p": {
-    "date": "2026-12-29",
-    "hash": "925502ffc61ac18d"
+    "date": "2026-12-31",
+    "hash": "7f02b38463a12990"
   },
   "/kaisetsu/strat-new-business-development": {
-    "date": "2026-12-29",
-    "hash": "52aaed0815039344"
+    "date": "2026-12-31",
+    "hash": "4ae585268d037258"
   },
   "/kaisetsu/strat-ppm": {
     "date": "2026-12-29",
     "hash": "8ad74bbbfc2607ae"
   },
   "/kaisetsu/strat-privacy-law": {
-    "date": "2026-10-25",
-    "hash": "34705bf2c116e1c7"
+    "date": "2026-12-31",
+    "hash": "6025fbd8622d972c"
   },
   "/kaisetsu/strat-production-management": {
     "date": "2026-12-29",
@@ -196,8 +196,8 @@
     "hash": "1b5f42a6152083d0"
   },
   "/kaisetsu/strat-system-strategy": {
-    "date": "2026-12-29",
-    "hash": "500a45b1372b8a5f"
+    "date": "2026-12-31",
+    "hash": "32be1a4a62470ee1"
   },
   "/kaisetsu/strat-technology-development-strategy": {
     "date": "2026-12-29",
@@ -208,8 +208,8 @@
     "hash": "2264110c9fcc654d"
   },
   "/kaisetsu/tech-ai-ml": {
-    "date": "2026-12-29",
-    "hash": "e23cdd10aa6ee5cb"
+    "date": "2026-12-31",
+    "hash": "222782ee4992a061"
   },
   "/kaisetsu/tech-algorithm-flowchart": {
     "date": "2026-12-29",
@@ -220,8 +220,8 @@
     "hash": "12225d6327c12853"
   },
   "/kaisetsu/tech-auth-authz-mfa": {
-    "date": "2026-12-29",
-    "hash": "0dd150cb6898a273"
+    "date": "2026-12-31",
+    "hash": "40643c294c7c139e"
   },
   "/kaisetsu/tech-backup": {
     "date": "2026-12-29",
@@ -236,20 +236,20 @@
     "hash": "972c2ebec31b8d1e"
   },
   "/kaisetsu/tech-common-key-crypto": {
-    "date": "2026-12-30",
-    "hash": "9f96f90ba8f986ea"
+    "date": "2026-12-31",
+    "hash": "58419ff887d50643"
   },
   "/kaisetsu/tech-computer-core": {
-    "date": "2026-12-30",
-    "hash": "c0dbe9b492f9c9ec"
+    "date": "2026-12-31",
+    "hash": "ab42868677cf90a8"
   },
   "/kaisetsu/tech-computer-types": {
     "date": "2026-12-30",
     "hash": "ad59dd642a1ed193"
   },
   "/kaisetsu/tech-cyber-attacks": {
-    "date": "2026-12-30",
-    "hash": "1a0ef6f0c44c475a"
+    "date": "2026-12-31",
+    "hash": "eedb5c4e36ac69d6"
   },
   "/kaisetsu/tech-data-structure": {
     "date": "2026-12-29",
@@ -260,12 +260,12 @@
     "hash": "663b752e1812f421"
   },
   "/kaisetsu/tech-data-utilization": {
-    "date": "2026-12-29",
-    "hash": "158f9b70a0353886"
+    "date": "2026-12-31",
+    "hash": "68266030dee6a30d"
   },
   "/kaisetsu/tech-database-sql": {
-    "date": "2026-12-29",
-    "hash": "5e01c8cb7f1364c9"
+    "date": "2026-12-31",
+    "hash": "0a2ea3f07780232a"
   },
   "/kaisetsu/tech-digital-signature": {
     "date": "2026-12-30",
@@ -276,8 +276,8 @@
     "hash": "346b51ed45d45386"
   },
   "/kaisetsu/tech-encryption-hash": {
-    "date": "2026-12-30",
-    "hash": "fef0b3d60b36cffa"
+    "date": "2026-12-31",
+    "hash": "15c1065f8473946d"
   },
   "/kaisetsu/tech-file-system": {
     "date": "2026-12-29",
@@ -292,12 +292,12 @@
     "hash": "d0605af588db1689"
   },
   "/kaisetsu/tech-io-devices": {
-    "date": "2026-12-29",
-    "hash": "bc720feb4ba21e4a"
+    "date": "2026-12-31",
+    "hash": "ee3ad73754ca197f"
   },
   "/kaisetsu/tech-iot": {
-    "date": "2026-12-30",
-    "hash": "5d5a709280cd9107"
+    "date": "2026-12-31",
+    "hash": "d59b2f43bae4438f"
   },
   "/kaisetsu/tech-isms-risk": {
     "date": "2026-12-29",
@@ -308,24 +308,24 @@
     "hash": "3edfc031456c577a"
   },
   "/kaisetsu/tech-lan-wan": {
-    "date": "2026-12-30",
-    "hash": "116c88316e7c5d8c"
+    "date": "2026-12-31",
+    "hash": "73ba71072a6e76b4"
   },
   "/kaisetsu/tech-logic-operations": {
     "date": "2026-12-29",
     "hash": "27f81ca4b1c11958"
   },
   "/kaisetsu/tech-malware-phishing-ransomware": {
-    "date": "2026-12-30",
-    "hash": "b397100fcb322ae3"
+    "date": "2026-12-31",
+    "hash": "44bbf07740e80041"
   },
   "/kaisetsu/tech-multimedia-compression": {
     "date": "2026-12-29",
     "hash": "eaf829cfb54389be"
   },
   "/kaisetsu/tech-network-address": {
-    "date": "2026-12-30",
-    "hash": "5fe99abddf630d28"
+    "date": "2026-12-31",
+    "hash": "bdef65593ff60499"
   },
   "/kaisetsu/tech-network-devices": {
     "date": "2026-12-31",
@@ -336,8 +336,8 @@
     "hash": "0259efb7ee6e4940"
   },
   "/kaisetsu/tech-os-software-hardware": {
-    "date": "2026-12-30",
-    "hash": "9a17de0898bf6e52"
+    "date": "2026-12-31",
+    "hash": "f1851ff7a6592dbe"
   },
   "/kaisetsu/tech-parallel-systems": {
     "date": "2026-12-29",
@@ -384,12 +384,12 @@
     "hash": "8945d21c66a1439b"
   },
   "/kaisetsu/tech-web-internet-basics": {
-    "date": "2026-12-30",
-    "hash": "28563fa6edd10471"
+    "date": "2026-12-31",
+    "hash": "8c3f5d6d08bf29ae"
   },
   "/kaisetsu/tech-wireless-mobile": {
     "date": "2026-12-31",
-    "hash": "18d89fcccccdf697"
+    "hash": "632c5940e4c7a1a5"
   },
   "/kakomon/2022/1": {
     "date": "2026-12-26",

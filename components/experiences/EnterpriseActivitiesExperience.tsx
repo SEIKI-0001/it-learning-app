@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ExchangeMap, type Holder } from "./stakeholder/ExchangeMap";
 import styles from "./stakeholder/stakeholder.module.css";
 import { useReducedMotion } from "./scene/useReducedMotion";
+import { TermList } from "./diagram/TermList";
 import { Panel, SectionTitle } from "./ui";
 import { InlineIcon } from "@/components/ui/Pictogram";
 
@@ -213,18 +214,14 @@ function CsrSummary() {
       <p className="mt-2 text-sm leading-relaxed text-gray-600">
         会社は利益を出すだけでなく、<b className="text-gray-900">社会の一員としての責任</b>も果たします。これを<b className="text-gray-900">CSR</b>（Corporate Social Responsibility、企業の社会的責任）といいます。
       </p>
-      <dl className="mt-3 divide-y divide-gray-200 border-y border-gray-200 text-sm">
-        {[
-          ["環境", "省エネやリサイクルで、環境への負担を減らす"],
-          ["人", "人権を守り、だれもが働きやすい職場にする"],
-          ["社会", "法令を守り、情報を正直に公開し、地域に協力する"],
-        ].map(([k, v]) => (
-          <div key={k} className="grid grid-cols-[3.5rem_1fr] gap-2 py-2.5">
-            <dt className="font-bold text-gray-900">{k}</dt>
-            <dd className="text-gray-700">{v}</dd>
-          </div>
-        ))}
-      </dl>
+      <TermList
+        className="mt-3 border-y border-gray-200"
+        items={[
+          { t: "環境", icon: "sprout", d: "省エネやリサイクルで、環境への負担を減らす" },
+          { t: "人", icon: "users", d: "人権を守り、だれもが働きやすい職場にする" },
+          { t: "社会", icon: "handshake", d: "法令を守り、情報を正直に公開し、地域に協力する" },
+        ]}
+      />
       <div className="mt-3 rounded-xl bg-sky-50 px-4 py-3 text-sm leading-relaxed text-sky-900 ring-1 ring-sky-200">
         <InlineIcon name="flag" />ステークホルダの信頼があるから、会社は続けられます。利益とCSRは<b>どちらか一方ではなく、両立させる</b>ものです。
       </div>
