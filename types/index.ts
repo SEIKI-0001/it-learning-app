@@ -16,14 +16,8 @@ export type ChoiceKey = "A" | "B" | "C" | "D";
 // ユーザープロフィール(オンボーディングで取得 → AIプランナーへ渡す)
 // ---------------------------------------------------------------------------
 
-/** 学習スタイルの希望 */
+/** 学習スタイルの希望（2026-12に質問をやめた。以前の回答を読み書きするためだけに残す） */
 export type StudyStyle = "balanced" | "weakness" | "rush";
-
-export const STUDY_STYLE_LABELS: Record<StudyStyle, string> = {
-  balanced: "3分野をバランスよく",
-  weakness: "苦手分野を優先",
-  rush: "試験日まで一気に",
-};
 
 export type UserProfile = {
   // --- 旧版からの互換フィールド ---
@@ -31,7 +25,7 @@ export type UserProfile = {
   dailyMinutes: string; // 旧: 1日の目安(分)を表す文字列。互換のため保持。
   /** "decided" | "undecided" | "provisional"（未定を選んだ人の仮の試験日。lib/examDateChoice.ts）。 */
   examPlan: string;
-  confidence: number; // 現在の理解度(0〜5)
+  confidence?: number; // 現在の理解度の自己評価(0〜5)。2026-12に質問をやめた。以前の回答だけが残る。
 
   // --- ITパスポート学習コーチの新フィールド ---
   examDate?: string; // 試験予定日(ISO "YYYY-MM-DD")。未定なら undefined。
@@ -39,7 +33,7 @@ export type UserProfile = {
   weekdayMinutes?: number; // 平日の学習可能時間(分)
   holidayMinutes?: number; // 休日の学習可能時間(分)
   weakFields?: TopicField[]; // 苦手分野(3分野から複数可)
-  studyStyle?: StudyStyle; // 学習スタイルの希望
+  studyStyle?: StudyStyle; // 学習スタイルの希望。2026-12に質問をやめた。以前の回答だけが残る。
   /**
    * 新規学習の順番の希望。"book" = 参考書の章・節の順。未設定は従来どおりアプリ順。
    * 実際に使うモードは lib/studyContext の resolveStudyContext が決める（希望と実効は別）。

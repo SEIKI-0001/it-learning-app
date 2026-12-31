@@ -12,8 +12,7 @@ test("a new learner can complete onboarding and open today's learning", async ({
   for (const heading of [
     "試験はいつ受けますか？",
     "1日にどれくらい勉強できますか？",
-    "今のITの知識はどのくらいですか？",
-    "どう進めたいですか？",
+    "苦手・不安な分野はありますか？",
     "使っている参考書はありますか？",
   ]) {
     await page.getByRole("button", { name: "次へ" }).click();
