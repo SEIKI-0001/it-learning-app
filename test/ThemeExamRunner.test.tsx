@@ -356,6 +356,44 @@ describe("ThemeExamRunner exposure integration", () => {
     expect(screen.getByText("章の学習完了")).toBeInTheDocument();
   });
 
+  it("labels choices by their shown position and explains with the same labels", async () => {
+    // Math.random が 0 のとき、並びは B・C・D・A になる（正答 A は4番目）。
+    const random = vi.spyOn(Math, "random").mockReturnValue(0);
+    render(
+      <ThemeExamRunner
+        examId="theme-exam-network"
+        themeSlug="network"
+        themeTitle="ネットワーク"
+        passRate={60}
+        questions={[{
+          ...question,
+          topicId: "tech-http-https",
+          topicTitle: "HTTPとHTTPS",
+          choices: [
+            { key: "A", text: "正しい選択肢" },
+            { key: "B", text: "誤った選択肢" },
+            { key: "C", text: "別の仕組み" },
+            { key: "D", text: "もう一つの仕組み" },
+          ],
+          explanation: "Bは説明が逆で、CとDは別の仕組み。",
+        }]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "試験を始める" }));
+    const wrong = await screen.findByRole("button", { name: /誤った選択肢/ });
+    const shown = [...wrong.closest("ul")!.querySelectorAll("button")].map((b) => b.textContent);
+    expect(shown).toEqual(["ア誤った選択肢", "イ別の仕組み", "ウもう一つの仕組み", "エ正しい選択肢"]);
+
+    fireEvent.click(wrong);
+    fireEvent.click(screen.getByRole("button", { name: "採点する" }));
+
+    expect(await screen.findByText("「ア」は説明が逆で、「イ」と「ウ」は別の仕組み。")).toBeInTheDocument();
+    expect(screen.getByText("正しい選択肢").closest("li")).toHaveTextContent("エ正しい選択肢正答");
+    expect(screen.getByText("誤った選択肢").closest("li")).toHaveTextContent("ア誤った選択肢あなたの回答");
+    random.mockRestore();
+  });
+
   it("states the pass line and the remaining questions when the exam is not passed", async () => {
     render(
       <ThemeExamRunner

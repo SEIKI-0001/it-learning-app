@@ -28,6 +28,7 @@ import type { MochitQuestionContext } from "@/lib/mochitAi/types";
 import { QuestionTimer } from "@/lib/questionTimer";
 import { XP_PER_COMBO } from "@/lib/study";
 import { formatJapaneseExamYear } from "@/lib/pastExam/yearLabel";
+import { relabelChoiceReferences } from "@/lib/questionBank/choiceReferences";
 
 const KEYS: ChoiceKey[] = ["A", "B", "C", "D"];
 
@@ -85,6 +86,21 @@ function prepareChoices(q: CheckQuestion): Shuffled {
   return q.shuffleChoices === false ? keepOrder(q) : shuffle(q);
 }
 
+/**
+ * 解説文の選択肢記号を、並び替え後の画面の記号に合わせる。
+ *
+ * 対象は問題バンクの問題（origin を持つもの）だけ。トピックの確認問題や単語の解説は
+ * 選択肢を記号で指さず、出てくる「B」は受信者Bのような名前なので触らない。
+ */
+function toShownLabels(q: CheckQuestion, sh: Shuffled, text: string): string {
+  if (q.origin === undefined) return text;
+  return relabelChoiceReferences(
+    q,
+    text,
+    (sourceKey) => sh.choices.find((c) => c.sourceKey === sourceKey)?.key ?? sourceKey,
+  );
+}
+
 /** 回答後の問題を、画面に出ている順・記号のままモチット相談へ渡す形にする。 */
 function mochitQuestionContext(
   q: CheckQuestion,
@@ -102,8 +118,10 @@ function mochitQuestionContext(
     choices: sh.choices.map((c) => ({ label: c.key, text: c.text })),
     correctLabel: sh.correct,
     selectedLabel: selected,
-    explanation: q.explanation,
-    ...(selectedExplanation ? { selectedChoiceExplanation: selectedExplanation } : {}),
+    explanation: toShownLabels(q, sh, q.explanation),
+    ...(selectedExplanation
+      ? { selectedChoiceExplanation: toShownLabels(q, sh, selectedExplanation) }
+      : {}),
     ...(q.official ? { sourceLabel: `${formatJapaneseExamYear(q.official.year)} 公開問題 問${q.official.questionNumber}` } : {}),
   };
 }
@@ -485,11 +503,11 @@ export default function TopicQuiz({
                   )}
                 </div>
                 <p className="mt-1.5 text-sm leading-relaxed text-gray-700">
-                  {q.explanation}
+                  {toShownLabels(q, sh, q.explanation)}
                 </p>
                 {selectedChoiceExplanation && (
                   <p className="mt-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm leading-relaxed text-rose-800">
-                    選んだ選択肢が違う理由：{selectedChoiceExplanation}
+                    選んだ選択肢が違う理由：{toShownLabels(q, sh, selectedChoiceExplanation)}
                   </p>
                 )}
                 {askMochit && currentMochitContext && <AskMochitButton context={currentMochitContext} className="mt-3" />}

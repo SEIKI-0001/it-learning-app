@@ -22,6 +22,34 @@ const singleQuestion = {
 afterEach(cleanup);
 
 describe("TopicQuiz", () => {
+  it("rewrites choice letters in the explanation to the shown order for bank questions", () => {
+    // Math.random が 0 のとき、並びは B・C・D・A になる（正答 A は画面の D）。
+    const random = vi.spyOn(Math, "random").mockReturnValue(0);
+    const explanation = "Bは説明が逆で、CとDは別の仕組み。";
+    const bankQuestion = {
+      ...singleQuestion,
+      origin: "app_original" as const,
+      explanation,
+      choiceExplanations: { B: "Cと入れ替わっている。" },
+    };
+    const { unmount } = render(
+      <TopicQuiz topicId="topic-1" onComplete={vi.fn()} questions={[bankQuestion]} />,
+    );
+    fireEvent.click(screen.getByText("不正解の答え").closest("button")!);
+    expect(screen.getByText("正解は「D」")).toBeInTheDocument();
+    expect(screen.getByText("Aは説明が逆で、BとCは別の仕組み。")).toBeInTheDocument();
+    expect(screen.getByText(/選んだ選択肢が違う理由：Bと入れ替わっている。/)).toBeInTheDocument();
+    unmount();
+
+    // トピックの確認問題（origin なし）の「B」は受信者Bのような名前なので、そのまま出す。
+    render(
+      <TopicQuiz topicId="topic-1" onComplete={vi.fn()} questions={[{ ...singleQuestion, explanation }]} />,
+    );
+    fireEvent.click(screen.getByText("不正解の答え").closest("button")!);
+    expect(screen.getByText(explanation)).toBeInTheDocument();
+    random.mockRestore();
+  });
+
   it("emits correct once immediately after a correct answer", () => {
     const events: string[] = [];
     const unsubscribe = subscribeMochitEvent((signal) =>
