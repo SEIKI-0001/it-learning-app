@@ -8,6 +8,7 @@
 
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -271,7 +272,8 @@ export default function MochitConsultSheet({ displayName }: { displayName: strin
     listRef.current?.scrollTo?.({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [entries.length, sending, failure]);
 
-  useEffect(() => {
+  // 返事が見えた瞬間に閉じても最新の会話で記録できるよう、描画と同時に差し替える（useEffect では一瞬遅れる）
+  useLayoutEffect(() => {
     if (!store.open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
