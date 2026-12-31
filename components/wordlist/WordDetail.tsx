@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { WordlistEntry } from "@/types/wordlist";
 import { getWordByAcronym } from "@/lib/wordlist";
 import Icon from "@/components/ui/Icon";
+import { Exam2027Notice } from "@/components/ui/Exam2027";
 
 // 英略語1語の詳細表示（表示のみ）。
 // 「一言意味」「試験キーワード」「似た語との違い」を特に目立つUIにする。
@@ -10,6 +11,8 @@ import Icon from "@/components/ui/Icon";
 export default function WordDetail({ entry }: { entry: WordlistEntry }) {
   return (
     <div className="space-y-5">
+      <Exam2027Notice id={entry.id} />
+
       {/* 英単語分解 */}
       <section className="rounded-xl border border-gray-200 bg-white p-4">
         <h2 className="text-sm font-semibold text-gray-900">英単語の分解</h2>

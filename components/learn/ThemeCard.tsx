@@ -7,6 +7,7 @@
 
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
+import { Exam2027Badge } from "@/components/ui/Exam2027";
 import LessonStateBadge from "@/components/quest/LessonStateBadge";
 import type { LessonMasterState } from "@/lib/lessonState";
 import {
@@ -196,6 +197,7 @@ export default function ThemeCard({
                               <span className="mt-0.5 block text-xs text-gray-500">
                                 目安 {lesson.estimatedMinutes}分・{status.label}
                               </span>
+                              <Exam2027Badge id={lesson.id} className="mt-1" />
                             </span>
                             <Icon name="chevron-right" className="h-4 w-4 text-gray-300" />
                           </Link>

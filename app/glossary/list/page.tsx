@@ -16,6 +16,7 @@ import {
 } from "@/lib/wordlistProgress";
 import { STATUS_META, CATEGORY_BADGE } from "@/components/wordlist/ui";
 import PageHeader from "@/components/ui/PageHeader";
+import { Exam2027Badge } from "@/components/ui/Exam2027";
 
 // 単語一覧。wordlist の全単語をカード表示し、カテゴリと習得状態で絞り込む。
 
@@ -125,6 +126,7 @@ export default function WordlistListPage() {
                       {w.japanese}
                     </p>
                     <p className="truncate text-xs text-gray-500">{w.oneLine}</p>
+                    <Exam2027Badge id={w.id} className="mt-1" />
                   </div>
                   <span
                     className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${STATUS_META[st].badge}`}

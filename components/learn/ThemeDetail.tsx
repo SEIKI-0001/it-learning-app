@@ -17,6 +17,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import PageActions from "@/components/ui/PageActions";
 import { buttonClass } from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
+import { Exam2027Badge } from "@/components/ui/Exam2027";
 
 const STATUS = {
   not_started: { symbol: "○", label: "未着手", className: "text-gray-400" },
@@ -97,6 +98,7 @@ export default function ThemeDetail({ themeSlug }: { themeSlug: string }) {
                           <span className="min-w-0 flex-1">
                             <span className="block text-sm font-medium text-gray-800">{lesson.title}</span>
                             <span className="mt-0.5 block text-xs text-gray-500">目安 {lesson.estimatedMinutes}分・{status.label}</span>
+                            <Exam2027Badge id={lesson.id} className="mt-1" />
                           </span>
                           <span aria-hidden className="text-gray-300">›</span>
                         </Link>

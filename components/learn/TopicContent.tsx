@@ -14,6 +14,7 @@ import { PointsPanel } from "@/components/experiences/diagram/DiagramParts";
 import { ExperienceSlideDeck } from "@/components/experiences/ui";
 import { topicTakeaways } from "@/data/topics/takeaways";
 import Icon, { type IconName } from "@/components/ui/Icon";
+import { Exam2027Notice } from "@/components/ui/Exam2027";
 
 export function buildExplanationSlides(topic: Topic, quizHref?: string): ExplanationSlide[] {
   const processDemo = topic.processDemo;
@@ -132,6 +133,8 @@ export default function TopicContent({
 
   return (
     <div className="space-y-8">
+      <Exam2027Notice id={topic.id} />
+
       {/* 導入: 用語説明の前に「なぜこの概念が必要か」を問いかけて引き込む。
           見た目は解説パネル冒頭（experiences/ui の Panel + SectionTitle + 説明文）に揃える。 */}
       {topic.hookQuestion && (
