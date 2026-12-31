@@ -133,9 +133,27 @@ export type IconName =
   | "ambulance"
   | "microscope"
   | "grid"
-  | "sparkle";
+  | "sparkle"
+  | "eye-off" // 見えなくする・知らせない
+  | "satellite"; // 測位衛星
 
 const PATHS: Record<IconName, React.ReactNode> = {
+  "eye-off": (
+    <>
+      <path d="M10 6.2A9.8 9.8 0 0 1 12 6c5 0 8.5 4 9.5 6a14 14 0 0 1-2.6 3.4" />
+      <path d="M6.3 7.7A14 14 0 0 0 2.5 12c1 2 4.5 6 9.5 6a9.5 9.5 0 0 0 4.2-1" />
+      <path d="M10 10a2.8 2.8 0 0 0 4 4" />
+      <path d="m4 4 16 16" />
+    </>
+  ),
+  satellite: (
+    <>
+      <path d="m9.5 11 3.5-3.5 3.5 3.5L13 14.5z" />
+      <path d="M11 9.5 7 5.5 3.5 9l4 4" />
+      <path d="m15 12.5 4 4 3-3.5-4-4" />
+      <path d="M9 15.5a4 4 0 0 1 0 5M5 16.5a2.5 2.5 0 0 1 0 3.5" />
+    </>
+  ),
   "book-open": (
     <>
       <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" />

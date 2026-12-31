@@ -2,6 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { Panel, SectionTitle } from "../ui";
+import { TermList } from "../diagram/TermList";
+import { InlineIcon } from "@/components/ui/Pictogram";
+import type { IconName } from "@/components/ui/Icon";
 
 // 認証の解説で、過去問の出題に合わせて足した4枚。
 // 文言は公式過去問（令和4〜8年度）の問題文・正答の言い回しにそろえている。
@@ -27,6 +30,7 @@ const FACTOR_TONE: Record<Factor, string> = {
   所持: "bg-sky-100 text-sky-900",
   生体: "bg-emerald-100 text-emerald-900",
 };
+const FACTOR_ICON: Record<Factor, IconName> = { 知識: "lightbulb", 所持: "smartphone", 生体: "fingerprint" };
 const EXAMPLES: { t: string; f: Factor }[] = [
   { t: "パスワード・PIN（暗証番号）", f: "知識" },
   { t: "本人しか知らない秘密の質問の答え", f: "知識" },
@@ -48,7 +52,10 @@ export function FactorSortPanel({ step }: { step: number }) {
       <ul className="mt-3 space-y-1" data-testid="factor-examples">
         {EXAMPLES.map((e) => (
           <li key={e.t} className="flex items-center gap-2 text-[13px] text-gray-800" data-factor={e.f}>
-            <span className={`w-10 flex-none rounded px-1 text-center text-[11px] font-bold ${FACTOR_TONE[e.f]}`}>{e.f}</span>
+            <span className={`w-[3.75rem] flex-none rounded px-1 py-0.5 text-center text-[11px] font-bold ${FACTOR_TONE[e.f]}`}>
+              <InlineIcon name={FACTOR_ICON[e.f]} />
+              {e.f}
+            </span>
             {e.t}
           </li>
         ))}
@@ -63,7 +70,10 @@ export function FactorSortPanel({ step }: { step: number }) {
             { add: "カメラで顔を照合する", f: "生体" as Factor, ok: true },
           ].map((r) => (
             <li key={r.add} className="flex items-center gap-2" data-ok={r.ok}>
-              <span className={`w-10 flex-none rounded px-1 text-center text-[11px] font-bold ${FACTOR_TONE[r.f]}`}>{r.f}</span>
+              <span className={`w-[3.75rem] flex-none rounded px-1 py-0.5 text-center text-[11px] font-bold ${FACTOR_TONE[r.f]}`}>
+                <InlineIcon name={FACTOR_ICON[r.f]} />
+                {r.f}
+              </span>
               <span className="flex-1 text-gray-800">{r.add}</span>
               <b className={r.ok ? "text-emerald-700" : "text-rose-600"}>{r.ok ? "なる" : "ならない"}</b>
             </li>
@@ -148,34 +158,27 @@ export function BiometricRatePanel({ step }: { step: number }) {
 }
 
 // ⑥ 認証のしくみの言葉 -------------------------------------------------------------------
-const TERMS: { t: string; d: ReactNode }[] = [
-  { t: "リスクベース認証", d: <>いつもと違うPCや場所からのログインなど、<b>危険が高いときだけ</b>秘密の質問などで追加の認証をする</> },
-  { t: "チャレンジ​レスポンス認証", d: <>サーバが毎回違う値（チャレンジ）を送り、利用者はパスワードと組み合わせて計算した値を返す。<b>パスワードそのものは流さない</b></> },
-  { t: "シングルサインオン", d: "1回の認証で、複数のサーバやアプリケーションにログインできる" },
-  { t: "CAPTCHA", d: <>ゆがんだ文字の画像などを読ませ、<b>人間かプログラムか</b>を見分ける。バイオメトリクス認証ではない</> },
-  { t: "マトリクス認証", d: "表の中の位置を覚えておき、その位置に並ぶ数字や文字を入力する" },
-  { t: "PIN", d: "本人確認に使う、数字だけの暗証番号" },
+const TERMS: { t: string; icon: IconName; d: ReactNode }[] = [
+  { t: "リスクベース認証", icon: "alert", d: <>いつもと違うPCや場所からのログインなど、<b>危険が高いときだけ</b>秘密の質問などで追加の認証をする</> },
+  { t: "チャレンジ​レスポンス認証", icon: "message", d: <>サーバが毎回違う値（チャレンジ）を送り、利用者はパスワードと組み合わせて計算した値を返す。<b>パスワードそのものは流さない</b></> },
+  { t: "シングルサインオン", icon: "key", d: "1回の認証で、複数のサーバやアプリケーションにログインできる" },
+  { t: "CAPTCHA", icon: "bot", d: <>ゆがんだ文字の画像などを読ませ、<b>人間かプログラムか</b>を見分ける。バイオメトリクス認証ではない</> },
+  { t: "マトリクス認証", icon: "grid", d: "表の中の位置を覚えておき、その位置に並ぶ数字や文字を入力する" },
+  { t: "PIN", icon: "lock", d: "本人確認に使う、数字だけの暗証番号" },
 ];
 
 export function AuthTermsPanel({ step }: { step: number }) {
   return (
     <Panel>
       <SectionTitle step={step}>認証のしくみの言葉</SectionTitle>
-      <dl className="mt-3 space-y-1.5" data-testid="auth-terms">
-        {TERMS.map((x) => (
-          <div key={x.t} className="grid grid-cols-[8.25rem_1fr] items-baseline gap-2 text-[12.5px] leading-snug" data-term={x.t}>
-            <dt className="font-bold text-gray-900">{x.t}</dt>
-            <dd className="text-gray-700">{x.d}</dd>
-          </div>
-        ))}
-      </dl>
+      <TermList testId="auth-terms" items={TERMS} />
 
       <div className="mt-4 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200" data-testid="riskbased-not">
         <p className="text-[13px] font-bold text-gray-900">リスクベース認証と取り違えやすい対策</p>
         <ul className="mt-1 space-y-0.5 text-[12px] leading-snug text-gray-700">
-          <li>・操作がないので自動でログアウト → <b className="text-gray-900">セッションの時間切れ</b></li>
-          <li>・パスワードを何回も間違えたのでロック → <b className="text-gray-900">アカウントロック</b></li>
-          <li>・長く変えていないパスワードの変更を促す → <b className="text-gray-900">パスワードの管理</b></li>
+          <li><InlineIcon name="clock" />操作がないので自動でログアウト → <b className="text-gray-900">セッションの時間切れ</b></li>
+          <li><InlineIcon name="lock" />パスワードを何回も間違えたのでロック → <b className="text-gray-900">アカウントロック</b></li>
+          <li><InlineIcon name="rotate" />長く変えていないパスワードの変更を促す → <b className="text-gray-900">パスワードの管理</b></li>
         </ul>
       </div>
       <Takeaway>

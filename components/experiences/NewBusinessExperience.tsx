@@ -2,6 +2,7 @@
 
 import { Box, Caption, Lead, PointsPanel } from "./diagram/DiagramParts";
 import { Panel, SectionTitle } from "./ui";
+import Icon, { type IconName } from "@/components/ui/Icon";
 import { InlineIcon } from "@/components/ui/Pictogram";
 
 // 「新事業の進め方（デザイン思考・リーンスタートアップ）」。
@@ -44,12 +45,12 @@ export default function NewBusinessExperience() {
 // ① デザイン思考
 // ---------------------------------------------------------------------------
 
-const DT_STEPS = [
-  { name: "共感", ex: "昼休みの会社員を観察。「買いに行く時間がもったいない」と聞く" },
-  { name: "問題定義", ex: "本当の困りごとは「並ぶ時間」だと決める" },
-  { name: "アイデア", ex: "職場に届ける・予約して受け取るだけ…など案を出す" },
-  { name: "試作", ex: "紙のチラシと予約フォームだけ作る" },
-  { name: "テスト", ex: "10人に使ってもらい、感想を聞いて直す" },
+const DT_STEPS: { name: string; icon: IconName; ex: string }[] = [
+  { name: "共感", icon: "heart", ex: "昼休みの会社員を観察。「買いに行く時間がもったいない」と聞く" },
+  { name: "問題定義", icon: "target", ex: "本当の困りごとは「並ぶ時間」だと決める" },
+  { name: "アイデア", icon: "lightbulb", ex: "職場に届ける・予約して受け取るだけ…など案を出す" },
+  { name: "試作", icon: "pen", ex: "紙のチラシと予約フォームだけ作る" },
+  { name: "テスト", icon: "users", ex: "10人に使ってもらい、感想を聞いて直す" },
 ];
 
 function DesignThinkingPanel() {
@@ -62,8 +63,11 @@ function DesignThinkingPanel() {
       <ol className="mt-3 space-y-1.5" data-testid="nb-design-thinking">
         {DT_STEPS.map((s, i) => (
           <li key={s.name} className="flex items-stretch gap-2">
-            <span className={`grid w-20 flex-none place-items-center rounded-lg py-1.5 text-[13px] font-bold ${i === 0 ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-900 ring-1 ring-brand-200"}`}>
-              {i + 1}. {s.name}
+            <span className={`flex w-24 flex-none flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[13px] font-bold ${i === 0 ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-900 ring-1 ring-brand-200"}`}>
+              <Icon name={s.icon} className="h-5 w-5" />
+              <span>
+                {i + 1}. {s.name}
+              </span>
             </span>
             <span className="flex flex-1 items-center rounded-lg bg-white px-2.5 py-1.5 text-[12px] leading-snug text-gray-700 ring-1 ring-gray-200">{s.ex}</span>
           </li>

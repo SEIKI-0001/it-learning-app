@@ -8,6 +8,8 @@ import { BigPicture, ExampleDivider } from "./aiml/BigPicture";
 import { Takeaway, Term } from "./aiml/parts";
 import { MlPractice, Phrases, TermMap } from "./aiml/TermSlides";
 import { Panel, SectionTitle } from "./ui";
+import type { IconName } from "@/components/ui/Icon";
+import { Pictogram } from "@/components/ui/Pictogram";
 
 // ============================================================================
 // 「AIと機械学習」専用の体験。全体 → 3分類 → 各分類の詳細 → 用語 の順に降りていく。
@@ -19,6 +21,7 @@ import { Panel, SectionTitle } from "./ui";
 // ============================================================================
 
 type TypeCard = {
+  icon: IconName;
   name: string;
   give: string;
   visual: ReactNode;
@@ -29,10 +32,11 @@ type TypeCard = {
 const TYPES: TypeCard[] = [
   {
     name: "教師あり学習",
+    icon: "book-open",
     give: "データ ＋ 正解",
     visual: (
       <>
-        <span className="text-[10px] font-bold text-brand-700">● 犬</span> <span className="text-[10px] font-bold text-brand-700">▲ 猫</span>
+        <span className="text-[14px] font-bold text-brand-700">● 犬</span> <span className="ml-3 text-[14px] font-bold text-brand-700">▲ 猫</span>
       </>
     ),
     can: "分類・回帰（正解を当てる）",
@@ -40,6 +44,7 @@ const TYPES: TypeCard[] = [
   },
   {
     name: "教師なし学習",
+    icon: "puzzle",
     give: "データだけ",
     visual: (
       <>
@@ -51,6 +56,7 @@ const TYPES: TypeCard[] = [
   },
   {
     name: "強化学習",
+    icon: "award",
     give: "行動した結果の報酬",
     visual: (
       <>
@@ -72,7 +78,10 @@ function ThreeTypes() {
       <div className="mt-3 grid gap-2 sm:grid-cols-3" data-testid="ml-types">
         {TYPES.map((t) => (
           <div key={t.name} className="rounded-xl p-3 ring-1 ring-gray-200">
-            <div className="text-[15px] font-bold text-gray-900">{t.name}</div>
+            <div className="flex items-center gap-2 text-[15px] font-bold text-gray-900">
+              <Pictogram name={t.icon} />
+              {t.name}
+            </div>
             <div className="mt-1.5 rounded-lg bg-brand-50 px-2 py-1 text-[13px] font-bold text-brand-800 ring-1 ring-brand-200">渡す：{t.give}</div>
             <div className="mt-2 text-center text-xl leading-none" aria-hidden>
               {t.visual}

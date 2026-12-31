@@ -560,10 +560,10 @@ export default function ComputerCoreExperience() {
           というのが最大の見分けポイント（試験で頻出）。
         </p>
         <div className="mt-3 overflow-hidden rounded-xl ring-1 ring-gray-300">
-          <table className="w-full text-sm">
+          <table className="w-full table-fixed text-sm [overflow-wrap:anywhere] [word-break:auto-phrase]">
             <thead>
               <tr className="bg-gray-100 text-gray-700">
-                <th className="px-3 py-2 text-left font-bold"> </th>
+                <th className="w-24 px-3 py-2 text-left font-bold"> </th>
                 <th className="px-3 py-2 text-center font-bold">メモリ</th>
                 <th className="px-3 py-2 text-center font-bold">ストレージ</th>
               </tr>
@@ -572,8 +572,8 @@ export default function ComputerCoreExperience() {
               {rows.map((r, i) => (
                 <tr key={r.k} className={i % 2 ? "bg-gray-50" : "bg-white"}>
                   <td className="px-3 py-2 font-bold text-gray-700">{r.k}</td>
-                  <td className="px-3 py-2 text-center text-gray-700">{r.m}</td>
-                  <td className="px-3 py-2 text-center text-gray-700">{r.s}</td>
+                  <td className="px-2 py-2 text-center text-gray-700">{r.m}</td>
+                  <td className="px-2 py-2 text-center text-gray-700">{r.s}</td>
                 </tr>
               ))}
             </tbody>

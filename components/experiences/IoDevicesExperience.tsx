@@ -17,6 +17,8 @@ import {
 } from "./hardware/HwIcons";
 import { PrintStorePanel, ReadTouchPanel } from "./hardware/IoExamPanels";
 import { Panel, SectionTitle } from "./ui";
+import type { IconName } from "@/components/ui/Icon";
+import { Pictogram } from "@/components/ui/Pictogram";
 
 // 「入出力装置と各種デバイス」。
 //   ① 人・現実世界 → 入力装置 → コンピュータ → 出力装置 → 人 の一方向の流れ（スマホは縦、PCは横）
@@ -118,11 +120,11 @@ function FlowPanel() {
   );
 }
 
-const INTERFACES = [
-  { name: "USB", wire: "有線", carry: "周辺機器のデータ・給電", ex: "マウス・USBメモリ・充電" },
-  { name: "HDMI", wire: "有線", carry: "映像と音声", ex: "PC → ディスプレイ・テレビ" },
-  { name: "Bluetooth", wire: "無線", carry: "近距離（数m〜10m程度）", ex: "ワイヤレスイヤホン・キーボード" },
-  { name: "NFC", wire: "無線", carry: "ごく近距離（数cm）＝かざす", ex: "交通系ICカード・タッチ決済" },
+const INTERFACES: { name: string; icon: IconName; wire: string; carry: string; ex: string }[] = [
+  { name: "USB", icon: "plug", wire: "有線", carry: "周辺機器のデータ・給電", ex: "マウス・USBメモリ・充電" },
+  { name: "HDMI", icon: "monitor", wire: "有線", carry: "映像と音声", ex: "PC → ディスプレイ・テレビ" },
+  { name: "Bluetooth", icon: "headphones", wire: "無線", carry: "近距離（数m〜10m程度）", ex: "ワイヤレスイヤホン・キーボード" },
+  { name: "NFC", icon: "smartphone", wire: "無線", carry: "ごく近距離（数cm）＝かざす", ex: "交通系ICカード・タッチ決済" },
 ];
 
 function InterfacePanel() {
@@ -131,10 +133,11 @@ function InterfacePanel() {
       <SectionTitle step={2}>機器をつなぐ規格は「有線か無線か」と「何を運ぶか」で見分ける</SectionTitle>
       <ul className="mt-4 space-y-2" data-testid="io-interfaces">
         {INTERFACES.map((it) => (
-          <li key={it.name} className="grid grid-cols-[5.5rem_1fr] items-baseline gap-x-2 border-b border-gray-100 pb-2 last:border-0">
-            <p className="text-base font-bold text-gray-900">
+          <li key={it.name} className="grid grid-cols-[2.25rem_5.25rem_1fr] items-center gap-x-2 border-b border-gray-100 pb-2 last:border-0">
+            <Pictogram name={it.icon} />
+            <p className="text-base font-bold leading-snug text-gray-900">
               {it.name}
-              <span className="ml-1 block text-[11px] font-bold text-gray-500">{it.wire}</span>
+              <span className="block text-[11px] font-bold text-gray-500">{it.wire}</span>
             </p>
             <div>
               <p className="text-[15px] font-bold leading-snug text-gray-800">{it.carry}</p>
