@@ -52,17 +52,17 @@ describe("calculateExamReadinessDraft", () => {
     [61, 60],
     [91, 90],
   ])(
-    "uses eligible unanswered-session completion for the %i-day freshness boundary",
+    "uses an eligible session whose answers were not recorded for the %i-day freshness boundary",
     (_transitionDay, elapsedDays) => {
       const completedAt = new Date(REFERENCE_TIME.getTime() - elapsedDays * DAY_MS).toISOString();
       const result = calculate(makeEvidence({
         assessmentSessions: [makeSession(0, {
           completedAt,
-          answeredCount: 0,
+          answeredCount: 1,
           correctCount: 0,
           firstCount: 0,
           seenCount: 0,
-          unknownCount: 0,
+          unknownCount: 1,
         })],
       }));
 

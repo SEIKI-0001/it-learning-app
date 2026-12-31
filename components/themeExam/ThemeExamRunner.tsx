@@ -204,6 +204,7 @@ export default function ThemeExamRunner({
   const [assessmentMode, setAssessmentMode] = useState<AssessmentMode>("authenticated");
   const [submitting, setSubmitting] = useState(false);
   const [completionFrozen, setCompletionFrozen] = useState(false);
+  const [confirmingUnanswered, setConfirmingUnanswered] = useState(false);
   const [persistenceError, setPersistenceError] = useState<string | null>(null);
   const [pendingFinalization, setPendingFinalization] = useState<ThemePendingFinalization | null>(null);
 
@@ -225,6 +226,7 @@ export default function ThemeExamRunner({
 
   const current = questions[index];
   const answeredCount = Object.values(answers).filter((v) => v !== null).length;
+  const unansweredCount = questions.length - answeredCount;
 
   /** 現在の問題に費やした時間を積み上げてから、次の問題へ移る。 */
   const commitElapsed = useCallback(() => {
@@ -263,6 +265,7 @@ export default function ThemeExamRunner({
 
   const move = (to: number) => {
     commitElapsed();
+    setConfirmingUnanswered(false);
     setIndex(Math.min(Math.max(to, 0), questions.length - 1));
   };
 
@@ -458,6 +461,7 @@ export default function ThemeExamRunner({
 
   const retry = () => {
     submittedRef.current = false;
+    setConfirmingUnanswered(false);
     setAnswers({});
     setIndex(0);
     setResult(null);
@@ -639,7 +643,12 @@ export default function ThemeExamRunner({
           {isLast ? (
             <button
               type="button"
-              onClick={() => void finish()}
+              onClick={() => {
+                // 押し間違いで白紙のまま採点しないよう、未回答があるときだけ確かめる。
+                if (unansweredCount > 0 && pendingFinalizationRef.current === null) {
+                  setConfirmingUnanswered(true);
+                } else void finish();
+              }}
               disabled={submitting}
               className={buttonClass("primary", "md", "flex-1")}
             >
@@ -657,11 +666,36 @@ export default function ThemeExamRunner({
           )}
         </div>
 
-        {answeredCount < questions.length && (
+        {unansweredCount > 0 && (confirmingUnanswered && isLast && !submitting && !completionFrozen ? (
+          <Card as="section" className="p-4">
+            <p role="alert" className="text-sm font-semibold text-gray-900">
+              未回答が{unansweredCount}問あります。このまま採点しますか？
+            </p>
+            <p className="mt-1 text-xs text-gray-600">
+              未回答は、点数では不正解になります（習熟度や復習には入りません）。
+            </p>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => move(questions.findIndex((q) => !answers[q.questionNumber]))}
+                className={buttonClass("primary", "md", "flex-1")}
+              >
+                未回答の問題に戻る
+              </button>
+              <button
+                type="button"
+                onClick={() => void finish()}
+                className={buttonClass("secondary", "md", "flex-1")}
+              >
+                このまま採点する
+              </button>
+            </div>
+          </Card>
+        ) : (
           <p className="text-center text-xs text-gray-500">
-            未回答が{questions.length - answeredCount}問あります。最後の問題から採点できます。
+            未回答が{unansweredCount}問あります。最後の問題から採点できます。
           </p>
-        )}
+        ))}
       </div>
     );
   }
