@@ -1,4 +1,4 @@
-Network office / Wireless cafe
+Network office / Wireless cafe / Cyber office / IoT home / Mobile street / E-commerce town
 Head and hand geometry derived from MakeHuman base.obj. Iris texture and cropped face and hand textures adapted from MakeHuman CC0 system assets. Hair cards, strand maps, lashes, brows, clothing and shoes generated locally.
 Data Collection AB, Joel Palmius, Jonas Hauquier and MakeHuman contributors.
 https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj
