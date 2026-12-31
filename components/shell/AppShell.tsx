@@ -80,22 +80,39 @@ function SectionLinks({
   onNavigate?: () => void;
 }) {
   return (
-    <ul>
-      {section.links.map((link) => (
-        <li key={link.href}>
-          <Link
-            href={link.href}
-            className={s.columnLink}
-            aria-current={link.href === location.link.href ? "page" : undefined}
-            onClick={onNavigate}
-          >
-            <Icon name={link.icon} className={s.menuIcon} />
-            <span className={s.columnLabel}>{link.label}</span>
-            <ShellBadge badge={linkBadge(link, notifications)} inline />
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul>
+        {section.links.map((link) => (
+          <li key={link.href}>
+            <Link
+              href={link.href}
+              className={s.columnLink}
+              aria-current={link.href === location.link.href ? "page" : undefined}
+              onClick={onNavigate}
+            >
+              <Icon name={link.icon} className={s.menuIcon} />
+              <span className={s.columnLabel}>{link.label}</span>
+              <ShellBadge badge={linkBadge(link, notifications)} inline />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {section.readings && (
+        <div className={s.readings}>
+          <p className={s.columnTitle}>読みもの</p>
+          <ul>
+            {section.readings.map((reading) => (
+              <li key={reading.href}>
+                <Link href={reading.href} className={s.columnLink} onClick={onNavigate}>
+                  <Icon name={reading.icon} className={s.menuIcon} />
+                  <span className={s.columnLabel}>{reading.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
   );
 }
 

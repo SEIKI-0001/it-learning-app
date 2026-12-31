@@ -18,6 +18,7 @@ import Icon from "@/components/ui/Icon";
 import ThemeCard from "@/components/learn/ThemeCard";
 import FirstRunGuide from "@/components/guide/FirstRunGuide";
 import { getThemeMasterState } from "@/lib/lessonState";
+import { READING_LINKS } from "@/lib/shell/navigation";
 import type { ThemeExamSummary } from "@/types/themeExam";
 import PageActions from "@/components/ui/PageActions";
 import { PageTabs } from "@/components/ui/PageTabs";
@@ -157,6 +158,22 @@ export default function LearnHome({ themeExams = [] }: { themeExams?: ThemeExamS
           <div><p className="text-xs font-semibold text-emerald-700">登録不要・1回約3分</p><h2 className="mt-1 font-bold">ネットワーク冒険ラボ</h2><p className="mt-1 text-sm">つないで、試して、5つのミッションで基礎を学ぼう。</p></div>
           <Icon name="arrow-right" className="h-5 w-5 shrink-0" />
         </Link>
+        <nav aria-labelledby="readings-heading">
+          <h2 id="readings-heading" className="mb-2 text-base font-semibold text-gray-900">読みもの</h2>
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {READING_LINKS.map((reading) => (
+              <li key={reading.href}>
+                <Link
+                  href={reading.href}
+                  className="flex min-h-11 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-800 transition hover:bg-gray-50"
+                >
+                  <Icon name={reading.icon} className="h-4 w-4 shrink-0 text-brand-600" />
+                  {reading.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <section aria-label="テーマの絞り込み" className="flex flex-wrap items-center gap-3" data-guide="learn-filter">
           <label className="relative block min-w-52 flex-1">
             <span className="sr-only">テーマ・セクションを検索</span>

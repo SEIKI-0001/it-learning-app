@@ -13,6 +13,7 @@ import LoadingScreen from "@/components/LoadingScreen";
 import PageHeader from "@/components/ui/PageHeader";
 import { buttonClass } from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
+import { Exam2027Badge } from "@/components/ui/Exam2027";
 import PageActions from "@/components/ui/PageActions";
 
 type ReviewGroup = "scheduled" | "incorrect" | "weakness";
@@ -124,6 +125,7 @@ export default function ReviewPage() {
                           {item.reason}{wrong > 0 ? `・間違い${wrong}問` : ""}
                         </p>
                         <h3 className="mt-1 text-[15px] font-semibold text-gray-900">{topic.title}</h3>
+                        <Exam2027Badge id={topic.id} className="mt-1" />
                         <p className="mt-1 text-sm text-gray-500">
                           {location.theme.title} ＞ {location.section.title}
                         </p>

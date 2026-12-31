@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumb, GuideCTA, JsonLd } from "@/components/guide/GuideParts";
 import KakomonList from "@/components/guide/KakomonList";
 import WordMiniQuiz from "@/components/guide/WordMiniQuiz";
+import { Exam2027Notice } from "@/components/ui/Exam2027";
 import { LP_CRUMB, breadcrumbJsonLd, buildMetadata, type Crumb } from "@/lib/guide/seo";
 import {
   countKakomonAskingWord,
@@ -77,6 +78,7 @@ export default async function WordPage({ params }: Props) {
       <JsonLd data={wordJsonLd(w)} />
       <Breadcrumb crumbs={crumbs} />
       <h1>{wordTitle(w)}</h1>
+      <Exam2027Notice id={w.id} className="mt-4" />
       <div className="g-lead">
         <p>
           {isWordLikeEntry(w) ? (

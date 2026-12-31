@@ -47,6 +47,16 @@ function buildEntries(): Entry[] {
       ),
     ),
   );
+  const readings: SearchResult[] = SHELL_SECTIONS.flatMap((section) =>
+    (section.readings ?? []).map(({ href, label, icon }) => ({
+      id: `page:${href}`,
+      kind: "画面" as const,
+      title: label,
+      sub: `${section.label} › 読みもの`,
+      href,
+      icon,
+    })),
+  );
   const lessons = getAllTopics().flatMap((topic) => {
     const location = getLessonLocation(topic.id);
     if (!location) return [];
@@ -73,7 +83,7 @@ function buildEntries(): Entry[] {
     },
     extra: word.fullName,
   }));
-  return [...pages.map((result) => ({ result, extra: "" })), ...lessons, ...words].map(
+  return [...[...pages, ...readings].map((result) => ({ result, extra: "" })), ...lessons, ...words].map(
     ({ result, extra }) => ({
       ...result,
       titleKey: normalizeSearchText(result.title),

@@ -35,6 +35,7 @@ import BookPlanSection from "@/components/plan/BookPlanSection";
 import PlanAdjustmentCard from "@/components/progress/PlanAdjustmentCard";
 import LoadingScreen from "@/components/LoadingScreen";
 import Icon from "@/components/ui/Icon";
+import { Exam2027Badge } from "@/components/ui/Exam2027";
 import PageActions from "@/components/ui/PageActions";
 import { buttonClass } from "@/components/ui/Button";
 
@@ -260,14 +261,17 @@ export default function PlanPage() {
                         <Icon name="check" className="h-3 w-3" strokeWidth={2.5} />
                       )}
                     </span>
-                    <span
-                      className={`min-w-0 flex-1 truncate text-sm ${
-                        item.checked
-                          ? "text-gray-400 line-through"
-                          : "text-gray-800"
-                      }`}
-                    >
-                      {item.title}
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className={`block truncate text-sm ${
+                          item.checked
+                            ? "text-gray-400 line-through"
+                            : "text-gray-800"
+                        }`}
+                      >
+                        {item.title}
+                      </span>
+                      <Exam2027Badge id={item.topicId} className="mt-1" />
                     </span>
                     {item.kind === "review" && (
                       <span className="shrink-0 rounded-full border border-accent-200 bg-accent-50 px-2 py-0.5 text-[11px] font-medium text-accent-700">

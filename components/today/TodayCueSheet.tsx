@@ -6,6 +6,7 @@
 
 import { Fragment, useState, type RefObject } from "react";
 import Link from "next/link";
+import { Exam2027Badge } from "@/components/ui/Exam2027";
 import Mochit from "@/components/mochit/Mochit";
 import { getTopic } from "@/lib/content";
 import type { TodayPrimaryAction } from "@/types/gameful";
@@ -167,6 +168,7 @@ export default function TodayCueSheet({
                       {KIND_LABEL[slot.kind]}
                     </span>
                     {slot.field && <span>{slot.field}</span>}
+                    <Exam2027Badge id={slot.topicId} />
                     {state === "done" && <span className={s.doneText}>完了</span>}
                   </p>
 

@@ -1,4 +1,5 @@
 import { Breadcrumb, GuideCTA, JsonLd } from "@/components/guide/GuideParts";
+import { Exam2027Badge } from "@/components/ui/Exam2027";
 import { LP_CRUMB, breadcrumbJsonLd, buildMetadata, type Crumb } from "@/lib/guide/seo";
 import { WORDS_BASE_PATH, wordPath } from "@/lib/publicPages/words";
 import { getAllWords, getWordsByCategory } from "@/lib/wordlist";
@@ -44,7 +45,9 @@ export default function WordsIndexPage() {
                 <li key={w.id}>
                   <a href={wordPath(w.id)}>
                     <span className="n">{w.acronym}</span>
-                    <span className="t">{w.japanese}</span>
+                    <span className="t">
+                      {w.japanese} <Exam2027Badge id={w.id} />
+                    </span>
                   </a>
                 </li>
               ))}
