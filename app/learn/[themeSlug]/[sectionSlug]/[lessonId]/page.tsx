@@ -5,6 +5,8 @@ import TopicContent, { TopicReviewSections } from "@/components/learn/TopicConte
 import TopicCompletionQuiz from "@/components/learn/TopicCompletionQuiz";
 import LessonReferenceGuide from "@/components/learn/LessonReferenceGuide";
 import MochitGuide from "@/components/mochit/MochitGuide";
+import MochitTalkCard from "@/components/mochit/MochitTalkCard";
+import { recallTalk, teachTalk } from "@/lib/mochitAi/talk";
 import LessonStatusBadge from "@/components/learn/LessonStatusBadge";
 import {
   LessonPager,
@@ -188,8 +190,21 @@ export default async function LessonPage({
           <LessonReferenceGuide
             topic={{ id: topic.id, title: topic.title, referenceHints: topic.referenceHints }}
           />
-          <TopicContent topic={topic} showCheckQuestions={false} quizHref="#lesson-quiz" />
+          <TopicContent topic={topic} showCheckQuestions={false} quizHref="#lesson-quiz" talkWithMochit />
         </section>
+
+        {/* 読んだあと・問題を解く前に、モチットへの返事で思い出す・言葉にする機会を置く */}
+        <MochitTalkCard
+          label="モチットと話してみよう"
+          actions={[
+            { label: "答えてみる", talk: recallTalk(topic.id, topic.reviewPrompt.question) },
+            { label: "モチットに教える", talk: teachTalk(topic.id, topic.title) },
+            { label: "たとえ話で聞く", send: { message: "この内容を、身近なものにたとえて説明して", intent: "learn" } },
+          ]}
+        >
+          <p>読み終わったら、ひとつ聞いてもいい？</p>
+          <p className="mt-1 font-semibold">{topic.reviewPrompt.question}</p>
+        </MochitTalkCard>
 
         <section id="lesson-quiz" className="scroll-mt-24" aria-label="確認問題">
           <TopicCompletionQuiz

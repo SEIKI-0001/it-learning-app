@@ -32,8 +32,8 @@ import {
 export const runtime = "nodejs";
 
 const PAGES = new Set<MochitPageKind>(["today", "learn", "progress", "question", "general"]);
-const INTENTS = new Set<MochitIntent>(["status", "today", "plan", "question", "learn", "reflection", "general"]);
-const SOURCES = new Set(["quick_action", "free_input", "reflection"]);
+const INTENTS = new Set<MochitIntent>(["status", "today", "plan", "question", "learn", "reflection", "hook", "recall", "teach", "general"]);
+const SOURCES = new Set(["quick_action", "free_input", "reflection", "nudge", "talk"]);
 const TASK_KINDS = new Set(["new", "review", "vocab", "exam"]);
 const TASK_STATES = new Set(["done", "now", "next"]);
 

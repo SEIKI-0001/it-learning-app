@@ -729,7 +729,7 @@ html[data-unread-report] .page-tabs-section .page-tab[href="/journal"]::after {
   .mochit-pencil, .mochit-spark, .mochit-cheer-rays, .mochit-feeling { animation: none; }
   .mochit-spark { opacity: .8; transform: translate(var(--spark-x), var(--spark-y)); }
 }
-.mochit-speech-bubble::after { content: ""; position: absolute; width: 8px; height: 8px; background: white; transform: rotate(45deg); border: solid var(--color-brand-100); border-width: 0 1px 1px 0; }
+.mochit-speech-bubble::after { content: ""; position: absolute; width: 8px; height: 8px; background: inherit; transform: rotate(45deg); border: solid var(--color-brand-100); border-width: 0 1px 1px 0; }
 .mochit-speech-bubble[data-placement="top"]::after { bottom: -5px; left: var(--bubble-tip-x); }
 .mochit-speech-bubble[data-placement="bottom"]::after { top: -5px; left: var(--bubble-tip-x); transform: rotate(225deg); }
 .mochit-speech-bubble[data-placement="left"]::after { right: -5px; top: var(--bubble-tip-y); transform: rotate(-45deg); }

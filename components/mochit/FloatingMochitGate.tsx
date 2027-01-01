@@ -14,6 +14,7 @@ import { getMochitProgressPresentation } from "@/lib/mochitPresentation";
 import { DEFAULT_MOCHIT_NAME, getMochitDisplayName } from "@/lib/mochitName";
 import FloatingMochit from "./FloatingMochit";
 import MochitConsultSheet from "./MochitConsultSheet";
+import MochitNudger from "./MochitNudger";
 
 const HIDDEN_ROUTE_PREFIXES = [
   "/login",
@@ -85,6 +86,7 @@ function ConfiguredFloatingMochit({ pathname }: { pathname: string }) {
   return (
     <>
       <FloatingMochit presentation={presentation} />
+      <MochitNudger pathname={pathname} />
       {/* 相談シートはペットを非表示にしていても「モチットに聞く」ボタンから開ける */}
       <MochitConsultSheet displayName={state?.progress ? getMochitDisplayName(state) : DEFAULT_MOCHIT_NAME} />
     </>

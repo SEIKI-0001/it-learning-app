@@ -21,6 +21,6 @@ export default function MochitReactionLevelControl({ menu = false, onChange }: {
         <input className="sr-only" type="radio" name={id} value={level} checked={value === level} onChange={() => choose(level)} />{label}
       </label>)}
     </div>
-    <p className="mt-2 text-xs leading-relaxed text-gray-500">{value === 'high' ? '表情豊かに、いっしょに喜び、いっしょに勉強します。' : value === 'low' ? '今までどおり、控えめな動きで寄り添います。' : '設定からいつでも戻せます。'}</p>
+    <p className="mt-2 text-xs leading-relaxed text-gray-500">{value === 'high' ? '表情豊かに、いっしょに喜びます。ときどきモチットから話しかけます。' : value === 'low' ? '控えめな動きで寄り添います。モチットからは話しかけません。' : '設定からいつでも戻せます。'}</p>
   </div>;
 }

@@ -6,6 +6,8 @@ import CheckQuestionCard from "@/components/learn/CheckQuestionCard";
 import ExplanationSlides, {
   type ExplanationSlide,
 } from "@/components/learn/ExplanationSlides";
+import { MochitTalkButton } from "@/components/mochit/MochitTalkCard";
+import { hookTalk } from "@/lib/mochitAi/talk";
 import AddToReviewButton from "@/components/learn/AddToReviewButton";
 import VisualLearningSection from "@/components/visual-learning/VisualLearningSection";
 import ProcessDemoSection from "@/components/learn/ProcessDemoSection";
@@ -123,13 +125,22 @@ export default function TopicContent({
   topic,
   showCheckQuestions = true,
   quizHref,
+  talkWithMochit = false,
 }: {
   topic: Topic;
   showCheckQuestions?: boolean;
+  /** 冒頭の問いかけに、モチットへ答えられるようにする。モチットのいない公開ページでは付けない。 */
+  talkWithMochit?: boolean;
   /** 解説の最後から進む確認問題（例: "#lesson-quiz"）。 */
   quizHref?: string;
 }) {
   const explanationSlides = buildExplanationSlides(topic, quizHref);
+  const answerHook = talkWithMochit && topic.hookQuestion ? (
+    // ボタンは読み込み後に出るので、読んでいる位置がずれないよう場所を取っておく
+    <div className="mt-3 min-h-10">
+      <MochitTalkButton action={{ label: "モチットに答えてみる", talk: hookTalk(topic.id, topic.hookQuestion) }} />
+    </div>
+  ) : null;
 
   return (
     <div className="space-y-8">
@@ -151,6 +162,7 @@ export default function TopicContent({
           <p className="mt-2 text-sm leading-relaxed text-gray-600">
             {topic.hookQuestion}
           </p>
+          {answerHook}
         </section>
       )}
 
@@ -162,6 +174,7 @@ export default function TopicContent({
             <div className="mochit-say">
               <p className="mochit-tag">最初に考えてみよう</p>
               <p>{topic.hookQuestion}</p>
+              {answerHook}
             </div>
           </div>
         </section>

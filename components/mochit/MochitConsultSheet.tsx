@@ -19,40 +19,65 @@ import { usePathname } from "next/navigation";
 import Icon from "@/components/ui/Icon";
 import { requestMochitChat, trackMochitEvent } from "@/lib/mochitAi/client";
 import {
+  followUpsFor,
   pageKindForPath,
-  QUESTION_FOLLOW_UPS,
   quickActionsFor,
+  talkHintsFor,
   topicIdFromPath,
 } from "@/lib/mochitAi/pageContext";
 import {
   MOCHIT_CHAT_LIMITS,
+  type MochitChatSource,
   type MochitChatMessage,
   type MochitIntent,
   type MochitPageKind,
   type MochitQuickAction,
+  type MochitTalk,
 } from "@/lib/mochitAi/types";
+import { teachTalk } from "@/lib/mochitAi/talk";
 import {
   closeMochitConsult,
   consumeMochitConsultPending,
   getMochitConsultSnapshot,
   publishMochitQuestion,
   type MochitConsultState,
+  setMochitConsultAvailable,
+  setMochitTalk,
   settleMochitReflection,
   subscribeMochitConsult,
 } from "./mochitConsultStore";
 import { useSpeechInput, useSpeechOutput } from "./useMochitVoice";
 
 type Entry = MochitChatMessage & { id: number; intent?: MochitIntent };
-type Failure = { error: string; retry: { message: string; intent?: MochitIntent; source: SendSource } | null };
-type SendSource = "quick_action" | "free_input" | "reflection";
+type Failure = { error: string; retry: { message: string; intent?: MochitIntent; source: MochitChatSource } | null };
 
 const REFLECTION_MESSAGE = "今日の学習を30秒だけ振り返りたい";
 const GREETING = "何か手伝えることある？";
 
 function deriveContext(store: MochitConsultState, pathname: string) {
-  const question = store.question?.context ?? null;
-  const page: MochitPageKind = question ? "question" : pageKindForPath(pathname);
-  return { page, question, learnTopicId: topicIdFromPath(pathname) };
+  // モチットから始めた会話の間は、そのトピックが話題（画面に出ている問題とは混ぜない）
+  const { talk } = store;
+  const question = talk ? null : (store.question?.context ?? null);
+  const page: MochitPageKind = talk ? "learn" : question ? "question" : pageKindForPath(pathname);
+  return { page, question, talk, learnTopicId: talk?.topicId ?? topicIdFromPath(pathname) };
+}
+
+function conversationKeyFor({ page, question, talk, learnTopicId }: ReturnType<typeof deriveContext>): string {
+  return `${page}:${question?.questionId ?? ""}:${learnTopicId ?? ""}:${talk?.intent ?? ""}`;
+}
+
+/** 返事を受けて、次に選べる候補。会話が一往復で途切れないようにする。 */
+function chipsFor(entries: Entry[], lastIntent: MochitIntent | null, talk: MochitTalk | null, hasTopic: boolean) {
+  if (entries.at(-1)?.role !== "mochit") return [];
+  if (talk) {
+    // 問いかけに答える前は助け舟を出す。1つ使ったら、残りだけを出す。
+    const hints = talkHintsFor(talk.intent);
+    const lastUserText = entries.filter((entry) => entry.role === "user").at(-1)?.text;
+    const used = hints.findIndex((hint) => hint.message === lastUserText);
+    const rest = lastUserText === undefined ? hints : used >= 0 ? hints.slice(used + 1) : [];
+    if (rest.length > 0) return rest;
+  }
+  return lastIntent ? followUpsFor(lastIntent, hasTopic) : [];
 }
 
 function greetingFor(page: MochitPageKind, hasQuestion: boolean): string {
@@ -71,6 +96,8 @@ export default function MochitConsultSheet({ displayName }: { displayName: strin
   const [failure, setFailure] = useState<Failure | null>(null);
   const [lastIntent, setLastIntent] = useState<MochitIntent | null>(null);
   const [inReflection, setInReflection] = useState(false);
+  // モチットの問いかけに答えている最中か（自由入力を「問いへの答え」として送る）
+  const [answering, setAnswering] = useState(false);
   const nextIdRef = useRef(1);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -80,10 +107,12 @@ export default function MochitConsultSheet({ displayName }: { displayName: strin
   // 送信・開いた瞬間の処理は外部ストアの購読から呼ばれるので、最新の値は ref で読む
   const entriesRef = useRef<Entry[]>([]);
   const sendingRef = useRef(false);
+  const answeringRef = useRef(false);
   const pathnameRef = useRef(pathname);
   const displayNameRef = useRef(displayName);
   useEffect(() => {
     entriesRef.current = entries;
+    answeringRef.current = answering;
     pathnameRef.current = pathname;
     displayNameRef.current = displayName;
   });
@@ -92,15 +121,22 @@ export default function MochitConsultSheet({ displayName }: { displayName: strin
   const voiceOut = useSpeechOutput();
   const spokenIdRef = useRef(0);
 
-  const { page, question } = deriveContext(store, pathname);
+  const { page, question, talk, learnTopicId } = deriveContext(store, pathname);
+  const topicId = learnTopicId ?? question?.topicId ?? null;
   const reflectionOffered = store.reflection.status === "offered";
 
-  // 画面を移ったら「モチットに聞く」で渡された問題は手放す（別の画面の問題を答えない）
+  useEffect(() => {
+    setMochitConsultAvailable(true);
+    return () => setMochitConsultAvailable(false);
+  }, []);
+
+  // 画面を移ったら「モチットに聞く」で渡された問題と会話の話題は手放す（別の画面の話をしない）
   useEffect(() => {
     publishMochitQuestion("ask-button", null);
+    setMochitTalk(null);
   }, [pathname]);
 
-  const send = async (message: string, options: { intent?: MochitIntent; source: SendSource }) => {
+  const send = async (message: string, options: { intent?: MochitIntent; source: MochitChatSource }) => {
     const text = message.trim();
     if (!text || sendingRef.current) return;
     const context = deriveContext(getMochitConsultSnapshot(), pathnameRef.current);
@@ -144,7 +180,8 @@ export default function MochitConsultSheet({ displayName }: { displayName: strin
   });
 
   const close = () => {
-    if (entries.some((entry) => entry.role === "mochit")) {
+    // モチットの問いかけを見ただけ（返事をもらっていない）は、相談したことに数えない
+    if (lastIntent !== null) {
       trackMochitEvent("mochit_return_to_learning", { page, intent: lastIntent ?? undefined });
     }
     closeMochitConsult();
@@ -160,6 +197,19 @@ export default function MochitConsultSheet({ displayName }: { displayName: strin
     startReflectionRef.current = startReflection;
   });
 
+  // モチットが先に話して会話を始める（最初の一言は教材か定型文なので、AI は呼ばない）
+  const beginTalk = (next: MochitTalk) => {
+    trackMochitEvent("mochit_talk_started", { page: "learn", source: next.intent, intent: next.intent });
+    setAnswering(true);
+    setLastIntent(null);
+    setFailure(null);
+    setEntries((prev) => [...prev, { id: nextIdRef.current++, role: "mochit", text: next.opening }]);
+  };
+  const beginTalkRef = useRef(beginTalk);
+  useEffect(() => {
+    beginTalkRef.current = beginTalk;
+  });
+
   // 開いた瞬間の処理：会話の切り替え・計測・保留中の相談の開始（ストアの変化を購読して行う）
   useEffect(
     () =>
@@ -168,8 +218,9 @@ export default function MochitConsultSheet({ displayName }: { displayName: strin
         if (!snap.open || handledOpenSeqRef.current === snap.openSeq) return;
         handledOpenSeqRef.current = snap.openSeq;
         const context = deriveContext(snap, pathnameRef.current);
-        const key = `${context.page}:${context.question?.questionId ?? ""}:${context.learnTopicId ?? ""}`;
-        if (conversationKeyRef.current !== key) {
+        const key = conversationKeyFor(context);
+        const isNew = conversationKeyRef.current !== key;
+        if (isNew) {
           // 別の画面・別の問題なら新しい相談として始める
           conversationKeyRef.current = key;
           entriesRef.current = [];
@@ -177,6 +228,7 @@ export default function MochitConsultSheet({ displayName }: { displayName: strin
           setFailure(null);
           setLastIntent(null);
           setInReflection(false);
+          setAnswering(false);
         }
         trackMochitEvent("mochit_open", { page: context.page, source: snap.openedFrom ?? "pet" });
         if (snap.pending?.kind === "question") {
@@ -185,8 +237,16 @@ export default function MochitConsultSheet({ displayName }: { displayName: strin
         const pending = snap.pending;
         consumeMochitConsultPending();
         if (pending?.kind === "reflection") startReflectionRef.current();
+        // 同じ問いに答えている途中なら、聞き直さずに続きから
+        if (pending?.kind === "talk" && snap.talk && (isNew || !answeringRef.current)) beginTalkRef.current(snap.talk);
+        if (pending?.kind === "send") {
+          setAnswering(false);
+          void sendRef.current(pending.message, { intent: pending.intent, source: "nudge" });
+        }
         // 開いた直後は閉じるボタンではなくシート自体へフォーカスを移す（誤操作で閉じない）
-        window.requestAnimationFrame(() => sheetRef.current?.focus());
+        // 問いかけに答えるときだけ、すぐ書けるよう入力欄へ（タッチ端末ではキーボードで問いを隠さない）
+        const typeNow = pending?.kind === "talk" && window.matchMedia?.("(pointer: fine)").matches;
+        window.requestAnimationFrame(() => (typeNow ? inputRef : sheetRef).current?.focus());
       }),
     [],
   );
@@ -226,22 +286,44 @@ export default function MochitConsultSheet({ displayName }: { displayName: strin
 
   const handleQuickAction = (action: MochitQuickAction) => {
     trackMochitEvent("mochit_quick_action_clicked", { page, source: action.id, intent: action.intent });
+    if (action.local === "close") {
+      close();
+      return;
+    }
+    if (action.local === "teach") {
+      if (!topicId) return;
+      const next = teachTalk(topicId);
+      setMochitTalk(next);
+      conversationKeyRef.current = conversationKeyFor(deriveContext(getMochitConsultSnapshot(), pathname));
+      beginTalk(next);
+      inputRef.current?.focus();
+      return;
+    }
     if (!action.message) {
       inputRef.current?.focus();
       return;
     }
+    // 別の聞き方を選んだら、問いへの答えの時間は終わり
+    if (action.intent !== talk?.intent) setAnswering(false);
     void send(action.message, { intent: action.intent, source: "quick_action" });
+  };
+
+  const activeTalk = answering ? talk : null;
+  const submitInput = () => {
+    if (inReflection) void send(input, { source: "reflection", intent: "reflection" });
+    else if (activeTalk) void send(input, { source: "talk", intent: activeTalk.intent });
+    else void send(input, { source: "free_input" });
   };
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    void send(input, { source: inReflection ? "reflection" : "free_input", intent: inReflection ? "reflection" : undefined });
+    submitInput();
   };
 
   const handleInputKeyDown = (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
     event.preventDefault();
-    void send(input, { source: inReflection ? "reflection" : "free_input", intent: inReflection ? "reflection" : undefined });
+    submitInput();
   };
 
   const finishReflection = (status: "completed" | "dismissed") => {
@@ -260,7 +342,7 @@ export default function MochitConsultSheet({ displayName }: { displayName: strin
 
   const hasConversation = entries.length > 0;
   const quickActions = quickActionsFor(page);
-  const followUps = !sending && lastIntent === "question" ? QUESTION_FOLLOW_UPS : [];
+  const followUps = sending || failure || inReflection ? [] : chipsFor(entries, lastIntent, activeTalk, topicId !== null);
   const reflectionReplied = inReflection && !sending && entries.at(-1)?.role === "mochit" && store.reflection.status === "offered";
 
   return (
@@ -450,7 +532,7 @@ export default function MochitConsultSheet({ displayName }: { displayName: strin
               if (voiceIn.error) voiceIn.clearError();
             }}
             onKeyDown={handleInputKeyDown}
-            placeholder={`${displayName}に聞いてみる…`}
+            placeholder={activeTalk ? "ひとことで答えてみて…" : `${displayName}に聞いてみる…`}
             className="max-h-24 min-h-10 flex-1 resize-none rounded-xl border border-gray-200 bg-white px-3 py-2 text-base leading-snug text-gray-900 outline-none placeholder:text-gray-400 focus:border-brand-400 sm:text-sm"
           />
           {voiceIn.supported && (

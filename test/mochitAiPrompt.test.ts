@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { inferMochitIntent } from "@/lib/mochitAi/intent";
-import { pageKindForPath, quickActionsFor, topicIdFromPath } from "@/lib/mochitAi/pageContext";
+import { followUpsFor, pageKindForPath, quickActionsFor, topicIdFromPath } from "@/lib/mochitAi/pageContext";
 import { buildMochitSystemPrompt, buildMochitUserPrompt, guardMochitReply } from "@/lib/mochitAi/prompt";
 
 describe("guardMochitReply", () => {
@@ -115,5 +115,19 @@ describe("pageContext", () => {
       "今日やることについて相談",
       "分からないことを聞く",
     ]);
+  });
+});
+
+describe("追いかけ候補", () => {
+  it("振り返り以外は、どの相談のあとにも次の一言を用意する", () => {
+    for (const intent of ["status", "today", "plan", "question", "learn", "hook", "recall", "teach", "general"] as const) {
+      expect(followUpsFor(intent, true).length).toBeGreaterThan(0);
+    }
+    expect(followUpsFor("reflection", true)).toEqual([]);
+  });
+
+  it("話題のトピックが無ければ「説明してみる」は出さない", () => {
+    expect(followUpsFor("question", true).some((a) => a.local === "teach")).toBe(true);
+    expect(followUpsFor("question", false).some((a) => a.local === "teach")).toBe(false);
   });
 });

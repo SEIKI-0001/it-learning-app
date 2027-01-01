@@ -15,6 +15,7 @@ vi.mock("@/lib/mochitAi/client", () => ({
   trackMochitEvent: mocks.trackMochitEvent,
 }));
 
+import MochitTalkCard from "@/components/mochit/MochitTalkCard";
 import MochitConsultSheet from "@/components/mochit/MochitConsultSheet";
 import {
   closeMochitConsult,
@@ -25,6 +26,7 @@ import {
   publishMochitToday,
   resetMochitConsultStoreForTest,
 } from "@/components/mochit/mochitConsultStore";
+import { recallTalk } from "@/lib/mochitAi/talk";
 import type { MochitQuestionContext } from "@/lib/mochitAi/types";
 
 const storage = new Map<string, string>();
@@ -231,5 +233,96 @@ describe("mochitConsultStore", () => {
     expect(offerMochitReflection("2026-09-26")).toBe(true);
     expect(offerMochitReflection("2026-09-26")).toBe(false);
     closeMochitConsult();
+  });
+
+  describe("モチットから始める会話", () => {
+    const talk = recallTalk("tech-net-ip", "IPアドレスは何のためにある？");
+
+    it("モチットの問いから始まり、返事を「問いへの答え」として送る", async () => {
+      mocks.requestMochitChat.mockResolvedValue({ ok: true, reply: "住所の役割、言えてるね。", intent: "recall" });
+      renderSheet();
+      act(() => openMochitConsult({ from: "talk", talk }));
+      expect(await screen.findByText(/IPアドレスは何のためにある？/)).toBeInTheDocument();
+      expect(mocks.requestMochitChat).not.toHaveBeenCalled();
+
+      const input = screen.getByLabelText("モチットに聞く");
+      fireEvent.change(input, { target: { value: "住所みたいなもの" } });
+      fireEvent.keyDown(input, { key: "Enter" });
+      await screen.findByText("住所の役割、言えてるね。");
+      expect(mocks.requestMochitChat).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: "住所みたいなもの",
+          intent: "recall",
+          source: "talk",
+          learn: { topicId: "tech-net-ip" },
+          question: null,
+          history: [{ role: "mochit", text: talk.opening }],
+        }),
+      );
+      expect(screen.getByRole("button", { name: "たとえ話で" })).toBeInTheDocument();
+    });
+
+    it("ヒントをもらったあとは「教えて」だけを残し、答えを聞いたら次の候補へ進む", async () => {
+      mocks.requestMochitChat.mockResolvedValue({ ok: true, reply: "郵便を思い出して。", intent: "recall" });
+      renderSheet();
+      act(() => openMochitConsult({ from: "talk", talk }));
+      fireEvent.click(await screen.findByRole("button", { name: "ヒントがほしい" }));
+      fireEvent.click(await screen.findByRole("button", { name: "わからない、教えて" }));
+      await waitFor(() => expect(mocks.requestMochitChat).toHaveBeenCalledTimes(2));
+      expect(await screen.findByRole("button", { name: "学習にもどる" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "ヒントがほしい" })).toBeNull();
+    });
+
+    it("相談の途中で立場を入れ替えて、モチットに説明する側になれる", async () => {
+      mocks.pathname = "/learn/network/basics/tech-net-ip";
+      mocks.requestMochitChat.mockResolvedValue({ ok: true, reply: "住所みたいなものだよ。", intent: "learn" });
+      renderSheet();
+      act(() => openMochitConsult());
+      fireEvent.click(await screen.findByRole("button", { name: "たとえ話で教えて" }));
+      fireEvent.click(await screen.findByRole("button", { name: "自分の言葉で説明してみる" }));
+      expect(screen.getByText(/ぼくにも教えて！/)).toBeInTheDocument();
+      expect(screen.getByText("住所みたいなものだよ。")).toBeInTheDocument();
+      const input = screen.getByLabelText("モチットに聞く");
+      fireEvent.change(input, { target: { value: "通信の宛先" } });
+      fireEvent.keyDown(input, { key: "Enter" });
+      await waitFor(() => expect(mocks.requestMochitChat).toHaveBeenCalledTimes(2));
+      expect(mocks.requestMochitChat.mock.calls[1][0]).toMatchObject({ intent: "teach", source: "talk" });
+    });
+
+    it("閉じて開き直すと続きから、問題に答えたあとならその問題の相談になる", async () => {
+      renderSheet();
+      act(() => openMochitConsult({ from: "talk", talk }));
+      await screen.findByText(/IPアドレスは何のためにある？/);
+      act(() => closeMochitConsult());
+      act(() => openMochitConsult());
+      expect(await screen.findAllByText(/IPアドレスは何のためにある？/)).toHaveLength(1);
+      act(() => closeMochitConsult());
+      act(() => publishMochitQuestion("quiz", question));
+      act(() => openMochitConsult());
+      expect(await screen.findByText(/表示中の問題：IPアドレスの役割/)).toBeInTheDocument();
+    });
+
+    it("声かけへの返事は、開くと同時に送られる", async () => {
+      renderSheet();
+      act(() => openMochitConsult({ from: "nudge", send: { message: "疲れてる", intent: "today" } }));
+      await screen.findByText("今日はあと2つだよ。");
+      expect(mocks.requestMochitChat).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "疲れてる", intent: "today", source: "nudge" }),
+      );
+    });
+  });
+
+  it("画面の中の会話ボタンは、相談シートがある画面でだけ出て、押すと会話が始まる", async () => {
+    const card = (
+      <MochitTalkCard label="話してみよう" actions={[{ label: "答えてみる", talk: recallTalk("t1", "覚えてる？") }]}>
+        ひとつ聞いてもいい？
+      </MochitTalkCard>
+    );
+    const alone = render(card);
+    expect(screen.queryByText("ひとつ聞いてもいい？")).toBeNull();
+    alone.unmount();
+    render(<>{card}<MochitConsultSheet displayName="モチット" /></>);
+    fireEvent.click(await screen.findByRole("button", { name: "答えてみる" }));
+    expect(await screen.findByText(/うろ覚えでもいいよ/)).toBeInTheDocument();
   });
 });

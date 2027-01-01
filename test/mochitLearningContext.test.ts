@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/lib/examReadiness/service", () => ({ getCurrentReadiness: mocks.getCurrentReadiness }));
 vi.mock("@/lib/progressBootstrap", () => ({ getLatestIntegratedStatusRow: mocks.getLatestIntegratedStatusRow }));
 
+import { getAllTopics } from "@/lib/content";
 import { buildMochitLearningContext } from "@/lib/mochitAi/learningContext";
 
 type Query = { table: string; filters: [string, unknown][] };
@@ -142,5 +143,32 @@ describe("buildMochitLearningContext", () => {
     });
     expect((context.facts.today as { missions: unknown }).missions).toBeNull();
     expect(mocks.getCurrentReadiness).not.toHaveBeenCalled();
+  });
+
+  it("モチットの問いかけへの答えには、教材の問いと模範解答を渡す", async () => {
+    const topic = getAllTopics().find((t) => t.hookQuestion)!;
+    const { client } = fakeSupabase({ user_profiles: { exam_date: null } });
+    const build = (intent: "hook" | "recall" | "teach") =>
+      buildMochitLearningContext({
+        supabase: client,
+        userId: "user-1",
+        now: NOW,
+        intent,
+        page: "learn",
+        localDate: "2026-09-26",
+        timezoneOffsetMinutes: -540,
+        question: null,
+        learnTopicId: topic.id,
+        today: null,
+      });
+    expect((await build("recall")).facts.talk).toMatchObject({
+      title: topic.title,
+      mochitQuestion: topic.reviewPrompt.question,
+      modelAnswer: topic.reviewPrompt.answer,
+    });
+    expect((await build("teach")).facts.talk).not.toHaveProperty("modelAnswer");
+    expect((await build("hook")).facts.talk).toHaveProperty("mochitQuestion", topic.hookQuestion);
+    // 考えるきっかけの問いに「正解」は無いので、模範解答は渡さない
+    expect((await build("hook")).facts.talk).not.toHaveProperty("modelAnswer");
   });
 });

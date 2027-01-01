@@ -9,6 +9,7 @@ import type { AppState } from "@/types";
 import { useAppState } from "@/lib/useAppState";
 import { useStudyContext } from "@/lib/useStudyContext";
 import { getTopic, getTopicsForExam } from "@/lib/content";
+import { examSchemeOf } from "@/lib/examScheme";
 import { getWrittenQuestionsForTopic } from "@/data/writtenQuestions";
 import { generateLearningPlan } from "@/lib/studyPlanner";
 import { buildCheckpointGate, getCheckpointProgress } from "@/lib/checkpoints";
@@ -75,6 +76,7 @@ import { getMochitDisplayName } from "@/lib/mochitName";
 import TodayHero from "@/components/today/TodayHero";
 import TodayMissions from "@/components/today/TodayMissions";
 import TodayMochitContext from "@/components/today/TodayMochitContext";
+import TodayMochitTalk from "@/components/today/TodayMochitTalk";
 import { buildTodaySlots, isAllDone, splitTodaySlots, type TodaySlot } from "@/components/today/todaySlots";
 import s from "@/components/today/todayView.module.css";
 import { buttonClass } from "@/components/ui/Button";
@@ -515,6 +517,14 @@ export default function TodayPage() {
               coreDone={coreDone}
               missionsComplete={allQuestsDone(resolveDailyQuests(state, date, questContext))}
             />
+            <div className={`${s.sideExtra} empty:hidden`}>
+              <TodayMochitTalk
+                date={date}
+                completedTopicIds={state.progress.completedTopics}
+                todayTopicIds={slots.map((slot) => slot.topicId)}
+                scheme={examSchemeOf(state.profile)}
+              />
+            </div>
             {menu.bookUnitLabel && <TodayBookScope label={menu.bookUnitLabel} />}
             <ReadingCheck date={date} topics={readingTopics} />
             {growthCheckGate.available && (

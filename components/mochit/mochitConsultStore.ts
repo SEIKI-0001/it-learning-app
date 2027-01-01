@@ -4,25 +4,37 @@
 // - 表示中の問題: 問題画面が「回答後の問題」を公開する。未回答の問題は公開しない
 //   （正解をモチットに聞けてしまうと確認問題・試験の判定材料が崩れるため）。
 // - 今日のルート: Today が既存ロジックで決めたタスクを公開する（モチットは作り直さない）。
+// - モチットからの会話: 問いかけ・声かけへの返事から、モチットが先に話した状態で開く。
 // - 振り返り: Today の完了を受けて、その日1回だけ「30秒だけ振り返る」を差し出す。
 //
 // どれも React 外の小さな外部ストア（useSyncExternalStore で読む）。学習ロジックには触れない。
 
 import type {
+  MochitIntent,
   MochitQuestionContext,
+  MochitTalk,
   MochitTodaySnapshot,
 } from "@/lib/mochitAi/types";
 
 export type MochitReflectionStatus = "none" | "offered" | "dismissed" | "completed";
 
+export type MochitConsultEntrance = "pet" | "question_button" | "reflection" | "talk" | "nudge";
+
 export type MochitConsultState = {
+  /** 相談シートがこの画面に置かれているか（初期設定前・公開ページでは無い）。 */
+  available: boolean;
   open: boolean;
   /** 開くたびに増える（シートが「開いた瞬間」を知るため）。 */
   openSeq: number;
   /** 開いた入口。計測用。 */
-  openedFrom: "pet" | "question_button" | "reflection" | null;
-  /** 開くと同時に始めたい相談（「モチットに聞く」ボタン・振り返り）。 */
-  pending: { kind: "question" | "reflection" } | null;
+  openedFrom: MochitConsultEntrance | null;
+  /** 開くと同時に始めたい相談（「モチットに聞く」ボタン・振り返り・モチットからの会話）。 */
+  pending:
+    | { kind: "question" | "reflection" | "talk" }
+    | { kind: "send"; message: string; intent: MochitIntent }
+    | null;
+  /** モチットから始めた会話。画面を移るか、別の問題の相談を始めるまで話題として保つ。 */
+  talk: MochitTalk | null;
   /** 画面に表示中の、回答済みの問題。 */
   question: { owner: string; context: MochitQuestionContext } | null;
   today: MochitTodaySnapshot | null;
@@ -32,10 +44,12 @@ export type MochitConsultState = {
 const REFLECTION_STORAGE_KEY = "fequest:mochitReflection:v1";
 
 let state: MochitConsultState = {
+  available: false,
   open: false,
   openSeq: 0,
   openedFrom: null,
   pending: null,
+  talk: null,
   question: null,
   today: null,
   reflection: { date: "", status: "none" },
@@ -60,7 +74,12 @@ export function openMochitConsult(options: {
   from?: MochitConsultState["openedFrom"];
   question?: MochitQuestionContext;
   reflection?: boolean;
+  /** モチットが先に話した状態で開く。 */
+  talk?: MochitTalk;
+  /** 開くと同時に送る発話（声かけの返事ボタン）。 */
+  send?: { message: string; intent: MochitIntent };
 } = {}) {
+  const from = options.from ?? "pet";
   const question = options.question
     ? { owner: "ask-button", context: options.question }
     : state.question;
@@ -68,10 +87,32 @@ export function openMochitConsult(options: {
     ...state,
     open: true,
     openSeq: state.openSeq + 1,
-    openedFrom: options.from ?? "pet",
+    openedFrom: from,
     question,
-    pending: options.question ? { kind: "question" } : options.reflection ? { kind: "reflection" } : null,
+    // モチットを直接タップしたときだけ、途中の会話の続きから開く
+    talk: options.talk ?? (from === "pet" ? state.talk : null),
+    pending: options.question
+      ? { kind: "question" }
+      : options.reflection
+        ? { kind: "reflection" }
+        : options.talk
+          ? { kind: "talk" }
+          : options.send
+            ? { kind: "send", ...options.send }
+            : null,
   });
+}
+
+/** 相談シートが置かれた／外れたことを知らせる。会話を始めるボタンは、あるときだけ出す。 */
+export function setMochitConsultAvailable(available: boolean) {
+  if (state.available === available) return;
+  emit({ ...state, available });
+}
+
+/** 会話の話題を差し替える（相談の途中で「自分の言葉で説明する」に切り替えたとき・画面を移ったとき）。 */
+export function setMochitTalk(talk: MochitTalk | null) {
+  if (state.talk === talk) return;
+  emit({ ...state, talk });
 }
 
 export function closeMochitConsult() {
@@ -93,7 +134,8 @@ export function publishMochitQuestion(owner: string, context: MochitQuestionCont
   if (context) {
     if (state.question?.owner === owner && state.question.context.questionId === context.questionId
       && state.question.context.selectedLabel === context.selectedLabel) return;
-    emit({ ...state, question: { owner, context } });
+    // 新しく問題に答えたら、次に開いたときの話題はその問題にする（開いている会話は途中で変えない）
+    emit({ ...state, question: { owner, context }, talk: state.open ? state.talk : null });
     return;
   }
   if (state.question?.owner !== owner) return;
@@ -155,10 +197,12 @@ export function settleMochitReflection(status: "dismissed" | "completed") {
 /** テスト用：ストアを初期状態へ戻す。 */
 export function resetMochitConsultStoreForTest() {
   state = {
+    available: false,
     open: false,
     openSeq: 0,
     openedFrom: null,
     pending: null,
+    talk: null,
     question: null,
     today: null,
     reflection: { date: "", status: "none" },
