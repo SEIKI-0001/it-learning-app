@@ -1,15 +1,19 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  // 「気になるニュースを1分解説」。資格学習アプリとは別ドメインで出す、独立した Worker。
+  // 「気になるニュースを1分解説」。資格学習アプリとは別の、独立した Worker。
   // 公開の手順は README.md を参照。
   "name": "one-minute-news",
   "main": "src/index.ts",
   "compatibility_date": "2026-09-06",
-  // 開けるのは下の独自ドメインだけにする。
+  // 開けるのは下のアドレスだけにする。workers.dev はアカウント名が出るので使わない。
   "workers_dev": false,
   "preview_urls": false,
-  // Cloudflare でこのドメインを取得してからでないと、デプロイは失敗する。
-  "routes": [{ "pattern": "1min-news.com", "custom_domain": true }],
+  // 当面は学習アプリのドメインの下に置く。1行目でアドレスと証明書を用意し、
+  // 2行目で「*.shikaku-mochit.com/* は学習アプリへ」という既存の設定より優先させる（両方とも要る）。
+  "routes": [
+    { "pattern": "news.shikaku-mochit.com", "custom_domain": true },
+    { "pattern": "news.shikaku-mochit.com/*", "zone_name": "shikaku-mochit.com" }
+  ],
   "assets": { "directory": "./public" },
   "d1_databases": [
     {
@@ -30,7 +34,7 @@
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "vars": {
     // 3つすべてが埋まるまでは「準備中」と表示し、検索エンジンにも載せない（src/config.ts）。
-    "SITE_URL": "https://1min-news.com",
+    "SITE_URL": "https://news.shikaku-mochit.com",
     "OPERATOR_NAME": "",
     "CONTACT_URL": ""
   }

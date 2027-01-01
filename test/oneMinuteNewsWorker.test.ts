@@ -142,6 +142,12 @@ describe("公開ページ", () => {
     expect(await asks("i=mfg&s=20&w=cost")).toEqual([]);
   });
 
+  it("公開先のアドレスが、サイトの設定と揃っている", () => {
+    const config = readFileSync("workers/one-minute-news/wrangler.jsonc", "utf8");
+    const host = config.match(/"SITE_URL": "https:\/\/([^"/]+)"/)?.[1];
+    expect(config).toContain(`{ "pattern": "${host}", "custom_domain": true }`);
+  });
+
   it("どの記事にも写真か図と、その説明・提供元がある", async () => {
     for (const a of ARTICLES) {
       for (const file of [`${a.id}.webp`, `${a.id}-s.webp`])
