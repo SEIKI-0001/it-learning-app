@@ -201,6 +201,21 @@ describe("MochitConsultSheet", () => {
     expect(getMochitConsultSnapshot().open).toBe(false);
     expect(mocks.trackMochitEvent).toHaveBeenCalledWith("mochit_return_to_learning", expect.anything());
   });
+
+  it("返答が表示された瞬間に Escape を押しても「学習に戻った」を記録する", async () => {
+    renderSheet();
+    act(() => openMochitConsult());
+    const button = await screen.findByRole("button", { name: "今の学習状況を見る" });
+    const observer = new MutationObserver(() => {
+      if (!screen.queryByText("今日はあと2つだよ。")) return;
+      observer.disconnect();
+      fireEvent.keyDown(document, { key: "Escape" });
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    fireEvent.click(button);
+    await waitFor(() => expect(getMochitConsultSnapshot().open).toBe(false));
+    expect(mocks.trackMochitEvent).toHaveBeenCalledWith("mochit_return_to_learning", expect.anything());
+  });
 });
 
 describe("mochitConsultStore", () => {
