@@ -18,9 +18,9 @@
   "d1_databases": [
     {
       "binding": "DB",
-      // 本番用のIDは `npm run news:db:create` で作り、表示された値に置き換える。
+      // 本番用のDB。秘密の値ではない。
       "database_name": "one-minute-news",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "09e1cc91-61ce-4c99-a54a-8b947d59a15d",
       "migrations_dir": "migrations"
     }
   ],
