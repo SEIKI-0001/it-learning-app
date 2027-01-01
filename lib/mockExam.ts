@@ -5,7 +5,9 @@ import type {
   WeakTopic,
 } from "@/types";
 import { FIELD_LABELS, type CheckQuestion, type Topic, type TopicField } from "@/types/content";
-import { getAllTopics, getTopic } from "@/lib/content";
+import { EXAM_FIELDS_2027, type ExamField2027 } from "@/data/ipaSyllabus2027";
+import { getAllTopics, getTopic, getTopicsForScheme } from "@/lib/content";
+import { category2027Of, examSchemeOf, type ExamScheme } from "@/lib/examScheme";
 import { updateLearningLoopProgress } from "@/lib/learningLoop";
 import { exposureStateFor } from "@/lib/questionExposure";
 import { unresolvedWeakTags } from "@/lib/weakTags";
@@ -20,9 +22,15 @@ export const MOCK_EXAM_RULE = {
   } satisfies Record<TopicField, number>,
 } as const;
 
+/** 新試験の分野の並び順（試験要綱の順）。 */
+const FIELDS_2027 = Object.keys(EXAM_FIELDS_2027) as ExamField2027[];
+
 export type MockExam = {
+  /** 新試験の配分で作った模試にだけ付ける。無ければ現行試験の配分。 */
+  scheme?: "2027";
   questions: CheckQuestion[];
   topicIdByQuestionId: Record<string, string>;
+  /** 学習履歴のキーになる今の3分野。新試験の配分で作ったときも、この分類で持つ。 */
   fieldByQuestionId: Record<string, TopicField>;
 };
 
@@ -30,6 +38,8 @@ export type MockExamResult = {
   correct: number;
   total: number;
   fieldScores: Record<TopicField, { correct: number; total: number }>;
+  /** 新試験の配分で作った模試の、新試験の分野ごとの点。 */
+  fieldScores2027?: Record<ExamField2027, { correct: number; total: number }>;
   topicScores: { topicId: string; correct: number; total: number; rate: number }[];
   weakTopics: WeakTopic[];
   wrongTopicIds: string[];
@@ -90,31 +100,55 @@ function selectFromField(
   return selected;
 }
 
-/** 3分野のバランスを保ち、重複のない100問を生成する。 */
+export type MockExamField = { id: string; label: string; questionCount: number };
+
+/** 模試の分野の名前と出題数。受ける試験によって分野そのものが変わる。 */
+export function mockExamFields(scheme: ExamScheme): MockExamField[] {
+  if (scheme === "2027") return FIELDS_2027.map((id) => ({ id, ...EXAM_FIELDS_2027[id] }));
+  return (Object.keys(MOCK_EXAM_RULE.fieldQuestionCounts) as TopicField[]).map((id) => ({
+    id,
+    label: FIELD_LABELS[id],
+    questionCount: MOCK_EXAM_RULE.fieldQuestionCounts[id],
+  }));
+}
+
+/** 結果画面に出す分野ごとの点。どちらの配分で作った模試かは、結果そのものから決まる。 */
+export function mockExamFieldScores(
+  result: MockExamResult,
+): (MockExamField & { correct: number; total: number })[] {
+  const scores: Record<string, { correct: number; total: number }> =
+    result.fieldScores2027 ?? result.fieldScores;
+  return mockExamFields(result.fieldScores2027 ? "2027" : "current").map((field) => ({
+    ...field,
+    ...scores[field.id],
+  }));
+}
+
+/** 受ける試験の分野の配分で、重複のない100問を生成する。 */
 export function generateMockExam(state: AppState, seed = "mock-exam"): MockExam {
   const recentQuestionIds = new Set(state.answers.slice(-40).map((answer) => answer.questionId));
-  const byField: Record<TopicField, QuestionSource[]> = {
-    strategy: [],
-    management: [],
-    technology: [],
-  };
+  const scheme = examSchemeOf(state.profile);
+  const byField = new Map<string, QuestionSource[]>();
 
-  for (const topic of getAllTopics()) {
+  for (const topic of getTopicsForScheme(scheme)) {
+    const field = scheme === "2027" ? category2027Of(topic.id)?.field : topic.field;
+    if (!field) continue;
+    const pool = byField.get(field) ?? [];
     for (const question of topic.checkQuestions) {
-      byField[topic.field].push({ question, topicId: topic.id, field: topic.field });
+      pool.push({ question, topicId: topic.id, field: topic.field });
     }
+    byField.set(field, pool);
   }
 
   const usedQuestionIds = new Set<string>();
-  const selected = (Object.keys(MOCK_EXAM_RULE.fieldQuestionCounts) as TopicField[]).flatMap(
-    (field) =>
-      selectFromField(
-        byField[field],
-        MOCK_EXAM_RULE.fieldQuestionCounts[field],
-        usedQuestionIds,
-        recentQuestionIds,
-        `${seed}:${field}`,
-      ),
+  const selected = mockExamFields(scheme).flatMap((field) =>
+    selectFromField(
+      byField.get(field.id) ?? [],
+      field.questionCount,
+      usedQuestionIds,
+      recentQuestionIds,
+      `${seed}:${field.id}`,
+    ),
   );
 
   if (selected.length !== MOCK_EXAM_RULE.questionCount) {
@@ -123,6 +157,7 @@ export function generateMockExam(state: AppState, seed = "mock-exam"): MockExam 
 
   const questions = shuffled(selected, `${seed}:order`);
   return {
+    ...(scheme === "2027" ? { scheme } : {}),
     questions: questions.map((item) => item.question),
     topicIdByQuestionId: Object.fromEntries(
       questions.map((item) => [item.question.id, item.topicId]),
@@ -139,6 +174,14 @@ export function scoreMockExam(exam: MockExam, answers: UserAnswer[]): MockExamRe
     management: { correct: 0, total: 0 },
     technology: { correct: 0, total: 0 },
   };
+  const fieldScores2027: MockExamResult["fieldScores2027"] =
+    exam.scheme === "2027"
+      ? {
+          business: { correct: 0, total: 0 },
+          technology: { correct: 0, total: 0 },
+          "security-ethics": { correct: 0, total: 0 },
+        }
+      : undefined;
   const wrongTopicIds = new Set<string>();
   const topicScores = new Map<string, { correct: number; total: number }>();
   let correct = 0;
@@ -150,6 +193,11 @@ export function scoreMockExam(exam: MockExam, answers: UserAnswer[]): MockExamRe
     const topicId = exam.topicIdByQuestionId[question.id];
     const topicScore = topicScores.get(topicId) ?? { correct: 0, total: 0 };
     topicScore.total += 1;
+    const field2027 = category2027Of(topicId)?.field;
+    if (fieldScores2027 && field2027) {
+      fieldScores2027[field2027].total += 1;
+      if (answer?.isCorrect) fieldScores2027[field2027].correct += 1;
+    }
     if (answer?.isCorrect) {
       correct += 1;
       fieldScores[field].correct += 1;
@@ -179,6 +227,7 @@ export function scoreMockExam(exam: MockExam, answers: UserAnswer[]): MockExamRe
     correct,
     total: exam.questions.length,
     fieldScores,
+    ...(fieldScores2027 ? { fieldScores2027 } : {}),
     topicScores: normalizedTopicScores,
     weakTopics,
     wrongTopicIds: [...wrongTopicIds],
@@ -217,10 +266,12 @@ export function buildMockExamInsights(
     };
   }
   const primary = strengthening[0];
+  const field2027 = result.fieldScores2027 && category2027Of(primary.topicId)?.field;
+  const fieldLabel = field2027 ? EXAM_FIELDS_2027[field2027].label : FIELD_LABELS[primary.field];
   return {
     topics: strengthening,
     primaryTopicId: primary.topicId,
-    message: `${FIELD_LABELS[primary.field]}の理解が不安定です。次回は${strengthening
+    message: `${fieldLabel}の理解が不安定です。次回は${strengthening
       .map((topic) => topic.title)
       .join("、")}の復習を優先します。`,
   };

@@ -272,7 +272,7 @@ export default function MochitConsultSheet({ displayName }: { displayName: strin
     listRef.current?.scrollTo?.({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [entries.length, sending, failure]);
 
-  // 返事が見えた瞬間に閉じても最新の会話で記録できるよう、描画と同時に差し替える（useEffect では一瞬遅れる）
+  // 表示と同時に最新の close へ差し替える（useEffect だと、返事が見えた直後の Escape が古い close を呼ぶ）
   useLayoutEffect(() => {
     if (!store.open) return;
     const onKeyDown = (event: KeyboardEvent) => {

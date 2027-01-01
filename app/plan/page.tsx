@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { PlanAdjustmentProposal } from "@/types/planAdjustment";
 import { useAppState } from "@/lib/useAppState";
-import { getAllTopics } from "@/lib/content";
+import { getTopicsForExam } from "@/lib/content";
 import { getLessonHref } from "@/lib/learningCatalog";
 import { generateLearningPlan, resolveWeeklyPlan } from "@/lib/studyPlanner";
 import { saveAppState } from "@/lib/storage";
@@ -98,7 +98,7 @@ export default function PlanPage() {
   // - 学習開始日: プロフィールはあるが planStartDate 未設定なら当日で補完（実質「今日から」）。
   useEffect(() => {
     if (!state || !studyReady) return;
-    const resolved = resolveWeeklyPlan(state, getAllTopics(), new Date(), planOptions);
+    const resolved = resolveWeeklyPlan(state, getTopicsForExam(state.profile), new Date(), planOptions);
     const needsWeekly = resolved !== state.progress.weeklyPlan;
     const needsStart = !!state.profile && !state.profile.planStartDate;
     if (!needsWeekly && !needsStart) return;
@@ -125,7 +125,7 @@ export default function PlanPage() {
     }
   }, [planOptions, state, setState, studyReady]);
 
-  const topics = getAllTopics();
+  const topics = getTopicsForExam(state?.profile);
   const plan = useMemo(
     () => (state ? generateLearningPlan(state, topics, undefined, undefined, undefined, planOptions) : null),
     [planOptions, state, topics],

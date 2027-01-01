@@ -2,13 +2,11 @@
 
 従業員20〜300人の会社の経営者に、技術ニュースを1分で解説するサイト。業種・従業員数・悩みを選ぶと「御社ならどうする？」が変わり、「今動く・備える・様子見」まで示す。読者の反応から経営層のニーズを確かめる。
 
-資格学習アプリとは別ドメインで出す独立した Cloudflare Worker で、アプリのコード・DB・ドメインには依存しない。回答は専用の D1 に保存する。
+資格学習アプリとは別の独立した Cloudflare Worker で、アプリのコードと DB には依存しない。回答は専用の D1 に保存する。アドレスは当面 `news.shikaku-mochit.com` を使う。
 
 ## 最初の公開手順
 
-1. **ドメインを買う**: [Register domains](https://dash.cloudflare.com/?to=/:account/registrar/register) で `1min-news.com` を取得する。届いた確認メールのリンクも押す（登録者のメール確認が済まないと、ドメインが止められる）。
-2. **問い合わせ用のアドレスを作る**（任意）: [Email Routing](https://dash.cloudflare.com/?to=/:account/email-service/routing) で、`contact@1min-news.com` から普段のメールへ転送する。
-3. **作業用のフォルダを作る**: 学習アプリの作業ツリーは他のセッションと共有しているので、別に作る。
+1. **作業用のフォルダを作る**: 学習アプリの作業ツリーは他のセッションと共有しているので、別に作る。
 
    ```sh
    cd ~/Developer/it-learning-app
@@ -19,9 +17,9 @@
    npx wrangler login
    ```
 
-4. **DBを作る**: `npm run news:db:create`。表示された `database_id` を `wrangler.jsonc` に書く。
-5. **`wrangler.jsonc` を埋める**: `OPERATOR_NAME`（サイトに載る運営者名）と `CONTACT_URL`（`https://` か `mailto:`）を入れ、main に反映する。ドメインを変えるときは `routes` と `SITE_URL`（末尾の `/` なし）の両方を直す。
-6. **公開する**: 作業用のフォルダで実行する。
+2. **DBを作る**: `npm run news:db:create`。表示された `database_id` を `wrangler.jsonc` に書く。
+3. **`wrangler.jsonc` を埋める**: `OPERATOR_NAME`（サイトに載る運営者名）と `CONTACT_URL`（`https://` か `mailto:`）を入れ、main に反映する。
+4. **公開する**: 作業用のフォルダで実行する。
 
    ```sh
    git fetch origin
@@ -30,13 +28,18 @@
    npm run news:deploy
    ```
 
-7. **集計画面のパスワードを決める**: `npm run news:password`。推測されにくい長いものにする。
+5. **集計画面のパスワードを決める**: `npm run news:password`。推測されにくい長いものにする。
 
 `SITE_URL`・`OPERATOR_NAME`・`CONTACT_URL` のどれかが空の間は「準備中」と表示され、検索エンジンに載らない。`ADMIN_PASSWORD` が未設定の間は集計画面を開けない。
 
+### 独自ドメインへ移すとき
+
+1. [Register domains](https://dash.cloudflare.com/?to=/:account/registrar/register) でドメインを買い、届いた確認メールのリンクを押す。
+2. `wrangler.jsonc` の `routes` に `{ "pattern": "<新しいドメイン>", "custom_domain": true }` を足し、`SITE_URL`（末尾の `/` なし）を新しいドメインにして公開する。古いアドレスの `routes` を残しておけば、開いた人を新しいほうへ自動で移す。
+
 ## 日々の運用
 
-- **記事を足す**: `src/content.ts` の `ARTICLES` に追加し、3:2の写真か図を `public/img/<id>.webp`（幅1200）と `<id>-s.webp`（幅400。一覧の小さな枠用）に置いて main に反映し、上の手順6を実行する。
+- **記事を足す**: `src/content.ts` の `ARTICLES` に追加し、3:2の写真か図を `public/img/<id>.webp`（幅1200）と `<id>-s.webp`（幅400。一覧の小さな枠用）に置いて main に反映し、上の手順4を実行する。
   - 本文は3つ合わせて300字以内、会社のタイプ別の文を足しても400字以内（テストで確認している）。
   - `use` は業種別の見立て、`bySize` は規模別の進め方、`byWorry` は悩み別の一歩。関係の薄い悩みは書かない。
   - 海外の話題には `place`（国名）を書く。集計画面で国内と海外の反応を比べられる。

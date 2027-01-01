@@ -3255,7 +3255,7 @@
     },
     {
       "id": "tech-transaction-ex2",
-      "version": 2,
+      "version": 3,
       "origin": "app_original",
       "status": "draft",
       "primaryTopicId": "tech-transaction",
@@ -3280,16 +3280,16 @@
         }
       ],
       "correctChoice": "A",
-      "explanation": "一連の処理をひとまとまりとして扱う単位をトランザクションといい、その全体が完了するか、まったく行われなかった状態に戻るかのどちらかになることを原子性という。引落しだけが確定して入金が行われない状態が残ると、口座からお金が消えたことになってしまう。Bのように片方だけ先に確定させると原子性が保てない。Cは処理の途中の状態が他から見えないようにする独立性に反する。Dも誤りで、いったん確定（コミット）した処理は障害が起きても失われないこと（耐久性）が保証される。",
+      "explanation": "一連の処理をひとまとまりとして扱う単位をトランザクションといい、その全体が完了するか、まったく行われなかった状態に戻るかのどちらかになることを原子性という。引落しだけが確定して入金が行われない状態が残ると、口座からお金が消えたことになってしまう。引落しだけを先に確定させると原子性が保てない。処理の途中の状態を他から参照できるのは、途中の状態を見せないようにする独立性に反する。確定済みの処理が取り消されるという説明も誤りで、いったん確定（コミット）した処理は障害が起きても失われないこと（耐久性）が保証される。",
       "estimatedDifficulty": 3,
       "tags": [
         "トランザクション",
         "原子性",
         "コミット"
       ],
-      "contentHash": "sha256:da6918aaf16e992885fe12a7b0cfd00e2ab8ac695713874d9c705324dc3288ea",
-      "reviewedAt": "2026-08-09T00:00:00.000Z",
-      "reviewedBy": "claude-code:exam-level-quality-2026-08",
+      "contentHash": "sha256:7c70bc14df54d85d93297ecd1c827cbd583b03461ceb09ffc2407789c08dd798",
+      "reviewedAt": "2026-12-31T00:00:00.000Z",
+      "reviewedBy": "claude-code:choice-reference-2026-12",
       "syllabusNode": {
         "itemId": "ipa-57",
         "field": "technology",
@@ -4398,7 +4398,7 @@
     },
     {
       "id": "mgmt-pdca-ex1",
-      "version": 2,
+      "version": 3,
       "origin": "app_original",
       "status": "draft",
       "primaryTopicId": "mgmt-pdca",
@@ -4423,16 +4423,16 @@
         }
       ],
       "correctChoice": "A",
-      "explanation": "PDCAは計画（Plan）・実施（Do）・点検（Check）・改善（Act）の順に回す。目標の設定は計画、手順書の作成と配付は実施、測定と目標との差の確認は点検にあたる。Aの「効果が小さかった項目を見直す」は、点検の結果を受けて取組みそのものを改め、次の計画につなげる改善（Act）にあたる。この段階を省いて点検で終えると、測ってはいるのに良くならないという状態になる。",
+      "explanation": "PDCAは計画（Plan）・実施（Do）・点検（Check）・改善（Act）の順に回す。目標の設定は計画、手順書の作成と配付は実施、測定と目標との差の確認は点検にあたる。「効果が小さかった項目を見直す」は、点検の結果を受けて取組みそのものを改め、次の計画につなげる改善（Act）にあたる。この段階を省いて点検で終えると、測ってはいるのに良くならないという状態になる。",
       "estimatedDifficulty": 3,
       "tags": [
         "PDCA",
         "改善",
         "Act"
       ],
-      "contentHash": "sha256:cd2f6a0df6d943b508012892aaa6c495ee7935f55c6e14690501a91cf78d74f4",
-      "reviewedAt": "2026-08-09T00:00:00.000Z",
-      "reviewedBy": "claude-code:exam-level-quality-2026-08",
+      "contentHash": "sha256:47f9dc59687308478f42b868ba7a91b2a7318c8af4077b5d3b31f6731dff08cc",
+      "reviewedAt": "2026-12-31T00:00:00.000Z",
+      "reviewedBy": "claude-code:choice-reference-2026-12",
       "syllabusNode": {
         "itemId": "ipa-27",
         "field": "management",

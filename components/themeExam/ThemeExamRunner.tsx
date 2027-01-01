@@ -38,6 +38,7 @@ import { Exam2027Badge } from "@/components/ui/Exam2027";
 import UnderstandingCheck from "@/components/themeExam/UnderstandingCheck";
 import type { UnderstandingCheckPick } from "@/lib/chapterReview";
 import type { GradeResult } from "@/types/aiGrading";
+import { relabelChoiceReferences } from "@/lib/questionBank/choiceReferences";
 
 // テーマ別 高難易度試験の実施フロー（クライアント）。
 //
@@ -60,7 +61,15 @@ type Props = {
   questions: ThemeExamQuestionView[];
 };
 
-const CHOICE_LABEL: Record<ChoiceKey, string> = { A: "ア", B: "イ", C: "ウ", D: "エ" };
+/**
+ * 画面での記号。データ上の記号（A〜D）ではなく、並び替えた後の位置で決める。
+ * データは正答がすべて A なので、データ側の記号を出すと「ア」が常に正解になる。
+ */
+const POSITION_LABELS = ["ア", "イ", "ウ", "エ"] as const;
+
+function shownLabel(choices: ThemeExamQuestionView["choices"], key: ChoiceKey): string {
+  return POSITION_LABELS[choices.findIndex((c) => c.key === key)] ?? "";
+}
 
 type ThemeFinalizationBase = {
   appState: AppState | null;
@@ -593,7 +602,7 @@ export default function ThemeExamRunner({
           </p>
 
           <ul className="mt-4 space-y-2">
-            {choices.map((choice) => {
+            {choices.map((choice, position) => {
               const isSelected = selected === choice.key;
               return (
                 <li key={choice.key}>
@@ -621,7 +630,7 @@ export default function ThemeExamRunner({
                         isSelected ? "bg-brand-600 text-white" : "bg-gray-100 text-gray-600",
                       ].join(" ")}
                     >
-                      {CHOICE_LABEL[choice.key]}
+                      {POSITION_LABELS[position]}
                     </span>
                     <span className="whitespace-pre-wrap leading-relaxed">{choice.text}</span>
                   </button>
@@ -768,6 +777,7 @@ export default function ThemeExamRunner({
             {questions.map((q) => {
               const r = result.questions.find((x) => x.questionId === q.id);
               if (!r) return null;
+              const choices = order.get(q.questionNumber) ?? q.choices;
               return (
                 <li key={q.id} className="border-t border-gray-100 pt-4 first:border-t-0 first:pt-0">
                   <div className="flex items-center gap-2 text-xs">
@@ -786,11 +796,41 @@ export default function ThemeExamRunner({
                   <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-gray-900">
                     {q.prompt}
                   </p>
-                  <p className="mt-2 text-sm text-gray-800">
-                    正答：{CHOICE_LABEL[q.correctChoice]}{" "}
-                    {q.choices.find((c) => c.key === q.correctChoice)?.text}
+                  {/* 解説は「イは…」のように他の選択肢にも触れるので、4つとも見せる。 */}
+                  <ul className="mt-2 space-y-1 text-sm">
+                    {choices.map((choice, position) => {
+                      const isCorrectChoice = choice.key === q.correctChoice;
+                      const isSelected = choice.key === r.selected;
+                      return (
+                        <li
+                          key={choice.key}
+                          className={[
+                            "flex items-start gap-2 leading-relaxed",
+                            isCorrectChoice ? "font-semibold text-gray-900" : "text-gray-600",
+                          ].join(" ")}
+                        >
+                          <span className="shrink-0">{POSITION_LABELS[position]}</span>
+                          <span className="min-w-0 flex-1 whitespace-pre-wrap">{choice.text}</span>
+                          {isCorrectChoice && (
+                            <span className="shrink-0 text-xs font-bold leading-relaxed text-emerald-700">正答</span>
+                          )}
+                          {isSelected && (
+                            <span
+                              className={[
+                                "shrink-0 text-xs font-bold leading-relaxed",
+                                isCorrectChoice ? "text-emerald-700" : "text-accent-700",
+                              ].join(" ")}
+                            >
+                              あなたの回答
+                            </span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <p className="mt-2 text-sm leading-relaxed text-gray-600">
+                    {relabelChoiceReferences(q, q.explanation, (key) => `「${shownLabel(choices, key)}」`)}
                   </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-gray-600">{q.explanation}</p>
                 </li>
               );
             })}

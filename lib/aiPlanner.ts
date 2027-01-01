@@ -13,10 +13,11 @@ import type {
   UserProgress,
 } from "@/types";
 import {
-  getAllTopics,
   getRecommendedTopicsForUser,
   getTopic,
+  getTopicsForExam,
 } from "@/lib/content";
+import { examSchemeOf } from "@/lib/examScheme";
 import { buildTodaysLearningQueue } from "@/lib/learningLoop";
 import type { BookQueueOptions } from "@/lib/bookStudyPlan";
 import { allocateToday, orderToday, spentToday } from "@/lib/todayAllocation";
@@ -68,7 +69,7 @@ function computeFieldFocus(
 export function generateStudyPlan(
   profile: UserProfile | undefined,
   progress: UserProgress,
-  topics: Topic[] = getAllTopics(),
+  topics: Topic[] = getTopicsForExam(profile),
 ): StudyPlan {
   const remaining = daysUntilExam(profile);
   const dailyMinutesTarget = declaredDailyMinutes(profile);
@@ -77,6 +78,7 @@ export function generateStudyPlan(
   const recommended = getRecommendedTopicsForUser({
     progress,
     weakFields: profile?.weakFields,
+    scheme: examSchemeOf(profile),
   }).filter((t) => topics.includes(t));
 
   let message: string;
@@ -110,7 +112,7 @@ export function generateStudyPlan(
 export function generateTodayMenu(
   profile: UserProfile | undefined,
   progress: UserProgress,
-  topics: Topic[] = getAllTopics(),
+  topics: Topic[] = getTopicsForExam(profile),
   answers: UserAnswer[] = [],
   now: Date = new Date(),
   /**

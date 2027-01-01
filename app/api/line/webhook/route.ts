@@ -11,7 +11,8 @@ import {
 import { loadAppStateForUser } from "@/lib/serverAppState";
 import type { TodayMenuItem, UserAnswer, UserProfile, UserProgress } from "@/types";
 import type { ExamReadinessResult } from "@/types/examReadiness";
-import { getAllTopics, getReviewItemsForUser, getTopic } from "@/lib/content";
+import { getReviewItemsForUser, getTopic, getTopicsForExam } from "@/lib/content";
+import { examSchemeOf } from "@/lib/examScheme";
 import { daysUntilExam, generateTodayMenu } from "@/lib/aiPlanner";
 import { coreItemCount, coreTodayMinutes, resolveTodayPace } from "@/lib/studyPace";
 import { getSelectedMinutes } from "@/lib/studyAmount";
@@ -173,7 +174,7 @@ function planText(
   }
   const plan = generateLearningPlan(
     { profile, progress, answers },
-    getAllTopics(),
+    getTopicsForExam(profile),
     undefined,
     undefined,
     undefined,
@@ -230,7 +231,7 @@ function todayText(
       withToken(baseUrl, "/today", token),
     ].join("\n");
   }
-  const topics = getAllTopics();
+  const topics = getTopicsForExam(profile);
   // Web の Today と同じ「おまかせ」の量（今日すでに Web で固定していればその値）。
   const now = new Date();
   const state = { profile, progress, answers };
@@ -304,7 +305,7 @@ function progressText(
 
   const lines = [readinessLine];
   if (progress) {
-    const summary = computeProgressSummary(getAllTopics(), progress);
+    const summary = computeProgressSummary(getTopicsForExam(profile), progress);
     lines.push(`学習済み ${summary.completedCount}/${summary.totalCount}`);
   }
   const remaining = daysUntilExam(profile);
@@ -330,6 +331,7 @@ function reviewText(
   const items = getReviewItemsForUser({
     progress,
     weakFields: profile?.weakFields,
+    scheme: examSchemeOf(profile),
   });
   if (items.length === 0) {
     return [

@@ -1,22 +1,26 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  // 「気になるニュースを1分解説」。資格学習アプリとは別ドメインで出す、独立した Worker。
+  // 「気になるニュースを1分解説」。資格学習アプリとは別の、独立した Worker。
   // 公開の手順は README.md を参照。
   "name": "one-minute-news",
   "main": "src/index.ts",
   "compatibility_date": "2026-09-06",
-  // 開けるのは下の独自ドメインだけにする。
+  // 開けるのは下のアドレスだけにする。workers.dev はアカウント名が出るので使わない。
   "workers_dev": false,
   "preview_urls": false,
-  // Cloudflare でこのドメインを取得してからでないと、デプロイは失敗する。
-  "routes": [{ "pattern": "1min-news.com", "custom_domain": true }],
+  // 当面は学習アプリのドメインの下に置く。1行目でアドレスと証明書を用意し、
+  // 2行目で「*.shikaku-mochit.com/* は学習アプリへ」という既存の設定より優先させる（両方とも要る）。
+  "routes": [
+    { "pattern": "news.shikaku-mochit.com", "custom_domain": true },
+    { "pattern": "news.shikaku-mochit.com/*", "zone_name": "shikaku-mochit.com" }
+  ],
   "assets": { "directory": "./public" },
   "d1_databases": [
     {
       "binding": "DB",
-      // 本番用のIDは `npm run news:db:create` で作り、表示された値に置き換える。
+      // 本番用のDB。秘密の値ではない。
       "database_name": "one-minute-news",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "09e1cc91-61ce-4c99-a54a-8b947d59a15d",
       "migrations_dir": "migrations"
     }
   ],
@@ -30,9 +34,9 @@
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "vars": {
     // 3つすべてが埋まるまでは「準備中」と表示し、検索エンジンにも載せない（src/config.ts）。
-    "SITE_URL": "https://1min-news.com",
-    "OPERATOR_NAME": "",
-    "CONTACT_URL": ""
+    "SITE_URL": "https://news.shikaku-mochit.com",
+    "OPERATOR_NAME": "1分解説編集部",
+    "CONTACT_URL": "https://docs.google.com/forms/d/1BJKFObGkNm4mVs-e6aEGYRkR4n7RGvHvWPMM0sV56gA/viewform"
   }
   // ADMIN_PASSWORD は秘密なのでここに書かず、`wrangler secret put` で設定する。
 }

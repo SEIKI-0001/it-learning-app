@@ -50,6 +50,29 @@
   border-bottom: 1px solid var(--line);
   background: var(--white);
 }
+.guide .g-return {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.guide .g-return:hover {
+  text-decoration: underline;
+}
+.guide .g-return-icon {
+  width: 18px;
+  height: 18px;
+}
+.guide .g-top .g-return {
+  margin-bottom: -10px;
+}
+.guide .g-foot .g-return {
+  margin: 0 auto 12px;
+}
 .guide .g-top-in {
   display: flex;
   flex-wrap: wrap;

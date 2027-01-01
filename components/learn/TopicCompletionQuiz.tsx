@@ -27,6 +27,8 @@ import { buttonClass } from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import { emitMochitEvent } from "@/components/mochit/mochitEventBus";
 import { getMochitCompletionEvent } from "@/components/mochit/mochitEvents";
+import type { ByScheme, LessonLink } from "@/components/learn/LessonSchemeParts";
+import { examSchemeOnScreen } from "@/lib/examScheme";
 import { useCountUp } from "@/lib/useCountUp";
 import { buildSessionOutcome } from "@/lib/sessionOutcome";
 import { buildMochitContext } from "@/lib/mochitContext";
@@ -45,8 +47,8 @@ type TopicCompletionQuizProps = {
   completionLabel?: string;
   returnHref?: string;
   returnLabel?: string;
-  nextLessonHref?: string;
-  nextLessonLabel?: string;
+  /** 次のレッスン。受ける試験によって飛ばすレッスンが違うので、両方を受け取る。 */
+  nextLesson?: ByScheme<LessonLink | undefined>;
 };
 
 export default function TopicCompletionQuiz({
@@ -54,10 +56,10 @@ export default function TopicCompletionQuiz({
   completionLabel = "このレッスンを完了する",
   returnHref = "/learn",
   returnLabel = "学ぶに戻る",
-  nextLessonHref,
-  nextLessonLabel,
+  nextLesson,
 }: TopicCompletionQuizProps) {
   const [state, setState] = useAppState();
+  const nextLink = nextLesson?.[examSchemeOnScreen(state)];
   const [completed, setCompleted] = useState(false);
   const [result, setResult] = useState<{
     correct: number;
@@ -304,10 +306,10 @@ export default function TopicCompletionQuiz({
 
           {/* 次の行動は1つを主役にする: 次のレッスンがあればそれ、無ければ戻り先 */}
           <div className="mt-4 flex flex-col gap-2">
-            {nextLessonHref && nextLessonLabel ? (
+            {nextLink ? (
               <>
-                <Link href={nextLessonHref} className={buttonClass("primary", "lg")}>
-                  {nextLessonLabel}
+                <Link href={nextLink.href} className={buttonClass("primary", "lg")}>
+                  次のレッスン：{nextLink.title}
                 </Link>
                 <Link href={returnHref} className={buttonClass("secondary", "lg")}>
                   {returnLabel}

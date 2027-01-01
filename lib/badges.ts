@@ -16,7 +16,8 @@ import type {
   EarnedBadge,
 } from "@/types/checkpoint";
 import type { TopicField } from "@/types/content";
-import { getAllTopics } from "@/lib/content";
+import { getAllTopics, getTopicsForExam, reviewQueueInScheme } from "@/lib/content";
+import { examSchemeOf } from "@/lib/examScheme";
 import { fieldMastery, recentAccuracy } from "@/lib/study";
 import { masteryForTopic } from "@/lib/mastery";
 import { summarizeOfficialHistory } from "@/lib/pastExam/officialHistory";
@@ -751,14 +752,16 @@ function computeMetrics(
     perfectCount,
     // Scheduled future checks stay in reviewQueue for spaced repetition; only due
     // items are unresolved review work.
-    reviewCount: (progress.reviewQueue ?? []).filter((item) => {
+    // 受ける試験の範囲外の復習は画面に出ないので、残っていても数えない。
+    reviewCount: reviewQueueInScheme(progress.reviewQueue, examSchemeOf(state.profile, now)).filter((item) => {
       const due = Date.parse(item.dueAt);
       return Number.isFinite(due) && due <= now.getTime();
     }).length,
     reviewedCount: Object.values(progress.topicMasteryStats ?? {})
       .filter(isReviewedTopic).length,
     overcomeCount: countOvercomeTopics(progress),
-    fieldMasteryAvg: fieldMastery(progress, topics, state.answers),
+    // 平均は受ける試験の範囲で出す（計画に出ないテーマの0点で下げない）。
+    fieldMasteryAvg: fieldMastery(progress, getTopicsForExam(state.profile, now), state.answers),
     recentAccuracy: recentAccuracy(state.answers),
     highReadiness: Boolean(
       readiness

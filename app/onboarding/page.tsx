@@ -13,7 +13,7 @@ import Icon from "@/components/ui/Icon";
 import ReferenceBookPicker from "@/components/reference/ReferenceBookPicker";
 import { bookOrderFlag } from "@/lib/bookOrderFlag";
 import { shareReferenceBookChoice } from "@/lib/referenceBookCatalogClient";
-import { getAllTopics, getTopic } from "@/lib/content";
+import { getTopic, getTopicsForExam } from "@/lib/content";
 import { generateLearningPlan } from "@/lib/studyPlanner";
 import { projectStudyTime, type StudyTimeProjection } from "@/lib/onboardingProjection";
 import CoachBubble from "@/components/onboarding/CoachBubble";
@@ -64,7 +64,8 @@ export default function OnboardingPage() {
     if (bookOrderFlag() !== "optin") return false;
     const candidate = referenceBookFromChoice(bookChoice);
     if (!candidate) return false;
-    return assessBookQuality(buildBookStudyOrder(candidate, getAllTopics()), getAllTopics(), {
+    const topics = getTopicsForExam(resolveExamDateChoice(examChoice));
+    return assessBookQuality(buildBookStudyOrder(candidate, topics), topics, {
       bookType: referenceBookType(candidate),
     }).eligible;
   })();

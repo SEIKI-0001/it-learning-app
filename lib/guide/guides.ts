@@ -223,7 +223,7 @@ export const GUIDES: GuideArticle[] = [
       "ITパスポート試験は2027年4月から新制度になる予定です。出題はビジネス系45問・テクノロジ系25問・セキュリティ・倫理系30問に変わり、120分・100問と基準点は同じです。現行試験を受けられるのは2027年3月まで。IPAの公表内容をもとに、新旧の違いとどちらで受けるかの判断材料を解説します。",
     summary: "2027年4月からの出題分野と出題数、変わらない点。現行試験は3月まで、どちらで受けるか。",
     datePublished: "2026-09-30",
-    dateModified: "2026-12-24",
+    dateModified: "2026-12-31",
     related: ["study-plan", "study-time", "it-passport-study-method"],
   },
 ];

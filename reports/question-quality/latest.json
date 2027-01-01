@@ -516,7 +516,7 @@
       "questionId": "mgmt-pdca-ex1",
       "severity": "warning",
       "rule": "review-self-review",
-      "message": "作成者（claude-code:exam-level-quality-2026-08）とレビュー者が同一です。可能なら別の人に確認してもらってください。"
+      "message": "作成者（claude-code:choice-reference-2026-12）とレビュー者が同一です。可能なら別の人に確認してもらってください。"
     },
     {
       "questionId": "mgmt-pdca-ex2",
@@ -1284,7 +1284,7 @@
       "questionId": "tech-transaction-ex2",
       "severity": "warning",
       "rule": "review-self-review",
-      "message": "作成者（claude-code:exam-level-quality-2026-08）とレビュー者が同一です。可能なら別の人に確認してもらってください。"
+      "message": "作成者（claude-code:choice-reference-2026-12）とレビュー者が同一です。可能なら別の人に確認してもらってください。"
     },
     {
       "questionId": "tech-web-internet-basics-ex1",

@@ -4,7 +4,7 @@
 
 import type { UserProfile, UserProgress } from "@/types";
 import type { OnTrackLevel } from "@/types/plan";
-import { getAllTopics } from "@/lib/content";
+import { getTopicsForExam } from "@/lib/content";
 import { daysUntilExam } from "@/lib/aiPlanner";
 import {
   computeOnTrack,
@@ -30,7 +30,7 @@ export function projectStudyTime(
 ): StudyTimeProjection {
   const days = daysUntilExam(profile as UserProfile, now);
   const availableMinutes = totalAvailableMinutes(profile as UserProfile, days);
-  const requiredMinutes = requiredMinutesEstimate(getAllTopics(), EMPTY_PROGRESS);
+  const requiredMinutes = requiredMinutesEstimate(getTopicsForExam(profile, now), EMPTY_PROGRESS);
   return {
     days,
     availableMinutes,

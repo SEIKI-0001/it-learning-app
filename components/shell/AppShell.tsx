@@ -15,6 +15,7 @@ import {
   type ShellLocation,
   type ShellSection,
 } from "@/lib/shell/navigation";
+import { saveLastAppPath } from "@/lib/shell/lastAppPath";
 import type { ShellBadge as Badge, ShellNotifications } from "@/lib/shell/notifications";
 import AccountMenu from "./AccountMenu";
 import NotificationBell from "./NotificationBell";
@@ -125,6 +126,9 @@ export default function AppShell({ location, pathname }: { location: ShellLocati
   useEffect(() => {
     if (drawerRef.current?.open) drawerRef.current.close();
   }, [pathname]);
+
+  // 公開ページの「学習に戻る」で、この画面へ帰ってこられるようにする
+  useEffect(() => saveLastAppPath(pathname), [pathname]);
 
   // スマホのタブ（PageTabs の SectionTabs）にも新着の印を出す（globals.css の .page-tab）
   const hasReport = notifications.report !== null;

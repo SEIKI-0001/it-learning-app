@@ -4,9 +4,10 @@ import type {
   Topic,
   TopicField,
 } from "@/types/content";
-import type { ReviewItem, UserProgress } from "@/types";
+import type { ReviewItem, UserProfile, UserProgress } from "@/types";
 import { glossaryTerms } from "@/data/glossary";
 import { topics, taxonomy, type FieldTaxonomy } from "@/data/topics";
+import { examSchemeOf, isTopicInScheme, type ExamScheme } from "@/lib/examScheme";
 
 // ============================================================================
 // コンテンツライブラリの取得ヘルパー（純粋関数）。
@@ -15,9 +16,32 @@ import { topics, taxonomy, type FieldTaxonomy } from "@/data/topics";
 // UI 側でコンテンツをベタ書きせず、必ずこのレイヤー経由で参照する。
 // ============================================================================
 
-/** すべてのトピックを返す */
+/**
+ * すべてのトピックを返す（現行試験だけのものと、新試験で加わるものの両方）。
+ * 学習者に出す計画・出題・一覧には使わず、getTopicsForExam で受ける試験の範囲に絞る。
+ */
 export function getAllTopics(): Topic[] {
   return topics;
+}
+
+const topicsByScheme = new Map<ExamScheme, Topic[]>();
+
+/** 現行試験・新試験それぞれの範囲のトピック。毎回同じ配列を返す（useMemo の依存に使える）。 */
+export function getTopicsForScheme(scheme: ExamScheme): Topic[] {
+  let list = topicsByScheme.get(scheme);
+  if (!list) {
+    list = topics.filter((topic) => isTopicInScheme(topic.id, scheme));
+    topicsByScheme.set(scheme, list);
+  }
+  return list;
+}
+
+/** その人が受ける試験（試験日で決まる）の範囲のトピック。 */
+export function getTopicsForExam(
+  profile: Pick<UserProfile, "examDate"> | null | undefined,
+  now: Date = new Date(),
+): Topic[] {
+  return getTopicsForScheme(examSchemeOf(profile, now));
 }
 
 /** id でトピックを1件取得（無ければ undefined） */
@@ -76,6 +100,8 @@ export function getHighPriorityTopics(): Topic[] {
 export type UserContentState = {
   progress: Pick<UserProgress, "completedTopics" | "topicMastery" | "weakTags" | "reviewQueue">;
   weakFields?: TopicField[];
+  /** どちらの試験の範囲で選ぶか（lib/examScheme の examSchemeOf）。省略時は現行試験。 */
+  scheme?: ExamScheme;
 };
 
 /**
@@ -87,7 +113,7 @@ export function getRecommendedTopicsForUser(state: UserContentState): Topic[] {
   const weakFields = new Set(state.weakFields ?? []);
   const weakTags = new Set(state.progress.weakTags);
 
-  return topics
+  return getTopicsForScheme(state.scheme ?? "current")
     .filter((t) => !completed.has(t.id))
     .map((t) => {
       let score = t.importance * 10 - t.difficulty;
@@ -100,6 +126,17 @@ export function getRecommendedTopicsForUser(state: UserContentState): Topic[] {
 }
 
 /**
+ * 復習キューから、受ける試験の範囲に入るものだけを返す。
+ * 範囲外のものも保存データには残す（試験日を戻したら、また復習に出す）。
+ */
+export function reviewQueueInScheme(
+  queue: readonly ReviewItem[] | undefined,
+  scheme: ExamScheme,
+): ReviewItem[] {
+  return (queue ?? []).filter((item) => isTopicInScheme(item.topicId, scheme));
+}
+
+/**
  * 復習対象（ReviewItem）を返す。
  * 期限が来たキュー項目 + 苦手タグに対応するトピックを統合（重複なし）。
  */
@@ -108,9 +145,10 @@ export function getReviewItemsForUser(
   now: Date = new Date(),
 ): ReviewItem[] {
   const items = new Map<string, ReviewItem>();
+  const scheme = state.scheme ?? "current";
 
   // 1) 復習キューのうち期限が来たもの（期限の古い順。今日のメニューと同じ並び）
-  const queue = [...(state.progress.reviewQueue ?? [])].sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+  const queue = reviewQueueInScheme(state.progress.reviewQueue, scheme).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
   for (const item of queue) {
     if (new Date(item.dueAt).getTime() <= now.getTime()) {
       items.set(item.topicId, item);
@@ -119,7 +157,7 @@ export function getReviewItemsForUser(
 
   // 2) 苦手タグに対応するトピック（まだ入っていなければ追加）
   for (const t of getTopicsByAnyTag(state.progress.weakTags)) {
-    if (!items.has(t.id)) {
+    if (!items.has(t.id) && isTopicInScheme(t.id, scheme)) {
       items.set(t.id, {
         topicId: t.id,
         dueAt: now.toISOString(),
