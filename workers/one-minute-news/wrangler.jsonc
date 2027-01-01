@@ -35,8 +35,8 @@
   "vars": {
     // 3つすべてが埋まるまでは「準備中」と表示し、検索エンジンにも載せない（src/config.ts）。
     "SITE_URL": "https://news.shikaku-mochit.com",
-    "OPERATOR_NAME": "",
-    "CONTACT_URL": ""
+    "OPERATOR_NAME": "1分解説編集部",
+    "CONTACT_URL": "https://docs.google.com/forms/d/1BJKFObGkNm4mVs-e6aEGYRkR4n7RGvHvWPMM0sV56gA/viewform"
   }
   // ADMIN_PASSWORD は秘密なのでここに書かず、`wrangler secret put` で設定する。
 }
