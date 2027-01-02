@@ -109,7 +109,7 @@ describe("公開ページ", () => {
     const first = (query: string) =>
       rank(ARTICLES, parseProfile(new URLSearchParams(query)))[0].id;
     expect(first("i=mfg&s=20&w=people")).toBe("cobot");
-    expect(first("i=shop&w=sales")).toBe("line");
+    expect(first("i=shop&w=sales")).toBe("call");
     expect(first("i=mfg&w=guard")).toBe("scs");
     expect(first("i=care&w=guard")).toBe("nec");
   });
@@ -121,7 +121,15 @@ describe("公開ページ", () => {
     expect(page).not.toContain(cobot.bySize.large);
     expect(page).not.toContain(cobot.byWorry.people);
     const home = await (await get("/?i=food&s=50&w=people")).text();
-    expect(home.match(/「人手不足」に関係/g)).toHaveLength(2);
+    expect(home.match(/「人手不足」に関係/g)).toHaveLength(3);
+  });
+
+  it("画面の明るさを選べて、本文の前に反映する", async () => {
+    const page = await (await get("/")).text();
+    expect(page).toContain('<button type="button" id="theme">');
+    expect(page.indexOf('<script src="/theme.js">')).toBeGreaterThan(0);
+    expect(page.indexOf('<script src="/theme.js">')).toBeLessThan(page.indexOf('href="/style.css"'));
+    expect(existsSync("workers/one-minute-news/public/theme.js")).toBe(true);
   });
 
   it("選択を1つずつ外せて、外した後は前の選択に戻らない", async () => {
