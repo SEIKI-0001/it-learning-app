@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 const mocks=vi.hoisted(()=>({user:vi.fn(),rpc:vi.fn()}));
+vi.mock('server-only',()=>({}));
 vi.mock('@/lib/auth/currentUser',()=>({getInternalUserId:mocks.user}));
 vi.mock('@/lib/supabaseServer',()=>({getServiceSupabase:()=>({rpc:mocks.rpc})}));
 import { POST } from '@/app/api/account/link/route';
@@ -31,4 +32,10 @@ it('does not commit when a code is expired or already consumed',async()=>{
  mocks.rpc.mockResolvedValue({error:{code:'22023'}});
  expect((await request({action:'complete',code:'A'.repeat(24)})).status).toBe(409);
  expect(mocks.rpc).toHaveBeenCalledTimes(1);
+});
+it('marks readiness for recalculation after linking, without failing the link if that fails',async()=>{
+ mocks.rpc.mockImplementation(async(name:string)=>name==='account_link_snapshot'?{data:{source:'line',target:'google',tables:{}},error:null}
+  :name==='register_exam_readiness_evidence'?{data:null,error:{message:'down'}}:{data:'google',error:null});
+ expect((await request({action:'complete',code:'A'.repeat(24)})).status).toBe(200);
+ expect(mocks.rpc).toHaveBeenLastCalledWith('register_exam_readiness_evidence',{p_user_id:'google',p_event_key:expect.stringMatching(/^account_link:[a-f0-9]{64}$/)});
 });
