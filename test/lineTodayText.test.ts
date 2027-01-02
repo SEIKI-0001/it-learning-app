@@ -4,10 +4,10 @@ import type { AppState, UserProfile } from "@/types";
 import { INITIAL_CHECKPOINT_PROGRESS } from "@/types/checkpoint";
 import { setStudyAmount } from "@/lib/studyAmount";
 
-// LINE の「今日」の返事。申告した時間より多く出す日は、Web の Today と同じく
+// LINE の「今日」「連携」の返事。申告した時間より多く出す日は、Web の Today と同じく
 // 「今日のぶん」と「余裕があれば」に分ける。
 
-const mocks = vi.hoisted(() => ({ getServiceSupabase: vi.fn(), loadAppStateForUser: vi.fn() }));
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), getServiceSupabase: vi.fn(), loadAppStateForUser: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabaseServer", () => ({ getServiceSupabase: mocks.getServiceSupabase }));
 vi.mock("@/lib/serverAppState", () => ({ loadAppStateForUser: mocks.loadAppStateForUser }));
@@ -53,10 +53,14 @@ function answerToday(state: AppState, topicId: string): AppState {
 
 async function askToday(state: AppState): Promise<string> {
   mocks.loadAppStateForUser.mockResolvedValue(state);
+  return send("今日");
+}
+
+async function send(text: string): Promise<string> {
   const body = JSON.stringify({
     events: [{
       type: "message", replyToken: "r", source: { type: "user", userId: "line-user-1" },
-      message: { type: "text", text: "今日" },
+      message: { type: "text", text },
     }],
   });
   const response = await POST(new Request("https://example.test/api/line/webhook", {
@@ -71,7 +75,7 @@ async function askToday(state: AppState): Promise<string> {
   return ((await response.json()) as { plannedReplies: { text: string }[] }).plannedReplies[0].text;
 }
 
-describe("LINE の「今日」", () => {
+describe("LINE の「今日」「連携」", () => {
   beforeEach(() => {
     process.env.LINE_CHANNEL_SECRET = SECRET;
     delete process.env.LINE_CHANNEL_ACCESS_TOKEN;
@@ -80,6 +84,7 @@ describe("LINE の「今日」", () => {
       single: vi.fn().mockResolvedValue({ data: { id: "10000000-0000-0000-0000-000000000010" }, error: null }),
     };
     mocks.getServiceSupabase.mockReturnValue({
+      rpc: mocks.rpc,
       from: (table: string) => table === "line_users" ? users : { insert: vi.fn().mockResolvedValue({ error: null }) },
     });
   });
@@ -88,6 +93,26 @@ describe("LINE の「今日」", () => {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
     }
+  });
+
+  it("「連携」には、設定画面に入力するコードを返す", async () => {
+    mocks.loadAppStateForUser.mockResolvedValue(null);
+    mocks.rpc.mockResolvedValue({ error: null });
+    const text = await send("連携");
+    expect(text).toMatch(/\n[A-F0-9]{24}\n/);
+    expect(text).toContain("/settings?openExternalBrowser=1");
+    expect(text).not.toContain("?t=");
+    expect(mocks.rpc).toHaveBeenCalledWith("create_account_link_code", {
+      p_user_id: "10000000-0000-0000-0000-000000000010", p_hash: expect.stringMatching(/^[a-f0-9]{64}$/),
+    });
+  });
+
+  it("「連携」: 連携済みのLINEと、発行できないときは理由を伝える", async () => {
+    mocks.loadAppStateForUser.mockResolvedValue(null);
+    mocks.rpc.mockResolvedValue({ error: { message: "LINE_ONLY_REQUIRED" } });
+    expect(await send("連携")).toContain("もうGoogleと連携済み");
+    mocks.rpc.mockResolvedValue({ error: { message: "timeout" } });
+    expect(await send("連携")).toContain("発行できませんでした");
   });
 
   it("試験直前は、申告した時間までを今日のぶんとして伝え、残りは余裕分にまとめる", async () => {

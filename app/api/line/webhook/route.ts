@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getServiceSupabase } from "@/lib/supabaseServer";
 import { sendLineReply } from "@/lib/line/messaging";
+import { issueAccountLinkCode, LINK_CODE_MINUTES } from "@/lib/auth/accountLinkCode";
 import { getCurrentReadiness } from "@/lib/examReadiness/service";
 import {
   primaryImprovementLabel,
@@ -29,7 +30,7 @@ import type { BookQueueOptions } from "@/lib/bookStudyPlan";
 /**
  * LINE Messaging API の Webhook 受け口（ITパスポート学習コーチ）。
  *
- * 「はじめる」「今日」「進捗」「復習」「ヘルプ」のテキストに応答します。
+ * 「はじめる」「今日」「進捗」「復習」「連携」「ヘルプ」のテキストに応答します。
  * LINE 上では学習本文(問題・解説)は出さず、要約 + Web(/today 等)への導線を返します。
  * Supabase が設定されていれば LINE userId を内部ユーザーに紐づけ、進捗から
  * 個別の要約を生成します。未設定時は従来通りリンクのみで応答します(フォールバック)。
@@ -152,6 +153,7 @@ function helpText(): string {
     "・今週 … 今週のゴールを見る",
     "・進捗 … 学習の進み具合を見る",
     "・復習 … 復習対象をまとめて確認",
+    "・連携 … Googleとつなぐ・LINEを替える",
     "・ヘルプ … この案内をもう一度表示",
   ].join("\n");
 }
@@ -196,6 +198,31 @@ function planText(
   lines.push(`今日やること：${plan.todayMenu.theme}`);
   lines.push("詳しく見る👇", withToken(baseUrl, "/plan", token));
   return lines.join("\n");
+}
+
+/** 「連携」: Google でログインした設定画面に入力するコードを返す。 */
+async function linkCodeText(
+  baseUrl: string,
+  supabase: SupabaseClient | null,
+  userId: string | null,
+): Promise<string> {
+  const issued = supabase && userId
+    ? await issueAccountLinkCode(supabase, userId)
+    : { ok: false as const, reason: "failed" as const };
+  if (issued.ok) {
+    return [
+      "🔗 連携コード",
+      issued.code,
+      "",
+      `Googleでログインし、設定の「LINE・Googleの学習記録を共有」に入力してください。${LINK_CODE_MINUTES}分間使えます。`,
+      "このコードは、ほかの人に教えないでください。",
+      // LINE 内のブラウザでは Google にログインできないので、ふだんのブラウザで開く。
+      `${baseUrl}/settings?openExternalBrowser=1`,
+    ].join("\n");
+  }
+  return issued.reason === "already_linked"
+    ? "このLINEは、もうGoogleと連携済みです。そのまま使えます。"
+    : "連携コードを発行できませんでした。少し待ってから、もう一度「連携」と送ってください。";
 }
 
 function startText(baseUrl: string, token: string | null): string {
@@ -370,6 +397,9 @@ async function buildReplyText(
 ): Promise<string> {
   const text = rawText.trim();
 
+  if (text.includes("連携")) {
+    return linkCodeText(baseUrl, supabase, userId);
+  }
   if (text.includes("はじめ") || text.includes("始め") || text.includes("設定")) {
     return startText(baseUrl, token);
   }
@@ -502,6 +532,6 @@ export async function GET() {
   return NextResponse.json({
     ok: true,
     message: "ITパスポート学習コーチ LINE webhook endpoint. Use POST for LINE events.",
-    commands: ["はじめる", "今日", "計画", "ロードマップ", "今週", "進捗", "復習", "ヘルプ"],
+    commands: ["はじめる", "今日", "計画", "ロードマップ", "今週", "進捗", "復習", "連携", "ヘルプ"],
   });
 }

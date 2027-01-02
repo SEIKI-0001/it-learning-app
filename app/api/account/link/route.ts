@@ -1,14 +1,14 @@
-import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getInternalUserId } from "@/lib/auth/currentUser";
 import { getServiceSupabase } from "@/lib/supabaseServer";
+import { hashLinkCode, issueAccountLinkCode, LINK_CODE_MINUTES } from "@/lib/auth/accountLinkCode";
 import { planAccountMerge, type AccountSnapshot } from "@/lib/auth/accountMerge";
+import { registerEvidenceEvent } from "@/lib/examReadiness/repository";
 
 export const runtime = "nodejs";
 const reply = (value: object, status = 200) => NextResponse.json(value, {
   status, headers: { "Cache-Control": "no-store" },
 });
-const hash = (code: string) => createHash("sha256").update(code).digest("hex");
 
 export async function GET() {
   const userId = await getInternalUserId();
@@ -34,10 +34,9 @@ export async function POST(request: Request) {
   try { body = await request.json() as typeof body; }
   catch { return reply({ error: "入力を確認してください。" }, 400); }
   if (body?.action === "create") {
-    const code = randomBytes(12).toString("hex").toUpperCase();
-    const { error } = await db.rpc("create_account_link_code", { p_user_id: userId, p_hash: hash(code) });
-    if (error) return reply({ error: "LINEの学習リンクから開き直してください。連携済みの場合は発行不要です。" }, 409);
-    return reply({ code, expiresInMinutes: 10 });
+    const issued = await issueAccountLinkCode(db, userId);
+    if (!issued.ok) return reply({ error: "LINEの学習リンクから開き直してください。連携済みの場合は発行不要です。" }, 409);
+    return reply({ code: issued.code, expiresInMinutes: LINK_CODE_MINUTES });
   }
   if (body?.action !== "complete" || typeof body.code !== "string") {
     return reply({ error: "連携コードを入力してください。" }, 400);
@@ -45,14 +44,19 @@ export async function POST(request: Request) {
   const code = body.code.replace(/[\s-]/g, "").toUpperCase();
   if (!/^[A-F0-9]{24}$/.test(code)) return reply({ error: "連携コードを確認してください。" }, 400);
   for (let attempt = 0; attempt < 3; attempt++) {
-    const { data, error } = await db.rpc("account_link_snapshot", { p_target: userId, p_hash: hash(code) });
-    if (error) return reply({ error: "コードの期限が切れたか、このアカウントは連携済みです。Googleでログインし、LINE側で新しいコードを発行してください。" }, 409);
+    const { data, error } = await db.rpc("account_link_snapshot", { p_target: userId, p_hash: hashLinkCode(code) });
+    if (error) return reply({ error: "コードの期限が切れたか、使えないコードです。Googleでログインしているか確かめ、LINEで「連携」と送って新しいコードを受け取ってください。" }, 409);
     try {
       const plan = planAccountMerge(data as AccountSnapshot);
       const result = await db.rpc("complete_account_link", {
-        p_target: userId, p_hash: hash(code), p_snapshot: data, p_plan: plan,
+        p_target: userId, p_hash: hashLinkCode(code), p_snapshot: data, p_plan: plan,
       });
-      if (!result.error) return reply({ ok: true });
+      if (!result.error) {
+        // 統合では合格準備度の計算結果を消す。次に点を見たときに計算し直されるよう印を付ける。
+        // 付けられなくても連携は済んでいるので、失敗にしない（次の学習で計算される）。
+        await registerEvidenceEvent(db, userId, `account_link:${hashLinkCode(code)}`).catch(() => {});
+        return reply({ ok: true });
+      }
       if (
         result.error.code === "40001"
         || (result.error.code === "P0001" && result.error.message.includes("ACCOUNT_CHANGED_RETRY"))

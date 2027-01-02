@@ -103,7 +103,9 @@ export default function NotificationSettings() {
           </p>
           <p className="mt-1 text-xs text-amber-900">
             このアカウントは LINE と連携していないため、受け取る設定にしても通知は届きません。
-            LINE で「はじめる」と送ると連携できます。設定はこのまま保存でき、連携後に有効になります。
+            LINE で「連携」と送り、返ってきたコードを、この画面の
+            <a href="#account-link-title" className="font-semibold underline">LINE・Googleの学習記録を共有</a>
+            に入力すると連携できます。設定はこのまま保存でき、連携後に有効になります。
           </p>
         </div>
       )}
@@ -116,7 +118,9 @@ export default function NotificationSettings() {
           <p className="mt-1 text-xs text-amber-900">
             {formatSince(deliveryFailure.since)}から、LINE へ送れない状態が続いています。
             公式アカウントをブロックしていないか、友だちから外れていないかを確認してください。
-            次のお知らせが届くと、この表示は消えます。
+            LINE を替えた場合は、
+            <a href="#account-link-title" className="font-semibold underline">LINE・Googleの学習記録を共有</a>
+            の「LINEを替える」からつなぎ直せます。次のお知らせが届くと、この表示は消えます。
           </p>
         </div>
       )}
