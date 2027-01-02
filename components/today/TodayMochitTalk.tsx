@@ -40,10 +40,10 @@ export default function TodayMochitTalk({
     <MochitTalkCard
       label="モチットの思い出しクイズ"
       face="thinking"
-      actions={[{ label: "答えてみる", talk: recallTalk(topic.id, topic.reviewPrompt.question) }]}
+      actions={[{ label: "答えてみる", talk: recallTalk(topic.id, topic.reviewQuestion) }]}
     >
       <p>前に学んだ「{topic.title}」、まだ覚えてる？</p>
-      <p className="mt-1 font-semibold">{topic.reviewPrompt.question}</p>
+      <p className="mt-1 font-semibold">{topic.reviewQuestion}</p>
     </MochitTalkCard>
   );
 }

@@ -265,7 +265,7 @@ export async function buildMochitLearningContext(
 
   // モチットから始めた会話：問いと模範解答は教材のものを渡す（LLM に問題や正解を作らせない）
   if (isMochitTalkIntent(intent) && input.learnTopicId) {
-    const topic = getTopic(input.learnTopicId);
+    const topic = getFullTopic(input.learnTopicId);
     if (topic) {
       facts.talk = {
         title: topic.title,

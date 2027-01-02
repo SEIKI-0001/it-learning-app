@@ -1,6 +1,19 @@
-import { describe, expect, it } from "vitest";
-import { pickRecallTopicId } from "@/components/today/TodayMochitTalk";
+// @vitest-environment jsdom
+
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/components/mochit/mochitConsultStore", () => ({
+  getMochitConsultSnapshot: () => ({ available: true }),
+  subscribeMochitConsult: () => () => {},
+  openMochitConsult: vi.fn(),
+}));
+
+import TodayMochitTalk, { pickRecallTopicId } from "@/components/today/TodayMochitTalk";
 import { getTopicsForScheme } from "@/lib/content";
+import { getFullTopic } from "@/lib/topicLibrary";
+
+afterEach(cleanup);
 
 describe("pickRecallTopicId", () => {
   it("同じ日は同じ問い、日が変われば別の問いを選ぶ", () => {
@@ -21,5 +34,16 @@ describe("pickRecallTopicId", () => {
     const dropped = getTopicsForScheme("current").find((topic) => !inNew.has(topic.id))!.id;
     expect(pickRecallTopicId("2026-12-31", [dropped], [], "current")).toBe(dropped);
     expect(pickRecallTopicId("2026-12-31", [dropped], [], "2027")).toBeNull();
+  });
+});
+
+describe("TodayMochitTalk", () => {
+  // 一覧データに問いが無いと、学び終えたレッスンがある人だけ /today 全体が開けなくなる。
+  it("学び終えたレッスンの復習問題を、教材の文のまま聞く", () => {
+    const id = getTopicsForScheme("current")[0].id;
+    render(
+      <TodayMochitTalk date="2027-01-02" completedTopicIds={[id]} todayTopicIds={[]} scheme="current" />,
+    );
+    expect(screen.getByTestId("mochit-talk-card").textContent).toContain(getFullTopic(id)!.reviewPrompt.question);
   });
 });

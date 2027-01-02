@@ -31,7 +31,8 @@
         "note": "K(キロ)・M(メガ)・G(ギガ)が約1,000倍ずつ大きくなる点に注目する。"
       }
     ],
-    "questionCount": 5
+    "questionCount": 5,
+    "reviewQuestion": "1バイトは何ビット？　また、データ量の単位は1段上がるごとに約何倍になる？"
   },
   {
     "id": "tech-network-address",
@@ -58,7 +59,8 @@
         "note": "「DNS＝名前解決」というキーワードで、名前とIPアドレスの対応を説明している箇所を探す。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "ブラウザにドメイン名を入れてからサーバに接続するまで、DNSはどんな役割を果たす？"
   },
   {
     "id": "tech-security-cia",
@@ -85,7 +87,8 @@
         "note": "「情報セキュリティの3要素」の節を探し、3つの定義と侵害例をセットで覚える。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "情報セキュリティの3要素は？　それぞれを一言で言うと？"
   },
   {
     "id": "tech-computer-core",
@@ -125,7 +128,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "CPU・メモリ・ストレージで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-os-software-hardware",
@@ -168,7 +172,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 6
+    "questionCount": 6,
+    "reviewQuestion": "OS・ソフトウェア・ハードウェアで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-lan-wan",
@@ -207,7 +212,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 6
+    "questionCount": 6,
+    "reviewQuestion": "LANとWANで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-web-internet-basics",
@@ -248,7 +254,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "インターネットとプロトコルで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-http-https",
@@ -294,7 +301,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "HTTPとHTTPSで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-database-sql",
@@ -334,7 +342,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "データベースとSQLで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-keys",
@@ -375,7 +384,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "DBMS・主キー・外部キーで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-normalization",
@@ -413,7 +423,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "正規化で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-encryption-hash",
@@ -457,7 +468,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "暗号化とハッシュ化で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-common-key-crypto",
@@ -499,7 +511,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "共通鍵暗号方式で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-public-key-crypto",
@@ -542,7 +555,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 6
+    "questionCount": 6,
+    "reviewQuestion": "公開鍵暗号方式で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-auth-authz-mfa",
@@ -586,7 +600,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "認証・認可・多要素認証で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-malware-phishing-ransomware",
@@ -624,7 +639,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "マルウェア・フィッシング・ランサムウェアで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-firewall-vpn-zero-trust",
@@ -662,7 +678,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "ファイアウォール・VPN・ゼロトラストで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-cloud-models",
@@ -702,7 +719,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "クラウド・SaaS・PaaS・IaaSで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-ai-ml",
@@ -741,7 +759,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "AIと機械学習で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-iot",
@@ -780,7 +799,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "IoTで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-algorithm-flowchart",
@@ -819,7 +839,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 5
+    "questionCount": 5,
+    "reviewQuestion": "アルゴリズムとフローチャートで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-programming-basics",
@@ -861,7 +882,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 6
+    "questionCount": 6,
+    "reviewQuestion": "プログラミング基礎で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-data-utilization",
@@ -907,7 +929,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 7
+    "questionCount": 7,
+    "reviewQuestion": "データ活用で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-api",
@@ -945,7 +968,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "APIで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-reliability-availability",
@@ -982,7 +1006,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "稼働率とMTBF・MTTRで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-logic-operations",
@@ -1020,7 +1045,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "論理演算と真理値表で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-spreadsheet",
@@ -1055,7 +1081,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 5
+    "questionCount": 5,
+    "reviewQuestion": "表計算と相対参照・絶対参照で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-data-structure",
@@ -1094,7 +1121,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "データ構造（スタック・キュー）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-data-structure-list-tree",
@@ -1134,7 +1162,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 8
+    "questionCount": 8,
+    "reviewQuestion": "データ構造（配列・リスト・木構造）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-transaction",
@@ -1172,7 +1201,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "トランザクションとコミット・ロールバックで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-cyber-attacks",
@@ -1209,7 +1239,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "サイバー攻撃の手口で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-digital-signature",
@@ -1247,7 +1278,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "ディジタル署名と認証局で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-isms-risk",
@@ -1283,7 +1315,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "情報セキュリティ管理（ISMS・リスクアセスメント）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-wireless-mobile",
@@ -1320,7 +1353,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "無線LANとモバイル通信で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-email-protocol",
@@ -1356,7 +1390,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 5
+    "questionCount": 5,
+    "reviewQuestion": "電子メールのしくみで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-computer-types",
@@ -1396,7 +1431,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "コンピュータの種類と用途で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-parallel-systems",
@@ -1433,7 +1469,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "マルチコアと並列処理で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-system-processing-architecture",
@@ -1472,7 +1509,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "処理形態とシステム構成で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-raid",
@@ -1512,7 +1550,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "RAIDと実効容量で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-system-performance",
@@ -1549,7 +1588,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "システム性能の指標で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-file-system",
@@ -1589,7 +1629,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 6
+    "questionCount": 6,
+    "reviewQuestion": "ファイルシステムとアクセス権で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-backup",
@@ -1632,7 +1673,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "バックアップと復旧手順で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-network-devices",
@@ -1674,7 +1716,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "ネットワーク機器の役割で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-io-devices",
@@ -1714,7 +1757,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 6
+    "questionCount": 6,
+    "reviewQuestion": "入出力装置と各種デバイスで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-ui-ux",
@@ -1760,7 +1804,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 6
+    "questionCount": 6,
+    "reviewQuestion": "情報デザインとヒューマンインタフェースで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "tech-multimedia-compression",
@@ -1803,7 +1848,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 7
+    "questionCount": 7,
+    "reviewQuestion": "マルチメディアとデータ圧縮で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-pm-qcd",
@@ -1829,7 +1875,8 @@
         "note": "「プロジェクトとは」「QCD」の節を探し、通常業務との違いも合わせて確認する。"
       }
     ],
-    "questionCount": 5
+    "questionCount": 5,
+    "reviewQuestion": "QCD の3文字はそれぞれ何を表す？　なぜ「バランス」が大切？"
   },
   {
     "id": "mgmt-wbs-gantt",
@@ -1868,7 +1915,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 5
+    "questionCount": 5,
+    "reviewQuestion": "WBSとガントチャートで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-service-sla",
@@ -1906,7 +1954,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "サービスマネジメントとSLAで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-itil",
@@ -1943,7 +1992,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 5
+    "questionCount": 5,
+    "reviewQuestion": "ITILで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-system-audit",
@@ -1981,7 +2031,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "システム監査と内部統制で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-development-process",
@@ -2022,7 +2073,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "開発プロセスで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-requirements-definition",
@@ -2059,7 +2111,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "要件定義で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-testing",
@@ -2099,7 +2152,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "テストで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-pdca",
@@ -2133,7 +2187,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "PDCAで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-risk-management",
@@ -2172,7 +2227,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "リスク管理で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-facility-management",
@@ -2207,7 +2263,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "ファシリティマネジメント（設備・電源・UPS）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-system-design",
@@ -2249,7 +2306,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "システム設計（外部設計・内部設計）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-operation-maintenance",
@@ -2287,7 +2345,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "システムの運用と保守で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-pmbok-basics",
@@ -2325,7 +2384,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "PMBOKの基本で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-project-resource",
@@ -2364,7 +2424,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "プロジェクトの要員・役割管理とRACIで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-project-communication",
@@ -2403,7 +2464,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "プロジェクトのコミュニケーション管理で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "mgmt-estimation",
@@ -2439,7 +2501,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 5
+    "questionCount": 5,
+    "reviewQuestion": "見積り（FP法・人月）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-swot",
@@ -2465,7 +2528,8 @@
         "note": "「SWOT分析」の節を探し、内部要素（強み・弱み）と外部要素（機会・脅威）の切り分けに注目する。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "SWOTの4要素は？　そのうち「外部環境」にあたるのはどれ？"
   },
   {
     "id": "strat-corporation-management-organization",
@@ -2503,7 +2567,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 5
+    "questionCount": 5,
+    "reviewQuestion": "株式会社のしくみと組織形態で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-decision-problem-solving",
@@ -2541,7 +2606,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "意思決定と問題解決の手法で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-technology-development-strategy",
@@ -2579,7 +2645,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "技術開発戦略とロードマップで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-innovation-management",
@@ -2618,7 +2685,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 7
+    "questionCount": 7,
+    "reviewQuestion": "イノベーションとMOT（技術経営）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-new-business-development",
@@ -2656,7 +2724,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 7
+    "questionCount": 7,
+    "reviewQuestion": "新事業の進め方（デザイン思考・リーンスタートアップ）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-business-systems",
@@ -2692,7 +2761,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "身近なビジネスシステムで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-engineering-systems",
@@ -2730,7 +2800,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "エンジニアリングシステムで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-production-management",
@@ -2766,7 +2837,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "生産管理と発注方式で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-production-methods",
@@ -2806,7 +2878,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 6
+    "questionCount": 6,
+    "reviewQuestion": "生産方式（ライン・セル・JIT・BTO）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-embedded-systems",
@@ -2842,7 +2915,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "組込みシステムと制御で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-enterprise-activities",
@@ -2880,7 +2954,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "企業活動とステークホルダで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-3c",
@@ -2921,7 +2996,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "3C分析で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-marketing-4p",
@@ -2958,7 +3034,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "マーケティングと4P分析で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-accounting-break-even",
@@ -2993,7 +3070,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 5
+    "questionCount": 5,
+    "reviewQuestion": "損益分岐点で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-legal-compliance",
@@ -3032,7 +3110,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "法務とコンプライアンスで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-intellectual-property",
@@ -3072,7 +3151,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "知的財産権と著作権で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-privacy-law",
@@ -3112,7 +3192,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "個人情報保護で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-security-laws",
@@ -3150,7 +3231,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "情報セキュリティ関連法規で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-system-strategy",
@@ -3190,7 +3272,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 5
+    "questionCount": 5,
+    "reviewQuestion": "システム戦略で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-business-process",
@@ -3228,7 +3311,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 5
+    "questionCount": 5,
+    "reviewQuestion": "業務プロセス改善で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-solution-business",
@@ -3265,7 +3349,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "ソリューションビジネスで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-ppm",
@@ -3304,7 +3389,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "PPM（プロダクトポートフォリオマネジメント）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-value-chain",
@@ -3341,7 +3427,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "バリューチェーン（価値連鎖）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-management-systems",
@@ -3380,7 +3467,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "経営管理システム（CRM・SCM・ERP）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-goal-evaluation",
@@ -3420,7 +3508,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "目標設定と評価指標（KGI・CSF・KPI・BSC）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-financial-statements",
@@ -3462,7 +3551,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 6
+    "questionCount": 6,
+    "reviewQuestion": "財務諸表（貸借対照表・損益計算書）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-generative-ai-dx",
@@ -3503,7 +3593,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "生成AIとDXで、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-corporate-strategy",
@@ -3544,7 +3635,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "成長戦略（コアコンピタンス・M&A・アライアンス）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-ebusiness",
@@ -3582,7 +3674,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "e-ビジネス（EC・EDI・フィンテック）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-internet-business",
@@ -3622,7 +3715,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 6
+    "questionCount": 6,
+    "reviewQuestion": "ネットビジネスの戦略（ロングテール・O2O・オムニチャネル）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-standardization",
@@ -3660,7 +3754,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "標準化（JIS・ISO・バーコード）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-labor-laws",
@@ -3703,7 +3798,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "労働・取引関連法規（派遣と請負）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-bcp",
@@ -3742,7 +3838,8 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "BCP（事業継続計画）で、試験直前に思い出したいポイントは？"
   },
   {
     "id": "strat-system-planning-rfp",
@@ -3776,6 +3873,7 @@
         "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
       }
     ],
-    "questionCount": 4
+    "questionCount": 4,
+    "reviewQuestion": "システム企画・RFP・調達管理で、試験直前に思い出したいポイントは？"
   }
 ]
