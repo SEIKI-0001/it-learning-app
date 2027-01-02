@@ -681,7 +681,11 @@ export type TopicSummary = Pick<
 >;
 
 /** data/topicIndex.json の1件。本文の代わりに確認問題の数だけを持つ。 */
-export type TopicIndexEntry = TopicSummary & { questionCount: number };
+export type TopicIndexEntry = TopicSummary & {
+  questionCount: number;
+  /** 復習問題の問い（reviewPrompt.question）。Today の「思い出しクイズ」で使う。模範解答は含めない。 */
+  reviewQuestion: string;
+};
 
 /** 模試・突破試験の出題候補（一覧情報＋確認問題）。 */
 export type ExamTopic = TopicSummary & Pick<Topic, "checkQuestions">;

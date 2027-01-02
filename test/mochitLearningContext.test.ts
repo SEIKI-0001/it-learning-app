@@ -10,8 +10,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/lib/examReadiness/service", () => ({ getCurrentReadiness: mocks.getCurrentReadiness }));
 vi.mock("@/lib/progressBootstrap", () => ({ getLatestIntegratedStatusRow: mocks.getLatestIntegratedStatusRow }));
 
-import { getAllTopics } from "@/lib/content";
 import { buildMochitLearningContext } from "@/lib/mochitAi/learningContext";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 
 type Query = { table: string; filters: [string, unknown][] };
 
@@ -146,7 +146,7 @@ describe("buildMochitLearningContext", () => {
   });
 
   it("モチットの問いかけへの答えには、教材の問いと模範解答を渡す", async () => {
-    const topic = getAllTopics().find((t) => t.hookQuestion)!;
+    const topic = getAllFullTopics().find((t) => t.hookQuestion)!;
     const { client } = fakeSupabase({ user_profiles: { exam_date: null } });
     const build = (intent: "hook" | "recall" | "teach") =>
       buildMochitLearningContext({

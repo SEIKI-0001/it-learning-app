@@ -37,6 +37,7 @@ export function buildTopicIndex(): TopicIndexEntry[] {
     reviewKeywords: t.reviewKeywords,
     referenceHints: t.referenceHints,
     questionCount: t.checkQuestions.length,
+    reviewQuestion: t.reviewPrompt.question,
   }));
 }
 
