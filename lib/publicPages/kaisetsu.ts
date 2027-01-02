@@ -7,7 +7,7 @@
 // 教材本体（体験教材・図解・確認問題）はアプリのレッスンと同じ部品をページ側で描くので、
 // ここに持つのは公開ページ固有のもの（過去問・英略語との相互リンクと表示文言）だけ。
 
-import { getAllTopics, getTopic } from "@/lib/content";
+import { getAllFullTopics, getFullTopic } from "@/lib/topicLibrary";
 import { getAllKakomonQuestions, type KakomonQuestion } from "@/lib/publicPages/kakomon";
 import { getAllWords, getWord, getWordByAcronym } from "@/lib/wordlist";
 import { wordPath } from "@/lib/publicPages/words";
@@ -24,11 +24,11 @@ export function kaisetsuPath(topicId: string): string {
 }
 
 export function getKaisetsuTopics(): Topic[] {
-  return getAllTopics();
+  return getAllFullTopics();
 }
 
 export function getKaisetsuTopic(id: string): Topic | null {
-  return getTopic(id) ?? null;
+  return getFullTopic(id) ?? null;
 }
 
 /** 分野 → 中分類 → トピック（データの並び順を保つ）。 */
@@ -36,7 +36,7 @@ export function getKaisetsuTopicsByField(
   field: TopicField,
 ): { category: string; topics: Topic[] }[] {
   const groups = new Map<string, Topic[]>();
-  for (const t of getAllTopics()) {
+  for (const t of getAllFullTopics()) {
     if (t.field !== field) continue;
     groups.set(t.category, [...(groups.get(t.category) ?? []), t]);
   }
@@ -78,7 +78,7 @@ function standalone(acronym: string): RegExp {
  * 主題の過去問があるテーマでは空（そちらで足りるし、混ぜると「このテーマの問題」と誤読される）。
  */
 export function getRelatedKakomonForTopic(topicId: string): KakomonQuestion[] {
-  const t = getTopic(topicId);
+  const t = getFullTopic(topicId);
   if (!t || getKakomonForTopic(topicId).length > 0) return [];
   const terms = new Set(t.relatedTerms ?? []);
   const titleAcronyms = getWordsForTopic(topicId)
@@ -107,13 +107,13 @@ export function getWordsForTopic(topicId: string): WordlistEntry[] {
 
 /** その英略語を関連語に持つテーマ。 */
 export function getTopicsForWord(wordId: string): Topic[] {
-  return getAllTopics().filter((t) => TOPIC_WORD_LINKS[t.id]?.includes(wordId));
+  return getAllFullTopics().filter((t) => TOPIC_WORD_LINKS[t.id]?.includes(wordId));
 }
 
 /** 前提・次に学ぶテーマ（存在するものだけ）。 */
 export function getLinkedTopics(ids: readonly string[] | undefined): Topic[] {
   return (ids ?? [])
-    .map((id) => getTopic(id))
+    .map((id) => getFullTopic(id))
     .filter((t): t is Topic => t !== undefined);
 }
 
@@ -124,7 +124,7 @@ export function getLinkedTopics(ids: readonly string[] | undefined): Topic[] {
 export function relatedTermHref(term: string, selfTopicId: string): string | null {
   const word = getWordByAcronym(term) ?? getAllWords().find((w) => w.japanese === term);
   if (word) return wordPath(word.id);
-  const topic = getAllTopics().find((x) => x.title === term && x.id !== selfTopicId);
+  const topic = getAllFullTopics().find((x) => x.title === term && x.id !== selfTopicId);
   return topic ? kaisetsuPath(topic.id) : null;
 }
 

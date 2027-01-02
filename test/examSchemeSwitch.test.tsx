@@ -15,6 +15,7 @@ import {
 import { QUEST_DEFS } from "@/lib/dailyQuests";
 import { category2027Of, examSchemeOf, isTopicInScheme } from "@/lib/examScheme";
 import { generateFinalExam } from "@/lib/finalExam";
+import { buildGrowthChallenge } from "@/lib/growthChallenge";
 import {
   getAdjacentLessons,
   getAllThemes,
@@ -27,6 +28,7 @@ import {
 import { buildMockExamInsights, generateMockExam, mockExamFieldScores, scoreMockExam } from "@/lib/mockExam";
 import { computeProgressSummary } from "@/lib/progressSummary";
 import { buildWeeklyPlan, generateLearningPlan, resolveWeeklyPlan, weekStartKey } from "@/lib/studyPlanner";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import type { AppState, ReviewItem } from "@/types";
 
 const mocks = vi.hoisted(() => ({ state: undefined as unknown }));
@@ -139,7 +141,7 @@ describe("学習計画と復習", () => {
 
 describe("100問模試", () => {
   it.each(["a", "b", "c"])("新試験の人には45/25/30で、対象外のテーマを出さない（%s）", (seed) => {
-    const exam = generateMockExam(stateFor(NEW), seed);
+    const exam = generateMockExam(stateFor(NEW), getAllFullTopics(), seed);
     expect(new Set(exam.questions.map((q) => q.id)).size).toBe(100);
     const topicIds = Object.values(exam.topicIdByQuestionId);
     expect(topicIds.filter((id) => outOfScope.includes(id))).toEqual([]);
@@ -149,7 +151,7 @@ describe("100問模試", () => {
   });
 
   it("結果も新試験の分野で出し、履歴のキーは今の3分野のまま残す", () => {
-    const exam = generateMockExam(stateFor(NEW), "score");
+    const exam = generateMockExam(stateFor(NEW), getAllFullTopics(), "score");
     const result = scoreMockExam(exam, exam.questions.map((q) => ({
       questionId: q.id,
       isCorrect: category2027Of(exam.topicIdByQuestionId[q.id])?.field === "business",
@@ -171,7 +173,7 @@ describe("100問模試", () => {
   });
 
   it("現行試験の人は35/20/45のままで、保存する形も変えない", () => {
-    const exam = generateMockExam(stateFor(CURRENT), "same");
+    const exam = generateMockExam(stateFor(CURRENT), getAllFullTopics(), "same");
     const result = scoreMockExam(exam, []);
     expect(exam).not.toHaveProperty("scheme");
     expect(result).not.toHaveProperty("fieldScores2027");
@@ -182,13 +184,13 @@ describe("100問模試", () => {
 describe("チェックポイントの最終試験", () => {
   it("学んだ範囲内の問題で足りるときは、対象外のテーマから出さない", () => {
     const completedTopics = getAllTopics().map((t) => t.id);
-    const exam = generateFinalExam(stateFor(NEW, { completedTopics }), "cp1", { attemptId: "t" });
+    const exam = generateFinalExam(stateFor(NEW, { completedTopics }), "cp1", getAllFullTopics(), { attemptId: "t" });
     expect(Object.values(exam.topicIdByQuestionId).filter((id) => outOfScope.includes(id))).toEqual([]);
   });
 
   it("対象外のテーマしか学んでいない人でも、試験は組める", () => {
     expect(() =>
-      generateFinalExam(stateFor(NEW, { completedTopics: outOfScope }), "cp1", { attemptId: "t" }),
+      generateFinalExam(stateFor(NEW, { completedTopics: outOfScope }), "cp1", getAllFullTopics(), { attemptId: "t" }),
     ).not.toThrow();
   });
 });
@@ -256,5 +258,30 @@ describe("レッスン画面", () => {
     expect(screen.queryByRole("note")).toBeNull();
     expect(screen.getByText("現行の次")).toBeInTheDocument();
     expect(screen.getByText("2/5")).toBeInTheDocument();
+  });
+});
+
+describe("成長の確認の出題", () => {
+  it("新試験を受ける人には、範囲外になったテーマの問題を出さない", () => {
+    const question = getAllFullTopics().find((t) => t.id === outOfScope[0])!.checkQuestions[0];
+    const answers = [
+      {
+        questionId: question.id,
+        topicId: outOfScope[0],
+        tag: "tag",
+        selectedChoice: "A" as const,
+        isCorrect: false,
+        answeredAt: "2026-12-01T00:00:00.000Z",
+      },
+    ];
+    const idsFor = (examDate: string) =>
+      buildGrowthChallenge({
+        state: { ...stateFor(examDate), answers },
+        topics: getAllFullTopics(),
+        now: NOW,
+      }).map((item) => item.question.id);
+
+    expect(idsFor(CURRENT)).toEqual([question.id]);
+    expect(idsFor(NEW)).toEqual([]);
   });
 });

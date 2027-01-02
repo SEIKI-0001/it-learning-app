@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { TOPIC_WORD_LINKS, topicWordIds } from "@/data/topicWordLinks";
 import { topicCheckPacks } from "@/data/topicCheckPacks";
-import { getAllTopics } from "@/lib/content";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import { buildQuizQuestion, getAllWords, getWord } from "@/lib/wordlist";
 import { resolvePackFlashcards } from "@/lib/checkPack";
 import { relatedWordIdsForTopic } from "@/lib/todayVocab";
 
-const topicIds = new Set(getAllTopics().map((t) => t.id));
+const topicIds = new Set(getAllFullTopics().map((t) => t.id));
 
 describe("トピック ↔ 関連単語（Single Source of Truth）", () => {
   it("対応表のトピック・単語はすべて実在する（存在しない ID を参照しない）", () => {

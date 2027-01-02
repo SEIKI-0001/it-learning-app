@@ -49,7 +49,7 @@ function buildContentFacts() {
   return {
     topicCount: topics.length,
     byField,
-    checkQuestionCount: topics.reduce((s, t) => s + (t.checkQuestions?.length ?? 0), 0),
+    checkQuestionCount: topics.reduce((s, t) => s + t.questionCount, 0),
     /** 全トピックを新規に学ぶときのインプット時間（分）。 */
     inputMinutes: topics.reduce((s, t) => s + t.estimatedMinutes, 0),
     /** 計画エンジンが「まっさらな状態」で見積もる必要学習量（分）。 */

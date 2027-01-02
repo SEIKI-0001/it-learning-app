@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppState, UserAnswer } from "@/types";
 import { INITIAL_CHECKPOINT_PROGRESS } from "@/types/checkpoint";
-import { getAllTopics } from "@/lib/content";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import GrowthCheckPage from "@/app/growth-check/page";
 
 // GF-P0-003（再設計）。可視化が主で、出題は材料不足時の任意フォールバック。
@@ -13,7 +13,7 @@ import GrowthCheckPage from "@/app/growth-check/page";
 //   - 表示できたCPだけを「表示済み」にする
 
 const DAY_MS = 86_400_000;
-const TOPICS = getAllTopics().filter((topic) => topic.checkQuestions.length > 0);
+const TOPICS = getAllFullTopics().filter((topic) => topic.checkQuestions.length > 0);
 const TOPIC = TOPICS[0];
 const QUESTION = TOPIC.checkQuestions[0];
 
@@ -33,6 +33,10 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
   usePathname: () => "/growth-check",
 }));
+
+// 確認問題は必要時に読み込む。通信の代わりに全文データを返す。
+const loadExamTopics = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/examTopicsLoader", () => ({ loadExamTopics }));
 
 vi.mock("@/lib/useAppState", () => ({
   useAppState: () => [appState.loading ? undefined : appState.current, setAppState],
@@ -109,6 +113,7 @@ function thinHistory(): UserAnswer[] {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  loadExamTopics.mockResolvedValue(getAllFullTopics());
   saveQuestionAttemptsForCurrentSession.mockResolvedValue({
     authState: "authenticated",
     userId: "user-1",
@@ -138,7 +143,7 @@ describe("state arrives after the first render", () => {
     expect(screen.getByText("学習記録からの変化")).toBeInTheDocument();
   });
 
-  it("falls back to the optional challenge when the evidence is thin", () => {
+  it("falls back to the optional challenge when the evidence is thin", async () => {
     appState.current = stateWith(thinHistory());
     appState.loading = true;
     const { rerender } = render(<GrowthCheckPage />);
@@ -147,8 +152,8 @@ describe("state arrives after the first render", () => {
     appState.loading = false;
     rerender(<GrowthCheckPage />);
 
+    expect(await screen.findByText("もう少し確かめる")).toBeInTheDocument();
     expect(screen.queryByText("読み込み中…")).toBeNull();
-    expect(screen.getByText("もう少し確かめる")).toBeInTheDocument();
   });
 
   // 「読み込み中」と「比較材料なし」を別状態として扱う。
@@ -167,13 +172,13 @@ describe("state arrives after the first render", () => {
   });
 
   // 閲覧中に出題が差し替わらない（確定は最初の1回だけ）。
-  it("keeps the same challenge across later state updates", () => {
+  it("keeps the same challenge across later state updates", async () => {
     appState.current = stateWith(thinHistory());
     appState.loading = true;
     const { rerender } = render(<GrowthCheckPage />);
     appState.loading = false;
     rerender(<GrowthCheckPage />);
-    const first = screen.getByText(/問を解いてみる/).textContent;
+    const first = (await screen.findByText(/問を解いてみる/)).textContent;
 
     // 別のレッスンを完了した等で state が入れ替わっても、表示中の内容は変えない。
     appState.current = stateWith(richHistory());
@@ -211,35 +216,50 @@ describe("optional fallback challenge", () => {
     appState.current = stateWith(thinHistory());
   });
 
-  it("offers the challenge only when the evidence is thin", () => {
+  it("offers the challenge only when the evidence is thin", async () => {
     render(<GrowthCheckPage />);
+    await screen.findByRole("heading", { name: "ここまでの成長" });
 
     expect(screen.getByText("もう少し確かめる")).toBeInTheDocument();
     expect(screen.getByText(/任意なので、スキップしても構いません/)).toBeInTheDocument();
   });
 
-  it("gives skipping the same weight as starting", () => {
+  it("gives skipping the same weight as starting", async () => {
     render(<GrowthCheckPage />);
+    await screen.findByRole("heading", { name: "ここまでの成長" });
 
     expect(screen.getByText("スキップして今日の学習へ")).toHaveAttribute("href", "/today");
   });
 
-  it("does not start the quiz until it is chosen", () => {
+  it("does not start the quiz until it is chosen", async () => {
     render(<GrowthCheckPage />);
+    await screen.findByRole("heading", { name: "ここまでの成長" });
 
     expect(screen.queryByText("結果をみる")).toBeNull();
   });
 
-  it("keeps review-owned topics out of the challenge", () => {
+  it("keeps review-owned topics out of the challenge", async () => {
     appState.current = stateWith(thinHistory(), {
       reviewQueue: [
         { topicId: TOPIC.id, dueAt: new Date(Date.now() - DAY_MS).toISOString(), reason: "復習" },
       ],
     });
     render(<GrowthCheckPage />);
+    await screen.findByRole("heading", { name: "ここまでの成長" });
 
     // 復習が担当中なので出題対象が無くなる。
     expect(screen.queryByText("もう少し確かめる")).toBeNull();
+  });
+
+  it("lets the learner retry when the questions could not be loaded", async () => {
+    loadExamTopics.mockRejectedValueOnce(new Error("offline"));
+    render(<GrowthCheckPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "もう一度読み込む" }));
+
+    expect(await screen.findByText("もう少し確かめる")).toBeInTheDocument();
+    // 読み込めるまでは「表示済み」にしない。
+    expect(saveAppState).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -247,7 +267,7 @@ describe("challenge side effects", () => {
   async function runChallenge() {
     appState.current = stateWith(thinHistory());
     render(<GrowthCheckPage />);
-    fireEvent.click(screen.getByText(/問を解いてみる/).closest("button")!);
+    fireEvent.click((await screen.findByText(/問を解いてみる/)).closest("button")!);
     const correctText = QUESTION.choices.find((c) => c.key === QUESTION.correctChoice)!.text;
     fireEvent.click(screen.getByText(correctText).closest("button")!);
     fireEvent.click(screen.getByText("結果をみる").closest("button")!);
@@ -287,9 +307,10 @@ describe("challenge side effects", () => {
     expect(screen.getByText("前回とのくらべ")).toBeInTheDocument();
   });
 
-  it("shows no XP framing anywhere", () => {
+  it("shows no XP framing anywhere", async () => {
     appState.current = stateWith(thinHistory());
     const { container } = render(<GrowthCheckPage />);
+    await screen.findByText("もう少し確かめる");
 
     expect(container.textContent).not.toMatch(/XP/);
   });

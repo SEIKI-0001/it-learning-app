@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AppState } from "@/types";
 import type { CheckpointId } from "@/types/checkpoint";
-import type { Topic, TopicField } from "@/types/content";
+import type { TopicSummary, TopicField } from "@/types/content";
 import { INITIAL_CHECKPOINT_PROGRESS } from "@/types/checkpoint";
 import { getAllTopics, getTopic } from "@/lib/content";
 import { buildTodaysLearningQueue, TODAY_ACTIVITY_PRIORITY } from "@/lib/learningLoop";
@@ -14,7 +14,7 @@ const FIELDS: TopicField[] = ["technology", "management", "strategy"];
 const NOW = new Date("2026-10-05T03:00:00.000Z");
 const of = (field: TopicField, n: number) => all.filter((t) => t.field === field).slice(0, n);
 
-function state(checkpointId: CheckpointId, weakFields: TopicField[], completed: Topic[] = []): AppState {
+function state(checkpointId: CheckpointId, weakFields: TopicField[], completed: TopicSummary[] = []): AppState {
   return {
     profile: {
       itExperience: "", dailyMinutes: "30", examPlan: "decided", confidence: 2,

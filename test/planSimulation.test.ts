@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { AppState } from "@/types";
 import type { ReferenceBook } from "@/types/referenceBook";
 import { INITIAL_CHECKPOINT_PROGRESS } from "@/types/checkpoint";
-import { getAllTopics, getTopic } from "@/lib/content";
+import { getFullTopic } from "@/lib/topicLibrary";
+import { getAllTopics } from "@/lib/content";
 import { buildBookStudyOrder } from "@/lib/bookStudyOrder";
 import {
   applyBadgeProgress,
@@ -139,7 +140,7 @@ export function simulate({ days, weekday, holiday, seed = 1, book, declaredOnly,
         continue;
       }
       const { topicId } = entry.item;
-      const topic = getTopic(topicId)!;
+      const topic = getFullTopic(topicId)!;
       const m = memory.get(topicId);
       const p = m ? chance(topicId, day) : 0.82;
       if (m) {

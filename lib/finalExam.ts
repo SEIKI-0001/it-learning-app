@@ -9,7 +9,7 @@
 //     載せないので、問題は呼び出し側がサーバから受け取って渡す（lib/pastExam/finalExamSelection）。
 
 import type { AppState, UserAnswer } from "@/types";
-import type { CheckQuestion, Difficulty } from "@/types/content";
+import type { CheckQuestion, Difficulty, ExamTopic } from "@/types/content";
 import type {
   CheckpointId,
   FinalExamAttempt,
@@ -196,10 +196,14 @@ function targetCount(
 // 最終問題の生成
 // ---------------------------------------------------------------------------
 
-/** チェックポイントの最終問題を生成する。必ず questionCount 問を返す。 */
+/**
+ * チェックポイントの最終問題を生成する。必ず questionCount 問を返す。
+ * examTopics は loadExamTopics() で読み込んだもの。公式過去問から出す CP では使わないので空でよい。
+ */
 export function generateFinalExam(
   state: AppState,
   checkpointId: CheckpointId,
+  examTopics: ExamTopic[],
   options: {
     attemptId?: string;
     recentQuestionIds?: string[];
@@ -224,7 +228,7 @@ export function generateFinalExam(
   const completedTopicIds = new Set(state.progress.completedTopics);
   // 参考書順の CP1〜3 は「本で学んだ範囲」の確認: 中分類で絞らず、完了トピック全体から出す。
   const bookPaced = usesBookPacedExamScope(state, checkpointId);
-  const topics = getAllTopics().filter(
+  const topics = examTopics.filter(
     (topic) =>
       completedTopicIds.has(topic.id) &&
       (bookPaced || scope.eligibleCategories.includes(topic.category)) &&

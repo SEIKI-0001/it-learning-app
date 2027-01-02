@@ -6,7 +6,7 @@
 // の2点だけを足して、学習キュー（lib/learningLoop）へ渡す形にする。
 
 import type { AppState, TodayActivity } from "@/types";
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import type { TopicStage } from "@/types/studyProgress";
 import type { WordProgressMap } from "@/lib/wordProgressModel";
 import { daysUntilExam } from "@/lib/aiPlanner";
@@ -22,7 +22,7 @@ export type TodayActivityLogInput = {
 
 export type TodayActivitiesInput = {
   state: AppState;
-  topics: Topic[];
+  topics: TopicSummary[];
   now: Date;
   budgetMinutes: number;
   wordProgress: WordProgressMap;

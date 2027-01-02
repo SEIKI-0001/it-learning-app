@@ -123,7 +123,7 @@ export default function TodayCueSheet({
           // 突破試験を先頭に出しているときは、ルート側の現在地は開かない。
           const state = finalExam && slot.state === "now" ? "next" : slot.state;
           const task = slot.task;
-          const questionCount = task ? 0 : getTopic(slot.topicId)?.checkQuestions.length ?? 0;
+          const questionCount = task ? 0 : getTopic(slot.topicId)?.questionCount ?? 0;
           const reason =
             primary && primary.topicId === slot.topicId
               ? primary.reasonLabel

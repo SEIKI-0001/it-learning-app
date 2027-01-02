@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, describe, expect, it, vi } from "vitest";
 import WbsGanttExperience from "@/components/experiences/WbsGanttExperience";
 import { ExperienceSlideDeck } from "@/components/experiences/ui";
-import { getTopicById } from "@/lib/content";
+import { getFullTopic } from "@/lib/topicLibrary";
 
 afterEach(() => {
   cleanup();
@@ -122,7 +122,7 @@ describe("PERT animation", () => {
 
 describe("mgmt-wbs-gantt check questions", () => {
   it("keeps the four existing questions and adds the exam-style PERT calculation", () => {
-    const topic = getTopicById("mgmt-wbs-gantt");
+    const topic = getFullTopic("mgmt-wbs-gantt");
     expect(topic?.checkQuestions).toHaveLength(5);
     expect(topic?.checkQuestions[3].prompt).toContain("遅れが許されない");
     expect(topic?.checkQuestions[4]).toMatchObject({ id: "mgmt-wbs-gantt-q5" });

@@ -658,6 +658,34 @@ export type Topic = {
   kakomonFields: KakomonField[]; // 過去問道場で解くべき分野
 };
 
+/**
+ * 一覧・学習計画・バッジ判定に使う軽量なトピック情報。
+ * 全ページの JS に含まれるため、本文（図解・解説・確認問題）は入れない。
+ */
+export type TopicSummary = Pick<
+  Topic,
+  | "id"
+  | "field"
+  | "category"
+  | "title"
+  | "summary"
+  | "estimatedMinutes"
+  | "difficulty"
+  | "importance"
+  | "tags"
+  | "prerequisites"
+  | "nextTopicIds"
+  | "examFrequency"
+  | "reviewKeywords"
+  | "referenceHints"
+>;
+
+/** data/topicIndex.json の1件。本文の代わりに確認問題の数だけを持つ。 */
+export type TopicIndexEntry = TopicSummary & { questionCount: number };
+
+/** 模試・突破試験の出題候補（一覧情報＋確認問題）。 */
+export type ExamTopic = TopicSummary & Pick<Topic, "checkQuestions">;
+
 /** ITパスポート頻出用語の用語集エントリ */
 export type GlossaryTerm = {
   id: string;

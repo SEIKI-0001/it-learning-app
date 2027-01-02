@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import BreakEvenExperience from "@/components/experiences/BreakEvenExperience";
 import { ExperienceSlideDeck } from "@/components/experiences/ui";
-import { getTopicById } from "@/lib/content";
+import { getFullTopic } from "@/lib/topicLibrary";
 
 afterEach(() => {
   cleanup();
@@ -134,7 +134,7 @@ describe("BreakEvenExperience animation", () => {
 
 describe("strat-accounting-break-even check questions", () => {
   it("keep the existing questions and add 損益分岐点売上高 via 限界利益率", () => {
-    const topic = getTopicById("strat-accounting-break-even");
+    const topic = getFullTopic("strat-accounting-break-even");
     expect(topic?.checkQuestions).toHaveLength(5);
     expect(topic?.checkQuestions[1].prompt).toContain("損益分岐点となる販売数");
     expect(topic?.checkQuestions[4]).toMatchObject({ id: "strat-accounting-break-even-q5" });

@@ -4,7 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AppState, UserAnswer } from "@/types";
-import { getAllTopics, getTopic } from "@/lib/content";
+import { getTopic } from "@/lib/content";
+import { loadExamTopics } from "@/lib/examTopicsLoader";
+import { useLoader } from "@/lib/useLoader";
+import type { ExamTopic } from "@/types/content";
 import {
   buildCheckpointExam,
   getCheckpointExamDefinition,
@@ -35,7 +38,7 @@ import {
   type PendingAssessmentFinalization,
 } from "@/lib/examReadiness/pendingFinalization";
 import TopicQuiz from "@/components/learn/TopicQuiz";
-import LoadingScreen from "@/components/LoadingScreen";
+import LoadingPanel, { LoadFailedPanel } from "@/components/LoadingPanel";
 
 function newAttemptId(): string {
   return crypto.randomUUID();
@@ -72,6 +75,7 @@ function isCheckpointPendingFinalization(
 function isValidCheckpointFrozenFinalization(
   value: CheckpointPendingFinalization,
   expectedCheckpointId: string,
+  examTopics: ExamTopic[],
 ): boolean {
   const baseState = value.baseState;
   if (
@@ -79,8 +83,8 @@ function isValidCheckpointFrozenFinalization(
     || baseState.checkpointId !== expectedCheckpointId
     || !isValidAssessmentAppState(baseState.appState)
     || !isValidAssessmentUserAnswers(baseState.tagged)
-    || rebuildCheckpointResult(value, expectedCheckpointId) === null
-    || !isSameJson(value.result, rebuildCheckpointResult(value, expectedCheckpointId))
+    || rebuildCheckpointResult(value, expectedCheckpointId, examTopics) === null
+    || !isSameJson(value.result, rebuildCheckpointResult(value, expectedCheckpointId, examTopics))
   ) return false;
   if (!Object.hasOwn(value, "nextState")) return true;
   return value.nextState !== undefined && isValidAssessmentAppState(value.nextState.appState);
@@ -90,10 +94,11 @@ function isValidCheckpointFrozenFinalization(
 function rebuildCheckpointResult(
   value: Pick<CheckpointPendingFinalization, "sessionId" | "attempts" | "completion" | "baseState">,
   expectedCheckpointId: string,
+  examTopics: ExamTopic[],
 ): CheckpointResult | null {
   const { exam, tagged } = value.baseState;
   if (
-    !isValidFrozenCheckpointExam(exam, expectedCheckpointId, value.sessionId)
+    !isValidFrozenCheckpointExam(exam, expectedCheckpointId, value.sessionId, examTopics)
     || new Set(tagged.map((answer) => answer.questionId)).size !== tagged.length
     || value.attempts.length !== tagged.length
     || new Set(value.attempts.map((attempt) => attempt.questionId)).size !== value.attempts.length
@@ -133,6 +138,7 @@ function isValidFrozenCheckpointExam(
   exam: ReturnType<typeof buildCheckpointExam>,
   checkpointId: string,
   sessionId: string,
+  examTopics: ExamTopic[],
 ): boolean {
   const definition = getCheckpointExamDefinition(checkpointId);
   if (
@@ -142,7 +148,7 @@ function isValidFrozenCheckpointExam(
     || exam.questions.length !== definition.questionCount
     || new Set(exam.questions.map((question) => question.id)).size !== exam.questions.length
   ) return false;
-  const catalog = new Map(getAllTopics().flatMap((topic) => topic.checkQuestions.map((question) => [
+  const catalog = new Map(examTopics.flatMap((topic) => topic.checkQuestions.map((question) => [
     question.id,
     { question, topicId: topic.id },
   ])));
@@ -186,6 +192,7 @@ export default function CheckpointExamRunner({ checkpointId }: { checkpointId: s
     pendingFinalizationRef.current = pending;
     setPendingFinalization(pending);
     setPersistenceError(null);
+    let examTopics: ExamTopic[] = [];
     // 認証あり/なしの両方で同じ導出を使う。
     const rederiveResult = ({ baseState, attempts, completion, sessionId }: {
       baseState: CheckpointPendingFinalization["baseState"];
@@ -196,6 +203,7 @@ export default function CheckpointExamRunner({ checkpointId }: { checkpointId: s
       const result = rebuildCheckpointResult(
         { baseState, attempts, completion, sessionId },
         checkpointId,
+        examTopics,
       );
       if (result === null) throw new Error("Assessment finalization result is inconsistent");
       return result;
@@ -213,6 +221,9 @@ export default function CheckpointExamRunner({ checkpointId }: { checkpointId: s
       ),
     });
     try {
+      // 採点の検算に問題データが要る。出題時に読み込み済みなら通信は起きない。
+      examTopics = await loadExamTopics();
+      if (!isActive()) return;
       if (assessmentMode === "anonymous") {
         // 未ログイン: サーバーの受領証は無い。ローカルだけで確定させる。
         const finalized = finalizeAnonymousAssessment(
@@ -237,7 +248,7 @@ export default function CheckpointExamRunner({ checkpointId }: { checkpointId: s
         return;
       }
       const finalized = await resumePendingAssessmentFinalization(pending, {
-        validate: (value) => isValidCheckpointFrozenFinalization(value, checkpointId),
+        validate: (value) => isValidCheckpointFrozenFinalization(value, checkpointId, examTopics),
         rederiveResult,
         saveAttempts: saveAssessmentQuestionAttemptsForCurrentSession,
         completeSession: async (completion) => {
@@ -304,17 +315,21 @@ export default function CheckpointExamRunner({ checkpointId }: { checkpointId: s
         .map((answer) => answer.questionId),
     [state?.answers],
   );
-  const exam = useMemo(
+  const { data: examTopics, failed, retry } = useLoader("exam-topics", loadExamTopics);
+  const builtExam = useMemo(
     () =>
-      buildCheckpointExam({
+      examTopics && buildCheckpointExam({
         checkpointId,
         attemptId,
         recentQuestionIds,
+        topics: examTopics,
       }),
-    [attemptId, checkpointId, recentQuestionIds],
+    [attemptId, checkpointId, examTopics, recentQuestionIds],
   );
 
-  if (state === undefined || state === null) return <LoadingScreen />;
+  if (failed) return <LoadFailedPanel onRetry={retry} />;
+  if (!state || !builtExam) return <LoadingPanel message="試験を準備中" />;
+  const exam = builtExam;
 
   async function startExam() {
     if (starting || startedAt !== null || pendingFinalizationRef.current !== null) return;

@@ -1,4 +1,4 @@
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import type { UserProfile } from "@/types";
 import type { ReferenceStudyPlan } from "@/types/referenceBook";
 import {
@@ -84,7 +84,7 @@ function dailyStudyMinutes(profile: UserProfile | undefined): number {
 export function buildReferenceStudyPlan(input: {
   order: BookStudyOrder;
   bookId: string;
-  topics: Topic[];
+  topics: TopicSummary[];
   profile: UserProfile | undefined;
   completedTopicIds: Iterable<string>;
   now: Date;

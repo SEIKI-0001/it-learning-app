@@ -4,7 +4,8 @@ import PageHeader from "@/components/ui/PageHeader";
 import { buttonClass } from "@/components/ui/Button";
 import { cardClass } from "@/components/ui/Card";
 import { getThemeBySlug } from "@/lib/learningCatalog";
-import { getAllThemeExams, resolveThemeExamQuestions } from "@/lib/themeExam";
+import { getAllThemeExams } from "@/lib/themeExam";
+import { resolveThemeExamQuestions } from "@/lib/themeExamQuestions";
 
 export const metadata: Metadata = {
   title: "総まとめ試験 | ITパスポート学習コーチ",

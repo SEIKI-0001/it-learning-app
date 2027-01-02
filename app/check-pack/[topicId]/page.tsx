@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getTopic } from "@/lib/content";
+import { getFullTopic } from "@/lib/topicLibrary";
 import { getLessonHref } from "@/lib/learningCatalog";
 import {
   getAllCheckPacks,
@@ -24,7 +24,7 @@ export default async function CheckPackPage({
   params: Promise<{ topicId: string }>;
 }) {
   const { topicId } = await params;
-  const topic = getTopic(topicId);
+  const topic = getFullTopic(topicId);
   const pack = getCheckPackByTopic(topicId);
   if (!topic || !pack) notFound();
 

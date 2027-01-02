@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import TopicContent from "@/components/learn/TopicContent";
 import ThemePicker from "@/components/theme/ThemePicker";
-import { getTopic } from "@/lib/content";
+import { getFullTopic } from "@/lib/topicLibrary";
 import { documentThemeFor, readThemePreference, THEME_OPTIONS, themeBootScript, THEME_STORAGE_KEY } from "@/lib/theme";
 
 const LEGACY_KEY = "fequest:colorScheme";
@@ -98,7 +98,7 @@ describe("画面の見た目（4テーマ）", () => {
 
   it("どのレッスンも、解説全体を明るい紙面に戻さずテーマに従わせる", () => {
     for (const id of ["tech-binary-data", "tech-logic-operations"]) {
-      render(<TopicContent topic={getTopic(id)!} showCheckQuestions={false} />);
+      render(<TopicContent topic={getFullTopic(id)!} showCheckQuestions={false} />);
       const viewport = screen.getByTestId("experience-slides-viewport");
       expect(viewport.closest("[data-light-island]")).toBeNull();
       cleanup();

@@ -5,7 +5,7 @@ import type {
   UserAnswer,
   UserProgress,
 } from "@/types";
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import { grantExp } from "@/lib/game";
 import { advanceStreak } from "@/lib/streak";
 import { masteryForTopic } from "@/lib/mastery";
@@ -225,12 +225,12 @@ export function addTopicToReview(
 /** 3分野ごとの習熟度(0〜100)を平均で算出する。 */
 export function fieldMastery(
   progress: UserProgress,
-  topics: Topic[],
+  topics: TopicSummary[],
   answers: UserAnswer[] = [],
   now: Date = new Date(),
-): Record<Topic["field"], number> {
-  const fields: Topic["field"][] = ["technology", "management", "strategy"];
-  const result = {} as Record<Topic["field"], number>;
+): Record<TopicSummary["field"], number> {
+  const fields: TopicSummary["field"][] = ["technology", "management", "strategy"];
+  const result = {} as Record<TopicSummary["field"], number>;
   for (const field of fields) {
     const inField = topics.filter((t) => t.field === field);
     if (inField.length === 0) {

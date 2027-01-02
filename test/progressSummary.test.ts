@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computeProgressSummary } from "@/lib/progressSummary";
 import type { UserProgress } from "@/types";
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 
 function progress(overrides: Partial<UserProgress> = {}): UserProgress {
   return {
@@ -21,7 +21,7 @@ function progress(overrides: Partial<UserProgress> = {}): UserProgress {
 
 describe("computeProgressSummary", () => {
   it("names local completion/mastery as learning progress, never readiness", () => {
-    const topics = [{ id: "topic-1" }] as Topic[];
+    const topics = [{ id: "topic-1" }] as TopicSummary[];
     const summary = computeProgressSummary(topics, progress({
       completedTopics: ["topic-1"],
       topicMastery: { "topic-1": 100 },

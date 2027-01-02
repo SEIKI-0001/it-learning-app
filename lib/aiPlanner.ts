@@ -1,4 +1,4 @@
-import type { Topic, TopicField } from "@/types/content";
+import type { TopicSummary, TopicField } from "@/types/content";
 import { FIELD_LABELS } from "@/types/content";
 import type {
   ReviewItem,
@@ -69,7 +69,7 @@ function computeFieldFocus(
 export function generateStudyPlan(
   profile: UserProfile | undefined,
   progress: UserProgress,
-  topics: Topic[] = getTopicsForExam(profile),
+  topics: TopicSummary[] = getTopicsForExam(profile),
 ): StudyPlan {
   const remaining = daysUntilExam(profile);
   const dailyMinutesTarget = declaredDailyMinutes(profile);
@@ -112,7 +112,7 @@ export function generateStudyPlan(
 export function generateTodayMenu(
   profile: UserProfile | undefined,
   progress: UserProgress,
-  topics: Topic[] = getTopicsForExam(profile),
+  topics: TopicSummary[] = getTopicsForExam(profile),
   answers: UserAnswer[] = [],
   now: Date = new Date(),
   /**

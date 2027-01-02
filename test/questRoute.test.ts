@@ -163,13 +163,13 @@ describe("estimateTaskXpMax", () => {
   // n=4問のトピック。全問正解時: combo=min((4-2)*2,10)=4
   // base = 4*10 + 5 + 4 = 49。新規なら +20 = 69。
   const topicId = getAllTopics().find(
-    (t) => t.checkQuestions.length >= 3 && getLessonLocation(t.id),
+    (t) => t.questionCount >= 3 && getLessonLocation(t.id),
   )!.id;
 
   it("新規（未完了）トピックの全問正解最大XPを計算する", () => {
     const state = emptyState();
     const topic = getAllTopics().find((t) => t.id === topicId)!;
-    const n = topic.checkQuestions.length;
+    const n = topic.questionCount;
     const combo = n >= 3 ? Math.min((n - 2) * 2, 10) : 0;
     const expected = n * 10 + 5 + combo + 20; // multiplier=1(new) + XP_NEW_TOPIC_BONUS
     expect(estimateTaskXpMax(state, topicId, NOW)).toBe(expected);

@@ -12,7 +12,7 @@
 // 問題は必ず問題バンクから引く（ここでは ID と条件を URL に載せるだけで、複製しない）。
 
 import type { TodayActivity, UserAnswer, UserProgress } from "@/types";
-import type { Topic, TopicField } from "@/types/content";
+import type { TopicSummary, TopicField } from "@/types/content";
 import { FIELD_LABELS } from "@/types/content";
 import { buildKakomonStages, kakomonAccessFor } from "@/lib/studyPlanner";
 import {
@@ -48,7 +48,7 @@ const DRILL_MIN = 5;
 export type DrillStage = "field-drill" | "mixed" | "random" | "retry-wrong";
 
 export type KakomonTaskInput = {
-  topics: Topic[];
+  topics: TopicSummary[];
   progress: UserProgress;
   answers: UserAnswer[];
   daysRemaining: number | null;

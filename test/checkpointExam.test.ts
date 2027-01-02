@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AppState, QuestionExposureMap, UserAnswer } from "@/types";
-import { getAllTopics } from "@/lib/content";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import {
   buildCheckpointExam,
   getCheckpointExamDefinition,
@@ -28,11 +28,11 @@ describe("checkpoint exams", () => {
   it("uses only its declared scope with a deterministic, duplicate-free selection", () => {
     const checkpointId = "cp-technology-foundations";
     const definition = getCheckpointExamDefinition(checkpointId)!;
-    const first = buildCheckpointExam({ checkpointId, attemptId: "attempt-1" });
-    const second = buildCheckpointExam({ checkpointId, attemptId: "attempt-1" });
+    const first = buildCheckpointExam({ topics: getAllFullTopics(), checkpointId, attemptId: "attempt-1" });
+    const second = buildCheckpointExam({ topics: getAllFullTopics(), checkpointId, attemptId: "attempt-1" });
     const allowedCategories = new Set(definition.eligibleCategories);
     const allowedTopicIds = new Set(definition.eligibleTopicIds);
-    const topicsById = new Map(getAllTopics().map((topic) => [topic.id, topic]));
+    const topicsById = new Map(getAllFullTopics().map((topic) => [topic.id, topic]));
 
     expect(first.questions).toHaveLength(definition.questionCount);
     expect(new Set(first.questions.map((question) => question.id)).size).toBe(
@@ -51,8 +51,8 @@ describe("checkpoint exams", () => {
 
   it("excludes recently answered questions when the in-scope pool is sufficient", () => {
     const checkpointId = "cp-management";
-    const first = buildCheckpointExam({ checkpointId, attemptId: "attempt-1" });
-    const retried = buildCheckpointExam({
+    const first = buildCheckpointExam({ topics: getAllFullTopics(), checkpointId, attemptId: "attempt-1" });
+    const retried = buildCheckpointExam({ topics: getAllFullTopics(),
       checkpointId,
       attemptId: "attempt-2",
       recentQuestionIds: first.questions.map((question) => question.id),

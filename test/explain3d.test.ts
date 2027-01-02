@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { getTopic } from "@/lib/content";
+import { getFullTopic } from "@/lib/topicLibrary";
 import { EXISTING_MODELS, matchExistingModel } from "@/lib/explain3d/catalog";
 import { WORLD, movePath, placeActors, stepCamera } from "@/lib/explain3d/layout";
 import { parseExplainOutput, parseGeneratedScene } from "@/lib/explain3d/sceneSpec";
@@ -27,7 +27,7 @@ const scene = (overrides: Record<string, unknown> = {}) => ({
 
 describe("既存の模型の一覧", () => {
   it("どのテーマも実在し、画面側の読み込み先と一致する", () => {
-    for (const m of EXISTING_MODELS) expect(getTopic(m.topicId), m.topicId).toBeDefined();
+    for (const m of EXISTING_MODELS) expect(getFullTopic(m.topicId), m.topicId).toBeDefined();
     const views = readFileSync("components/explain3d/existingModels.tsx", "utf8");
     const viewIds = [...views.matchAll(/^\s+"([\w-]+)": dynamic/gm)].map((x) => x[1]);
     expect(new Set(viewIds)).toEqual(existingTopicIds);

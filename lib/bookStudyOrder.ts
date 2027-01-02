@@ -1,4 +1,4 @@
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import type { ReferenceBook } from "@/types/referenceBook";
 import {
   canonicalTopicId,
@@ -74,7 +74,7 @@ function sectionLabel(chapterTitle: string, sectionTitle: string): string {
  */
 export function buildBookStudyOrder(
   book: ReferenceBook | null,
-  topics: Topic[],
+  topics: TopicSummary[],
 ): BookStudyOrder | null {
   if (!book || !hasUsableReferenceBook(book)) return null;
   const topicById = new Map(topics.map((topic) => [topic.id, topic]));
@@ -156,13 +156,13 @@ export function buildBookStudyOrder(
 
   // --- 補足（本に無いトピック）を関連する章の直後へ ---
   const supplements = topics.filter((topic) => !assigned.has(topic.id));
-  const lastUnitIndexBy = (match: (topic: Topic) => boolean): number => {
+  const lastUnitIndexBy = (match: (topic: TopicSummary) => boolean): number => {
     for (let i = units.length - 1; i >= 0; i--) {
       if (units[i].topicIds.some((id) => match(topicById.get(id)!))) return i;
     }
     return -1;
   };
-  const byAnchor = new Map<number, Topic[]>();
+  const byAnchor = new Map<number, TopicSummary[]>();
   for (const topic of supplements) {
     let anchor = lastUnitIndexBy((t) => t.category === topic.category);
     if (anchor < 0) anchor = lastUnitIndexBy((t) => t.field === topic.field);

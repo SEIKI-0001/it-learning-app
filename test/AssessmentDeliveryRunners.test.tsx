@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { AppState, UserAnswer } from "@/types";
+import { getAllFullTopics } from "@/lib/topicLibrary";
 import { pendingAssessmentFinalizationStorageKey } from "@/lib/examReadiness/pendingFinalization";
 
 const harness = vi.hoisted(() => ({
@@ -45,6 +46,10 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: harness.replace }),
   useParams: () => ({ checkpointId: "cp1" }),
 }));
+
+// 確認問題は必要時に読み込む。通信の代わりに全文データを返す。
+const loadExamTopics = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/examTopicsLoader", () => ({ loadExamTopics }));
 
 vi.mock("@/lib/useAppState", () => ({
   useAppState: () => [harness.state, harness.setState],
@@ -308,6 +313,7 @@ function expectCompletionOrder() {
 beforeEach(() => {
   window.localStorage.clear();
   harness.state = makeState();
+  loadExamTopics.mockResolvedValue(getAllFullTopics());
   harness.setState.mockReset();
   harness.replace.mockReset();
 });
@@ -402,6 +408,36 @@ describe("assessment delivery runners", () => {
     expect(requestBodies("/api/progress/save")).toHaveLength(0);
   });
 
+  it.each([
+    ["mock", () => render(<MockExamPage />), /模試を始める/, 1],
+    [
+      "checkpoint",
+      () => render(<CheckpointExamRunner checkpointId="cp-technology-foundations" />),
+      /チェックポイント試験を始める/,
+      0,
+    ],
+    ["checkpoint final", () => render(<FinalExamPage />), /突破試験に挑む/, 1],
+  ] as const)("%s recovers when the questions could not be loaded", async (
+    _name,
+    renderRunner,
+    startName,
+    clicksBeforeError,
+  ) => {
+    installFetch();
+    loadExamTopics.mockRejectedValue(new Error("offline"));
+    renderRunner();
+    if (clicksBeforeError) fireEvent.click(screen.getByRole("button", { name: startName }));
+
+    expect(await screen.findByText(/読み込めませんでした/)).toBeInTheDocument();
+    expect(requestBodies("/api/assessment-sessions")).toHaveLength(0);
+
+    loadExamTopics.mockResolvedValue(getAllFullTopics());
+    const retry = screen.queryByRole("button", { name: "もう一度読み込む" });
+    if (retry) fireEvent.click(retry);
+    fireEvent.click(await screen.findByRole("button", { name: startName }));
+    expect(await screen.findByTestId("topic-quiz")).toBeInTheDocument();
+  });
+
   it("mock persists start before questions and completes after classification", async () => {
     const start = deferredResponse();
     installFetch(start);
@@ -429,7 +465,7 @@ describe("assessment delivery runners", () => {
     render(<CheckpointExamRunner checkpointId="cp-technology-foundations" />);
 
     expect(screen.queryByTestId("topic-quiz")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "チェックポイント試験を始める" }));
+    fireEvent.click(await screen.findByRole("button", { name: "チェックポイント試験を始める" }));
     expect(screen.queryByTestId("topic-quiz")).not.toBeInTheDocument();
     await waitFor(() => expect(requestBodies("/api/assessment-sessions")[0]).toMatchObject({
       action: "start",
@@ -514,12 +550,12 @@ describe("assessment delivery runners", () => {
     installFetch(undefined, { start: 1 });
     renderRunner();
 
-    fireEvent.click(screen.getByRole("button", { name: startName }));
+    fireEvent.click(await screen.findByRole("button", { name: startName }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("開始");
     expect(screen.queryByTestId("topic-quiz")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: startName }));
+    fireEvent.click(await screen.findByRole("button", { name: startName }));
     expect(await screen.findByTestId("topic-quiz")).toBeInTheDocument();
     const starts = requestBodies("/api/assessment-sessions")
       .filter((body) => body.action === "start");
@@ -546,7 +582,7 @@ describe("assessment delivery runners", () => {
   ) => {
     installFetch(undefined, { complete: 1 });
     renderRunner();
-    fireEvent.click(screen.getByRole("button", { name: startName }));
+    fireEvent.click(await screen.findByRole("button", { name: startName }));
     expect(await screen.findByTestId("topic-quiz")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "test-complete" }));
@@ -580,7 +616,7 @@ describe("assessment delivery runners", () => {
   ) => {
     installFetch(undefined, {}, failure);
     renderRunner();
-    fireEvent.click(screen.getByRole("button", { name: startName }));
+    fireEvent.click(await screen.findByRole("button", { name: startName }));
     expect(await screen.findByTestId("topic-quiz")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "test-complete" }));
@@ -610,7 +646,7 @@ describe("assessment delivery runners", () => {
   ) => {
     installFetch(undefined, {}, "network");
     renderRunner();
-    fireEvent.click(screen.getByRole("button", { name: startName }));
+    fireEvent.click(await screen.findByRole("button", { name: startName }));
     expect(await screen.findByTestId("topic-quiz")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "test-complete" }));
 
@@ -642,7 +678,7 @@ describe("assessment delivery runners", () => {
   ) => {
     installFetch(undefined, {}, "network");
     renderRunner();
-    fireEvent.click(screen.getByRole("button", { name: startName }));
+    fireEvent.click(await screen.findByRole("button", { name: startName }));
     expect(await screen.findByTestId("topic-quiz")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "test-complete" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("保存");
@@ -651,6 +687,7 @@ describe("assessment delivery runners", () => {
     vi.useFakeTimers();
     try {
       renderRunner();
+      await act(async () => {}); // 問題の読み込みを終わらせる
       const start = screen.getByRole("button", { name: startName });
 
       fireEvent.click(start);
@@ -676,7 +713,7 @@ describe("assessment delivery runners", () => {
   ) => {
     installFetch(undefined, {}, undefined, 1);
     renderRunner();
-    fireEvent.click(screen.getByRole("button", { name: startName }));
+    fireEvent.click(await screen.findByRole("button", { name: startName }));
     expect(await screen.findByTestId("topic-quiz")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "test-complete" }));
 
@@ -714,7 +751,7 @@ describe("assessment delivery runners", () => {
   ) => {
     installFetch();
     renderRunner();
-    fireEvent.click(screen.getByRole("button", { name: startName }));
+    fireEvent.click(await screen.findByRole("button", { name: startName }));
     expect(await screen.findByTestId("topic-quiz")).toBeInTheDocument();
     const removeItem = vi.spyOn(window.localStorage, "removeItem").mockImplementation(() => {
       throw new DOMException("storage is unavailable");
@@ -748,7 +785,7 @@ describe("assessment delivery runners", () => {
   ) => {
     installFetch();
     renderRunner();
-    fireEvent.click(screen.getByRole("button", { name: startName }));
+    fireEvent.click(await screen.findByRole("button", { name: startName }));
     expect(await screen.findByTestId("topic-quiz")).toBeInTheDocument();
     const setItem = vi.spyOn(window.localStorage, "setItem").mockImplementation((key, value) => {
       if (key === "fequest:appstate") {
@@ -808,7 +845,7 @@ describe("assessment delivery runners", () => {
   ) => {
     installFetch(undefined, {}, undefined, 1);
     renderRunner();
-    fireEvent.click(screen.getByRole("button", { name: startName }));
+    fireEvent.click(await screen.findByRole("button", { name: startName }));
     expect(await screen.findByTestId("topic-quiz")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "test-complete" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("保存");

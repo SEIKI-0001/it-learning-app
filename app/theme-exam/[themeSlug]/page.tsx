@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import PageHeader from "@/components/ui/PageHeader";
 import ThemeExamRunner from "@/components/themeExam/ThemeExamRunner";
 import { getThemeBySlug } from "@/lib/learningCatalog";
-import { getAllThemeExams, getThemeExam, resolveThemeExamQuestions } from "@/lib/themeExam";
+import { getAllThemeExams, getThemeExam } from "@/lib/themeExam";
+import { resolveThemeExamQuestions } from "@/lib/themeExamQuestions";
 
 /** 試験を持つテーマだけを静的に生成する。 */
 export function generateStaticParams() {

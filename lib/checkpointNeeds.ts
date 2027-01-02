@@ -5,7 +5,7 @@ import type { BadgeGap, BadgeSignals } from "@/lib/badges";
 import { getRequiredBadgeGaps, isReviewedTopic, MASTERED, QUIZ_CLEARED } from "@/lib/badges";
 import { buildCheckpointGate, getCheckpointProgress, measureCheckpoint } from "@/lib/checkpoints";
 import { masteryForTopic } from "@/lib/mastery";
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 
 export type CheckpointBadgeNeed = { badge: BadgeDef; paths: BadgeGap[][] };
 export type CheckpointNeeds = {
@@ -56,7 +56,7 @@ const fieldName: Record<TopicField, string> = {
 /** A topic can certainly advance completion counts; quiz/mastery changes remain opportunities. */
 export function assessTopicForCheckpoint(
   state: AppState,
-  topic: Topic,
+  topic: TopicSummary,
   needs: CheckpointNeeds,
   now: Date = new Date(),
 ): CheckpointTopicImpact {
@@ -78,7 +78,7 @@ export function assessTopicForCheckpoint(
       && state.progress.reviewQueue.some((item) =>
         item.topicId === topic.id && Date.parse(item.dueAt) <= now.getTime());
     if (gap.metric === "recentAccuracy") return completed;
-    return false; // readiness and external exam-level signals cannot be predicted per Topic
+    return false; // readiness and external exam-level signals cannot be predicted per TopicSummary
   };
 
   const hits = needs.badges.flatMap(({ badge, paths }) => {

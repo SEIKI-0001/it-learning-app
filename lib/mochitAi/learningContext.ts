@@ -16,6 +16,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getTopic } from "@/lib/content";
+import { getFullTopic } from "@/lib/topicLibrary";
 import { getQuestDef } from "@/lib/dailyQuests";
 import { integratedStatusRowToStatus, type IntegratedStatusRow } from "@/lib/dbMappers";
 import { getCurrentReadiness } from "@/lib/examReadiness/service";
@@ -247,7 +248,7 @@ export async function buildMochitLearningContext(
   }
 
   if (intent === "learn" && input.learnTopicId) {
-    const topic = getTopic(input.learnTopicId);
+    const topic = getFullTopic(input.learnTopicId);
     if (topic) {
       facts.learn = {
         title: topic.title,

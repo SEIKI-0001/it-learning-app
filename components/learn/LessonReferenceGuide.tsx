@@ -1,6 +1,6 @@
 "use client";
 
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import { hasUsableReferenceBook } from "@/lib/referenceBook";
 import { useReferenceBook } from "@/lib/useReferenceBook";
 import TodayReferenceGuide from "@/components/learn/TodayReferenceGuide";
@@ -11,7 +11,7 @@ import TodayReferenceGuide from "@/components/learn/TodayReferenceGuide";
 export default function LessonReferenceGuide({
   topic,
 }: {
-  topic: Pick<Topic, "id" | "title" | "referenceHints">;
+  topic: Pick<TopicSummary, "id" | "title" | "referenceHints">;
 }) {
   const { book } = useReferenceBook();
   if (!book || !hasUsableReferenceBook(book)) return null;

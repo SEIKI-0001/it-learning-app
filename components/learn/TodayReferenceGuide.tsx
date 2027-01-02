@@ -1,4 +1,4 @@
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import type { ReferenceBook, ReferenceGuide } from "@/types/referenceBook";
 import { referenceLocationLabel, resolveReferenceGuide } from "@/lib/referenceBook";
 import Icon from "@/components/ui/Icon";
@@ -9,7 +9,7 @@ import Icon from "@/components/ui/Icon";
 // lib/studyContext）。ここは場所の案内だけ。案内のフォールバック順は lib/referenceBook.ts の resolveReferenceGuide:
 //   topicIds の紐づけ → 章・節のキーワード一致（候補・断定しない）→ referenceHints → 索引。
 
-type GuideTopic = Pick<Topic, "id" | "title" | "referenceHints">;
+type GuideTopic = Pick<TopicSummary, "id" | "title" | "referenceHints">;
 
 type Row = { key: string; topicTitle: string; guide: ReferenceGuide };
 

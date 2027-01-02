@@ -1,0 +1,3781 @@
+[
+  {
+    "id": "tech-binary-data",
+    "field": "technology",
+    "category": "基礎理論（情報の表現）",
+    "title": "2進数とデータ量の単位",
+    "summary": "コンピュータが「0と1」で情報を表すしくみと、ビット・バイトという量の単位を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 1,
+    "importance": 2,
+    "tags": [
+      "2進数",
+      "基礎理論",
+      "データ量"
+    ],
+    "prerequisites": [],
+    "referenceHints": [
+      {
+        "keywords": [
+          "2進数",
+          "ビット",
+          "バイト"
+        ],
+        "note": "索引で「ビット」「バイト」を引き、単位の換算（8ビット＝1バイト）を確認する。"
+      },
+      {
+        "keywords": [
+          "情報量の単位",
+          "接頭語 K M G"
+        ],
+        "note": "K(キロ)・M(メガ)・G(ギガ)が約1,000倍ずつ大きくなる点に注目する。"
+      }
+    ],
+    "questionCount": 5
+  },
+  {
+    "id": "tech-network-address",
+    "field": "technology",
+    "category": "技術要素（ネットワーク）",
+    "title": "IPアドレスとDNS",
+    "summary": "インターネット上の「住所」であるIPアドレスと、文字の住所を変換するDNSのしくみを学びます。",
+    "estimatedMinutes": 9,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "ネットワーク",
+      "IPアドレス",
+      "DNS"
+    ],
+    "prerequisites": [],
+    "referenceHints": [
+      {
+        "keywords": [
+          "IPアドレス",
+          "DNS",
+          "ドメイン名"
+        ],
+        "note": "「DNS＝名前解決」というキーワードで、名前とIPアドレスの対応を説明している箇所を探す。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-security-cia",
+    "field": "technology",
+    "category": "技術要素（セキュリティ）",
+    "title": "情報セキュリティの3要素（CIA）",
+    "summary": "情報を守るうえで土台になる「機密性・完全性・可用性」という3つの考え方を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "セキュリティ",
+      "CIA",
+      "情報管理"
+    ],
+    "prerequisites": [],
+    "referenceHints": [
+      {
+        "keywords": [
+          "情報セキュリティ",
+          "機密性 完全性 可用性",
+          "CIA"
+        ],
+        "note": "「情報セキュリティの3要素」の節を探し、3つの定義と侵害例をセットで覚える。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-computer-core",
+    "field": "technology",
+    "category": "コンピュータ構成要素",
+    "title": "CPU・メモリ・ストレージ",
+    "summary": "コンピュータの頭脳、作業机、引き出しの違いを学びます。",
+    "estimatedMinutes": 6,
+    "difficulty": 1,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "hardware",
+      "beginner",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "tech-os-software-hardware"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "cpu",
+      "memory",
+      "storage",
+      "hardware"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "CPU",
+          "メモリ",
+          "ストレージ",
+          "主記憶装置",
+          "補助記憶装置"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-os-software-hardware",
+    "field": "technology",
+    "category": "ソフトウェア",
+    "title": "OS・ソフトウェア・ハードウェア",
+    "summary": "OSと機械・アプリの関係、用途別アプリ、OSSの使い方を整理します。",
+    "estimatedMinutes": 6,
+    "difficulty": 1,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "software",
+      "beginner",
+      "frequent"
+    ],
+    "prerequisites": [
+      "tech-computer-core"
+    ],
+    "nextTopicIds": [
+      "tech-programming-basics"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "os",
+      "software",
+      "application",
+      "oss",
+      "gpl"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "OS",
+          "アプリケーションソフト",
+          "OSS",
+          "GPL",
+          "コピーレフト"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 6
+  },
+  {
+    "id": "tech-lan-wan",
+    "field": "technology",
+    "category": "技術要素（ネットワーク）",
+    "title": "LANとWAN",
+    "summary": "近い範囲のネットワークと、離れた拠点をつなぐネットワークを学びます。",
+    "estimatedMinutes": 5,
+    "difficulty": 1,
+    "importance": 2,
+    "tags": [
+      "technology",
+      "network",
+      "beginner",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "tech-network-address",
+      "tech-web-internet-basics"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "network",
+      "lan",
+      "wan",
+      "wifi"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "LAN",
+          "WAN",
+          "ネットワーク"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 6
+  },
+  {
+    "id": "tech-web-internet-basics",
+    "field": "technology",
+    "category": "技術要素（ネットワーク）",
+    "title": "インターネットとプロトコル",
+    "summary": "世界中の機器が同じルールで通信する考え方を学びます。",
+    "estimatedMinutes": 6,
+    "difficulty": 1,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "network",
+      "internet",
+      "frequent"
+    ],
+    "prerequisites": [
+      "tech-lan-wan"
+    ],
+    "nextTopicIds": [
+      "tech-http-https",
+      "tech-network-address"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "internet",
+      "protocol",
+      "tcpip",
+      "web"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "インターネット",
+          "プロトコル",
+          "TCP/IP"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-http-https",
+    "field": "technology",
+    "category": "技術要素（ネットワーク）",
+    "title": "HTTPとHTTPS",
+    "summary": "HTTPとHTTPSの違い、TLS、サーバ証明書、証明書種別ごとの確認範囲を学びます。",
+    "estimatedMinutes": 6,
+    "difficulty": 1,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "network",
+      "security",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [
+      "tech-web-internet-basics"
+    ],
+    "nextTopicIds": [
+      "tech-encryption-hash"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "http",
+      "https",
+      "tls",
+      "encryption"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "HTTP",
+          "HTTPS",
+          "TLS",
+          "サーバ証明書",
+          "認証局",
+          "DV",
+          "OV",
+          "EV"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-database-sql",
+    "field": "technology",
+    "category": "技術要素（データベース）",
+    "title": "データベースとSQL",
+    "summary": "データを表で整理し、SQLで取り出す基本を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 1,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "database",
+      "sql",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "tech-keys",
+      "tech-normalization"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "database",
+      "sql",
+      "table",
+      "record"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "データベース",
+          "SQL",
+          "SELECT",
+          "テーブル"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-keys",
+    "field": "technology",
+    "category": "技術要素（データベース）",
+    "title": "DBMS・主キー・外部キー",
+    "summary": "データベースを管理する仕組みと、表の1行を見分けてつなぐ印を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "database",
+      "confusable",
+      "frequent"
+    ],
+    "prerequisites": [
+      "tech-database-sql"
+    ],
+    "nextTopicIds": [
+      "tech-normalization"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "database",
+      "primary-key",
+      "foreign-key",
+      "relation"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "DBMS",
+          "主キー",
+          "外部キー",
+          "リレーション"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-normalization",
+    "field": "technology",
+    "category": "技術要素（データベース）",
+    "title": "正規化",
+    "summary": "同じデータを何度も持たず、更新ミスを防ぐ整理方法を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "database",
+      "normalization",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [
+      "tech-keys"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "database",
+      "normalization",
+      "redundancy",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "正規化",
+          "データの重複",
+          "冗長性"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-encryption-hash",
+    "field": "technology",
+    "category": "技術要素（セキュリティ）",
+    "title": "暗号化とハッシュ化",
+    "summary": "元に戻せる秘密化と、元に戻さない指紋づけの違いを学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "security",
+      "encryption",
+      "hash",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [
+      "tech-security-cia"
+    ],
+    "nextTopicIds": [
+      "tech-public-key-crypto",
+      "tech-auth-authz-mfa"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "security",
+      "encryption",
+      "hash",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "暗号化",
+          "復号",
+          "ハッシュ化",
+          "ハッシュ関数"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-common-key-crypto",
+    "field": "technology",
+    "category": "技術要素（セキュリティ）",
+    "title": "共通鍵暗号方式",
+    "summary": "暗号化と復号に同じ1本の鍵を使う方式と、その課題（鍵配送）を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "security",
+      "encryption",
+      "confusable",
+      "frequent"
+    ],
+    "prerequisites": [
+      "tech-encryption-hash"
+    ],
+    "nextTopicIds": [
+      "tech-public-key-crypto"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "security",
+      "common-key",
+      "symmetric",
+      "crypto",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "共通鍵暗号方式",
+          "共通鍵",
+          "鍵配送"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-public-key-crypto",
+    "field": "technology",
+    "category": "技術要素（セキュリティ）",
+    "title": "公開鍵暗号方式",
+    "summary": "公開してよい鍵と、自分だけが持つ鍵を使い分ける暗号方式を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "security",
+      "encryption",
+      "public-key",
+      "frequent"
+    ],
+    "prerequisites": [
+      "tech-encryption-hash"
+    ],
+    "nextTopicIds": [
+      "tech-auth-authz-mfa"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "security",
+      "public-key",
+      "crypto",
+      "signature",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "公開鍵暗号方式",
+          "公開鍵",
+          "秘密鍵",
+          "デジタル署名"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 6
+  },
+  {
+    "id": "tech-auth-authz-mfa",
+    "field": "technology",
+    "category": "技術要素（セキュリティ）",
+    "title": "認証・認可・多要素認証",
+    "summary": "本人確認、権限確認、複数の方法で守る考え方を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "security",
+      "authentication",
+      "authorization",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [
+      "tech-security-cia"
+    ],
+    "nextTopicIds": [
+      "tech-firewall-vpn-zero-trust"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "security",
+      "authentication",
+      "authorization",
+      "mfa",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "認証",
+          "認可",
+          "多要素認証",
+          "二要素認証"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-malware-phishing-ransomware",
+    "field": "technology",
+    "category": "技術要素（セキュリティ）",
+    "title": "マルウェア・フィッシング・ランサムウェア",
+    "summary": "悪意あるソフト、だまし取り、身代金要求型攻撃を区別します。",
+    "estimatedMinutes": 7,
+    "difficulty": 1,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "security",
+      "malware",
+      "frequent"
+    ],
+    "prerequisites": [
+      "tech-security-cia"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "security",
+      "malware",
+      "phishing",
+      "ransomware",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "マルウェア",
+          "フィッシング",
+          "ランサムウェア"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-firewall-vpn-zero-trust",
+    "field": "technology",
+    "category": "技術要素（セキュリティ）",
+    "title": "ファイアウォール・VPN・ゼロトラスト",
+    "summary": "通信の出入口を守る、外から安全につなぐ、最初から信じない考え方を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "security",
+      "network",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [
+      "tech-auth-authz-mfa"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "security",
+      "firewall",
+      "vpn",
+      "zero-trust"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "ファイアウォール",
+          "VPN",
+          "ゼロトラスト"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-cloud-models",
+    "field": "technology",
+    "category": "技術要素（クラウド）",
+    "title": "クラウド・SaaS・PaaS・IaaS",
+    "summary": "インターネット経由でIT資源を使う考え方と、サービス範囲の違いを学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "cloud",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "tech-api"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "cloud",
+      "saas",
+      "paas",
+      "iaas",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "クラウド",
+          "SaaS",
+          "PaaS",
+          "IaaS"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-ai-ml",
+    "field": "technology",
+    "category": "技術要素（AI）",
+    "title": "AIと機械学習",
+    "summary": "人のように判断する技術と、データからパターンを学ぶ方法を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 1,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "ai",
+      "data",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "tech-data-utilization"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "ai",
+      "machine-learning",
+      "data",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "AI",
+          "機械学習",
+          "教師あり学習",
+          "生成AI"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-iot",
+    "field": "technology",
+    "category": "技術要素（IoT）",
+    "title": "IoT",
+    "summary": "身の回りのモノがネットにつながり、データを集めて活用する仕組みを学びます。",
+    "estimatedMinutes": 6,
+    "difficulty": 1,
+    "importance": 2,
+    "tags": [
+      "technology",
+      "iot",
+      "security",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "tech-cloud-models",
+      "tech-data-utilization"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "iot",
+      "sensor",
+      "cloud",
+      "security"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "IoT",
+          "センサー",
+          "スマート家電"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-algorithm-flowchart",
+    "field": "technology",
+    "category": "基礎理論（アルゴリズム）",
+    "title": "アルゴリズムとフローチャート",
+    "summary": "問題を解く手順と、その流れを図で表す方法を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "algorithm",
+      "programming",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "tech-programming-basics"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "algorithm",
+      "flowchart",
+      "programming",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "アルゴリズム",
+          "フローチャート",
+          "分岐",
+          "繰り返し"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 5
+  },
+  {
+    "id": "tech-programming-basics",
+    "field": "technology",
+    "category": "基礎理論（プログラミング）",
+    "title": "プログラミング基礎",
+    "summary": "変数・分岐・繰り返しに加え、プログラム言語の翻訳とデータ記述言語を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 2,
+    "tags": [
+      "technology",
+      "programming",
+      "algorithm",
+      "frequent"
+    ],
+    "prerequisites": [
+      "tech-algorithm-flowchart"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "programming",
+      "translation",
+      "compiler",
+      "html",
+      "xml",
+      "json"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "プログラミング言語",
+          "コンパイラ",
+          "インタプリタ",
+          "HTML",
+          "XML",
+          "JSON"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 6
+  },
+  {
+    "id": "tech-data-utilization",
+    "field": "technology",
+    "category": "技術要素（データ活用）",
+    "title": "データ活用",
+    "summary": "データ活用の流れと、確率・代表値・ばらつきからデータを読み取る基本を学びます。",
+    "estimatedMinutes": 10,
+    "difficulty": 1,
+    "importance": 2,
+    "tags": [
+      "technology",
+      "data",
+      "ai",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "tech-ai-ml"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "probability",
+      "mean",
+      "median",
+      "mode",
+      "variance",
+      "standard-deviation",
+      "bi"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "確率",
+          "平均",
+          "中央値",
+          "最頻値",
+          "分散",
+          "標準偏差",
+          "BI",
+          "データマイニング"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 7
+  },
+  {
+    "id": "tech-api",
+    "field": "technology",
+    "category": "技術要素（ソフトウェア）",
+    "title": "API",
+    "summary": "アプリやサービスどうしが決まった入口で連携する仕組みを学びます。",
+    "estimatedMinutes": 6,
+    "difficulty": 2,
+    "importance": 2,
+    "tags": [
+      "technology",
+      "software",
+      "api",
+      "cloud",
+      "frequent"
+    ],
+    "prerequisites": [
+      "tech-web-internet-basics"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "api",
+      "integration",
+      "web-api",
+      "cloud"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "API",
+          "Web API",
+          "システム連携"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-reliability-availability",
+    "field": "technology",
+    "category": "技術要素（システム構成）",
+    "title": "稼働率とMTBF・MTTR",
+    "summary": "システムがどれくらい止まらず動くか（稼働率）と、その計算を学びます。",
+    "estimatedMinutes": 9,
+    "difficulty": 3,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "system",
+      "reliability",
+      "calc",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "reliability",
+      "availability",
+      "mtbf",
+      "mttr",
+      "calc"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "稼働率",
+          "MTBF MTTR",
+          "直列 並列 稼働率"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-logic-operations",
+    "field": "technology",
+    "category": "基礎理論",
+    "title": "論理演算と真理値表",
+    "summary": "AND・OR・NOTなど、0と1で「条件」を扱う計算を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "basic-theory",
+      "logic",
+      "calc",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "logic",
+      "and",
+      "or",
+      "not",
+      "xor",
+      "truth-table"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "論理演算",
+          "真理値表",
+          "AND OR NOT XOR"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-spreadsheet",
+    "field": "technology",
+    "category": "技術要素（ソフトウェア）",
+    "title": "表計算と相対参照・絶対参照",
+    "summary": "表計算ソフトの式コピーで変わる参照（相対）と固定する参照（絶対）を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "software",
+      "spreadsheet",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "spreadsheet",
+      "relative-reference",
+      "absolute-reference",
+      "cell"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "表計算",
+          "相対参照 絶対参照",
+          "セル参照"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 5
+  },
+  {
+    "id": "tech-data-structure",
+    "field": "technology",
+    "category": "アルゴリズムとプログラミング",
+    "title": "データ構造（スタック・キュー）",
+    "summary": "データの並べ方・取り出し方の代表、スタックとキューなどを学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "algorithm",
+      "data-structure",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [
+      "tech-algorithm-flowchart"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "data-structure",
+      "stack",
+      "queue",
+      "lifo",
+      "fifo"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "データ構造",
+          "スタック キュー",
+          "LIFO FIFO"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-data-structure-list-tree",
+    "field": "technology",
+    "category": "アルゴリズムとプログラミング",
+    "title": "データ構造（配列・リスト・木構造）",
+    "summary": "番号で直接読める配列、つなぎ替えで挿入できるリスト、階層を表す木構造の違いを学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 2,
+    "tags": [
+      "technology",
+      "algorithm",
+      "data-structure",
+      "confusable"
+    ],
+    "prerequisites": [
+      "tech-data-structure"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "technology",
+      "data-structure",
+      "array",
+      "list",
+      "tree"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "配列",
+          "リスト",
+          "ポインタ",
+          "木構造",
+          "2分木"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 8
+  },
+  {
+    "id": "tech-transaction",
+    "field": "technology",
+    "category": "技術要素（データベース）",
+    "title": "トランザクションとコミット・ロールバック",
+    "summary": "データベースの一連の処理を「まとめて成功か、まとめて取り消し」にする仕組みを学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 3,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "database",
+      "transaction",
+      "frequent"
+    ],
+    "prerequisites": [
+      "tech-database-sql"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "transaction",
+      "commit",
+      "rollback",
+      "lock",
+      "acid"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "トランザクション",
+          "コミット ロールバック",
+          "排他制御 ACID"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-cyber-attacks",
+    "field": "technology",
+    "category": "技術要素（セキュリティ）",
+    "title": "サイバー攻撃の手口",
+    "summary": "DoS・SQLインジェクション・XSS・標的型攻撃・ソーシャルエンジニアリングなど、代表的な攻撃を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "security",
+      "attack",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "dos",
+      "ddos",
+      "sql-injection",
+      "xss",
+      "targeted-attack",
+      "social-engineering"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "DoS DDoS",
+          "SQLインジェクション XSS",
+          "標的型攻撃 ソーシャルエンジニアリング"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-digital-signature",
+    "field": "technology",
+    "category": "技術要素（セキュリティ）",
+    "title": "ディジタル署名と認証局",
+    "summary": "「本人が送った」「改ざんされていない」を証明するディジタル署名と、公開鍵を保証する認証局(CA)を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 3,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "security",
+      "signature",
+      "frequent"
+    ],
+    "prerequisites": [
+      "tech-public-key-crypto"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "digital-signature",
+      "private-key",
+      "public-key",
+      "certificate-authority",
+      "pki"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "ディジタル署名",
+          "認証局 電子証明書",
+          "公開鍵基盤 PKI"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-isms-risk",
+    "field": "technology",
+    "category": "技術要素（セキュリティ）",
+    "title": "情報セキュリティ管理（ISMS・リスクアセスメント）",
+    "summary": "リスクを見積もって対応を選び、ISMSとしてPDCAで回し続ける、組織のセキュリティ管理を学びます。",
+    "estimatedMinutes": 15,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "security",
+      "management",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "isms",
+      "risk-assessment",
+      "risk-treatment",
+      "security-policy",
+      "pdca"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "ISMS ISO27001",
+          "リスクアセスメント",
+          "リスク対応 回避 低減 移転 受容"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-wireless-mobile",
+    "field": "technology",
+    "category": "技術要素（ネットワーク）",
+    "title": "無線LANとモバイル通信",
+    "summary": "SSIDと暗号化（WPA）で守る無線LANと、5G・テザリング・MVNOなどモバイル通信の用語を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "network",
+      "wireless",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "wireless-lan",
+      "ssid",
+      "wpa",
+      "5g",
+      "tethering",
+      "mvno"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "無線LAN SSID",
+          "WPA2 WPA3 暗号化",
+          "5G テザリング MVNO"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-email-protocol",
+    "field": "technology",
+    "category": "技術要素（ネットワーク）",
+    "title": "電子メールのしくみ",
+    "summary": "送信のSMTP、受信のPOP/IMAP、To/CC/BCCの使い分けなど、メールの基本を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "network",
+      "email",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "smtp",
+      "pop",
+      "imap",
+      "email",
+      "cc-bcc"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "SMTP POP IMAP",
+          "電子メール プロトコル",
+          "CC BCC 使い分け"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 5
+  },
+  {
+    "id": "tech-computer-types",
+    "field": "technology",
+    "category": "コンピュータ構成要素",
+    "title": "コンピュータの種類と用途",
+    "summary": "PC・サーバ・汎用機・スーパーコンピュータ・マイコンを、得意な仕事から見分けます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 2,
+    "tags": [
+      "technology",
+      "hardware",
+      "computer-system"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "tech-computer-core",
+      "tech-parallel-systems"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "computer-type",
+      "server",
+      "mainframe",
+      "supercomputer",
+      "microcontroller"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "コンピュータの種類",
+          "汎用機",
+          "スーパーコンピュータ",
+          "マイコン"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-parallel-systems",
+    "field": "technology",
+    "category": "コンピュータ構成要素",
+    "title": "マルチコアと並列処理",
+    "summary": "一つのCPU内の複数コアと複数CPUの違い、仕事を分けて速められる条件を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 2,
+    "tags": [
+      "technology",
+      "hardware",
+      "parallel"
+    ],
+    "prerequisites": [
+      "tech-computer-core"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "parallel",
+      "concurrent",
+      "multicore",
+      "multiprocessor"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "マルチコア",
+          "マルチプロセッサ",
+          "並列処理",
+          "並行処理"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-system-processing-architecture",
+    "field": "technology",
+    "category": "システム構成要素",
+    "title": "処理形態とシステム構成",
+    "summary": "いつ処理するか、どこで処理するか、役割をどう分けるかを場面から選びます。",
+    "estimatedMinutes": 9,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "computer-system",
+      "architecture"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "batch",
+      "realtime",
+      "online",
+      "distributed",
+      "client-server",
+      "p2p"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "処理形態",
+          "バッチ処理",
+          "リアルタイム処理",
+          "クライアントサーバ",
+          "三層システム",
+          "P2P"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-raid",
+    "field": "technology",
+    "category": "システム構成要素",
+    "title": "RAIDと実効容量",
+    "summary": "複数ディスクを組み合わせるRAID 0・1・5・6を、速度・容量・故障耐性で比較します。",
+    "estimatedMinutes": 9,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "storage",
+      "raid",
+      "calculation"
+    ],
+    "prerequisites": [
+      "tech-computer-core"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "raid",
+      "striping",
+      "mirroring",
+      "parity",
+      "capacity"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "RAID",
+          "ストライピング",
+          "ミラーリング",
+          "パリティ",
+          "実効容量"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-system-performance",
+    "field": "technology",
+    "category": "システム構成要素",
+    "title": "システム性能の指標",
+    "summary": "待ち時間・処理完了までの時間・一定時間の処理量を区別し、性能改善の着眼点を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "performance",
+      "calculation"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "performance",
+      "response-time",
+      "turnaround-time",
+      "throughput",
+      "benchmark",
+      "bottleneck"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "システム性能",
+          "レスポンスタイム",
+          "ターンアラウンドタイム",
+          "スループット"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-file-system",
+    "field": "technology",
+    "category": "ソフトウェア",
+    "title": "ファイルシステムとアクセス権",
+    "summary": "ディレクトリの木の形、絶対パスと相対パス、拡張子の意味、最小権限のアクセス権を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 2,
+    "tags": [
+      "technology",
+      "software",
+      "file-system"
+    ],
+    "prerequisites": [
+      "tech-os-software-hardware"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "file-system",
+      "directory",
+      "path",
+      "extension",
+      "permission"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "ファイルシステム",
+          "ディレクトリ",
+          "絶対パス",
+          "相対パス",
+          "拡張子",
+          "アクセス権"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 6
+  },
+  {
+    "id": "tech-backup",
+    "field": "technology",
+    "category": "ソフトウェア",
+    "title": "バックアップと復旧手順",
+    "summary": "フル・差分・増分バックアップの保存量と、障害後に戻す順序を学びます。",
+    "estimatedMinutes": 9,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "software",
+      "backup",
+      "recovery"
+    ],
+    "prerequisites": [
+      "tech-file-system"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "backup",
+      "full",
+      "differential",
+      "incremental",
+      "restore",
+      "rpo",
+      "rto"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "バックアップ",
+          "差分バックアップ",
+          "増分バックアップ",
+          "リストア",
+          "RPO",
+          "RTO"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-network-devices",
+    "field": "technology",
+    "category": "技術要素（ネットワーク）",
+    "title": "ネットワーク機器の役割",
+    "summary": "リピータからゲートウェイ、無線APまでを、扱う単位と接続する範囲から見分けます。",
+    "estimatedMinutes": 9,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "technology",
+      "network",
+      "device"
+    ],
+    "prerequisites": [
+      "tech-lan-wan"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "network-device",
+      "osi",
+      "frame",
+      "packet",
+      "router",
+      "switch",
+      "gateway",
+      "access-point"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "ネットワーク機器",
+          "OSI参照モデル",
+          "スイッチ",
+          "ルータ",
+          "ゲートウェイ"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "tech-io-devices",
+    "field": "technology",
+    "category": "コンピュータ構成要素",
+    "title": "入出力装置と各種デバイス",
+    "summary": "入力・出力・補助記憶と、機器をつなぐ代表的なインタフェースを整理します。",
+    "estimatedMinutes": 5,
+    "difficulty": 1,
+    "importance": 2,
+    "tags": [
+      "technology",
+      "hardware",
+      "device"
+    ],
+    "prerequisites": [],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "input",
+      "output",
+      "device",
+      "interface",
+      "usb",
+      "hdmi",
+      "bluetooth",
+      "nfc"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "入出力装置",
+          "USB",
+          "HDMI",
+          "Bluetooth",
+          "NFC"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 6
+  },
+  {
+    "id": "tech-ui-ux",
+    "field": "technology",
+    "category": "ヒューマンインタフェース",
+    "title": "情報デザインとヒューマンインタフェース",
+    "summary": "情報を分かりやすく整理する原則と、人とシステムの接点を使いやすくする考え方を学びます。",
+    "estimatedMinutes": 9,
+    "difficulty": 1,
+    "importance": 2,
+    "tags": [
+      "technology",
+      "information-design",
+      "ui",
+      "ux"
+    ],
+    "prerequisites": [],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "information-design",
+      "latch",
+      "location",
+      "alphabet",
+      "time",
+      "category",
+      "hierarchy",
+      "ui",
+      "ux"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "情報デザイン",
+          "LATCH",
+          "Location",
+          "Alphabet",
+          "Time",
+          "Category",
+          "Hierarchy",
+          "UI",
+          "UX"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 6
+  },
+  {
+    "id": "tech-multimedia-compression",
+    "field": "technology",
+    "category": "マルチメディア",
+    "title": "マルチメディアとデータ圧縮",
+    "summary": "画像・音声・動画の表現と圧縮、CG・色モデル・VR/AR/MRの使い分けを整理します。",
+    "estimatedMinutes": 10,
+    "difficulty": 2,
+    "importance": 2,
+    "tags": [
+      "technology",
+      "multimedia",
+      "compression"
+    ],
+    "prerequisites": [],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "multimedia",
+      "cg",
+      "rgb",
+      "cmyk",
+      "vr",
+      "ar",
+      "mr",
+      "compression"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "CG",
+          "RGB",
+          "CMYK",
+          "VR",
+          "AR",
+          "MR",
+          "可逆圧縮",
+          "非可逆圧縮"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 7
+  },
+  {
+    "id": "mgmt-pm-qcd",
+    "field": "management",
+    "category": "プロジェクトマネジメント",
+    "title": "プロジェクトとQCD",
+    "summary": "「期限のある特別な仕事＝プロジェクト」と、その出来を見る3つの観点QCDを学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 2,
+    "tags": [
+      "プロジェクトマネジメント",
+      "QCD"
+    ],
+    "prerequisites": [],
+    "referenceHints": [
+      {
+        "keywords": [
+          "プロジェクトマネジメント",
+          "QCD",
+          "品質 費用 納期"
+        ],
+        "note": "「プロジェクトとは」「QCD」の節を探し、通常業務との違いも合わせて確認する。"
+      }
+    ],
+    "questionCount": 5
+  },
+  {
+    "id": "mgmt-wbs-gantt",
+    "field": "management",
+    "category": "プロジェクトマネジメント",
+    "title": "WBSとガントチャート",
+    "summary": "作業を細かく分け、いつ何をするかを見える化する方法を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "management",
+      "project",
+      "wbs",
+      "gantt",
+      "frequent"
+    ],
+    "prerequisites": [
+      "mgmt-pm-qcd"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "project",
+      "wbs",
+      "gantt",
+      "schedule",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "WBS",
+          "ガントチャート",
+          "スケジュール管理"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 5
+  },
+  {
+    "id": "mgmt-service-sla",
+    "field": "management",
+    "category": "サービスマネジメント",
+    "title": "サービスマネジメントとSLA",
+    "summary": "ITサービスを安定して提供し、品質の約束を決める考え方を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "management",
+      "service",
+      "sla",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "mgmt-itil"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "service-management",
+      "sla",
+      "availability",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "サービスマネジメント",
+          "SLA",
+          "サービスレベル"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "mgmt-itil",
+    "field": "management",
+    "category": "サービスマネジメント",
+    "title": "ITIL",
+    "summary": "ITサービス管理のよい進め方をまとめた考え方を学びます。",
+    "estimatedMinutes": 12,
+    "difficulty": 2,
+    "importance": 2,
+    "tags": [
+      "management",
+      "service",
+      "itil",
+      "frequent"
+    ],
+    "prerequisites": [
+      "mgmt-service-sla"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "itil",
+      "service-management",
+      "incident",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "ITIL",
+          "インシデント管理",
+          "サービスマネジメント"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 5
+  },
+  {
+    "id": "mgmt-system-audit",
+    "field": "management",
+    "category": "システム監査",
+    "title": "システム監査と内部統制",
+    "summary": "内部・外部のシステム監査と、監査対象からの独立性・客観性、内部統制との違いを学びます。",
+    "estimatedMinutes": 14,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "management",
+      "audit",
+      "internal-control",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "mgmt-risk-management"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "audit",
+      "internal-control",
+      "risk",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "システム監査",
+          "内部統制",
+          "監査人の独立性"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "mgmt-development-process",
+    "field": "management",
+    "category": "開発プロセス",
+    "title": "開発プロセス",
+    "summary": "システムを作る流れと、ウォータフォール・アジャイルの違いを学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "management",
+      "development",
+      "agile",
+      "waterfall",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "mgmt-requirements-definition",
+      "mgmt-testing"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "development",
+      "waterfall",
+      "agile",
+      "frequent",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "開発プロセス",
+          "ウォータフォール",
+          "アジャイル"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "mgmt-requirements-definition",
+    "field": "management",
+    "category": "開発プロセス",
+    "title": "要件定義",
+    "summary": "システムに何をしてほしいかを利用者と決める工程を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 1,
+    "importance": 3,
+    "tags": [
+      "management",
+      "development",
+      "requirements",
+      "frequent"
+    ],
+    "prerequisites": [
+      "mgmt-development-process"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "requirements",
+      "development",
+      "functional",
+      "non-functional"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "要件定義",
+          "機能要件",
+          "非機能要件"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "mgmt-testing",
+    "field": "management",
+    "category": "開発プロセス",
+    "title": "テスト",
+    "summary": "作ったシステムが期待通りに動くかを段階的に確認する考え方を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "management",
+      "development",
+      "testing",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [
+      "mgmt-development-process"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "testing",
+      "development",
+      "unit",
+      "integration",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "単体テスト",
+          "結合テスト",
+          "システムテスト",
+          "受入テスト"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "mgmt-pdca",
+    "field": "management",
+    "category": "プロジェクトマネジメント",
+    "title": "PDCA",
+    "summary": "計画、実行、評価、改善を回して仕事を良くする考え方を学びます。",
+    "estimatedMinutes": 5,
+    "difficulty": 1,
+    "importance": 3,
+    "tags": [
+      "management",
+      "pdca",
+      "improvement",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "pdca",
+      "improvement",
+      "quality",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "PDCA",
+          "継続的改善"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "mgmt-risk-management",
+    "field": "management",
+    "category": "プロジェクトマネジメント",
+    "title": "リスク管理",
+    "summary": "起こるかもしれない問題を事前に見つけ、備える考え方を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "management",
+      "risk",
+      "project",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "strat-bcp"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "risk",
+      "project",
+      "bcp",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "リスク管理",
+          "リスク対応",
+          "発生確率",
+          "影響度"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "mgmt-facility-management",
+    "field": "management",
+    "category": "サービスマネジメント",
+    "title": "ファシリティマネジメント（設備・電源・UPS）",
+    "summary": "システムを安全に動かすための、建物・電源・空調などの環境管理を学びます。",
+    "estimatedMinutes": 6,
+    "difficulty": 1,
+    "importance": 2,
+    "tags": [
+      "management",
+      "service",
+      "facility",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "management",
+      "facility",
+      "ups",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "ファシリティマネジメント",
+          "UPS",
+          "無停電電源装置"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "mgmt-system-design",
+    "field": "management",
+    "category": "開発プロセス",
+    "title": "システム設計（外部設計・内部設計）",
+    "summary": "要件を、利用者から見える仕様と、開発者が作れる内部の仕組みに分けて設計する流れを学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "management",
+      "development",
+      "design",
+      "frequent"
+    ],
+    "prerequisites": [
+      "mgmt-development-process",
+      "mgmt-requirements-definition"
+    ],
+    "nextTopicIds": [
+      "mgmt-testing"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "management",
+      "system-design",
+      "external-design",
+      "internal-design"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "外部設計",
+          "内部設計",
+          "モジュール設計",
+          "インタフェース設計"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "mgmt-operation-maintenance",
+    "field": "management",
+    "category": "開発プロセス",
+    "title": "システムの運用と保守",
+    "summary": "稼働中のシステムを安定して動かし、環境変化や不具合に合わせて直す活動を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "management",
+      "development",
+      "operation",
+      "maintenance"
+    ],
+    "prerequisites": [
+      "mgmt-development-process"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "management",
+      "operation",
+      "maintenance",
+      "adaptive-maintenance"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "システム運用",
+          "修正保守",
+          "適応保守",
+          "予防保守"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "mgmt-pmbok-basics",
+    "field": "management",
+    "category": "プロジェクトマネジメント",
+    "title": "PMBOKの基本",
+    "summary": "プロジェクト管理の知識を整理したPMBOKと、プロセス群・知識エリアの見方を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "management",
+      "project",
+      "pmbok",
+      "frequent"
+    ],
+    "prerequisites": [
+      "mgmt-pm-qcd"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "management",
+      "pmbok",
+      "process-group",
+      "knowledge-area"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "PMBOK",
+          "プロセス群",
+          "知識エリア",
+          "テーラリング"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "mgmt-project-resource",
+    "field": "management",
+    "category": "プロジェクトマネジメント",
+    "title": "プロジェクトの要員・役割管理とRACI",
+    "summary": "必要なスキルを持つ要員を計画し、RACIで役割と責任を明確にする方法を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "management",
+      "project",
+      "resource",
+      "raci"
+    ],
+    "prerequisites": [
+      "mgmt-pm-qcd",
+      "mgmt-wbs-gantt"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "management",
+      "resource",
+      "staffing",
+      "raci"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "要員計画",
+          "RACI",
+          "Responsible",
+          "Accountable"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "mgmt-project-communication",
+    "field": "management",
+    "category": "プロジェクトマネジメント",
+    "title": "プロジェクトのコミュニケーション管理",
+    "summary": "関係者へ必要な情報を届ける計画と、人数から相互通信経路数を求める方法を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "management",
+      "project",
+      "communication",
+      "calculation"
+    ],
+    "prerequisites": [
+      "mgmt-pm-qcd",
+      "mgmt-project-resource"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "management",
+      "communication",
+      "channel",
+      "stakeholder"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "コミュニケーション管理",
+          "通信経路数",
+          "n(n-1)/2",
+          "報告経路"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "mgmt-estimation",
+    "field": "management",
+    "category": "プロジェクトマネジメント",
+    "title": "見積り（FP法・人月）",
+    "summary": "開発にかかる規模や手間を、数字で見積もる代表的な方法を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 2,
+    "tags": [
+      "management",
+      "project",
+      "estimation",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "management",
+      "estimation",
+      "fp",
+      "person-month"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "FP法",
+          "ファンクションポイント法",
+          "工数",
+          "人月"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 5
+  },
+  {
+    "id": "strat-swot",
+    "field": "strategy",
+    "category": "経営戦略",
+    "title": "SWOT分析",
+    "summary": "自社の「強み・弱み」と、外の世界の「機会・脅威」を整理して戦略を考える方法を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 2,
+    "tags": [
+      "経営戦略",
+      "SWOT分析"
+    ],
+    "prerequisites": [],
+    "referenceHints": [
+      {
+        "keywords": [
+          "SWOT分析",
+          "強み 弱み 機会 脅威",
+          "経営戦略 分析手法"
+        ],
+        "note": "「SWOT分析」の節を探し、内部要素（強み・弱み）と外部要素（機会・脅威）の切り分けに注目する。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-corporation-management-organization",
+    "field": "strategy",
+    "category": "企業活動",
+    "title": "株式会社のしくみと組織形態",
+    "summary": "会社の所有者と経営者の関係、目的を示す言葉、代表的な組織形態を学びます。",
+    "estimatedMinutes": 9,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "enterprise",
+      "organization",
+      "beginner"
+    ],
+    "prerequisites": [
+      "strat-enterprise-activities"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "corporation",
+      "organization",
+      "governance"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "株式会社",
+          "株主総会",
+          "取締役会",
+          "組織形態"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 5
+  },
+  {
+    "id": "strat-decision-problem-solving",
+    "field": "strategy",
+    "category": "業務分析",
+    "title": "意思決定と問題解決の手法",
+    "summary": "アイデアを広げ、整理し、優先順位と原因を調べる代表的な手法を使い分けます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "analysis",
+      "decision",
+      "frequent"
+    ],
+    "prerequisites": [
+      "strat-business-process"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "problem-solving",
+      "pareto",
+      "affinity"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "問題解決技法",
+          "パレート図",
+          "特性要因図",
+          "親和図法"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-technology-development-strategy",
+    "field": "strategy",
+    "category": "経営戦略",
+    "title": "技術開発戦略とロードマップ",
+    "summary": "技術の変化を読み、研究から事業化までを時間軸で計画する方法を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 2,
+    "tags": [
+      "strategy",
+      "technology",
+      "innovation",
+      "patent"
+    ],
+    "prerequisites": [
+      "strat-corporate-strategy"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "strategy",
+      "technology",
+      "roadmap",
+      "innovation"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "技術開発戦略",
+          "技術ロードマップ",
+          "オープンイノベーション",
+          "特許戦略"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-innovation-management",
+    "field": "strategy",
+    "category": "経営戦略",
+    "title": "イノベーションとMOT（技術経営）",
+    "summary": "技術を利益につなげる経営（MOT）と、新しい技術や製品が事業になり世の中に広まるまでの壁を学びます。",
+    "estimatedMinutes": 9,
+    "difficulty": 2,
+    "importance": 2,
+    "tags": [
+      "strategy",
+      "technology",
+      "innovation",
+      "confusable"
+    ],
+    "prerequisites": [
+      "strat-technology-development-strategy"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "strategy",
+      "technology",
+      "innovation",
+      "mot"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "MOT",
+          "イノベーション",
+          "死の谷",
+          "キャズム",
+          "イノベーションのジレンマ"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 7
+  },
+  {
+    "id": "strat-new-business-development",
+    "field": "strategy",
+    "category": "経営戦略",
+    "title": "新事業の進め方（デザイン思考・リーンスタートアップ）",
+    "summary": "利用者の目線で課題を見つけ、小さく作って試しながら新しい事業を育てる手法を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 2,
+    "tags": [
+      "strategy",
+      "innovation",
+      "new-business"
+    ],
+    "prerequisites": [
+      "strat-innovation-management"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "strategy",
+      "innovation",
+      "lean-startup",
+      "design-thinking"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "デザイン思考",
+          "リーンスタートアップ",
+          "PoC",
+          "ハッカソン",
+          "ビジネスモデルキャンバス"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 7
+  },
+  {
+    "id": "strat-business-systems",
+    "field": "strategy",
+    "category": "ビジネスインダストリ",
+    "title": "身近なビジネスシステム",
+    "summary": "流通・金融・交通でデータを集め、決済や位置情報に活用する仕組みを学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 1,
+    "importance": 2,
+    "tags": [
+      "strategy",
+      "industry",
+      "retail",
+      "data"
+    ],
+    "prerequisites": [],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "strategy",
+      "business-system",
+      "pos",
+      "gis"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "POSシステム",
+          "ICカード",
+          "GPS",
+          "GIS"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-engineering-systems",
+    "field": "strategy",
+    "category": "ビジネスインダストリ",
+    "title": "エンジニアリングシステム",
+    "summary": "製品の設計・解析・製造をコンピュータでつなぎ、開発を効率化する仕組みを学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "industry",
+      "manufacturing",
+      "engineering"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "engineering",
+      "cad",
+      "cam",
+      "cae"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "エンジニアリングシステム",
+          "CAD",
+          "CAE",
+          "CAM",
+          "CIM"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-production-management",
+    "field": "strategy",
+    "category": "ビジネスインダストリ",
+    "title": "生産管理と発注方式",
+    "summary": "需要から生産計画と資材所要量を求め、在庫を保ちながら適切に発注する方法を学びます。",
+    "estimatedMinutes": 9,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "industry",
+      "production",
+      "calculation"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "production",
+      "mrp",
+      "inventory"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "生産管理",
+          "MRP",
+          "資材所要量",
+          "発注方式"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-production-methods",
+    "field": "strategy",
+    "category": "ビジネスインダストリ",
+    "title": "生産方式（ライン・セル・JIT・BTO）",
+    "summary": "いつ作るか（見込生産・受注生産・BTO）と、どう作るか（ライン・セル・JIT・かんばん）の生産方式を区別します。",
+    "estimatedMinutes": 9,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "industry",
+      "production",
+      "confusable"
+    ],
+    "prerequisites": [
+      "strat-production-management"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "production",
+      "jit",
+      "cell-production",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "生産方式",
+          "セル生産方式",
+          "JIT",
+          "かんばん方式",
+          "BTO"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 6
+  },
+  {
+    "id": "strat-embedded-systems",
+    "field": "strategy",
+    "category": "ビジネスインダストリ",
+    "title": "組込みシステムと制御",
+    "summary": "機器の中でセンサー情報を処理し、決められた時間内に動作を制御する仕組みを学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "industry",
+      "embedded",
+      "control"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "embedded",
+      "sensor",
+      "control"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "組込みシステム",
+          "リアルタイム制御",
+          "センサー",
+          "アクチュエータ"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-enterprise-activities",
+    "field": "strategy",
+    "category": "企業活動",
+    "title": "企業活動とステークホルダ",
+    "summary": "会社が誰のために活動し、どんな人たちと関係するかを学びます。",
+    "estimatedMinutes": 6,
+    "difficulty": 1,
+    "importance": 2,
+    "tags": [
+      "strategy",
+      "enterprise",
+      "beginner",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "strat-legal-compliance"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "strategy",
+      "enterprise",
+      "stakeholder",
+      "csr"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "企業活動",
+          "ステークホルダ",
+          "CSR"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-3c",
+    "field": "strategy",
+    "category": "経営戦略",
+    "title": "3C分析",
+    "summary": "顧客・競合・自社の3つから事業環境を整理します。",
+    "estimatedMinutes": 6,
+    "difficulty": 1,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "analysis",
+      "3c",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "strat-marketing-4p",
+      "strat-swot"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "3c",
+      "marketing",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "3C分析",
+          "顧客",
+          "競合",
+          "自社"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-marketing-4p",
+    "field": "strategy",
+    "category": "マーケティング",
+    "title": "マーケティングと4P分析",
+    "summary": "商品を誰にどう届けるかを、4つの視点で考えます。",
+    "estimatedMinutes": 7,
+    "difficulty": 1,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "marketing",
+      "4p",
+      "frequent"
+    ],
+    "prerequisites": [
+      "strat-3c"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "marketing",
+      "4p",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "マーケティング",
+          "4P",
+          "マーケティングミックス"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-accounting-break-even",
+    "field": "strategy",
+    "category": "会計・財務",
+    "title": "損益分岐点",
+    "summary": "売上と費用が同じになり、利益がゼロになる地点を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "accounting",
+      "finance",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "accounting",
+      "break-even",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "損益分岐点",
+          "固定費",
+          "変動費"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 5
+  },
+  {
+    "id": "strat-legal-compliance",
+    "field": "strategy",
+    "category": "法務",
+    "title": "法務とコンプライアンス",
+    "summary": "法律や社内ルールを守り、信頼を失わないための考え方を学びます。",
+    "estimatedMinutes": 14,
+    "difficulty": 1,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "law",
+      "compliance",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "strat-privacy-law",
+      "strat-intellectual-property"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "law",
+      "compliance",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "コンプライアンス",
+          "法務",
+          "法令遵守"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-intellectual-property",
+    "field": "strategy",
+    "category": "法務",
+    "title": "知的財産権と著作権",
+    "summary": "アイデアや作品、ブランドなどを守る権利を学びます。",
+    "estimatedMinutes": 14,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "law",
+      "copyright",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [
+      "strat-legal-compliance"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "law",
+      "copyright",
+      "ip",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "知的財産権",
+          "著作権",
+          "特許権",
+          "商標権"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-privacy-law",
+    "field": "strategy",
+    "category": "法務",
+    "title": "個人情報保護",
+    "summary": "個人情報・個人データ・要配慮個人情報の違いと、適切な利用・提供のルールを学びます。",
+    "estimatedMinutes": 14,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "law",
+      "privacy",
+      "frequent"
+    ],
+    "prerequisites": [
+      "strat-legal-compliance"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "law",
+      "privacy",
+      "personal-information",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "個人情報保護法",
+          "個人情報",
+          "個人データ",
+          "要配慮個人情報",
+          "第三者提供"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-security-laws",
+    "field": "strategy",
+    "category": "法務",
+    "title": "情報セキュリティ関連法規",
+    "summary": "不正アクセス禁止法など、IT利用のルールを学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "law",
+      "security",
+      "frequent"
+    ],
+    "prerequisites": [
+      "strat-legal-compliance"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "law",
+      "security-law",
+      "unauthorized-access"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "不正アクセス禁止法",
+          "識別符号",
+          "不正指令電磁的記録",
+          "サイバーセキュリティ基本法"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-system-strategy",
+    "field": "strategy",
+    "category": "システム戦略",
+    "title": "システム戦略",
+    "summary": "ITを会社の目的達成にどう使うかを考える視点を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "system",
+      "dx",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "strat-business-process",
+      "strat-solution-business"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "system-strategy",
+      "it-investment",
+      "dx"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "システム戦略",
+          "IT投資",
+          "経営戦略",
+          "DX"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 5
+  },
+  {
+    "id": "strat-business-process",
+    "field": "strategy",
+    "category": "システム戦略",
+    "title": "業務プロセス改善",
+    "summary": "仕事の流れを見える化し、ムダやミスを減らす考え方を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "business-process",
+      "improvement",
+      "frequent"
+    ],
+    "prerequisites": [
+      "strat-system-strategy"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "business-process",
+      "bpr",
+      "bpm"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "業務プロセス",
+          "BPR",
+          "BPM",
+          "ワークフロー"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 5
+  },
+  {
+    "id": "strat-solution-business",
+    "field": "strategy",
+    "category": "システム戦略",
+    "title": "ソリューションビジネス",
+    "summary": "顧客の課題をITで解決するビジネスの考え方を学びます。",
+    "estimatedMinutes": 6,
+    "difficulty": 1,
+    "importance": 2,
+    "tags": [
+      "strategy",
+      "solution",
+      "business",
+      "frequent"
+    ],
+    "prerequisites": [
+      "strat-system-strategy"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "strategy",
+      "solution",
+      "si",
+      "outsourcing"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "ソリューションビジネス",
+          "SI",
+          "アウトソーシング"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-ppm",
+    "field": "strategy",
+    "category": "経営戦略",
+    "title": "PPM（プロダクトポートフォリオマネジメント）",
+    "summary": "複数の事業を「市場成長率」と「市場占有率」の2軸で分類し、投資の優先順位を考えます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "analysis",
+      "ppm",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "strat-value-chain"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "ppm",
+      "portfolio",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "PPM",
+          "プロダクトポートフォリオマネジメント",
+          "市場成長率",
+          "市場占有率"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-value-chain",
+    "field": "strategy",
+    "category": "経営戦略",
+    "title": "バリューチェーン（価値連鎖）",
+    "summary": "会社の活動を「主活動」と「支援活動」に分け、どこで価値が生まれているかを見える化します。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "analysis",
+      "value-chain",
+      "frequent"
+    ],
+    "prerequisites": [
+      "strat-ppm"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "value-chain",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "バリューチェーン",
+          "価値連鎖",
+          "主活動",
+          "支援活動"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-management-systems",
+    "field": "strategy",
+    "category": "経営管理システム",
+    "title": "経営管理システム（CRM・SCM・ERP）",
+    "summary": "顧客・供給網・社内資源を、それぞれ管理する代表的なしくみを区別して覚えます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "system",
+      "management-system",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "crm",
+      "scm",
+      "erp",
+      "confusable",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "CRM",
+          "SCM",
+          "ERP",
+          "経営管理システム"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-goal-evaluation",
+    "field": "strategy",
+    "category": "経営戦略",
+    "title": "目標設定と評価指標（KGI・CSF・KPI・BSC）",
+    "summary": "最終ゴールから逆算して、達成度を数字で測るしくみを学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "evaluation",
+      "kpi",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "kgi",
+      "kpi",
+      "bsc",
+      "confusable",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "KGI",
+          "KPI",
+          "CSF",
+          "BSC",
+          "バランススコアカード"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-financial-statements",
+    "field": "strategy",
+    "category": "会計・財務",
+    "title": "財務諸表（貸借対照表・損益計算書）",
+    "summary": "会社のお金の状態を表す2つの表、BSとPLの読み方の基本を学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "accounting",
+      "finance",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [
+      "strat-accounting-break-even"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "accounting",
+      "bs",
+      "pl",
+      "confusable",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "貸借対照表",
+          "損益計算書",
+          "財務諸表",
+          "BS",
+          "PL"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 6
+  },
+  {
+    "id": "strat-generative-ai-dx",
+    "field": "strategy",
+    "category": "システム戦略",
+    "title": "生成AIとDX",
+    "summary": "文章や画像を作り出す生成AIの特徴と注意点、デジタルで仕事を変えるDXを学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "ai",
+      "dx",
+      "frequent",
+      "trend"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "strat-system-strategy"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "generative-ai",
+      "dx",
+      "frequent",
+      "trend"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "生成AI",
+          "ハルシネーション",
+          "プロンプト",
+          "DX"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-corporate-strategy",
+    "field": "strategy",
+    "category": "経営戦略",
+    "title": "成長戦略（コアコンピタンス・M&A・アライアンス）",
+    "summary": "会社が成長するための代表的な手段を、自前・提携・買収・外注の違いで整理します。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "management-strategy",
+      "growth",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "strat-ppm"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "growth",
+      "m&a",
+      "alliance",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "コアコンピタンス",
+          "M&A",
+          "アライアンス",
+          "アウトソーシング"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-ebusiness",
+    "field": "strategy",
+    "category": "ビジネスインダストリ",
+    "title": "e-ビジネス（EC・EDI・フィンテック）",
+    "summary": "インターネットを使った取引やお金のしくみの代表用語を区別します。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "ebusiness",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "ebusiness",
+      "ec",
+      "edi",
+      "fintech",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "e-ビジネス",
+          "EC",
+          "EDI",
+          "フィンテック"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-internet-business",
+    "field": "strategy",
+    "category": "ビジネスインダストリ",
+    "title": "ネットビジネスの戦略（ロングテール・O2O・オムニチャネル）",
+    "summary": "ネットならではの売り方（ロングテール）と、ネットと店舗をつなぐ戦略、ネットで集客するしくみを学びます。",
+    "estimatedMinutes": 8,
+    "difficulty": 2,
+    "importance": 2,
+    "tags": [
+      "strategy",
+      "ebusiness",
+      "marketing",
+      "confusable"
+    ],
+    "prerequisites": [
+      "strat-ebusiness"
+    ],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "strategy",
+      "ebusiness",
+      "long-tail",
+      "o2o",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "ロングテール",
+          "O2O",
+          "オムニチャネル",
+          "SEO",
+          "アフィリエイト"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 6
+  },
+  {
+    "id": "strat-standardization",
+    "field": "strategy",
+    "category": "標準化",
+    "title": "標準化（JIS・ISO・バーコード）",
+    "summary": "規格をそろえる「標準化」のメリットと、代表的な規格・コードを学びます。",
+    "estimatedMinutes": 6,
+    "difficulty": 1,
+    "importance": 2,
+    "tags": [
+      "strategy",
+      "standardization",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [],
+    "examFrequency": "medium",
+    "reviewKeywords": [
+      "strategy",
+      "standardization",
+      "jis",
+      "iso",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "標準化",
+          "JIS",
+          "ISO",
+          "デファクトスタンダード",
+          "QRコード"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-labor-laws",
+    "field": "strategy",
+    "category": "法務",
+    "title": "労働・取引関連法規（派遣と請負）",
+    "summary": "派遣・請負・準委任の違いと、取適法による中小受託取引のルールを学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "law",
+      "labor",
+      "frequent",
+      "confusable"
+    ],
+    "prerequisites": [
+      "strat-legal-compliance"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "law",
+      "labor",
+      "dispatch",
+      "contract",
+      "confusable"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "労働者派遣法",
+          "請負",
+          "準委任",
+          "偽装請負",
+          "中小受託取引適正化法",
+          "取適法"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-bcp",
+    "field": "strategy",
+    "category": "企業活動",
+    "title": "BCP（事業継続計画）",
+    "summary": "災害や事故が起きても重要な仕事を続けるための計画を学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "bcp",
+      "risk",
+      "frequent"
+    ],
+    "prerequisites": [],
+    "nextTopicIds": [
+      "mgmt-risk-management"
+    ],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "strategy",
+      "bcp",
+      "risk",
+      "backup",
+      "frequent"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "BCP",
+          "事業継続計画",
+          "災害対策"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  },
+  {
+    "id": "strat-system-planning-rfp",
+    "field": "strategy",
+    "category": "システム戦略",
+    "title": "システム企画・RFP・調達管理",
+    "summary": "システム導入の目的を定め、提案を募り、適切に選定する流れを学びます。",
+    "estimatedMinutes": 7,
+    "difficulty": 2,
+    "importance": 3,
+    "tags": [
+      "strategy",
+      "system-planning",
+      "rfp"
+    ],
+    "prerequisites": [],
+    "examFrequency": "high",
+    "reviewKeywords": [
+      "rfp",
+      "procurement",
+      "system-planning"
+    ],
+    "referenceHints": [
+      {
+        "keywords": [
+          "システム企画・RFP・調達管理",
+          "RFP",
+          "RFI",
+          "RFQ"
+        ],
+        "note": "索引では用語名だけでなく、関連語も一緒に引くと出題パターンをつかみやすい。"
+      }
+    ],
+    "questionCount": 4
+  }
+]

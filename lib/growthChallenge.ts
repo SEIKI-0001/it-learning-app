@@ -26,8 +26,8 @@
 // （＝CheckQuestion.id）である。ここでは questionId 単位で同一性を担保する。
 
 import type { AppState, UserAnswer } from "@/types";
-import type { CheckQuestion, Topic } from "@/types/content";
-import { getTopicsForExam } from "@/lib/content";
+import type { CheckQuestion, ExamTopic } from "@/types/content";
+import { examSchemeOf, isTopicInScheme } from "@/lib/examScheme";
 import { getDueReviewTopics, getWeakTopics } from "@/lib/learningLoop";
 
 /** 前回解いてからこの日数が経つまでは出題しない（直後の丸暗記確認を避ける）。 */
@@ -75,7 +75,9 @@ export type GrowthComparison = {
 };
 
 /** questionId から出題と所属トピックを引くための索引。 */
-function buildQuestionIndex(topics: Topic[]): Map<string, { topicId: string; topicTitle: string; question: CheckQuestion }> {
+function buildQuestionIndex(
+  topics: ExamTopic[],
+): Map<string, { topicId: string; topicTitle: string; question: CheckQuestion }> {
   const index = new Map<string, { topicId: string; topicTitle: string; question: CheckQuestion }>();
   for (const topic of topics) {
     for (const question of topic.checkQuestions) {
@@ -128,6 +130,8 @@ function groupAnswersByQuestion(answers: UserAnswer[]): Map<string, UserAnswer[]
  */
 export function buildGrowthChallenge(input: {
   state: AppState;
+  /** 確認問題つきの全トピック（loadExamTopics() で読み込んだもの）。 */
+  topics: ExamTopic[];
   now?: Date;
   limit?: number;
   cooldownDays?: number;
@@ -137,7 +141,11 @@ export function buildGrowthChallenge(input: {
   const cooldownDays = input.cooldownDays ?? GROWTH_CHALLENGE_COOLDOWN_DAYS;
   const cutoff = now.getTime() - cooldownDays * DAY_MS;
 
-  const index = buildQuestionIndex(getTopicsForExam(input.state.profile, now));
+  // 受ける試験（試験日で決まる）の範囲だけから出題する。
+  const scheme = examSchemeOf(input.state.profile, now);
+  const index = buildQuestionIndex(
+    input.topics.filter((topic) => isTopicInScheme(topic.id, scheme)),
+  );
   const byQuestion = groupAnswersByQuestion(input.state.answers);
   const reviewOwned = buildReviewOwnedTopicIds(input.state, now);
 
@@ -180,6 +188,7 @@ export function buildGrowthChallenge(input: {
 /** 出題があるか（導線を出すかどうかの判定に使う）。 */
 export function hasGrowthChallenge(input: {
   state: AppState;
+  topics: ExamTopic[];
   now?: Date;
   cooldownDays?: number;
 }): boolean {

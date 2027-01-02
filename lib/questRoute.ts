@@ -172,7 +172,7 @@ export function estimateTaskXpMax(
   now: Date = new Date(),
 ): number | null {
   const topic = getTopic(topicId);
-  const n = topic?.checkQuestions.length ?? 0;
+  const n = topic?.questionCount ?? 0;
   if (n === 0) return null;
 
   const reward = studyXpReward(state, topicId, now);

@@ -1,4 +1,4 @@
-import type { Topic } from "@/types/content";
+import type { TopicSummary } from "@/types/content";
 import type { UserProgress } from "@/types";
 import type { UserAnswer } from "@/types";
 import { masteryForTopic } from "@/lib/mastery";
@@ -33,7 +33,7 @@ export type ProgressSummary = {
  * 区別できるようにする（完了率のみの旧指標より進捗の実態を表す）。
  */
 export function computeProgressSummary(
-  topics: Topic[],
+  topics: TopicSummary[],
   progress: UserProgress,
   answers: UserAnswer[] = [],
   now: Date = new Date(),

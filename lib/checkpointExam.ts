@@ -1,6 +1,5 @@
 import type { AppState, QuestionExposureMap, UserAnswer } from "@/types";
-import type { CheckQuestion, Difficulty, Topic } from "@/types/content";
-import { getAllTopics } from "@/lib/content";
+import type { CheckQuestion, Difficulty, ExamTopic } from "@/types/content";
 import { updateLearningLoopProgress } from "@/lib/learningLoop";
 import { exposureStateFor } from "@/lib/questionExposure";
 import { unresolvedWeakTags } from "@/lib/weakTags";
@@ -93,8 +92,8 @@ export function getCheckpointExamDefinition(
 
 function eligibleTopics(
   definition: CheckpointExamDefinition,
-  topics: Topic[],
-): Topic[] {
+  topics: ExamTopic[],
+): ExamTopic[] {
   const topicIds = new Set(definition.eligibleTopicIds ?? []);
   const categories = new Set(definition.eligibleCategories ?? []);
   return topics.filter((topic) =>
@@ -141,12 +140,13 @@ export function buildCheckpointExam({
   checkpointId,
   attemptId,
   recentQuestionIds = [],
-  topics = getAllTopics(),
+  topics,
 }: {
   checkpointId: string;
   attemptId: string;
   recentQuestionIds?: string[];
-  topics?: Topic[];
+  /** 確認問題つきの全トピック（loadExamTopics() で読み込んだもの）。 */
+  topics: ExamTopic[];
 }): CheckpointExam {
   const definition = getCheckpointExamDefinition(checkpointId);
   if (!definition) throw new Error(`Unknown checkpoint exam: ${checkpointId}`);

@@ -2,7 +2,7 @@ import { learningThemes } from "@/data/learningCatalog";
 import { getAllTopics, getTopic } from "@/lib/content";
 import { isTopicInScheme, type ExamScheme } from "@/lib/examScheme";
 import type { UserProgress } from "@/types";
-import type { Topic } from "@/types/content";
+import type { TopicIndexEntry } from "@/types/content";
 import type {
   LearningSection,
   LearningTheme,
@@ -44,7 +44,7 @@ export function getThemesForScheme(scheme: ExamScheme): LearningTheme[] {
  * 新試験では出題されないレッスン（章の順）。新試験を受ける人の一覧で、範囲外としてまとめて見せる。
  * 現行試験の人には、新試験で加わるレッスンを一覧に出さないので使わない。
  */
-export function getLessonsOutOf2027(themes: LearningTheme[] = getAllThemes()): Topic[] {
+export function getLessonsOutOf2027(themes: LearningTheme[] = getAllThemes()): TopicIndexEntry[] {
   return themes.flatMap(getLessonsForTheme).filter((topic) => !isTopicInScheme(topic.id, "2027"));
 }
 
@@ -72,13 +72,13 @@ export function getLessonLocation(lessonId: string): LessonLocation | undefined 
   return undefined;
 }
 
-export function getLessonsForSection(section: LearningSection): Topic[] {
+export function getLessonsForSection(section: LearningSection): TopicIndexEntry[] {
   return section.lessonIds
     .map((lessonId) => getTopic(lessonId))
-    .filter((topic): topic is Topic => Boolean(topic));
+    .filter((topic): topic is TopicIndexEntry => Boolean(topic));
 }
 
-export function getLessonsForTheme(theme: LearningTheme): Topic[] {
+export function getLessonsForTheme(theme: LearningTheme): TopicIndexEntry[] {
   return theme.sections.flatMap(getLessonsForSection);
 }
 
@@ -136,7 +136,7 @@ function isLessonCompleted(lessonId: string, progress: UserProgress): boolean {
 export function getNextLessonForTheme(
   theme: LearningTheme,
   progress: UserProgress | undefined,
-): Topic | undefined {
+): TopicIndexEntry | undefined {
   const lessonId = getLessonsForTheme(theme)
     .map((lesson) => lesson.id)
     .find((id) => !progress || !isLessonCompleted(id, progress));
@@ -179,7 +179,7 @@ export function getThemeProgress(
 export function getContinueLesson(
   progress: UserProgress | undefined,
   scheme: ExamScheme,
-): Topic | undefined {
+): TopicIndexEntry | undefined {
   if (!progress) return undefined;
   const orderedIds = getOrderedLessonIds().filter((id) => isTopicInScheme(id, scheme));
   const completedIds = new Set(progress.completedTopics);
@@ -195,8 +195,8 @@ export function getContinueLesson(
 
 /** 前後のレッスン。受ける試験の範囲外のレッスンは飛ばす。 */
 export function getAdjacentLessons(lessonId: string, scheme: ExamScheme): {
-  previous?: Topic;
-  next?: Topic;
+  previous?: TopicIndexEntry;
+  next?: TopicIndexEntry;
 } {
   const ids = getOrderedLessonIds();
   const index = ids.indexOf(lessonId);
