@@ -68,7 +68,7 @@ export function buildGrowthCircuitMarkup(stage: MochitGrowthStage, palette: Moch
       ? `<path d="M512,890 C500,912 486,922 466,926"/><circle ${GROWTH_PULSE_ATTR}="" cx="452" cy="928" r="12"/>` +
         `<path d="M724,890 C736,912 750,922 770,926"/><circle ${GROWTH_PULSE_ATTR}="" cx="784" cy="928" r="12"/>`
       : "";
-  return `<g fill="none" stroke="${palette.circuit}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">${up}${down}</g>`;
+  return `<g fill="none" stroke="${palette.circuit}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">${up}${down}</g>`;
 }
 
 /** 段階5で芽の葉の後ろにともる淡い光。 */
@@ -78,8 +78,8 @@ export function buildGrowthHaloMarkup(stage: MochitGrowthStage): string {
 }
 
 // Core_Bar の下端（y+height）。バー2だけ背が高い。
-const CORE_BAR_BOTTOMS = [881, 887, 881] as const;
-const CORE_BAR_CENTERS_X = [582, 623, 661] as const;
+const CORE_BAR_BOTTOMS = [876, 882, 876] as const;
+const CORE_BAR_CENTERS_X = [577, 618, 659] as const;
 /** 分野Lv → バーの伸び（1=原画の長さ）。 */
 const CORE_BAR_SCALE: Record<MochitFieldLevel, number> = { 0: 0.34, 1: 0.5, 2: 0.66, 3: 0.83, 4: 1 };
 /** 分野Lv → バーの不透明度。Lv0 は消えかけの白。 */

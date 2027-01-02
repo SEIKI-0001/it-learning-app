@@ -208,7 +208,7 @@ describe("MochitSvg: emotion と attention は独立", () => {
     const lidAnimations = on(q("Eyelid_L")).length;
     rerender({ attention: "content", attentionPoint: { x: 0, y: 1 } });
     expect(q("Eyelid_L").style.transform).toBe(lid);
-    expect(lid).toContain("scale(1, 0.3)");
+    expect(lid).toContain("scale(1, 0.44)");
     expect(on(q("Eyelid_L"))).toHaveLength(lidAnimations);
   });
 });

@@ -1,14 +1,15 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
-const src = readFileSync("../source/mochit-layered.svg", "utf8");
+const here = (path) => new URL(path, import.meta.url);
+const src = readFileSync(here("../source/mochit-layered.svg"), "utf8");
 const lines = src.split("\n");
 // drop opening <svg ...> (line 0) and closing </svg> (last non-empty)
 let inner = lines.slice(1).join("\n");
 inner = inner.replace(/\s*<\/svg>\s*$/, "\n");
 
 // 1. clip paths into defs
-const clip = `    <clipPath id="eyeClipL"><rect x="466" y="561" width="60" height="105" rx="30"/></clipPath>
-    <clipPath id="eyeClipR"><rect x="704" y="561" width="60" height="105" rx="30"/></clipPath>
+const clip = `    <clipPath id="eyeClipL"><rect x="466" y="561" width="60" height="105" rx="29"/></clipPath>
+    <clipPath id="eyeClipR"><rect x="704" y="561" width="60" height="105" rx="29"/></clipPath>
   </defs>`;
 inner = inner.replace("  </defs>", clip);
 
@@ -24,7 +25,8 @@ inner = inner.replace(/(\s*)<\/g>(\s*)$/, '$1</g></g></g>$2');
 //     without clobbering Antenna_Tip's own translate/rotate transform attribute.
 if (!inner.includes('<g id="Antenna_Base">')) throw new Error("antenna anchor moved");
 inner = inner.replace('<g id="Antenna_Base">', '<g id="Anim_Antenna"><g id="Antenna_Base">');
-inner = inner.replace('    <!-- Main body fill', '    </g>\n\n    <!-- Main body fill');
+if (!inner.includes("    <!-- /Antenna -->")) throw new Error("antenna end marker missing");
+inner = inner.replace("    <!-- /Antenna -->", "    </g>");
 
 // 4. clip pupils + highlights to the eye whites so gaze offsets never overhang
 inner = inner
@@ -33,9 +35,13 @@ inner = inner
   .replace('<g id="EyeHighlight_L">', '<g id="EyeHighlight_L" clip-path="url(#eyeClipL)">')
   .replace('<g id="EyeHighlight_R">', '<g id="EyeHighlight_R" clip-path="url(#eyeClipR)">');
 
+// 5. comments are for people editing the source; do not ship them
+inner = inner.replace(/\s*<!--[\s\S]*?-->/g, "");
+
 // sanity checks
 const need = ["Anim_Sway","Anim_Breathe","Anim_Antenna","eyeClipL","eyeClipR",
-  'id="Pupil_L" clip-path','id="EyeHighlight_R" clip-path'];
+  'id="Pupil_L" clip-path','id="EyeHighlight_R" clip-path',
+  "ArmUnder_L","ArmUnder_R","Eyes_Open","Eyes_Happy","Brows_Thinking"];
 for (const n of need) if (!inner.includes(n)) throw new Error("missing edit: " + n);
 const opens = (inner.match(/<g\b/g)||[]).length;
 const closes = (inner.match(/<\/g>/g)||[]).length;
@@ -45,11 +51,11 @@ const out = `// AUTO-GENERATED from design/mochit/source/mochit-layered.svg by d
 // Do not edit by hand. Re-run the generator if the design SVG changes.
 // Edits applied vs. the source: (1) eyeClipL/eyeClipR clip paths, (2) Anim_Sway/
 // Anim_Breathe wrapper groups inside Mochit_Root, (3) clip-path on the pupil and
-// eye-highlight groups so gaze offsets are masked to the eye whites.
+// eye-highlight groups so gaze offsets are masked to the eye whites, (4) comments removed.
 // The <svg> element itself is provided by MochitSvg.tsx.
 
 export const MOCHIT_SVG_MARKUP = ${JSON.stringify(inner)};
 `;
-writeFileSync("../../../components/mochit/mochitSvgMarkup.ts", out);
+writeFileSync(here("../../../components/mochit/mochitSvgMarkup.ts"), out);
 console.log("wrote components/mochit/mochitSvgMarkup.ts");
 console.log("g open/close:", opens, closes);

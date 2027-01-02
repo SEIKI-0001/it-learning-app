@@ -99,7 +99,7 @@ export function createActivityController(deps: ActivityControllerDeps): Activity
   const body = svg.querySelector<SVGGraphicsElement>("#Anim_Breathe");
   const antenna = svg.querySelector<SVGGraphicsElement>("#Anim_Antenna");
   const arms = (["L", "R"] as const).flatMap((side) =>
-    Array.from(svg.querySelectorAll<SVGGraphicsElement>(`#Arm_${side} > *`)).map((el) => ({ el, side })),
+    Array.from(svg.querySelectorAll<SVGGraphicsElement>(`#Arm_${side} > *, #ArmUnder_${side} > *`)).map((el) => ({ el, side })),
   );
 
   let config: ActivityConfig | null = null;

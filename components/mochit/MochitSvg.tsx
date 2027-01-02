@@ -40,7 +40,7 @@
 //     （目→約100ms後に体が傾く→さらに遅れてアンテナ。createAttentionPoseController）・
 //     Macro Idle の頻度/振幅強化。full / compact の見た目は変えない。
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { MOCHIT_SVG_MARKUP } from "./mochitSvgMarkup";
 import { MOCHIT_TRIGGER_EVENTS } from "./mochitEvents";
 import type { MochitRiveTriggerInput } from "./mochitTypes";
@@ -92,11 +92,14 @@ import {
 import {
   getMochitRestingExpression,
   MOCHIT_RESTING_MOUTH_ELEMENT_IDS,
+  MOCHIT_THINKING_BROWS_ELEMENT_ID,
   rebaseReactionMouths,
   type MochitRestingExpression,
   type MochitRestingMouth,
 } from "./mochitRestingExpression";
 import {
+  ARM_L_PIVOT,
+  ARM_R_PIVOT,
   buildReactionSpec,
   MOCHIT_BODY_TRANSFORM_ORIGIN,
   type ReactionSpec,
@@ -114,6 +117,7 @@ import {
   nextGazeHoldMs,
   nextGazeTarget,
   offsetTransform,
+  rotateAbout,
   scaleAbout,
   shouldDoubleBlink,
   swayKeyframes,
@@ -121,6 +125,12 @@ import {
   type EmbodiedAttentionTuning,
   type GazeOffset,
 } from "./mochitIdleAnimation";
+
+// 同じ画面に複数のモチットが出ても、clip-path とグラデーションが隣の（非表示かもしれない）
+// モチットの定義を参照しないよう、定義の id を1体ごとに分ける。
+function scopeDefs(markup: string, scope: string): string {
+  return markup.replace(/\b(coreGlowGrad|outsideBody|eyeClip[LR])\b/g, `$1-${scope}`);
+}
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -501,7 +511,8 @@ function createAttentionPoseController(svg: SVGSVGElement): AttentionPoseControl
 
 // ---- 視線（gaze controller） ----
 
-const GAZE_SELECTORS = ["#Pupil_L", "#Pupil_R", "#EyeHighlight_L", "#EyeHighlight_R"];
+// まつげは半目のとき瞳の上端に重なるので、瞳と一緒に動かす
+const GAZE_SELECTORS = ["#Pupil_L", "#Pupil_R", "#EyeHighlight_L", "#EyeHighlight_R", "#Eyelash_L", "#Eyelash_R"];
 
 type GazeController = {
   /**
@@ -760,6 +771,11 @@ function applyRestingMouth(svg: SVGSVGElement, mouth: MochitRestingMouth, transi
     el.style.opacity = mouth === "neutral" ? "" : candidate === mouth ? "1" : "0";
     if (from !== null) transitionFrom(el, { opacity: from }, { opacity: getComputedStyle(el).opacity }, transitionMs);
   }
+  const brows = svg.querySelector<SVGGraphicsElement>(`#${MOCHIT_THINKING_BROWS_ELEMENT_ID}`);
+  if (!brows) return;
+  const from = transitionMs > 0 ? getComputedStyle(brows).opacity : null;
+  brows.style.opacity = mouth === "thinking" ? "1" : "";
+  if (from !== null) transitionFrom(brows, { opacity: from }, { opacity: getComputedStyle(brows).opacity }, transitionMs);
 }
 
 /**
@@ -804,20 +820,23 @@ function applyRestingEyelids(
 
 // リアクション仕様のターゲットID → SVG内セレクタ。body は外側<svg>自身。
 const REACTION_TARGET_SELECTORS: Record<Exclude<ReactionTargetId, "body">, string[]> = {
-  armL: ["#Arm_L"],
-  armR: ["#Arm_R"],
+  armL: ["#Arm_L", "#ArmUnder_L"],
+  armR: ["#Arm_R", "#ArmUnder_R"],
   coreGlow: ["#Core_Glow"],
   mouthNeutral: ["#Mouth_Neutral"],
   mouthSmile: ["#Mouth_Smile"],
   mouthThinking: ["#Mouth_Thinking"],
   mouthOpen: ["#Mouth_Open"],
-  gaze: ["#Pupil_L", "#Pupil_R", "#EyeHighlight_L", "#EyeHighlight_R"],
+  eyesOpen: ["#Eyes_Open"],
+  eyesHappy: ["#Eyes_Happy"],
+  browsThinking: ["#Brows_Thinking"],
+  gaze: GAZE_SELECTORS,
   antenna: ["#Anim_Antenna"],
 };
 
 type RunningReaction = {
   /** 実行中アニメーションと対象要素（settle用に対で保持） */
-  entries: Array<{ el: Element; animation: Animation; composite: "replace" | "add" }>;
+  entries: Array<{ el: Element; animation: Animation; composite: "replace" | "add"; target: ReactionTargetId }>;
   endTimer: number;
 };
 
@@ -846,7 +865,7 @@ function startReaction(
           fill: "none",
           composite,
         });
-        entries.push({ el, animation, composite });
+        entries.push({ el, animation, composite, target: track.target });
       } catch (error) {
         // composite未対応などで個別トラックが失敗しても他のトラックは続行
         if (isDev) console.warn(`[Mochit] リアクショントラック ${track.target} の適用に失敗しました。`, error);
@@ -858,13 +877,26 @@ function startReaction(
 }
 
 /**
+ * 腕の computed transform（行列）を「肩まわりの回転」に戻す。行列のまま補間すると
+ * 原点まわりの回転と平行移動に分解され、大きく上げた腕が途中で体から外れて見える。
+ */
+function armRotationFrom(target: ReactionTargetId, transform: string): [from: string, to: string] | null {
+  if (target !== "armL" && target !== "armR") return null;
+  const m = /^matrix\(([-\d.e]+),\s*([-\d.e]+)/.exec(transform);
+  if (!m) return null;
+  const { x, y } = target === "armL" ? ARM_L_PIVOT : ARM_R_PIVOT;
+  const deg = (Math.atan2(Number(m[2]), Number(m[1])) * 180) / Math.PI;
+  return [rotateAbout(x, y, deg), rotateAbout(x, y, 0)];
+}
+
+/**
  * 進行中リアクションを打ち切る。replace系トラックは現在の見た目を捕捉してから
  * 短時間で基底状態へ戻し（settle）、キャンセルによる位置飛びを防ぐ。
  * add系（gaze/antenna）は上乗せ量が小さいためそのままキャンセルする。
  */
 function stopReaction(running: RunningReaction, settleMs: number): void {
   clearTimeout(running.endTimer);
-  for (const { el, animation, composite } of running.entries) {
+  for (const { el, animation, composite, target } of running.entries) {
     if (animation.playState !== "running" && animation.playState !== "paused") continue;
     if (composite === "add" || settleMs <= 0) {
       try {
@@ -876,10 +908,12 @@ function stopReaction(running: RunningReaction, settleMs: number): void {
     }
     try {
       const style = getComputedStyle(el);
-      const from: Keyframe = { transform: style.transform, opacity: style.opacity };
+      const arm = armRotationFrom(target, style.transform);
+      const from: Keyframe = { transform: arm ? arm[0] : style.transform, opacity: style.opacity };
+      const to: Keyframe = arm ? { transform: arm[1] } : {};
       animation.cancel();
       // 基底状態（インラインstyle・属性値）へ約settleMsでなめらかに戻す
-      (el as SVGGraphicsElement).animate([from, {}], {
+      (el as SVGGraphicsElement).animate([from, to], {
         duration: settleMs,
         easing: "ease-out",
         fill: "none",
@@ -916,6 +950,7 @@ export default function MochitSvg({
   growthPersonality = "undecided",
 }: Props) {
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const defsScope = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [inViewport, setInViewport] = useState(true);
   const [documentHidden, setDocumentHidden] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -943,7 +978,7 @@ export default function MochitSvg({
     try {
       if (forceFailure) return fail("forceFailure");
       if (!svg) return fail("no svg element");
-      if (!svg.firstElementChild) svg.innerHTML = MOCHIT_SVG_MARKUP;
+      if (!svg.firstElementChild) svg.innerHTML = scopeDefs(MOCHIT_SVG_MARKUP, defsScope);
       if (!svg.querySelector("#Mochit_Root") || !svg.querySelector("#Anim_Breathe")) {
         return fail("critical nodes missing");
       }
@@ -951,7 +986,7 @@ export default function MochitSvg({
     } catch (error) {
       fail(error instanceof Error ? error.message : "unknown");
     }
-  }, [forceFailure]);
+  }, [forceFailure, defsScope]);
 
   // ---- 成長の見た目 ----
   // 描き足した要素は Anim_Antenna / Anim_Breathe の子として置き、芽や体と一緒に動かす。
@@ -971,10 +1006,13 @@ export default function MochitSvg({
       if (!markup) return;
       const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
       group.setAttribute(GROWTH_DECOR_ATTR, "");
-      group.innerHTML = markup;
+      group.innerHTML = scopeDefs(markup, defsScope);
       parent.insertBefore(group, before);
     };
-    insert(buildGrowthHaloMarkup(stage) + buildGrowthAntennaMarkup(stage, palette), antenna, antennaBase);
+    // 光は体の後ろへ（芽は体の手前にあるので、同じ場所に入れると頭に色がかぶる）
+    const body = svg.querySelector("#Body_Base");
+    if (body?.parentNode) insert(buildGrowthHaloMarkup(stage), body.parentNode, body);
+    insert(buildGrowthAntennaMarkup(stage, palette), antenna, antennaBase);
     insert(buildGrowthCircuitMarkup(stage, palette), circuitL.parentNode, circuitL);
 
     const circuitColor = growthPersonality === "undecided" ? "" : palette.circuit;
@@ -982,7 +1020,7 @@ export default function MochitSvg({
       const node = svg.querySelector<SVGGElement>(id);
       if (node) node.style.stroke = circuitColor;
     }
-  }, [failed, growthStage, growthPersonality]);
+  }, [failed, growthStage, growthPersonality, defsScope]);
 
   // 胸のコアの3本のバー＝分野ごとの育ち
   useEffect(() => {

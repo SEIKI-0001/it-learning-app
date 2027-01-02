@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildReactionSpec,
+  MAX_ARM_DEG,
   REACTION_TOTAL_MS,
   type ReactionMode,
   type ReactionTrack,
@@ -351,6 +352,18 @@ describe("buildReactionSpec: 喜びの強さの序列（Step 8〜10）", () => {
     expect(peakArm("correct")).toBe(0);
     expect(peakArm("correctStreak")).toBeGreaterThan(0);
     expect(peakArm("correctStreak")).toBeLessThan(peakArm("allCorrect"));
+  });
+
+  it("全問正解・チェックポイントでは腕を体の横より上へ上げ、どの強さでも上限を超えない", () => {
+    expect(peakArm("allCorrect")).toBeGreaterThanOrEqual(60);
+    expect(peakArm("checkpointClear")).toBeGreaterThanOrEqual(80);
+    const lively = buildReactionSpec("checkpointClear", { ...FLOATING, lively: true })!;
+    for (const t of lively.tracks.filter((x) => x.target === "armL" || x.target === "armR")) {
+      for (const kf of t.keyframes) {
+        const deg = Math.abs(Number(String(kf.transform).match(/rotate\(([-\d.]+)deg\)/)![1]));
+        expect(deg).toBeLessThanOrEqual(MAX_ARM_DEG);
+      }
+    }
   });
 
   it("集中完了は小さな達成（taskComplete より低いジャンプ・優先度は checkpoint/badge/task より下）", () => {

@@ -32,6 +32,9 @@ export type ReactionTargetId =
   | "mouthSmile"
   | "mouthThinking"
   | "mouthOpen"
+  | "eyesOpen"
+  | "eyesHappy"
+  | "browsThinking"
   | "gaze"
   | "antenna";
 
@@ -60,10 +63,12 @@ export type ReactionMode = {
 /** 外側<svg>のtransform原点（足元中央: master y≈1012 → 1012*0.816587/1024 ≈ 80.7%） */
 export const MOCHIT_BODY_TRANSFORM_ORIGIN = "50% 80.7%";
 
-// 腕は本体と「開いた接続」で重なっているため、接続シーム中央を支点に回すと
-// 中程度の角度までは接続部に隙間が出ない。
-const ARM_L_PIVOT = { x: 296, y: 745 };
-const ARM_R_PIVOT = { x: 934, y: 745 };
+// 腕は本体の手前に重なり、塗りが付け根の体の線を隠す。肩を支点に回すので、
+// 真横より上まで上げても接続部に隙間が出ない。
+export const ARM_L_PIVOT = { x: 292, y: 712 };
+export const ARM_R_PIVOT = { x: 944, y: 712 };
+/** 腕を上げる角度の上限（deg）。これ以上は手が頬にかかる */
+export const MAX_ARM_DEG = 92;
 // 左腕を外側（左上）へ開く＝正の角度、右腕は負の角度（CSS回転は時計回りが正）。
 const ARM_L_OPEN_SIGN = 1;
 const ARM_R_OPEN_SIGN = -1;
@@ -91,7 +96,7 @@ type MotionScale = {
 const FULL_SCALE: MotionScale = { move: 1, squash: 1, rot: 1, arm: 1, gaze: 1, antenna: 1 };
 // compact: 大きなジャンプを使わず、主に表情・アンテナ・Core発光で伝える。
 const COMPACT_SCALE: MotionScale = { move: 0.3, squash: 0.4, rot: 0.5, arm: 0.35, gaze: 0.7, antenna: 0.8 };
-const FLOATING_SCALE: MotionScale = { move: 0.65, squash: 0.75, rot: 0.8, arm: 0.7, gaze: 0.9, antenna: 1 };
+const FLOATING_SCALE: MotionScale = { move: 0.65, squash: 0.75, rot: 0.8, arm: 0.85, gaze: 0.9, antenna: 1 };
 
 // ---- キーフレーム組み立てヘルパ ----
 
@@ -113,7 +118,7 @@ function bodyFrame(offset: number, pose: BodyPose, s: MotionScale, easing?: stri
 function armFrame(offset: number, side: "L" | "R", deg: number, s: MotionScale, easing?: string): Keyframe {
   const pivot = side === "L" ? ARM_L_PIVOT : ARM_R_PIVOT;
   const sign = side === "L" ? ARM_L_OPEN_SIGN : ARM_R_OPEN_SIGN;
-  const kf: Keyframe = { offset, transform: rotateAbout(pivot.x, pivot.y, deg * sign * s.arm) };
+  const kf: Keyframe = { offset, transform: rotateAbout(pivot.x, pivot.y, round(Math.min(deg * s.arm, MAX_ARM_DEG) * sign)) };
   if (easing) kf.easing = easing;
   return kf;
 }
@@ -178,6 +183,41 @@ function mouthTracks(
   return tracks;
 }
 
+/**
+ * にっこり目（∩）への切り替え。開いた目と入れ替えるので、まばたき・視線は止めなくてよい。
+ * 目は形の違う絵の差し替えなので、二重に見えないよう短く切り替える。
+ */
+function happyEyesTracks(on: number, off: number): ReactionTrack[] {
+  const swap = 0.035;
+  const track = (target: "eyesHappy" | "eyesOpen", rest: number): ReactionTrack => ({
+    target,
+    keyframes: [
+      opacityFrame(0, rest),
+      opacityFrame(on, rest),
+      opacityFrame(round(on + swap), 1 - rest),
+      opacityFrame(off, 1 - rest),
+      opacityFrame(round(off + swap), rest),
+      opacityFrame(1, rest),
+    ],
+  });
+  return [track("eyesHappy", 0), track("eyesOpen", 1)];
+}
+
+/** 考え中の眉（片方だけ上がる） */
+function thinkingBrowsTrack(on: number, full: number, hold: number, off: number): ReactionTrack {
+  return {
+    target: "browsThinking",
+    keyframes: [
+      opacityFrame(0, 0),
+      opacityFrame(on, 0),
+      opacityFrame(full, 1),
+      opacityFrame(hold, 1),
+      opacityFrame(off, 0),
+      opacityFrame(1, 0),
+    ],
+  };
+}
+
 function glowTrack(points: Array<[offset: number, opacity: number]>): ReactionTrack {
   const keyframes: Keyframe[] = [];
   if (points[0][0] > 0) keyframes.push(opacityFrame(0, 0));
@@ -190,20 +230,22 @@ function glowTrack(points: Array<[offset: number, opacity: number]>): ReactionTr
 
 type ReducedRecipe = {
   mouth?: "mouthSmile" | "mouthThinking" | "mouthOpen";
+  /** にっこり目にするか */
+  happyEyes?: boolean;
   /** Core発光ピーク（控えめ・最大0.35） */
   glowPeak?: number;
 };
 
 const REDUCED_RECIPES: Partial<Record<MochitEvent, ReducedRecipe>> = {
-  correct: { mouth: "mouthSmile", glowPeak: 0.3 },
-  correctStreak: { mouth: "mouthSmile", glowPeak: 0.33 },
-  focusComplete: { mouth: "mouthSmile", glowPeak: 0.3 },
+  correct: { mouth: "mouthSmile", happyEyes: true, glowPeak: 0.3 },
+  correctStreak: { mouth: "mouthSmile", happyEyes: true, glowPeak: 0.33 },
+  focusComplete: { mouth: "mouthSmile", happyEyes: true, glowPeak: 0.3 },
   incorrect: { mouth: "mouthThinking" },
-  allCorrect: { mouth: "mouthSmile", glowPeak: 0.35 },
-  taskComplete: { mouth: "mouthSmile", glowPeak: 0.35 },
+  allCorrect: { mouth: "mouthSmile", happyEyes: true, glowPeak: 0.35 },
+  taskComplete: { mouth: "mouthSmile", happyEyes: true, glowPeak: 0.35 },
   badgeEarned: { mouth: "mouthSmile", glowPeak: 0.3 },
-  checkpointClear: { mouth: "mouthSmile", glowPeak: 0.35 },
-  encourage: { mouth: "mouthSmile", glowPeak: 0.25 },
+  checkpointClear: { mouth: "mouthSmile", happyEyes: true, glowPeak: 0.35 },
+  encourage: { mouth: "mouthSmile", happyEyes: true, glowPeak: 0.25 },
   tap: { mouth: "mouthSmile" },
 };
 
@@ -213,7 +255,9 @@ function buildReducedSpec(event: MochitEvent, totalMs: number): ReactionSpec | n
   const tracks: ReactionTrack[] = [];
   if (recipe.mouth) {
     tracks.push(...mouthTracks([{ variant: recipe.mouth, on: 0.05, full: 0.15, hold: 0.8, off: 0.92 }]));
+    if (recipe.mouth === "mouthThinking") tracks.push(thinkingBrowsTrack(0.05, 0.15, 0.8, 0.92));
   }
+  if (recipe.happyEyes) tracks.push(...happyEyesTracks(0.1, 0.84));
   if (recipe.glowPeak) {
     tracks.push(glowTrack([[0.1, 0], [0.45, Math.min(recipe.glowPeak, 0.35)], [0.9, 0]]));
   }
@@ -275,8 +319,8 @@ function floatingCorrectAccentTracks(s: MotionScale): ReactionTrack[] {
       keyframes: [
         armFrame(0, "L", 0, s),
         armFrame(0.16, "L", 0, s, "ease-out"),
-        armFrame(0.42, "L", 10, s),
-        armFrame(0.72, "L", 8, s, "ease-in-out"),
+        armFrame(0.42, "L", 30, s),
+        armFrame(0.72, "L", 25, s, "ease-in-out"),
         armFrame(1, "L", 0, s),
       ],
     },
@@ -285,8 +329,8 @@ function floatingCorrectAccentTracks(s: MotionScale): ReactionTrack[] {
       keyframes: [
         armFrame(0, "R", 0, s),
         armFrame(0.18, "R", 0, s, "ease-out"),
-        armFrame(0.44, "R", 10, s),
-        armFrame(0.74, "R", 8, s, "ease-in-out"),
+        armFrame(0.44, "R", 30, s),
+        armFrame(0.74, "R", 25, s, "ease-in-out"),
         armFrame(1, "R", 0, s),
       ],
     },
@@ -318,6 +362,7 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
         bodyFrame(1, {}, s),
       ],
     },
+    ...happyEyesTracks(0.18, 0.78),
     ...mouthTracks([{ variant: "mouthSmile", on: 0.1, full: 0.18, hold: 0.78, off: 0.93 }]),
     glowTrack([[0.15, 0], [0.42, 0.8], [0.75, 0.15], [1, 0]]),
   ],
@@ -341,8 +386,8 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
       keyframes: [
         armFrame(0, "L", 0, s),
         armFrame(0.14, "L", 0, s, "ease-out"),
-        armFrame(0.4, "L", 12, s),
-        armFrame(0.66, "L", 10, s, "ease-in-out"),
+        armFrame(0.4, "L", 42, s),
+        armFrame(0.66, "L", 36, s, "ease-in-out"),
         armFrame(0.92, "L", 0, s),
         armFrame(1, "L", 0, s),
       ],
@@ -352,8 +397,8 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
       keyframes: [
         armFrame(0, "R", 0, s),
         armFrame(0.16, "R", 0, s, "ease-out"),
-        armFrame(0.42, "R", 12, s),
-        armFrame(0.68, "R", 10, s, "ease-in-out"),
+        armFrame(0.42, "R", 42, s),
+        armFrame(0.68, "R", 36, s, "ease-in-out"),
         armFrame(0.92, "R", 0, s),
         armFrame(1, "R", 0, s),
       ],
@@ -370,6 +415,7 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
         antennaFrame(1, 0, s),
       ],
     },
+    ...happyEyesTracks(0.18, 0.84),
     ...mouthTracks([
       { variant: "mouthOpen", on: 0.12, full: 0.2, hold: 0.5, off: 0.6 },
       { variant: "mouthSmile", on: 0.58, full: 0.66, hold: 0.86, off: 0.95 },
@@ -410,6 +456,7 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
       ],
     },
     ...mouthTracks([{ variant: "mouthThinking", on: 0.14, full: 0.22, hold: 0.76, off: 0.9 }]),
+    thinkingBrowsTrack(0.14, 0.22, 0.76, 0.9),
   ],
 
   // 3. 全問正解: 正解より少し大きいバウンド＋腕を少し上げる＋明るい表情＋Core強め1回。
@@ -431,8 +478,8 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
       keyframes: [
         armFrame(0, "L", 0, s),
         armFrame(0.12, "L", 0, s, "ease-out"),
-        armFrame(0.36, "L", 16, s),
-        armFrame(0.6, "L", 14, s, "ease-in-out"),
+        armFrame(0.36, "L", 64, s),
+        armFrame(0.6, "L", 58, s, "ease-in-out"),
         armFrame(0.9, "L", 0, s),
         armFrame(1, "L", 0, s),
       ],
@@ -442,12 +489,13 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
       keyframes: [
         armFrame(0, "R", 0, s),
         armFrame(0.12, "R", 0, s, "ease-out"),
-        armFrame(0.36, "R", 16, s),
-        armFrame(0.6, "R", 14, s, "ease-in-out"),
+        armFrame(0.36, "R", 64, s),
+        armFrame(0.6, "R", 58, s, "ease-in-out"),
         armFrame(0.9, "R", 0, s),
         armFrame(1, "R", 0, s),
       ],
     },
+    ...happyEyesTracks(0.18, 0.84),
     ...mouthTracks([
       { variant: "mouthOpen", on: 0.14, full: 0.22, hold: 0.55, off: 0.66 },
       { variant: "mouthSmile", on: 0.64, full: 0.72, hold: 0.85, off: 0.95 },
@@ -474,8 +522,8 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
       keyframes: [
         armFrame(0, "L", 0, s),
         armFrame(0.1, "L", 0, s, "ease-out"),
-        armFrame(0.34, "L", 22, s),
-        armFrame(0.58, "L", 19, s, "ease-in-out"),
+        armFrame(0.34, "L", 74, s),
+        armFrame(0.58, "L", 66, s, "ease-in-out"),
         armFrame(0.85, "L", 0, s),
         armFrame(1, "L", 0, s),
       ],
@@ -485,12 +533,13 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
       keyframes: [
         armFrame(0, "R", 0, s),
         armFrame(0.13, "R", 0, s, "ease-out"),
-        armFrame(0.37, "R", 22, s),
-        armFrame(0.6, "R", 19, s, "ease-in-out"),
+        armFrame(0.37, "R", 74, s),
+        armFrame(0.6, "R", 66, s, "ease-in-out"),
         armFrame(0.87, "R", 0, s),
         armFrame(1, "R", 0, s),
       ],
     },
+    ...happyEyesTracks(0.16, 0.86),
     ...mouthTracks([
       { variant: "mouthOpen", on: 0.12, full: 0.2, hold: 0.58, off: 0.68 },
       { variant: "mouthSmile", on: 0.66, full: 0.74, hold: 0.88, off: 0.96 },
@@ -517,8 +566,8 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
       keyframes: [
         armFrame(0, "L", 0, s),
         armFrame(0.2, "L", 0, s, "ease-out"),
-        armFrame(0.44, "L", 14, s),
-        armFrame(0.74, "L", 12, s, "ease-in-out"),
+        armFrame(0.44, "L", 38, s),
+        armFrame(0.74, "L", 34, s, "ease-in-out"),
         armFrame(0.94, "L", 0, s),
         armFrame(1, "L", 0, s),
       ],
@@ -528,12 +577,13 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
       keyframes: [
         armFrame(0, "R", 0, s),
         armFrame(0.22, "R", 0, s, "ease-out"),
-        armFrame(0.46, "R", 14, s),
-        armFrame(0.76, "R", 12, s, "ease-in-out"),
+        armFrame(0.46, "R", 38, s),
+        armFrame(0.76, "R", 34, s, "ease-in-out"),
         armFrame(0.94, "R", 0, s),
         armFrame(1, "R", 0, s),
       ],
     },
+    ...happyEyesTracks(0.24, 0.86),
     ...mouthTracks([{ variant: "mouthSmile", on: 0.16, full: 0.26, hold: 0.86, off: 0.96 }]),
     glowTrack([[0.12, 0], [0.32, 0.45], [0.5, 0.2], [0.66, 0.6], [0.88, 0.15], [1, 0]]),
   ],
@@ -569,8 +619,8 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
       keyframes: [
         armFrame(0, "R", 0, s),
         armFrame(0.1, "R", 0, s, "ease-out"),
-        armFrame(0.35, "R", 22, s),
-        armFrame(0.6, "R", 20, s, "ease-in-out"),
+        armFrame(0.35, "R", 80, s),
+        armFrame(0.6, "R", 74, s, "ease-in-out"),
         armFrame(0.88, "R", 0, s),
         armFrame(1, "R", 0, s),
       ],
@@ -580,8 +630,8 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
       keyframes: [
         armFrame(0, "L", 0, s),
         armFrame(0.12, "L", 0, s, "ease-out"),
-        armFrame(0.38, "L", 8, s),
-        armFrame(0.62, "L", 7, s, "ease-in-out"),
+        armFrame(0.38, "L", 16, s),
+        armFrame(0.62, "L", 14, s, "ease-in-out"),
         armFrame(0.88, "L", 0, s),
         armFrame(1, "L", 0, s),
       ],
@@ -613,8 +663,10 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
       keyframes: [
         armFrame(0, "L", 0, s),
         armFrame(0.08, "L", 0, s, "ease-out"),
-        armFrame(0.3, "L", 26, s),
-        armFrame(0.55, "L", 24, s, "ease-in-out"),
+        armFrame(0.28, "L", 88, s, "ease-in-out"),
+        armFrame(0.38, "L", 72, s, "ease-in-out"),
+        armFrame(0.48, "L", 88, s, "ease-in-out"),
+        armFrame(0.58, "L", 74, s, "ease-in-out"),
         armFrame(0.82, "L", 0, s),
         armFrame(1, "L", 0, s),
       ],
@@ -624,8 +676,10 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
       keyframes: [
         armFrame(0, "R", 0, s),
         armFrame(0.1, "R", 0, s, "ease-out"),
-        armFrame(0.32, "R", 26, s),
-        armFrame(0.57, "R", 24, s, "ease-in-out"),
+        armFrame(0.3, "R", 88, s, "ease-in-out"),
+        armFrame(0.4, "R", 72, s, "ease-in-out"),
+        armFrame(0.5, "R", 88, s, "ease-in-out"),
+        armFrame(0.6, "R", 74, s, "ease-in-out"),
         armFrame(0.84, "R", 0, s),
         armFrame(1, "R", 0, s),
       ],
@@ -642,6 +696,7 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
         antennaFrame(1, 0, s),
       ],
     },
+    ...happyEyesTracks(0.2, 0.88),
     ...mouthTracks([
       { variant: "mouthOpen", on: 0.12, full: 0.22, hold: 0.6, off: 0.7 },
       { variant: "mouthSmile", on: 0.68, full: 0.78, hold: 0.9, off: 0.98 },
@@ -696,6 +751,7 @@ const CHOREOGRAPHIES: Partial<Record<MochitEvent, Choreography>> = {
         bodyFrame(1, {}, s),
       ],
     },
+    ...happyEyesTracks(0.26, 0.8),
     ...mouthTracks([{ variant: "mouthSmile", on: 0.15, full: 0.25, hold: 0.8, off: 0.94 }]),
     glowTrack([[0.15, 0], [0.45, 0.4], [0.9, 0]]),
   ],

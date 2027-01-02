@@ -79,8 +79,8 @@ describe("coreBarStyle", () => {
   it("shrinks an empty bar (Lv0) to 0.34 about its bottom", () => {
     const bar = coreBarStyle(0, 0);
     expect(bar.transform).toContain("scale(1, 0.34)");
-    expect(bar.transform).toContain("translate(582px, 881px)");
-    expect(coreBarStyle(1, 0).transform).toContain("translate(623px, 887px)");
+    expect(bar.transform).toContain("translate(577px, 876px)");
+    expect(coreBarStyle(1, 0).transform).toContain("translate(618px, 882px)");
     expect(bar.opacity).toBe("0.45");
   });
 

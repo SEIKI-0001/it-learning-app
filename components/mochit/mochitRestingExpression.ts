@@ -34,8 +34,11 @@ export const MOCHIT_RESTING_MOUTH_ELEMENT_IDS: Record<MochitRestingMouth, string
   thinking: "Mouth_Thinking",
 };
 
-// sleepy の半目。compact（小さい表示）では目が潰れて見えないよう弱める。
-export const MOCHIT_SLEEPY_EYELID_REST = 0.3;
+/** 平常口が thinking のあいだだけ出す眉 */
+export const MOCHIT_THINKING_BROWS_ELEMENT_ID = "Brows_Thinking";
+
+// sleepy の半目。キャッチライトが隠れる深さまで下ろす。compact（小さい表示）では目が潰れて見えないよう弱める。
+export const MOCHIT_SLEEPY_EYELID_REST = 0.44;
 export const MOCHIT_SLEEPY_EYELID_REST_COMPACT = 0.2;
 
 const RESTING_MOUTH_BY_EMOTION: Record<MochitEmotion, MochitRestingMouth> = {
@@ -95,7 +98,8 @@ function visibleWindow(track: ReactionTrack): { on: number; off: number } | null
  *     （平常時は不可視のまま）。
  *   - リアクションが平常口と同じ口を出すだけなら、口は切り替えない（トラックを除く）。
  *   - 平常口が Neutral なら仕様をそのまま返す（従来と完全に同一）。
- * 口以外のトラックは一切変更しない。
+ *   - 眉は thinking の口と一緒に出し入れする（平常が thinking なら、口が消える間だけ眉も消す）。
+ * それ以外のトラックは一切変更しない。
  */
 export function rebaseReactionMouths(spec: ReactionSpec, restingMouth: MochitRestingMouth): ReactionSpec {
   const resting = MOCHIT_RESTING_MOUTH_TARGETS[restingMouth];
@@ -116,23 +120,23 @@ export function rebaseReactionMouths(spec: ReactionSpec, restingMouth: MochitRes
       if (windows.length > 0) {
         const firstOn = Math.min(...windows.map((w) => w.on));
         const lastOff = Math.max(...windows.map((w) => w.off));
-        tracks.push({
-          target: resting,
-          keyframes: [
-            { offset: 0, opacity: 1 },
-            { offset: firstOn, opacity: 1 },
-            { offset: Math.min(firstOn + 0.06, 1), opacity: 0 },
-            { offset: lastOff, opacity: 0 },
-            { offset: Math.min(lastOff + 0.05, 1), opacity: 1 },
-            { offset: 1, opacity: 1 },
-          ],
-        });
+        const keyframes: Keyframe[] = [
+          { offset: 0, opacity: 1 },
+          { offset: firstOn, opacity: 1 },
+          { offset: Math.min(firstOn + 0.06, 1), opacity: 0 },
+          { offset: lastOff, opacity: 0 },
+          { offset: Math.min(lastOff + 0.05, 1), opacity: 1 },
+          { offset: 1, opacity: 1 },
+        ];
+        tracks.push({ target: resting, keyframes });
+        if (resting === "mouthThinking") tracks.push({ target: "browsThinking", keyframes });
       }
       placedResting = true;
       continue;
     }
     // 平常口と同じ口を出すトラックは、平常口がすでに見えているので不要
     if (track.target === resting) continue;
+    if (track.target === "browsThinking" && resting === "mouthThinking") continue;
     tracks.push(track);
   }
   if (!placedResting) return spec;

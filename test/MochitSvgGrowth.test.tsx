@@ -51,7 +51,10 @@ describe("MochitSvg: 成長の見た目", () => {
 
     const circuitDecor = q("Circuit_L").previousElementSibling;
     expect(circuitDecor?.hasAttribute("data-growth-decor")).toBe(true);
-    expect(decor()).toHaveLength(2);
+    // 段階5の光は体の後ろ（頭に色がかぶらない）
+    const halo = q("Body_Base").previousElementSibling;
+    expect(halo?.hasAttribute("data-growth-decor")).toBe(true);
+    expect(decor()).toHaveLength(3);
 
     const color = MOCHIT_GROWTH_PALETTES.technology.circuit;
     // jsdom は色を rgb() に正規化するので、同じ値を style に入れた要素と比べる
@@ -74,7 +77,7 @@ describe("MochitSvg: 成長の見た目", () => {
 
   it("段階を下げて再描画すると古い飾りが消え、重複しない", () => {
     const { decor, rerender, q } = renderSvg({ growthStage: 5, growthPersonality: "technology" });
-    expect(decor()).toHaveLength(2);
+    expect(decor()).toHaveLength(3);
     rerender({ growthStage: 3, growthPersonality: "technology" });
     expect(decor()).toHaveLength(2);
     expect(q("Anim_Antenna").querySelectorAll("[data-growth-decor]")).toHaveLength(1);
