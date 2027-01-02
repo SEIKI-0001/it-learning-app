@@ -1,5 +1,7 @@
 /* 新聞の紙面の作り。目を引く役は写真に任せ、文字は明朝の見出しと罫線だけで整える。色は「今動く」とごく一部の見出しだけ。 */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#121212,#ececec);--text:light-dark(#333,#d0d0d0);--sub:light-dark(#666,#a3a3a3);--line:light-dark(#dfdfdf,#363636);--edge:light-dark(#8c8c8c,#808080);--soft:light-dark(#f5f5f5,#212121);--now:light-dark(#a3211b,#eb9a93);--serif:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
+/* 明るさは端末の設定に従い、読者が選んだらそれを優先する（theme.js） */
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[data-theme=dark] img{filter:brightness(.86)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:24px}
 body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.9 "BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
@@ -10,7 +12,7 @@ b{font-weight:400}small{font-size:14px;font-weight:400;color:var(--sub)}
 button,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
-img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--soft)}figure{margin:0 0 28px}figcaption,.credit{font-size:12px;line-height:1.6;color:var(--sub);margin-top:6px}
+img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--soft)}figure{margin:0 0 28px}figcaption,.credit{font-size:12px;line-height:1.6;color:var(--sub);margin-top:6px}:is(figcaption,.credit)>*{display:inline-block}
 .in{width:min(1200px,100% - 40px);margin-inline:auto}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--bg);padding:10px;z-index:9}
 .draft{color:var(--sub);text-align:center;padding:6px 16px;font-size:13px;border-bottom:1px solid var(--line)}
@@ -20,7 +22,8 @@ header .in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;ga
 header .name{grid-column:2;font:700 22px/1.5 var(--serif);color:var(--ink);text-decoration:none;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 header h1.name{font-size:min(4.4vw,50px);padding-block:12px}header:has(h1) .in{border:0}
 .date{white-space:nowrap;grid-column:1;grid-row:1;font-size:13px;line-height:1.7}
-header nav{white-space:nowrap;grid-column:3;text-align:right;font-size:13px}header nav a{display:inline-flex;min-height:44px;align-items:center}
+header nav{white-space:nowrap;grid-column:3;text-align:right;font-size:13px}header nav :is(a,button){display:inline-flex;min-height:44px;align-items:center}
+#theme{background:none;border:0;padding:0;margin-right:18px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--edge);text-decoration-thickness:1px;text-underline-offset:4px}:root:not([data-theme]) #theme,[data-theme=dark] .to-dark,[data-theme=light] .to-light{display:none}
 footer{padding-block:0 48px;font-size:14px;color:var(--sub)}footer .in{border-top:1px solid var(--ink);padding-top:22px}
 footer a{display:inline-flex;min-height:44px;align-items:center}
 
@@ -62,7 +65,7 @@ label:has(select){display:block;color:var(--ink);font-size:16px;margin-top:18px}
 .rail-name{font:700 19px/1.5 var(--serif);color:var(--now);margin-bottom:14px}
 .side a{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:14px;align-items:start}.side img{order:1;margin-top:5px}.side h2{font-size:16px!important;line-height:1.55}.side .note{margin-top:4px}
 .text img{float:right;width:96px;margin:5px 0 6px 14px}.text .use{clear:right}
-.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:32px 40px;border-top:1px solid var(--ink);padding-block:26px 40px}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:32px 40px;border-top:1px solid var(--ink);padding-block:26px 40px}
 .voice{padding-bottom:44px}.voice>.in{border-top:4px double var(--ink);padding-top:26px}.voice h2{font-size:22px;margin-bottom:20px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px}
 
@@ -100,7 +103,7 @@ label:has(select){display:block;color:var(--ink);font-size:16px;margin-top:18px}
 .vo{border-top:1px solid var(--line);padding-block:14px;display:flex;justify-content:space-between;gap:16px;align-items:start}.vo small{display:block}
 .vo button{background:none;border:0;text-decoration:underline;min-height:44px;flex:none;cursor:pointer;font-size:14px}
 
-@media(max-width:860px){header .in{grid-template-columns:auto 1fr;padding-block:6px 2px}header .name{grid-column:1/-1;grid-row:1}header h1.name{font-size:clamp(21px,6.7vw,44px);padding-block:8px 0}.date{grid-row:2}header nav{grid-row:2;grid-column:2}.date br{display:none}
+@media(max-width:860px){header .in{grid-template-columns:auto 1fr;padding-block:6px 2px}header .name{grid-column:1/-1;grid-row:1}header h1.name{font-size:clamp(21px,6.7vw,44px);padding-block:8px 0}.date{grid-row:2}header nav{grid-row:2;grid-column:2}.date br,#theme .wide{display:none}#theme{margin-right:14px}
 .art{grid-template-columns:minmax(0,1fr);gap:32px}.ask{border-left:0;padding-left:0;border-top:1px solid var(--ink);padding-top:22px}.cols,.g2{grid-template-columns:minmax(0,1fr)}.front{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.front>ul:first-child{grid-column:1/-1;border-bottom:1px solid var(--ink);padding-bottom:26px;margin-bottom:26px}.front>ul:nth-child(2)::before{content:none}}
 @media(max-width:640px){.lead-in{text-align:left;text-wrap:pretty;padding-block:2px 10px}.menu .picker,.menu .chips{justify-content:flex-start}.menu .picker{gap:0 12px}.menu .chips{margin-left:-11px}.menu .chips:has(.on){margin-left:0;gap:0 6px}.menu .chip.on{padding-inline:10px}.menu div.chips+.hint{text-align:left}
 .front{grid-template-columns:minmax(0,1fr);padding-top:20px}.front>ul:first-child,.front>ul:nth-child(2){border-bottom:1px solid var(--ink);padding-bottom:22px;margin-bottom:22px}.front>*+*::before{content:none}.lead h2{font-size:25px!important}.side h2{font-size:17px!important}

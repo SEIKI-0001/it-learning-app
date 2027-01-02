@@ -60,6 +60,7 @@
 
 ## 開発
 
+- 画面の明るさは端末の設定に従い、読者が上部のボタンで選べばそれを優先する（`public/theme.js`。選択は端末だけに残る）。
 - `npm run news:dev`: 手元のDBで起動する。集計画面も見るときは `workers/one-minute-news/.dev.vars` に `ADMIN_PASSWORD=...` を書く。
 - `npx vitest run test/oneMinuteNewsWorker.test.ts`: テスト。
 - 集める項目を変えたら、`src/pages.ts` の `/privacy` の説明も直す。

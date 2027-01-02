@@ -69,6 +69,7 @@ ${!live || o.noindex ? html`<meta name="robots" content="noindex">` : html`<link
 <meta property="og:image" content="${origin}/og.png">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
+<script src="/theme.js"></script>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&amp;family=Noto+Serif+JP:wght@700&amp;display=swap">
@@ -78,7 +79,7 @@ ${o.jsonLd ? html`<script type="application/ld+json">${raw(JSON.stringify(o.json
 </head><body>
 <a class="skip" href="#main">本文へ移動</a>
 ${live ? null : html`<p class="draft">準備中のページです。検索エンジンには載りません。</p>`}
-<header><div class="in"><p class="date">${updated ? html`${dateText(updated)}（${weekday(updated)}）<br>更新` : null}</p>${o.path === "/" && !o.noindex ? html`<h1 class="name">${SITE_NAME}</h1>` : html`<a class="name" href="/">${SITE_NAME}</a>`}<nav><a href="/#you">声を届ける</a></nav></div></header>
+<header><div class="in"><p class="date">${updated ? html`${dateText(updated)}（${weekday(updated)}）<br>更新` : null}</p>${o.path === "/" && !o.noindex ? html`<h1 class="name">${SITE_NAME}</h1>` : html`<a class="name" href="/">${SITE_NAME}</a>`}<nav><button type="button" id="theme"><span class="wide">画面を</span><span class="to-dark">暗くする</span><span class="to-light">明るくする</span></button><a href="/#you">声を届ける</a></nav></div></header>
 <main id="main">${o.body}</main>
 <footer><div class="in"><p>記事は、企業や官公庁の発表と報道で確かめた事実をもとに、当サイトの言葉で書いています。「今動く・備える・様子見」と会社のタイプ別の進め方は、当サイトの見立てです。</p>
 <p>${env.OPERATOR_NAME ? html`運営：${env.OPERATOR_NAME}　` : null}<a href="/privacy">回答とプライバシーについて</a></p></div></footer>
@@ -168,7 +169,7 @@ export function homePage(ctx: PageContext): string {
       worry && fitsWorry(a, profile) && `「${WORRIES[worry]}」に関係`,
       isPeer(a, profile) && "業種も規模も近い会社の例",
     ].filter(Boolean);
-    return html`<li class="${look}"><a href="${withProfile(`/news/${a.id}`, profile)}">${picture(a, look === "lead" ? "first" : look === "big" ? "wide" : "small")}<div>${look === "lead" || look === "big" ? html`<p class="credit">${a.picture.about}　${a.picture.credit}</p>` : null}${kicker(a, look === "lead")}<h2>${a.title}</h2>${look === "side" ? null : html`<p class="use">${a.use[industry][1]}</p>`}<p class="note">${a.figure}　${a.caption}</p>${notes.length ? html`<p class="note">${notes.join("、")}</p>` : null}${look === "lead" ? html`<p class="tip"><small>明日の会議で使える一言</small>「${a.question}」</p>` : null}</div></a></li>`;
+    return html`<li class="${look}"><a href="${withProfile(`/news/${a.id}`, profile)}">${picture(a, look === "lead" ? "first" : look === "big" ? "wide" : "small")}<div>${look === "lead" || look === "big" ? html`<p class="credit">${a.picture.about}　<span>${a.picture.credit}</span></p>` : null}${kicker(a, look === "lead")}<h2>${a.title}</h2>${look === "side" ? null : html`<p class="use">${a.use[industry][1]}</p>`}<p class="note">${a.figure}　${a.caption}</p>${notes.length ? html`<p class="note">${notes.join("、")}</p>` : null}${look === "lead" ? html`<p class="tip"><small>明日の会議で使える一言</small>「${a.question}」</p>` : null}</div></a></li>`;
   };
   const [lead, second, ...others] = articles;
   const more = others.slice(5);
@@ -209,7 +210,7 @@ export function articlePage(ctx: PageContext, article: Article): string {
       publisher: { "@type": "Organization", name: SITE_NAME, url: origin },
     },
     body: html`<article class="story" data-article="${article.id}">${profileData(profile)}<div class="in top"><p class="v ${verdict}">${industry === "all" ? null : `${INDUSTRIES[industry]}なら`}${VERDICTS[verdict]}</p>${article.place ? html`<p class="place">海外・${article.place}</p>` : null}<h1>${article.title}</h1><p class="fig"><b>${article.figure}</b><small>${article.caption}</small></p></div>
-<div class="in art"><div><figure>${picture(article, "first")}<figcaption>${article.picture.about}　${article.picture.url ? html`<a href="${article.picture.url}" rel="noopener">${article.picture.credit}</a>` : article.picture.credit}</figcaption></figure><section class="sec"><h2>何が起きたか</h2>${sentences(article.fact)}</section>
+<div class="in art"><div><figure>${picture(article, "first")}<figcaption>${article.picture.about}　${article.picture.url ? html`<a href="${article.picture.url}" rel="noopener">${article.picture.credit}</a>` : html`<span>${article.picture.credit}</span>`}</figcaption></figure><section class="sec"><h2>何が起きたか</h2>${sentences(article.fact)}</section>
 <section class="sec"><h2>なぜ大事か</h2>${sentences(article.why)}</section>
 <section class="sec you"><h2>御社ならどうする？</h2>${isBlank(profile) ? null : html`<p class="for">${describe(profile)}の会社へ</p>`}<dl>${lines.map((line) => html`<div><dt>${line.label}</dt><dd>${line.text}</dd></div>`)}</dl>
 ${profilePicker(path, profile)}</section>
@@ -233,6 +234,7 @@ export function privacyPage(ctx: PageContext): string {
 <ul><li>選んだ業種・従業員数・悩み</li><li>選んだ立場、サイトへの期待</li><li>記事への評価、足りないもの、自由に書いた文章、「一言」をコピーしたかどうか</li><li>開いた記事と、答えるまでの秒数</li><li>どの案内から来たか（案内のリンクに印がある場合）</li><li>同じ方の選択と回答をまとめるための、でたらめな文字列の番号</li></ul>
 <p>氏名、会社名、メールアドレスは尋ねません。回答とIPアドレスを結びつけて保存することもありません。</p>
 <p>業種・従業員数・悩みを選ぶと、表示を変えるためにページのURLにも付きます。選択をすべて外し、回答も取り消すと、届いた内容は消えます。</p>
+<p>画面の明るさの選択は、お使いの端末だけに残り、運営者には届きません。</p>
 <h2>使いみち</h2><p>経営者の関心を知り、取り上げる話題と記事の書き方を決めるために使います。個人を特定できない集計の形で、公表することがあります。</p>
 <h2>保存期間</h2><p>最後に選んだ日、または答えた日から${RETENTION_DAYS}日で、自動的に消します。</p>
 <h2>選んだ内容と回答を消す</h2><p>選んだときや答えたときと同じ端末・同じブラウザで、次のボタンを押してください。届いた内容と、この端末に残った控えの両方を消します。</p>
